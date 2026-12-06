@@ -2,29 +2,32 @@
 
 What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finished items are gone from here, and their history is in docs/changelog.md (one line per phase) and docs/plan.md (each phase's status). Tick items off as they're done, or move them into docs/plan.md when they become a phase.
 
-## Start here (6 Dec, prompt 160)
-- **Everything built is live** on https://onesmallclick.io (connected prompt 146; workers.dev and www redirect to it since prompt 148): version `4bce7a34` (tag `8d1-live`, 6 Dec, prompt 160). Live, newest first:
-  - **A2b-1** (prompts 138-141, migration 0023): messages from mission control, the inbox, templates and gifts; the Messages tab sends to everyone or one player, and an everyone gift can be taken back from one player (docs/plan.md "A2b-1 status").
-  - **A2a** (prompts 132-135, migration 0022): moderation on the /admin player page (warn, time out 1/3/7/14 days, hide from the boards, ban, Lift, remove a cheat's km with Undo); what the player sees (warning box, paused banner, ban screen, hidden note); Appeal in "Report a bug or idea"; the crew rules on /terms. Also the Early Beta banner fix (closing it lasts 24 hours).
-  - **A1c** (prompts 128-131, no migration): game save states (hourly 7 days, daily, before every Game-tab control, each new version) and the /admin Save states tab with Restore the probe; maintenance mode (/admin › Game); Emergency: rewind the probe; docs/runbook.md.
-  - **A1b** (prompts 124-127, migration 0021): the admin fixes, Undo, export, name history; player save states in R2 (bucket `onesmallclick-snapshots`, 90 days); compare and restore; the daily save state at 00:05 UTC (cron); save states at prestige, arrival and sign-in merges; merge a guest, move a device.
-  - **A1a** (prompt 120, migration 0020): /admin needs your Google game sign-in (on `ADMIN_EMAILS`) plus the admin key; tabs Players, Game, Reports; search, lists and a page per player; every admin action logged.
-  - **Q1b** (prompts 107-118, migration 0019): the Discord bot posting to #mission-log, install as an app, and opt-in alerts (signal final hour, landing burn, vote closing). Checked by Nav on a real iPhone.
-  - **M2** (tag `m2-live`): km first with a KM | MI toggle.
-  - Earlier: Q1a (local times, crew goal, Report a bug or idea), M (miles), D (desktop layouts), the NASA postcard photos, G1 (sign-in nudges), 2b (landing burn), B1 (Early Beta) and B2 (the launch wipe, not run).
-- [x] **A1b checked on the live /admin** (Nav, 26 Nov, prompt 136: fixes, Undo, save states, export, compare and restore, merge, move: all fine).
-- [x] **A2a checked on the live /admin** (Nav, 26 Nov, prompt 136: warn, time out, hide, ban, Lift: all fine).
-- **The domain move is done** (prompts 143–148): Nav's phone check passed (Google sign-in, Ping, /admin) and workers.dev and www redirect. Left from it: the link-preview check and the Google branding links ("Payday" step 2). **Next:** Payday step 1's Email Service and Workers Paid, then email sign-in (step 3); or A2b-2 / A2c when Nav says.
-- [x] **Template texts approved** (Nav, prompt 140).
-- [ ] **Nav: check A2b-1 on the live /admin with a test account:** on its player page, Messages card, send a message with a small credits gift; on the game the envelope shows a count; open it and press Collect (the credits appear); back on /admin, "Undo the gift" (type the name). Also try a message to everyone from the Messages tab without a gift, and Withdraw it.
-- **Next to build (Nav changed the order, prompt 135; A2b-2 ON HOLD, Nav, prompt 140):** A2b-2 (the announcement banner, the push broadcast with a fourth alert switch "News from mission control", the Discord post), then A2c (the Flags queue, Report name, the name blocklist), then H, home v3 (decisions 41–44 first; design group 3, docs/plan.md "H"), then G2. Start A2b by explaining the plan and waiting for OK.
-- **Backups (26 Nov, prompt 131):** live D1 backed up and encrypted, latest `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` (prompt 160; **Nav to upload it to Drive**, the connector wasn't available), in Drive (OneSmallClick > Backups) and in `Documents\onesmallclick-backups\encrypted\`. Code, docs and tags are on GitHub; art in Drive (OneSmallClick > Sprites). Run `npm run backup -- <label>` from Git Bash (PowerShell can't find openssl).
-- **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (it holds the secrets and is never in git; without it local dev and `npm run backup` won't work, though `npm run deploy` only needs `npx wrangler login`). Then open this file and docs/plan.md "A2".
-- **Email sign-in is LIVE** (prompt 153, version `281729a4`, tag `email-live`): links from signin@onesmallclick.io; the legal pages give privacy@onesmallclick.io; the 192px link-preview icon too.
-- [x] **Nav: try an email sign-in on a phone and send a test email to privacy@onesmallclick.io** (prompt 154: both work).
-- **Google Search Console:** onesmallclick.io verified as a Domain property (prompts 155–156; a `google-site-verification` TXT record at @ in Cloudflare, beside the SPF one: never delete it).
-- **8d-1 LIVE** (prompt 160, version `4bce7a34`, tag `8d1-live`, migration 0024 `--remote`; built prompt 159): crew emails' consent (the name screen's box, the home card for accounts from before 8d, the account page's switch), one-click unsubscribe, /admin's Crew emails card with a test send, the privacy section. Decisions taken as recommended (prompt 159: split, the box wording, existing accounts asked once). Checks: check-crew-emails 29 pass, twice. **Next:** Nav sends a test from /admin › Messages › Crew emails and tries the home card and the account switch (all 7 live accounts see the card); then 8d-2 (the three emails) after launch, before the first halfway.
-- **Next prompt 161, next migration 0025.** Run `git pull` first: other sessions push here too.
+## Start here (6 Dec 2026, prompt 162: handoff for a new chat)
+- **Live:** https://onesmallclick.io, version `4bce7a34` (tag `8d1-live`, deployed prompt 160; checked prompt 162: 100% of traffic, built from the latest code, only docs changed since). workers.dev and www 301 to it. Run `git pull` first: other sessions push here too.
+- **Done today (6 Dec, prompts 143–161):**
+  - **Domain:** onesmallclick.io bought, connected (custom domains in wrangler.jsonc, `workers_dev: true` kept) and the redirect live; Turnstile and the Google OAuth client updated; Google branding links switched; link previews checked with microlink.io (a 192px icon added).
+  - **Workers Paid on; email sign-in live** from signin@onesmallclick.io (checked on Nav's phone).
+  - **privacy@onesmallclick.io** forwards to Nav's Gmail (Email Routing rule; a test from another address arrived, in Spam at first: marked Not spam. Tip: a Gmail filter `to:privacy@onesmallclick.io` › Never send it to Spam). The privacy, terms and contact pages give it.
+  - **Google Search Console** verified (TXT record at @: never delete it). **AdSense:** site added, ownership by `ads.txt` (live), **review requested** (prompt 159); no ad script loads yet.
+  - **8d-1 live** (migration 0024): crew emails' opt-in (the name screen's box, the home card for accounts from before 8d, the account page's switch), one-click unsubscribe, /admin › Messages › Crew emails (counts, test send), the privacy section. **Checked by Nav (prompts 160–161):** the switch, the test email from crew@onesmallclick.io, and the home card. Nav is opted in; the other 6 accounts see the card.
+  - A2b-1's Messages tab fixes (prompt 141) deployed (prompt 143).
+- **Nav to do:**
+  - [ ] Upload the latest backup to Drive (OneSmallClick › Backups): `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` in `Documents\onesmallclick-backups\encrypted\` (the Drive connector wasn't available).
+  - [ ] Check A2b-1 on /admin with a test account (a message with a small gift: envelope count, Collect, Undo; an everyone message without a gift, then Withdraw).
+  - [ ] Watch for AdSense's review email. After approval: 9b (the consent message, the ad slots, the privacy page for ads).
+- **Next to build, in order (before launch on 15 Dec, then after):**
+  1. **A2c:** the Flags queue, Report name, the name blocklist (before launch: the first real crowd).
+  2. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
+  3. **H:** home v3 (decisions 42–44 first; design group 3). H1 before launch if there's time.
+  4. **9b:** AdSense once approved; the live load test (docs/load-test.md) if Nav OKs it.
+  5. **G2** (sharing on the home), then 2c (cosmetics, after PixelLab art).
+  - **A2b-2** (the announcement banner, the push broadcast, the Discord post) is **ON HOLD** (Nav, prompt 140).
+  - Start each by explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
+- **Deploying:** Claude runs `npm run deploy` only when Nav says "deploy" in that message (auto mode blocks it otherwise). Before a deploy that changes data: `npm run backup -- <label>` from Git Bash, upload the `.enc` to Drive, then `npx wrangler d1 migrations apply onesmallclick --remote`. Tag each release (`<phase>-live`).
+- **Backups:** latest `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` (prompt 160). Code, docs and tags on GitHub; art in Drive (OneSmallClick › Sprites). PowerShell can't find openssl: use Git Bash.
+- **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (secrets; never in git). `npm run deploy` only needs `npx wrangler login`.
+- **Older checks done:** A1b and A2a on the live /admin (prompt 136); template texts approved (prompt 140).
+- **Next prompt 163, next migration 0025.**
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.
@@ -60,7 +63,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 
 ### 3. Email sign-in goes live (Claude)
 - [x] Add the `send_email` binding and `EMAIL_FROM` (see wrangler.jsonc), deploy, and test an email link on Nav's phone. **LIVE prompt 153** (version 281729a4; binding EMAIL, allowed sender signin@onesmallclick.io only; `EMAIL_FROM` signin@onesmallclick.io; `/api/session` says `emailSignIn: true`); checked by Nav on a phone, prompt 154.
-- [ ] **privacy@onesmallclick.io** (Routing set up by Nav, prompt 152; `CONTACT_EMAIL` switched, **LIVE prompt 153**; **prompt 159: a test email BOUNCED, "550 5.1.1 Address does not exist"**: Email Routing is on (MX records are there) but there's no rule for privacy@. Nav: Email Routing › Routing rules › Create address `privacy` → send to the verified Gmail; then test again. **Prompt 160:** rule added; Cloudflare's log shows Forwarded. A test from Nav's own Gmail doesn't show in the inbox (Gmail drops a forwarded copy of your own sent mail); a test from another address sent, result to confirm): set up where it forwards (Email Routing), then switch the privacy, terms and contact pages from the Gmail address to it (`CONTACT_EMAIL` in scripts/build-pages.mjs).
+- [x] **privacy@onesmallclick.io** (works, prompt 161: a test from another address arrived (in Spam at first, marked Not spam); Routing set up by Nav, prompt 152; `CONTACT_EMAIL` switched, **LIVE prompt 153**; **prompt 159: a test email BOUNCED, "550 5.1.1 Address does not exist"**: Email Routing is on (MX records are there) but there's no rule for privacy@. Nav: Email Routing › Routing rules › Create address `privacy` → send to the verified Gmail; then test again. **Prompt 160:** rule added; Cloudflare's log shows Forwarded. A test from Nav's own Gmail doesn't show in the inbox (Gmail drops a forwarded copy of your own sent mail); a test from another address sent, result to confirm): set up where it forwards (Email Routing), then switch the privacy, terms and contact pages from the Gmail address to it (`CONTACT_EMAIL` in scripts/build-pages.mjs).
 
 ### 4. 8d: Crew emails (Claude; docs/plan.md "8d: Crew emails")
 - [x] **Set up the crew sender** (prompt 159: the `CREW_EMAIL` binding, allowed sender crew@onesmallclick.io only, and `CREW_FROM`; no dashboard step: the domain is already onboarded).
