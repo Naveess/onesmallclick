@@ -3,7 +3,7 @@
 One flat list, in order. Tick items off or delete them when done; history lives in docs/changelog.md and docs/plan.md. Rewritten 2026-12-06 (prompt 169) to cut sub-tasks: finished items and the payday checklist are gone.
 
 ## Start here
-- **Live:** https://onesmallclick.io, version `6c835f0f` (tag `a2b2-live`). `git pull` first: other sessions push here too.
+- **Live:** https://onesmallclick.io, version `3de88a47` (tag `o1-live`, O1 deployed 6 Dec). `git pull` first: other sessions push here too.
 - **Next prompt 172, next migration 0026.**
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
@@ -11,10 +11,10 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - [x] Make the social accounts (Nav, 6 Dec; links in docs/plan.md "O1").
 - [ ] Wait for AdSense's review email (then 9b below), and the MSSS and Dawn replies about the two postcard photos (docs/postcard-photos.md). No replies yet (6 Dec, prompt 170).
 - [ ] Check the crew-email opt-in wording against UK rules (PECR/GDPR): the ICO's direct marketing checklist (ico.org.uk), against the opt-in box, the emails' footer and the privacy page. Claude isn't a lawyer.
-- [ ] **O1:** upload `../onesmallclick-backups/full-2026-12-06/` to onesmallclick@gmail.com › Drive › "OneSmallClick backups"; set `ADMIN_EMAILS` (`npx wrangler secret put ADMIN_EMAILS`: the current value, then `,onesmallclick@gmail.com`); after deploy, run the O1 test list (changelog 6 Dec, prompt 171). Backups now go to that Drive folder.
+- [ ] **O1 checks (deployed):** footer, profile and How to play social links on a phone; /admin sign-in as onesmallclick@gmail.com; mail to support@ and privacy@ arrives and forwards; after 00:05 UTC a test "Report a bug or idea" produces the digest (or call `POST /api/admin/digest-test` while signed in to /admin; there's no button yet). Uploads and ADMIN_EMAILS are done.
 
 ## Build, in order
-1. [x] **O1: onesmallclick@gmail.com and a full backup** (built 6 Dec, prompt 171; **waiting for "deploy"**; docs/plan.md "O1").
+1. [x] **O1: onesmallclick@gmail.com and a full backup**: DONE and LIVE (6 Dec, prompt 171-172; full backup and pre-o1 backup uploaded by Nav; ADMIN_EMAILS set). Still to see: the first digest after 00:05 UTC, and Nav's phone check of the footer and profile links (docs/plan.md "O1").
 2. [ ] **A2c** (before launch): the Flags queue, Report name on the leaderboards, the name blocklist. Design in docs/plan.md, A2 section.
 3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 is in design/ (6 Dec); the social links are already in content/community.json `links` (O1). Next: L1 (decisions 46–49, docs/plan.md "L").
 4. [ ] **H1** (before launch if there's time): home v3 layout (decisions 42–44 first; design group 3). H2 (shop dock, fleet) and H3 (news ticker, lucky comet) after launch.
