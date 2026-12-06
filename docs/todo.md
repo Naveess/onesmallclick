@@ -16,12 +16,13 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
   - [ ] Check A2b-1 on /admin with a test account (a message with a small gift: envelope count, Collect, Undo; an everyone message without a gift, then Withdraw).
   - [ ] Watch for AdSense's review email. After approval: 9b (the consent message, the ad slots, the privacy page for ads).
 - **Next to build, in order (before launch on 15 Dec, then after):**
-  1. **A2c:** the Flags queue, Report name, the name blocklist (before launch: the first real crowd).
-  2. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
-  3. **H:** home v3 (decisions 42–44 first; design group 3). H1 before launch if there's time.
-  4. **9b:** AdSense once approved; the live load test (docs/load-test.md) if Nav OKs it.
-  5. **G2** (sharing on the home), then 2c (cosmetics, after PixelLab art).
-  - **A2b-2** (the announcement banner, the push broadcast, the Discord post) is **ON HOLD** (Nav, prompt 140).
+  0. **The 6 Dec PixelLab round** (20 generations; see "PixelLab art still to make").
+  1. **A2b-2** (back on, Nav 6 Dec): the announcement banner, the push broadcast (the fourth alert switch "News from mission control", on by default for everyone with alerts on), the Discord post from /admin. Decided in prompt 139; the plan is in docs/plan.md A2 and "A2b".
+  2. **A2c:** the Flags queue, Report name, the name blocklist (before launch: the first real crowd).
+  3. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
+  4. **H:** home v3 (decisions 42–44 first; design group 3). H1 before launch if there's time.
+  5. **9b:** AdSense once approved; the live load test (docs/load-test.md) if Nav OKs it.
+  6. **G2** (sharing on the home), then 2c (cosmetics, after PixelLab art).
   - Start each by explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 - **Deploying:** Claude runs `npm run deploy` only when Nav says "deploy" in that message (auto mode blocks it otherwise). Before a deploy that changes data: `npm run backup -- <label>` from Git Bash, upload the `.enc` to Drive, then `npx wrangler d1 migrations apply onesmallclick --remote`. Tag each release (`<phase>-live`).
 - **Backups:** latest `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` (prompt 160). Code, docs and tags on GitHub; art in Drive (OneSmallClick › Sprites). PowerShell can't find openssl: use Git Bash.
