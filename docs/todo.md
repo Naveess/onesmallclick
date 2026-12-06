@@ -3,8 +3,8 @@
 One flat list, in order. Tick items off or delete them when done; history lives in docs/changelog.md and docs/plan.md. Rewritten 2026-12-06 (prompt 169) to cut sub-tasks: finished items and the payday checklist are gone.
 
 ## Start here
-- **Live:** https://onesmallclick.io, version `3de88a47` (tag `o1-live`, O1 deployed 6 Dec). `git pull` first: other sessions push here too.
-- **Next prompt 175, next migration 0027.**
+- **Live:** https://onesmallclick.io, version `e28f2741` (tag `a2c-live`, A2c deployed 6 Dec). `git pull` first: other sessions push here too.
+- **Next prompt 176, next migration 0027.**
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do
@@ -15,7 +15,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Build, in order
 1. [x] **O1: onesmallclick@gmail.com and a full backup**: DONE and LIVE (6 Dec, prompt 171-172; full backup and pre-o1 backup uploaded by Nav; ADMIN_EMAILS set). Still to see: the first digest after 00:05 UTC, and Nav's phone check of the footer and profile links (docs/plan.md "O1").
-2. [ ] **A2c** (before launch): BUILT 6 Dec (prompts 173-174, migration 0026), checked locally; **deploy when Nav says** (backup, migration 0026 `--remote`, deploy, tag `a2c-live`). docs/plan.md "A2c status".
+2. [x] **A2c**: DONE and LIVE (6 Dec, prompts 173-175, migration 0026, version e28f2741, tag `a2c-live`). Nav: upload the pre-a2c backup; check Report name on a phone and /admin › Flags.
 3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 is in design/ (6 Dec); the social links are already in content/community.json `links` (O1). Next: L1 (decisions 46–49, docs/plan.md "L").
 4. [ ] **H: the new game page, home v3** (straight after L; Nav, 6 Dec): H1 (layout and readability), then H2 (shop dock, Shop column, Your fleet), then H3 (news ticker, lucky comet), one after another. Decisions 42–44 first; design group 3. H1 should be live before launch; H2 and H3 follow as soon as they're ready, before or after launch.
 5. [ ] **8d-2** (after launch, before the first halfway): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").

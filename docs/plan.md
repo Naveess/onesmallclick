@@ -44,7 +44,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
   - [x] **A2a: moderation.** LIVE (prompts 132–135, migration 0022, tag a2a-live). Checked live by Nav (prompt 136).
   - [x] **A2b-1: messages from mission control, the inbox and gifts.** LIVE (prompts 138–140, migration 0023, tag a2b1-live); the Messages tab fixes (send to one player, take an everyone gift back from one player) LIVE prompt 143 (tag a2b1-fixes-live). Nav's live check with a test account is still to do.
   - [x] **A2b-2: the announcement banner, the push broadcast, the Discord post.** Built prompts 165-166 (migration 0025; "A2b-2 status" below); LIVE 2026-12-06 (prompt 167, version 6c835f0f, tag `a2b2-live`).
-  - [ ] **A2c: the Flags queue, Report name, the name blocklist.** Built 2026-12-06 (prompts 173-174, migration 0026; "A2c status" below); not deployed yet.
+  - [ ] **A2c: the Flags queue, Report name, the name blocklist.** LIVE 2026-12-06 (prompts 173-175, migration 0026, version e28f2741, tag `a2c-live`; "A2c status" below).
   - [ ] **A3: game controls, switches and health.** After launch.
 - [x] **O1 (LIVE 6 Dec): onesmallclick@gmail.com and a full backup** (added 2026-12-06, now, before A2c): the new Google account becomes the home for every email (support@, privacy@ and a catch-all, forwarded to Nav's Gmail), the Drive backups and the accounts behind the game; a full backup into it now; the social links. Decisions 50–52. See "O1" below.
 - [ ] **L: The landing page** (added 2026-12-06, before H1): / becomes a landing page that says what the game is (a pixel hero scene, one line, Start pushing, live numbers, how it works, the Grand Tour, FAQ, socials), and the game moves to /play. Design group 4 first. Decisions 46–49. See "L: The landing page" below.
@@ -1332,7 +1332,7 @@ Anything red also posts to Discord (Q5's error alerts).
 - **Pages:** the privacy page's messages section has a line on announcements; the alerts section says four switches.
 - **Checks:** `scripts/check-broadcast.mjs` (56 pass); check-push, check-messages and check-maintenance still pass.
 
-**A2c status (built 2026-12-06, prompts 173-174; migration 0026; not deployed yet)**
+**A2c status (built 2026-12-06, prompts 173-174; migration 0026; LIVE prompt 175, version e28f2741, tag `a2c-live`)**
 Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even intervals" check (the Probe only sees tap counts in 2-second batches, and timings sent by the browser could be faked); the thresholds below, one line each in `shared/flags.ts`; only signed-in players can report a name; the blocklist starts empty.
 - **Flags** (`worker/flags.ts`, D1 `flags`): one open flag per subject, updated when the same thing happens again. Nothing happens to a player because of a flag. Kinds: **name-report** (from the board); **tap-cap** (the Probe counts each player's credited taps by real minute: 720+ in a minute, which is 80% of the cap, is a minute at the cap; 45 such minutes make an hour at the cap; 2 such hours in a UTC day raise it; in memory only); **network** (8+ new devices or accounts from one network in a UTC day; D1 `net_signups` keeps a per-day network HMAC for 7 days, as the caps do); **fast-climb** (the hourly cron: an account under 3 days old in today's top 10; also "Check for fast climbers now" in /admin); **turnstile** (5+ failed bot checks from one device in a UTC day, from ping, vote, feedback and the email sign-in; D1 `turnstile_fails`, 7 days). A closed flag isn't reopened for a day; a dismissed or acted-on name report never is, for that name.
 - **Report name:** on the players board, a signed-in player taps someone else's name, and a line opens under the row: "Is this name rude or hurtful? Report name". `POST /api/name-report`; one report per player per name (D1 `name_reports`), 10 a day, not while paused. The reported player isn't told.
@@ -1341,7 +1341,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **The digest** counts new flags (and those still open), and sends when there's a new one.
 - **Kept:** flags and name reports 1 year (as moderation records), the counts 7 days; the 00:05 cron prunes them. **Pages:** terms (what gets flagged, Report name, the blocklist) and privacy ("Flags and name reports"), both dated 6 December 2026.
 - **Checks:** `scripts/check-flags.mjs` (25 pass; the tap-cap and Turnstile flags need real hours or a failing bot check, so they're checked by reading the code); check-digest and check-moderation still pass.
-- **To deploy:** backup, migration 0026 `--remote`, `npm run deploy`, tag `a2c-live`.
+- **Deployed** (prompt 175): encrypted backup pre-a2c (Nav uploads it), migration 0026 `--remote`, `npm run deploy`, version e28f2741. Smoke test: home, /ranks, /admin, /terms and /privacy load (privacy has "Flags and name reports", both dated 6 December 2026); /api/name-report turns away a request with no device; /api/admin/flags refuses anyone not signed in.
 
 ## O1: onesmallclick@gmail.com and a full backup (added 2026-12-06, before A2c)
 
