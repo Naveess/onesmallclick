@@ -73,7 +73,6 @@ export function GamePage() {
           probeTag: view.probeTag,
           moonLeg: view.moonLeg,
           burn: view.burn,
-          legStartedAt: probe.missionStartedAt,
         };
         const track = <FlightView handle={flight} wide={wide} foot={false} {...flightProps} />;
         const invite = <InviteBanner known={player.known} destName={view.destName} />;

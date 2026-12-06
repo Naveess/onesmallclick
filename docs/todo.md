@@ -4,8 +4,8 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `5f91723d` (tag `imp1-live`: the Impeccable pass on /play, prompt 186). `git pull` first: other sessions push here too.
-- **Next prompt 188, next migration 0027.**
-- **Flight view overdrive previews BUILT (prompt 187, preview only, not deployed; the default flight view is unchanged).** Nav: `npm run dev`, open /play?flight=thrust, ?flight=ghosts, ?flight=mode7, tap THRUST, and pick one (or none). The pick becomes the default and the other two come out of src/components/FlightFx.tsx.
+- **Next prompt 189, next migration 0027.**
+- **Live thrust sky BUILT (prompt 188, not deployed).** Nav picked prompt 187's thrust preview; it is now the flight view for everyone, pushed further (heat from fast tapping, shock rings, crew pulses, warp lines). Ghosts and Mode-7 are gone. Nav: `npm run dev`, open /play, tap THRUST slowly then fast; say "deploy" to ship it.
 - **Impeccable pass on /play LIVE 6 Dec (prompt 186, tag `imp1-live`, no migration).** Critique 27/40 in .impeccable/critique/. Nav, check on a phone: THRUST fully above the tab bar for a guest (the guest line and banner now sit under the dock on phones), the new "Today's mission" card (Push · Ping · Vote, then "Done for today, crew"), no ad placeholder (`?ads=preview` shows it), 13px flight labels. Still open: on a 375×667 phone THRUST is still mostly under the tab bar.
 - **H1 LIVE 6 Dec (prompt 183, tag `h1-live`).** Nav, check on a phone: THRUST above the fold once the banners are gone, the "+km" where you tap, light mode; desktop 1440+ shows three columns. Next H2 (shop dock, Shop column, Your fleet; decision 44), then H3 (ticker, lucky comet; decisions 42–43). Decisions 42–44 are decided (as recommended).
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").

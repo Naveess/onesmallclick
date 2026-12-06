@@ -14,13 +14,12 @@ import {
   phobosArt,
   stepDown,
   stepUp,
-  streaksArt,
 } from "../game/flightArt";
 import { nextStop, stop as campaignStop, stopName } from "../../shared/campaign";
 import type { Milestone } from "../game/rules";
 import { usePrefersReducedMotion } from "../theme";
 import { ProbeArt, probeHeight } from "./ProbeArt";
-import { ChaseCam, FLIGHT_FX, PaceGhosts, RouteScrub, ThrustSky } from "./FlightFx";
+import { ThrustSky } from "./FlightFx";
 import "./FlightView.css";
 import "./FlightFx.css";
 
@@ -44,7 +43,7 @@ interface FlightViewProps {
   distanceKm: number;
   routeKm: number;
   speedKmS: number;
-  /** What the crew adds right now (taps and auto-thrust): drives the crew sparks. */
+  /** What the crew adds right now (taps and auto-thrust): drives the live sky's speed and crew pulses. */
   crewKmS: number;
   online: number;
   /** ?crew=handful: show the small-crew look whatever the pace. */
@@ -74,8 +73,6 @@ interface FlightViewProps {
   moonLeg?: boolean;
   /** The landing burn (E4b part 2b): seconds to landing and how full the bar is, or null. */
   burn?: { leftS: number; share: number } | null;
-  /** When this leg launched (the medal pace's start): the ?flight=ghosts preview needs it. */
-  legStartedAt?: number;
   handle?: Ref<FlightHandle>;
 }
 
@@ -127,14 +124,12 @@ export function FlightView({
   probeTag = "OSC-1",
   moonLeg = false,
   burn = null,
-  legStartedAt,
 }: FlightViewProps) {
   const [ref, measured] = useWidth<HTMLDivElement>();
   const reduceMotion = usePrefersReducedMotion();
   const [boost, setBoost] = useState<{ km: number; n: number } | null>(null);
-  // Prompt 187: every tap counts here too, for the overdrive previews (?flight=…), which react to each one.
+  // Every tap counts here too, for the live sky (FlightFx.tsx), which reacts to each one.
   const [tapN, setTapN] = useState(0);
-  const [cam, setCam] = useState(false);
   const boostTimer = useRef<number | undefined>(undefined);
 
   useImperativeHandle(handle, () => ({
@@ -177,11 +172,6 @@ export function FlightView({
   // Keep the label inside the window (about 7px a character at 10px with letter-spacing).
   const bx = Math.max(px + 40, Math.min(bxRaw, W - 8 - (beaconLabel.length * 7 + 14)));
 
-  // Crew sparks: more of them the harder the crew is pushing (no per-tap messages).
-  const maxSparks = wide ? 9 : 6;
-  const share = Math.max(0, Math.min(1, crewKmS / CREW_TOP_KM_S));
-  const sparkCount = !engineOn ? 0 : handful ? 2 : crewKmS > 0 ? Math.max(2, Math.round(maxSparks * Math.sqrt(share))) : 0;
-  const sparks = Array.from({ length: sparkCount }, (_, i) => i);
 
   const trail: { x: number; k: number }[] = [];
   for (let x = 8; x < px - 34; x += 8) trail.push({ x, k: x / Math.max(1, px - 34) });
@@ -213,18 +203,15 @@ export function FlightView({
   const units = useUnits();
   const speed = units.probeSpeed(speedKmS, moonLeg);
   const fl = boosting ? 4 : 2; // the flame at 2×, or 4× while boosting
-  const streaks = streaksArt();
 
-  // The overdrive previews (prompt 187, FlightFx.tsx). The canvases cover the sky above the route strip.
-  const fx = FLIGHT_FX;
+  // The live sky (prompts 187-188, FlightFx.tsx): a canvas over the sky above the route strip. It replaces the
+  // old CSS star layers, streaks and crew sparks.
   const skyH = (wide ? 344 : 254) - 4 - 56;
   const moving = !safe && !paused;
-  const crewShare = Math.max(0, Math.min(1, crewKmS / CREW_TOP_KM_S));
-  const canvasSky = fx === "thrust" || (fx === "mode7" && cam);
-  const xFor = (s: number) => Math.round(W * ((wide ? 0.14 : 0.16) + (wide ? 0.46 : 0.42) * s));
-  const gate = next ? 1 - Math.max(0, Math.min(1, (nextShare - f) / Math.max(1e-9, nextShare - prevShare))) : null;
+  // ?crew=handful: the small-crew look, a slow sky and few pulses, whatever the pace.
+  const crewShare = handful ? 0.03 : Math.max(0, Math.min(1, crewKmS / CREW_TOP_KM_S));
 
-  const classes = ["flight", wide && "flight--wide", paused && "flight--still", fx && `flight--fx-${fx}`, cam && "flight--cam"]
+  const classes = ["flight", wide && "flight--wide", paused && "flight--still"]
     .filter(Boolean)
     .join(" ");
 
@@ -233,40 +220,22 @@ export function FlightView({
       <div
         ref={ref}
         className={classes}
-        // With a control inside (the ghosts' timeline, the chase cam button) it's a group, not an image.
-        role={fx === "ghosts" || fx === "mode7" ? "group" : "img"}
+        role="img"
         aria-label={`Flight view: the probe is ${pct} of the way to ${destName}, moving at ${speed}${
           fork ? `; at ${destName} the crew votes ${stopName(beyond[0])} or ${stopName(beyond[1])}` : ""
         }`}
       >
-        {!canvasSky && (
-          <>
-            <div className="flight__stars flight__stars--far" />
-            <div className="flight__stars flight__stars--near" />
-          </>
-        )}
-        {fx === "thrust" && (
-          <ThrustSky
-            w={W}
-            h={skyH}
-            px={px + shift}
-            cy={cy}
-            share={crewShare}
-            online={online}
-            tapN={tapN}
-            moving={moving}
-            still={reduceMotion}
-          />
-        )}
-        {engineOn && !canvasSky && (
-          <>
-            <div className="flight__streaks" style={{ backgroundImage: `url(${streaks})` }} />
-            <div
-              className="flight__streaks flight__streaks--boost"
-              style={{ backgroundImage: `url(${streaks})`, opacity: boosting ? 1 : 0 }}
-            />
-          </>
-        )}
+        <ThrustSky
+          w={W}
+          h={skyH}
+          px={px + shift}
+          cy={cy}
+          share={crewShare}
+          online={online}
+          tapN={tapN}
+          moving={moving}
+          still={reduceMotion}
+        />
         {!reduceMotion && (
           <img
             className="flight__comet"
@@ -316,19 +285,6 @@ export function FlightView({
           </div>
         )}
 
-        {fx !== "thrust" && sparks.map((i) => (
-          <span
-            key={i}
-            className={i % 3 ? "flight__spark" : "flight__spark flight__spark--white"}
-            style={
-              {
-                top: cy - 14 + ((i * 7) % 28),
-                "--d": `${px - 26}px`,
-                animationDelay: `${(i * 0.37).toFixed(2)}s`,
-              } as CSSProperties
-            }
-          />
-        ))}
         {engineOn && (
           <div
             className="flight__flame"
@@ -355,28 +311,6 @@ export function FlightView({
         >
           <ProbeArt id={probeId} engine={!(safe || paused)} bob={!(safe || paused)} />
         </div>
-        {fx === "ghosts" && legStartedAt !== undefined && !orbit && (
-          <PaceGhosts f={f} legStartedAt={legStartedAt} arrivalAt={arrivalAt} xFor={xFor} cy={cy} probeId={probeId} />
-        )}
-        {fx === "mode7" && cam && (
-          <ChaseCam
-            w={W}
-            h={skyH}
-            f={f}
-            share={crewShare}
-            moving={moving}
-            still={reduceMotion}
-            tapN={tapN}
-            planet={(r) => destinationArt(stop, r)}
-            planetR={mR}
-            gate={gate}
-          />
-        )}
-        {fx === "mode7" && (
-          <button type="button" className="flightfx__cam-btn" onClick={() => setCam(!cam)} aria-pressed={cam}>
-            {cam ? "Side view" : "Chase cam"}
-          </button>
-        )}
         {boosting && !reduceMotion && (
           <span key={boost.n} className="flight__pop" style={at(px + 12, cy - 44)}>
             +{boost.km} km
@@ -456,9 +390,6 @@ export function FlightView({
                   style={at(Math.round((m.km / routeKm) * xm) - 1, 7)}
                 />
               ))}
-            {fx === "ghosts" && legStartedAt !== undefined && (
-              <RouteScrub f={f} legStartedAt={legStartedAt} arrivalAt={arrivalAt} xm={xm} destName={destName} />
-            )}
             <img className="flight__mini" src={miniProbeArt()} alt="" width={24} height={10} style={at(xp - 12, 9)} />
             <span className="flight__mars-dot" style={at(xm - 5, 9)} />
             {fork ? (
