@@ -11,18 +11,20 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - [ ] Upload `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` to Drive (Backups (encrypted)).
 - [ ] Copy `BACKUP_PASSPHRASE` from `.dev.vars` into your password manager (the Drive backups can't be opened without it).
 - [ ] Try the admin messages live: a message with a gift (Collect, Undo, Withdraw), and Announce to everyone (banner + Take it down, a News push to yourself, a Discord post).
+- [ ] Make the social accounts (X, TikTok, Reddit, Instagram, YouTube; handle @onesmallclick) with the bios in the hub, then send Claude the links for content/community.json.
 - [ ] Wait for AdSense's review email (then 9b below), and the MSSS and Dawn replies about the two postcard photos (docs/postcard-photos.md).
 - [ ] Check the crew-email opt-in wording against UK rules (PECR/GDPR). Claude isn't a lawyer.
 
 ## Build, in order
 1. [ ] **A2c** (before launch): the Flags queue, Report name on the leaderboards, the name blocklist. Design in docs/plan.md, A2 section.
-2. [ ] **H1** (before launch if there's time): home v3 layout (decisions 42–44 first; design group 3). H2 (shop dock, fleet) and H3 (news ticker, lucky comet) after launch.
-3. [ ] **8d-2** (after launch, before the first halfway): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
-4. [ ] **9b** once AdSense approves: consent message, ad slots, privacy page for ads; plus the live load test if Nav OKs it.
-5. [ ] **G2**: sharing on the home.
-6. [ ] **Wire in the PixelLab art** (saved in public/sprites/, replaces mapArt.ts, flightArt.ts, rewardArt.ts) and **2c cosmetics** (Mars's sky, trail and paint before the first arrival, mid-January).
-7. [ ] **Jupiter's content** (before the Ceres/Vesta arrival, mid-February): `npm run check-leg <stop>` lists what's missing.
-8. [ ] **Later:** A3 (Game, Health and Log tabs), Q2–Q6, E5 ideas. Each gets its own plan first.
+2. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 in Claude Design first (prompt in the hub), then L1 (decisions 46–49, docs/plan.md "L").
+3. [ ] **H1** (before launch if there's time): home v3 layout (decisions 42–44 first; design group 3). H2 (shop dock, fleet) and H3 (news ticker, lucky comet) after launch.
+4. [ ] **8d-2** (after launch, before the first halfway): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
+5. [ ] **9b** once AdSense approves: consent message, ad slots, privacy page for ads; plus the live load test if Nav OKs it.
+6. [ ] **G2**: sharing on the home.
+7. [ ] **Wire in the PixelLab art** (saved in public/sprites/, replaces mapArt.ts, flightArt.ts, rewardArt.ts) and **2c cosmetics** (Mars's sky, trail and paint before the first arrival, mid-January).
+8. [ ] **Jupiter's content** (before the Ceres/Vesta arrival, mid-February): `npm run check-leg <stop>` lists what's missing.
+9. [ ] **Later:** A3 (Game, Health and Log tabs), Q2–Q6, E5 ideas. Each gets its own plan first.
 
 ## Small clean-ups (Claude, any time)
 - [ ] Delete `src/components/JourneyTrack.tsx` + `.css` (flight view approved, prompt 33).

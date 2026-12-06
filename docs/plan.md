@@ -46,6 +46,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
   - [x] **A2b-2: the announcement banner, the push broadcast, the Discord post.** Built prompts 165-166 (migration 0025; "A2b-2 status" below); LIVE 2026-12-06 (prompt 167, version 6c835f0f, tag `a2b2-live`).
   - [ ] **A2c: the Flags queue, Report name, the name blocklist.** After A2b-2, before launch.
   - [ ] **A3: game controls, switches and health.** After launch.
+- [ ] **L: The landing page** (added 2026-12-06, before H1): / becomes a landing page that says what the game is (a pixel hero scene, one line, Start pushing, live numbers, how it works, the Grand Tour, FAQ, socials), and the game moves to /play. Design group 4 first. Decisions 46–49. See "L: The landing page" below.
 - [ ] **H: Home v3, a readability pass with ideas from Cookie Clicker** (added 2026-11-26): the game home redone from design group 3 (3a phone, 3b desktop): text on solid panels at readable sizes, one big number, THRUST above the fold on phones, the shop always in view (a dock on phones, a Shop column and "Your fleet" on desktop), a news ticker and the lucky comet. Split into H1 (layout), H2 (shop and fleet), H3 (ticker and comet). Decisions 41–44 first. See "H: Home v3" below.
 - [ ] **E5: Later ideas from the brief**
 - [ ] **B: Early beta and the launch wipe** (added 2026-11-25, prompts 82–83). Launch is planned for **15 December 2026** (it may move).
@@ -1329,6 +1330,40 @@ Anything red also posts to Discord (Q5's error alerts).
 - **Pages:** the privacy page's messages section has a line on announcements; the alerts section says four switches.
 - **Checks:** `scripts/check-broadcast.mjs` (56 pass); check-push, check-messages and check-maintenance still pass.
 
+## L: The landing page (added 2026-12-06, before H1)
+
+**Why:** Nav, 6 Dec: "When you open the game, there is absolutely no way to tell what this game is about." Today / opens straight into the game: no sentence says what it is, so people who arrive from a shared link or a search have to guess. Launch on 15 Dec brings the most strangers, and AdSense's reviewers look for real text on the home page too.
+
+**The idea** (Nav liked PixelLab's home page: one full-screen pixel scene, a name, one line, one button, a line of social proof):
+- **/ becomes a landing page**, a plain HTML page built at deploy time like How to play (fast, readable by search engines and AdSense), with a small script for the live numbers.
+- **The game moves to /play.** /log, /ranks, /map, /profile and the rest keep their addresses.
+- **The look is home v3's** (group 3's rules: solid panels, 13px and up, normal-sentence labels), so the two match once H ships. Design group 4 in `design/OneSmallClick.dc.html` (4a phone, 4b desktop, 4c the guest line on /play), made in Claude Design from the prompt in the hub.
+
+**The page, top to bottom:**
+1. A slim header: the name, a Play button and the theme toggle.
+2. **The hero, the first screen:** a pixel space scene made from the sprites we already have (Earth on the left, Mars on the right, OSC-1 between them with its blue trail, the star layers and the nebula), with the name, the line "The whole world flies one probe to Mars, one small click at a time.", **Start pushing** (styled like THRUST, to /play), **Join the Discord**, and a live line with real numbers only (crew today, distance to go, the arrival estimate; hidden if it can't load). Until launch, the Early Beta line. On a phone, Start pushing is above the fold at 390 × 844.
+3. How it works in three steps: tap THRUST; Ping once a day or it drops into safe mode; vote on the route.
+4. Your own game: credits, upgrades, the fleet, and it keeps pushing while you're away.
+5. The Grand Tour: Mars is only the first stop.
+6. The countries board ("push for your country").
+7. Real NASA photos and facts at every milestone.
+8. A short FAQ (free? account? what if nobody pings? is the probe real? OSC-1 is made up; the distances, route and facts are real).
+9. A last Start pushing, then the footer: social links (text buttons, no brand logos), How to play, Privacy, Terms, Contact.
+- At most one ad slot, low on the page, at least 150px from either Start pushing button (9b turns it on).
+
+**Also in L:** on /play, a one-line explainer for guests on their first visits ("You're one of 1,204 crew pushing OSC-1 to Mars. Tap THRUST to help."), in the current home's layout now and in H1's later.
+
+**What moves with the game:** the installed app's `start_url` and `scope` (manifest), the service worker, alert links (`/api/notice`), crew links (`/c/<code>` lands on /play with the invite banner), Discord bot links, share texts and previews, the sign-in return address, the tab bar's Home tab, and every internal link to /. Installed apps keep working: an app opened at / goes to /play.
+
+**Split:** one phase, **L1**, unless the explanation shows it's big (then L1 the landing page, L2 the move to /play).
+
+### Decisions for L (added 2026-12-06; recommendations in brackets)
+
+46. ~~**Where L goes**~~ **Decided (Nav, 6 Dec): a landing page at /, the game at /play, in home v3's style; before H1.**
+47. **Returning players:** *(anyone with a device cookie that has played goes straight from / to /play with a server redirect, so there's no flash; the Play page's header links back to the landing as "About"; `/?about` always shows the landing.)*
+48. **The live numbers:** *(a small public endpoint, cached for 60 seconds at the edge: crew today, distance to go and the arrival estimate, real only; if it fails the line is hidden, never filled with made-up numbers.)*
+49. **The words and links:** *(the copy goes in `content/landing.json` for Nav to approve, like the nudges; the social links in `content/community.json`, and only the ones Nav has filled in show: Discord, X, TikTok, Reddit, Instagram, YouTube.)*
+
 ## H: Home v3, a readability pass with ideas from Cookie Clicker (added 2026-11-26)
 
 **Why:** Nav found the game home clunky and hard to read on both phone and desktop (26 Nov). Looking at the live home at 390 and 1440:
@@ -1661,6 +1696,8 @@ Also decided 2026-11-19 (evening): **the flight view** replaces the straight tra
 ### Before Q1 (added 2026-11-25): decisions 29–32 are listed in "Q: Quality of life, retention and community".
 
 ### Before A (added 2026-11-25): decisions 33–40 are listed in "A: The admin panel".
+
+### Before L (added 2026-12-06): decisions 46–49 are listed in "L: The landing page".
 
 ### Before H (added 2026-11-26): decisions 41–44 are listed in "H: Home v3".
 
