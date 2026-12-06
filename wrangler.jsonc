@@ -16,7 +16,7 @@
     "run_worker_first": [
       "/*",
       "!/assets/*", "!/sprites/*", "!/fonts/*", "!/icons/*", "!/postcards/*", "!/app/*", "!/share/*",
-      "!/content.css", "!/sw.js", "!/manifest.webmanifest", "!/robots.txt"
+      "!/content.css", "!/sw.js", "!/manifest.webmanifest", "!/robots.txt", "!/ads.txt"
     ]
   },
   "observability": { "enabled": true },
