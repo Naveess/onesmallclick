@@ -42,14 +42,14 @@ async function show() {
   } catch (e) {
     // fall through to the general line
   }
-  notice = notice || { title: "OneSmallClick", body: "The probe could use you. Open the game to see.", url: "/", tag: "osc" };
+  notice = notice || { title: "OneSmallClick", body: "The probe could use you. Open the game to see.", url: "/play", tag: "osc" };
   // Every push must show something, or the browser shows its own "this site updated in the background".
   await self.registration.showNotification(notice.title, {
     body: notice.body,
     icon: "/app/app-192.png",
     badge: "/app/badge-96.png",
     tag: notice.tag || "osc",
-    data: { url: notice.url || "/" },
+    data: { url: notice.url || "/play" },
   });
 }
 
@@ -59,7 +59,7 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/";
+  const url = (event.notification.data && event.notification.data.url) || "/play";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
       for (const w of wins) {

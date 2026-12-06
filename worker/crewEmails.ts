@@ -150,7 +150,7 @@ async function sendTest(env: Env, who: AdminWho): Promise<Response> {
           ? "The link at the bottom is a real unsubscribe link for your game account: pressing it turns your crew emails off."
           : "You don't have a game account with this address, so the unsubscribe link at the bottom is only an example.",
       ],
-      button: { label: "Back to the mission", href: env.SITE_URL },
+      button: { label: "Back to the mission", href: `${env.SITE_URL}/play` },
     },
     links.page,
   );

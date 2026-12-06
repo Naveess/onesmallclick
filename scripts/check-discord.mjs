@@ -66,7 +66,7 @@ const posts = [
 ];
 let out = await sendToDiscord(hook, posts, site, true);
 check(out.status === "sent", "a 204 from Discord is a sent post");
-check(last.embeds.length === 2 && last.embeds[0].url === site, "two moments are two embeds, each linking back to the game");
+check(last.embeds.length === 2 && last.embeds[0].url === `${site}/play`, "two moments are two embeds, each linking back to the game");
 check(last.embeds[0].color === 0xffb37a && last.embeds[1].color === 0x8ccfff, "the tokens' orange and blue");
 check(last.embeds[1].title.length <= 256 && last.embeds[1].description.length <= 4096, "over-long text is cut to Discord's limits");
 check(Array.isArray(last.allowed_mentions.parse) && last.allowed_mentions.parse.length === 0, "nobody can be pinged, whatever the text says");

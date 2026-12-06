@@ -119,7 +119,7 @@ function GuestForm({ crew }: { crew: number }) {
         <PixelButton variant="outline" block onClick={() => setSent(null)}>
           Use a different address
         </PixelButton>
-        <Link href="/" className="signin__guest">
+        <Link href="/play" className="signin__guest">
           Back to the mission
         </Link>
       </Frame>
@@ -174,7 +174,7 @@ function GuestForm({ crew }: { crew: number }) {
           <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a>
         </span>
       </p>
-      <Link href="/" className="signin__guest">
+      <Link href="/play" className="signin__guest">
         Keep playing as guest{crew > 0 && ` · Crew #${int(crew)}`}
       </Link>
     </Frame>
@@ -299,7 +299,7 @@ function AccountView() {
         </p>
       </div>
       {/* Near the top, so it's easy to get back to the game (Nav, prompt 34). */}
-      <Link className="pbtn pbtn--blue pbtn--block signin__back" href="/">
+      <Link className="pbtn pbtn--blue pbtn--block signin__back" href="/play">
         Back to the mission
       </Link>
 
@@ -336,7 +336,7 @@ function AccountView() {
 
       <CrewEmailsSwitch />
 
-      <PixelButton block variant="outline" disabled={busy} onClick={() => void act("/api/auth/sign-out", {}, "/")}>
+      <PixelButton block variant="outline" disabled={busy} onClick={() => void act("/api/auth/sign-out", {}, "/play")}>
         Sign out
       </PixelButton>
       <p className="signin__small">
@@ -353,7 +353,7 @@ function AccountView() {
           variant="orange"
           block
           disabled={busy}
-          onClick={() => (confirmDelete ? void act("/api/auth/delete", {}, "/") : setConfirmDelete(true))}
+          onClick={() => (confirmDelete ? void act("/api/auth/delete", {}, "/play") : setConfirmDelete(true))}
         >
           {confirmDelete ? "Tap again: delete for good" : "Delete my account"}
         </PixelButton>
@@ -461,7 +461,7 @@ export function UnsubscribePage() {
             back on from your account page.
           </p>
         </div>
-        <Link className="pbtn pbtn--blue pbtn--block" href="/">
+        <Link className="pbtn pbtn--blue pbtn--block" href="/play">
           Back to the mission
         </Link>
       </Frame>
@@ -484,7 +484,7 @@ export function UnsubscribePage() {
           {error}
         </p>
       )}
-      <Link href="/" className="signin__guest">
+      <Link href="/play" className="signin__guest">
         Back to the mission
       </Link>
     </Frame>

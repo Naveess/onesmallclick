@@ -1,0 +1,70 @@
+{
+  "_note": "The landing page at / (phase L1, design group 4, docs/plan.md \"L\"). scripts/build-pages.mjs builds public/landing.html from this. approved: null until Nav OKs the wording (then the date). The live line and the countries rows are filled in by the page's script from /api/landing; they're never made up, and hidden when they can't load. {crew}, {km}, {dest} and {date} are filled in by that script.",
+  "approved": null,
+  "title": "OneSmallClick · push one probe to Mars together",
+  "description": "A free browser game: the whole world flies one probe to Mars, one small click at a time. Tap to push it, Ping it once a day, vote on where it goes next.",
+  "hero": {
+    "line": "The whole world flies one probe to Mars, one small click at a time.",
+    "sub": "Tap to push it. Ping it once a day or it goes quiet. Vote on where it goes next. Free in your browser, no download.",
+    "cta": "Start pushing",
+    "discord": "Join the Discord",
+    "live": "{crew} crew today · {km} to {dest} · arriving about {date}",
+    "liveNoDate": "{crew} crew today · {km} to {dest}"
+  },
+  "how": {
+    "title": "How it works",
+    "steps": [
+      { "icon": "up", "orange": false, "title": "Tap THRUST.", "text": "Every tap pushes the same probe: yours and everyone else's." },
+      { "icon": "signal", "orange": true, "title": "Keep the signal alive.", "text": "Someone has to Ping the probe once a day, or it drops into safe mode and drifts." },
+      { "icon": "star", "orange": false, "title": "Vote on the route.", "text": "The crew picks the course each day, and the next destination when it lands." }
+    ]
+  },
+  "mission": {
+    "title": "Your own mission",
+    "text": "Earn credits, buy upgrades and build your fleet. It keeps pushing while you're away.",
+    "foot": "Prestige for a bigger engine when you're ready to start again stronger."
+  },
+  "tour": {
+    "title": "The Grand Tour",
+    "text": "Mars is only the first stop. The crew votes at every fork, all the way to the edge of the solar system.",
+    "stops": [
+      { "name": "Mars", "note": "first stop" },
+      { "name": "Ceres or Vesta", "note": "crew vote" },
+      { "name": "Jupiter", "note": "" },
+      { "name": "Saturn", "note": "" },
+      { "name": "Uranus, Neptune, Pluto…", "note": "" },
+      { "name": "The heliopause", "note": "the edge" }
+    ]
+  },
+  "countries": {
+    "title": "Push for your country",
+    "text": "Every km you push counts for your country too. Sign in to put your flag on the board.",
+    "label": "Today's top countries",
+    "empty": "No countries on today's board yet. Yours could be first."
+  },
+  "space": {
+    "title": "Real space",
+    "text": "Every milestone unlocks a real NASA photo and a fact, checked against NASA."
+  },
+  "faq": {
+    "title": "Questions",
+    "items": [
+      { "q": "Is it free?", "a": "Yes. No download, no account needed." },
+      { "q": "Do I need to sign in?", "a": "No, you can play as a guest. Sign in to keep your progress on every device and get on the leaderboards." },
+      { "q": "What if nobody pings?", "a": "The probe drops into safe mode and stops until someone does." },
+      { "q": "Is the probe real?", "a": "OSC-1 is made up. The distances, the route and the facts are real." }
+    ]
+  },
+  "end": {
+    "title": "The probe is waiting.",
+    "cta": "Start pushing"
+  },
+  "footerLine": "OneSmallClick · a free browser game · onesmallclick.io",
+  "guestLine": {
+    "withCount": "You're one of {crew} crew pushing {probe} to {dest}. Tap THRUST to help.",
+    "noCount": "You're one of the crew pushing {probe} to {dest}. Tap THRUST to help.",
+    "howTo": "How to play",
+    "close": "Close",
+    "about": "About"
+  }
+}

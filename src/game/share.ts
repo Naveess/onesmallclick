@@ -52,7 +52,7 @@ interface Invite {
 
 let invite: Invite | null = readInvite();
 
-// Play at "/" from the start: the app's links keep the address bar's ?query (the test switches), so the crew
+// Play at "/play" from the start: the app's links keep the address bar's ?query (the test switches), so the crew
 // link's own m, d and v mustn't stay there, and a reload shouldn't count a second visit.
 if (invite) {
   const q = new URLSearchParams(window.location.search);
@@ -61,7 +61,7 @@ if (invite) {
     const v = q.get(k);
     if (v !== null) keep.set(k, v);
   }
-  window.history.replaceState(null, "", `/${keep.size ? `?${keep}` : ""}`);
+  window.history.replaceState(null, "", `/play${keep.size ? `?${keep}` : ""}`);
 }
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());

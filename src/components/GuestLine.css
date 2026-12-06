@@ -1,0 +1,63 @@
+/* Phase L1 (design 4c): the guest line under the header on /play. Text on a solid panel, 15px+. */
+
+.guest-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 2px 2px 12px;
+  padding: 12px 12px 12px 14px;
+  background: var(--well);
+  border: 2px solid var(--orange);
+  outline: 2px solid var(--outline);
+}
+
+.guest-line__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guest-line__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.guest-line__num {
+  font: 21px/1 var(--font-num);
+  color: var(--text-blue);
+}
+
+.guest-line__how {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -10px 0 -12px;
+  font-size: 15px;
+  color: var(--text-blue);
+  text-underline-offset: 3px;
+}
+
+.guest-line__close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: 26px/1 var(--font-num);
+  color: var(--text);
+  background: var(--tabbar);
+  border: 2px solid var(--line-blue);
+  cursor: pointer;
+}
+
+.guest-line__how:focus-visible,
+.guest-line__close:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}

@@ -28,7 +28,7 @@ export function StubPage({ tab, title, icon, note }: StubPageProps) {
             </h1>
             <p className="stub__soon">Coming soon</p>
             <p className="stub__note">{note}</p>
-            <Link href="/" className="pbtn pbtn--blue">
+            <Link href="/play" className="pbtn pbtn--blue">
               Back to the mission
             </Link>
           </Window>

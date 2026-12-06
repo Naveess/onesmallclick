@@ -4,8 +4,8 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `e28f2741` (tag `a2c-live`, A2c deployed 6 Dec). `git pull` first: other sessions push here too.
-- **Next prompt 178, next migration 0027.**
-- **Next build: L, the landing page** (item 3 below). Start by explaining decisions 46–49 (docs/plan.md "L") and the plan; wait for Nav's OK.
+- **Next prompt 180, next migration 0027.**
+- **L1 is built, committed and NOT deployed** (6 Dec, prompts 178-179). Waiting for Nav to approve the landing copy (content/landing.json) and say "deploy". After that, H1 (item 4).
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do
@@ -18,7 +18,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 ## Build, in order
 1. [x] **O1: onesmallclick@gmail.com and a full backup**: DONE and LIVE (6 Dec, prompt 171-172; full backup and pre-o1 backup uploaded by Nav; ADMIN_EMAILS set). Still to see: the first digest after 00:05 UTC, and Nav's phone check of the footer and profile links (docs/plan.md "O1").
 2. [x] **A2c**: DONE and LIVE (6 Dec, prompts 173-175, migration 0026, version e28f2741, tag `a2c-live`). Nav: check Report name on a phone and /admin › Flags (the pre-a2c backup uploads with the Drive setup above).
-3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 is in design/ (6 Dec); the social links are already in content/community.json `links` (O1). Next: L1 (decisions 46–49, docs/plan.md "L").
+3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. **L1 built 6 Dec (prompts 178-179), not deployed.** Nav: approve the words in content/landing.json (then Claude sets `approved` to the date, which lets search engines index /), then "deploy" (no migration, no data change). After deploy check on a phone: / in a private window shows the landing; after tapping Start pushing, / goes straight to the game; `/?about` shows the landing; the guest line and its × on /play.
 4. [ ] **H: the new game page, home v3** (straight after L; Nav, 6 Dec): H1 (layout and readability), then H2 (shop dock, Shop column, Your fleet), then H3 (news ticker, lucky comet), one after another. Decisions 42–44 first; design group 3. H1 should be live before launch; H2 and H3 follow as soon as they're ready, before or after launch.
 5. [ ] **8d-2** (after launch, before the first halfway): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
 6. [ ] **9b** once AdSense approves: consent message, ad slots, privacy page for ads; plus the live load test if Nav OKs it.

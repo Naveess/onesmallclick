@@ -67,6 +67,26 @@
 
 /* Safe mode (1f): the name goes quiet, and on phones the mission line steps aside for the chip. */
 /* Phase G1: a guest's way to sign in, under the probe line on phones. */
+/* Phase L1: "About", back to the landing page (design 4c). */
+.game-head__title .game-head__about {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0 -12px 12px;
+  padding: 0;
+  text-decoration: underline;
+  font: 400 15px/1 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--text-blue);
+  text-underline-offset: 3px;
+  vertical-align: middle;
+}
+
+.game-head__about:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 .game-head__guest {
   display: inline-flex;
   align-items: center;

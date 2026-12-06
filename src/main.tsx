@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// Phase S1: a crew link (/c/<code>) is read and the address tidied to "/" before the first render.
+// Phase L1: the game is at /play. If the app is ever opened at / (an old installed app, local dev without the Worker), move it.
+if (window.location.pathname === "/") window.history.replaceState(null, "", `/play${window.location.search}${window.location.hash}`);
+// Phase S1: a crew link (/c/<code>) is read and the address tidied to "/play" before the first render.
 import "./game/share";
 import { App } from "./App";
 import { CrashScreen, watchErrors } from "./components/CrashScreen";

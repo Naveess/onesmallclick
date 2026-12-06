@@ -3,7 +3,7 @@
   "name": "OneSmallClick",
   "short_name": "OneSmallClick",
   "description": "The whole world flies one real probe to Mars, one small click at a time.",
-  "start_url": "/",
+  "start_url": "/play",
   "scope": "/",
   "display": "standalone",
   "background_color": "#02040b",

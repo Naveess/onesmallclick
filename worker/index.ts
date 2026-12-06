@@ -19,6 +19,8 @@
 //   GET  /api/inbox, POST /api/inbox/read, POST /api/inbox/collect → messages from mission control (phase A2b-1, worker/messages.ts)
 //   /api/push/*, POST /api/notice   opt-in notifications: subscribe, switches, test, and what to show (phase Q1b-2, worker/push.ts)
 //   GET  /api/crew-link, POST /api/share, GET /api/crew/<code>   crew links and share counts (phase S1, worker/share.ts)
+//   GET  /                    the landing page, or /play for anyone who has played (phase L1, worker/landing.ts)
+//   GET  /api/landing         the landing page's live numbers, cached 60 s (phase L1)
 //   GET  /c/<code>            the game with that crew link's link preview (phase S1; run_worker_first in wrangler.jsonc)
 //   GET  /milestones/*, /destinations/*, /how-to-play   content pages with absolute preview links (phase S1)
 //   GET  /api/admin/state       } /admin's test controls, behind
@@ -63,6 +65,7 @@ import { ackWarning, heldNow, pruneModeration, standingFor } from "./moderation"
 import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
 import { sendDigest } from "./digest";
+import { home as landingHome, landingApi } from "./landing";
 import { checkFastClimbers, noteSignup, noteTurnstileFail, pruneFlags, reportName, safeGeneratedName } from "./flags";
 
 export { Probe } from "./probe";
@@ -97,6 +100,10 @@ export default {
     }
 
     // Phase S1: pages the Worker sees first, for their link previews (run_worker_first in wrangler.jsonc).
+    // Phase L1: / is the landing page for new visitors; the game is at /play.
+    if (path === "/" && (request.method === "GET" || request.method === "HEAD")) return landingHome(request, env, url);
+    if (path === "/landing" || path === "/landing.html") return Response.redirect(`${url.origin}/`, 301);
+    if (path === "/api/landing" && request.method === "GET") return landingApi(env, url, () => probe(env).landingStats());
     if (path.startsWith("/c/") && request.method === "GET") return crewPage(request, env, url);
     if (/^\/(milestones|destinations)\/|^\/how-to-play\/?$/.test(path)) return contentPage(request, env, url);
 

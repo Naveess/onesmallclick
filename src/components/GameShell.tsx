@@ -1,4 +1,5 @@
 import { FeedbackButton } from "./Feedback";
+import { GuestLine } from "./GuestLine";
 import { useEffect, useState, type ReactNode } from "react";
 import { buyUpgrade, dismissArrival, dismissMoment, dismissWelcome, handOver, nudgeToast, useGame } from "../game/store";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, dismissedToday, fillNudge, signInHref, toastNudgeUsed, spendToastNudge } from "../game/nudges";
@@ -153,7 +154,14 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
           <header className={["game-head", wide && "game-head--wide", safe && "game-head--safe"].filter(Boolean).join(" ")}>
             <div className="game-head__brand">
               <p className="game-head__title">
-                <Link href="/">OneSmallClick</Link>
+                <Link href="/play">OneSmallClick</Link>
+                {/* Phase L1: back to the landing page, which says what the game is (a plain link: it isn't part of the app).
+                    On wide screens the header is full, so it's in the footer there. */}
+                {!wide && (
+                  <a href="/?about" className="game-head__about">
+                    About
+                  </a>
+                )}
               </p>
               <p className="game-head__sub">
                 Probe {view.probeTag} · Mission day {view.missionDay}
@@ -205,6 +213,9 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
             )}
           </header>
 
+          {/* Phase L1 (4c): a guest's first visits to the game say what it is. */}
+          {tab === "mission" && guest && !hold && !probe.maintenance && <GuestLine probeTag={view.probeTag} destName={view.destName} />}
+
           {probe.maintenance ? (
             <MaintenanceBanner message={probe.maintenance.message} />
           ) : hold?.kind === "timeout" ? (
@@ -236,6 +247,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
             </footer>
           ) : (
             <footer className="game-foot game-foot--wide">
+              <a href="/?about">About OneSmallClick</a>
               <FeedbackButton signedIn={player.account !== null} autoOpen />
               <SocialLinks />
               <Link href="/privacy">Privacy</Link>
@@ -247,7 +259,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
 
         {!wide && (
           <nav className="tabbar" aria-label="Game">
-            <Link href="/" className="tabbar__item" aria-current={tab === "mission" ? "page" : undefined}>
+            <Link href="/play" className="tabbar__item" aria-current={tab === "mission" ? "page" : undefined}>
               <img src={STILLS.earthSmall.src} alt="" width={16} height={16} />
               Mission
             </Link>

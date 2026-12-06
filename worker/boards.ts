@@ -36,7 +36,7 @@ async function whoIsAsking(request: Request, env: Env) {
   return { deviceId, account: signedIn?.account ?? null };
 }
 
-async function topRows(env: Env, board: Board, day: string): Promise<BoardRow[]> {
+export async function topRows(env: Env, board: Board, day: string): Promise<BoardRow[]> {
   const key = `${board}|${day}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.rows;

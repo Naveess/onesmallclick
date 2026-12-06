@@ -3293,6 +3293,25 @@ export class Probe extends DurableObject<Env> {
 
   // ---------- /admin (called over RPC by the Worker, after it checks the key) ----------
 
+  /**
+   * Phase L1: the landing page's live line, real numbers only: where the probe is going, how far it has to go,
+   * and the arrival estimate at today's pace (null while paused, in safe mode's hold or in orbit).
+   */
+  async landingStats(): Promise<{ day: string; dest: string; probe: string; toGoKm: number; arrivalAt: number | null }> {
+    const now = this.now();
+    const m = this.mission;
+    const toGoKm = Math.max(0, m.routeKm - distanceAt(this.moving(), now));
+    const burn = this.burnView(now);
+    const arrivalAt = m.arrivedAt !== null ? null : burn ? burn.landAt : this.arrivalNow(now);
+    return {
+      day: utcDay(now),
+      dest: stopName(m.stop),
+      probe: (probeFor(m.stop, m.fromStop)?.name ?? "OSC-1").split(" ")[0],
+      toGoKm: Math.round(toGoKm),
+      arrivalAt,
+    };
+  }
+
   /** Today's UTC day by the probe's clock (the leaderboards and profile use it, so /admin clock moves agree). */
   async boardDay(): Promise<string> {
     return utcDay(this.now());

@@ -199,7 +199,7 @@ export async function pushRoute(request: Request, env: Env, action: string): Pro
     const n = kind
       ? ((newsId !== null ? await newsNotice(env, newsId) : null) ?? NOTICES[kind])
       : { title: "OneSmallClick", body: "The probe could use you. Open the game to see." };
-    return json({ ...n, url: "/", tag: newsId !== null ? `osc-news-${newsId}` : (kind ?? "osc") });
+    return json({ ...n, url: "/play", tag: newsId !== null ? `osc-news-${newsId}` : (kind ?? "osc") });
   }
 
   const deviceId = env.DEVICE_SECRET ? await readDevice(request, env.DEVICE_SECRET) : null;

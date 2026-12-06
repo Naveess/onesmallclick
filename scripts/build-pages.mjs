@@ -3,6 +3,7 @@
 //   public/milestones/<slug>.html      → /milestones/<slug>  (one fact page per milestone, every leg's from E3)
 //   public/destinations/<stop>.html    → /destinations/<stop> (E4b part 1: a destination's 30 facts, one anchor each)
 //   public/privacy.html, terms.html, contact.html → /privacy, /terms, /contact (8a; terms and contact from phase 9a)
+//   public/landing.html                → / for new visitors (phase L1, scripts/landing.mjs; the Worker picks it)
 //   public/content.css                 → their stylesheet (the game's fonts, theme and kit, plus src/content/pages.css)
 // The text is in the HTML itself, so search engines (and AdSense) can read it without running scripts.
 // Content: content/milestones/<stop>.json, content/facts/<stop>.json and content/campaign.json. These outputs
@@ -11,6 +12,7 @@
 // Runs on `npm run dev` and `npm run build`. No dependencies: plain Node.
 
 import { kmMi, milesInContent } from "../shared/units.ts";
+import { landingPage } from "./landing.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -69,6 +71,7 @@ const css = [
   "src/components/Sky.css",
   "src/components/Postcard.css",
   "src/content/pages.css",
+  "src/content/landing.css",
 ]
   .map((p) => `/* ${p} */\n${read(p)}`)
   .join("\n");
@@ -147,7 +150,7 @@ ${apps.map(([v, label]) => `          <a class="pbtn pbtn--outline" data-share="
 
 function page({ path, title, description, body, current, image = "default", share = null, noindex = false }) {
   const nav = [
-    ["/", "Play"],
+    ["/play", "Play"],
     ["/how-to-play", "How to play"],
     ["/log", "Mission log"],
   ]
@@ -216,7 +219,7 @@ ${share ? shareRow(share) : ""}
         <div class="ad-slot__box">AD SLOT · 320×100</div>
       </aside>
       <footer class="page__foot">
-        <a href="/">Play OneSmallClick</a>
+        <a href="/play">Play OneSmallClick</a>
         <a href="/how-to-play">How to play</a>
         <a href="/log">Mission log</a>
         ${socialLinks}
@@ -309,7 +312,7 @@ ${betaNote()}
       <p class="page__note">Every day the crew has a goal, set at 00:00 UTC from the last week's pace. Reach it together and everyone who pushed that day gets 10% of their km as credits.</p>
       <p class="page__note">Chat with the rest of the crew, and follow the big moments (milestones, arrivals, the vote), on <a href="${community.discordInvite}" rel="noopener noreferrer">${community.discordName}</a>.</p>
       <p class="page__note">Find us on ${community.links.filter((l) => l.id !== "discord").map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(", ")}.</p>
-      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/">Start pushing</a>
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Start pushing</a>
       <section aria-labelledby="milestones-title">
         <h2 id="milestones-title" class="page__h2">Six milestones on the way</h2>
         <p class="page__note">Each one unlocks a postcard and a fact from the flight deck.</p>
@@ -370,7 +373,7 @@ ${m.sources.map((s) => `          <li><a href="${esc(s.url)}" rel="noopener">${e
         ${prev ? `<a href="/milestones/${prev.slug}">← ${prev.n}. ${esc(prev.name)}</a>` : "<span></span>"}
         ${next ? `<a href="/milestones/${next.slug}">${next.n}. ${esc(next.name)} →</a>` : "<span></span>"}
       </nav>
-      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/">Help push the probe</a>
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Help push the probe</a>
       <section aria-labelledby="milestones-title">
         <h2 id="milestones-title" class="page__h2">All ${count} milestones${leg.stop === "mars" ? "" : ` to ${esc(dest)}`}</h2>
         ${milestoneList(list)}
@@ -410,7 +413,7 @@ ${d.facts
   )
   .join("\n")}
       </ol>
-      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/">Help push the probe</a>`,
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Help push the probe</a>`,
   });
 }
 
@@ -529,7 +532,7 @@ const terms = page({
       </div>
       <p class="page__note">The short version: it's free, play fair, under-13s ask a parent before signing in, and things can change as we balance the game. Updated ${LEGAL_UPDATED}.</p>
 ${sectionsHtml("terms", termsSections)}
-      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/">Back to the mission</a>`,
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Back to the mission</a>`,
 });
 
 // ---------- Contact (phase 9a) ----------
@@ -555,9 +558,9 @@ const contact = page({
         <p>A fact that looks wrong: which one, and a source if you have it. Every fact links to the page we checked it against.</p>
         <p>Your data: a copy of it, or a question about it. To delete your account straight away, use the <a href="/sign-in">sign-in page</a>. More on the <a href="/privacy">privacy page</a>.</p>
         <p>Cheating you've spotted, ideas for the route, or anything else.</p>
-        <p>Quicker for a bug or an idea: <a href="/?feedback">Report a bug or idea</a> in the game, from the link at the bottom of every game page.</p>
+        <p>Quicker for a bug or an idea: <a href="/play?feedback">Report a bug or idea</a> in the game, from the link at the bottom of every game page.</p>
       </section>
-      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/">Back to the mission</a>`,
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Back to the mission</a>`,
 });
 
 // ---------- Privacy (phase 8a: sign-in starts storing email addresses) ----------
@@ -689,7 +692,7 @@ const privacy = page({
       </div>
       <p class="page__note">The short version: a random id for your device, your game, and your email only if you sign in. Updated ${PRIVACY_UPDATED}.</p>
 ${sectionsHtml("privacy", privacySections)}
-      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/">Back to the mission</a>`,
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Back to the mission</a>`,
 });
 
 // ---------- Write ----------
@@ -698,6 +701,19 @@ rmSync(join(root, "public", "milestones"), { recursive: true, force: true });
 rmSync(join(root, "public", "destinations"), { recursive: true, force: true });
 out("content.css", css);
 out("how-to-play.html", howToPlay);
+out(
+  "landing.html",
+  landingPage({
+    copy: JSON.parse(read("content/landing.json")),
+    beta,
+    community,
+    postcard: milestones[0],
+    flags: JSON.parse(read("src/game/flagIndex.json")),
+    cssVersion,
+    esc,
+    icon,
+  }),
+);
 out("privacy.html", privacy);
 out("terms.html", terms);
 out("contact.html", contact);
@@ -705,5 +721,5 @@ legs.forEach((leg) => leg.milestones.forEach((m, i) => out(`milestones/${m.slug}
 destinations.forEach((d) => out(`destinations/${d.destination}.html`, destinationPage(d)));
 const pageCount = legs.reduce((n, l) => n + l.milestones.length, 0);
 console.log(
-  `build-pages: how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, content.css ${cssVersion}`,
+  `build-pages: landing, how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, content.css ${cssVersion}`,
 );

@@ -120,7 +120,7 @@ export async function sendToDiscord(
       title: p.title.slice(0, 250),
       description: p.text.slice(0, 3900),
       color: COLOURS[p.tone],
-      url: siteUrl,
+      url: `${siteUrl}/play`,
     })),
   };
   let res: Response;

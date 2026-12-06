@@ -43,7 +43,7 @@ export function KitPage() {
           <p className="kit__status" aria-live="polite">
             Page theme: {theme}, {saved ? "saved in this browser" : "following your system"}.
           </p>
-          <a href="/">Back to the home page</a>
+          <a href="/play">Back to the game</a>
         </div>
       </header>
 
