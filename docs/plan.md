@@ -2,7 +2,7 @@
 
 The live phase list. Every phase ends deployed live: on **https://onesmallclick.io** since 6 Dec 2026 (prompt 146; before that on https://onesmallclick.naveessharma.workers.dev, which redirects there since prompt 148). After each one: a changelog line, a commit and push, a deploy, then a stop for your OK (see CLAUDE.md). `npm run deploy` builds, then runs `wrangler deploy`; Claude runs it when Nav asks, after an encrypted D1 backup.
 
-**Where things stand (6 Dec 2026, prompt 153):** everything built is live on onesmallclick.io (version `dc6801d9`, prompt 158, with ads.txt for AdSense; tag `email-live` is 281729a4). Search Console is verified and AdSense has the site, waiting for its review. Done: phases 1–7, 8a–8c, 9a, S, E0–E4, E4b part 1, 2a and 2b, B1 (B2's wipe is built, run on launch day), G1, D, M, Q1, A1, A2a and A2b-1, the domain move (workers.dev and www redirect to onesmallclick.io), Workers Paid and email sign-in (links from signin@onesmallclick.io; checked by Nav on a phone, prompt 154). Next: 8d crew emails and 9b (AdSense, the live load test), A2b-2 (on hold), A2c, H, G2. Launch is 15 December 2026 (may move).
+**Where things stand (6 Dec 2026, prompt 153):** everything built is live on onesmallclick.io (version `4bce7a34`, tag `8d1-live`, prompt 160: crew emails' opt-in and unsubscribe). Search Console is verified and AdSense has the site, waiting for its review. Done: phases 1–7, 8a–8c, 9a, S, E0–E4, E4b part 1, 2a and 2b, B1 (B2's wipe is built, run on launch day), G1, D, M, Q1, A1, A2a and A2b-1, the domain move (workers.dev and www redirect to onesmallclick.io), Workers Paid and email sign-in (links from signin@onesmallclick.io; checked by Nav on a phone, prompt 154). Next: 8d crew emails and 9b (AdSense, the live load test), A2b-2 (on hold), A2c, H, G2. Launch is 15 December 2026 (may move).
 
 Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and design/sprites/README.md. Phases are ticked as they're built.
 
@@ -657,7 +657,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
 - **Deliverability.** Keep it to two emails per leg, use a separate sender, keep the content plain, and send in batches. Email Service is still in public beta, so check its sending limits.
 - **Cost.** Workers Paid includes 3,000 emails a month, then about $0.35 per 1,000.
 
-**8d-1 status (built 2026-12-06, prompt 159; migration 0024; not deployed)**
+**8d-1 status (built 2026-12-06, prompt 159; migration 0024; LIVE prompt 160, version 4bce7a34, tag 8d1-live)**
 - **Decisions (prompt 159, Nav: "go back to 8d", taken as the recommendations):** split into 8d-1 (consent and unsubscribe, before launch) and 8d-2 (the three emails, after launch and before the first halfway); the box reads "Email me mission updates (a few a month)"; accounts from before 8d are asked once.
 - **Data (migration 0024):** `accounts.email_updates` (0/1), `email_updates_at`, `email_updates_source` (name-picker, account, home-card, unsubscribe), `email_updates_asked_at`; `email_consent` (every change of mind: when, yes or no, where; deleted with the account); `email_sends` (one row per account, mission and kind, for 8d-2).
 - **Asking:** the name screen has the box, unticked (`POST /api/auth/name` takes `emailUpdates`); answering there counts as asked. Accounts from before 8d (name chosen, never asked) see a "Mission updates" card on the home (`src/components/CrewEmails.tsx`): "Yes, email me" or "No thanks" (`POST /api/auth/email-updates`). The account page (/sign-in) has a "Crew emails" switch. `/api/session`'s account has `emailUpdates` and `emailUpdatesAsk`.
@@ -666,6 +666,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
 - **/admin:** Messages tab › Crew emails: opted in, said no, not asked yet, unsubscribed; "Send a test to me" (owner; locally a preview).
 - **Privacy page:** "Crew emails (mission updates)".
 - **Checks:** `scripts/check-crew-emails.mjs` (29 pass, twice); check-auth, check-messages and check-admin still pass.
+- **Deployed (prompt 160):** encrypted backup pre-8d1 (Drive upload by Nav), migration 0024 `--remote`, `npm run deploy`. Smoke test: home, /unsubscribe, /privacy (the new section), /sign-in, /api/health 200; a made-up unsubscribe token 400, a GET 404; the admin route and a guest's email-updates 401; the box's wording in the bundle. All 7 live accounts are "not asked yet", so they see the home card.
 - **8d-2 (next, after launch):** the halfway, landing burn (from `Probe.onBurnStart`) and arrival emails, queued in `email_sends` and sent in batches by the Probe's alarm, km and miles side by side, the wording in content for Nav to approve, /admin previews.
 
 ## Phase 9: Launch hardening, ads and legal pages
