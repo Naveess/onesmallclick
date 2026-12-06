@@ -2,31 +2,31 @@
 
 What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finished items are gone from here, and their history is in docs/changelog.md (one line per phase) and docs/plan.md (each phase's status). Tick items off as they're done, or move them into docs/plan.md when they become a phase.
 
-## Start here (6 Dec 2026, prompt 162: handoff for a new chat)
-- **Live:** https://onesmallclick.io, version `4bce7a34` (tag `8d1-live`, deployed prompt 160; checked prompt 162: 100% of traffic, built from the latest code, only docs changed since). workers.dev and www 301 to it. Run `git pull` first: other sessions push here too.
-- **Done today (6 Dec, prompts 143–161):**
+## Start here (6 Dec 2026, prompt 167: handoff for a new chat)
+- **Live:** https://onesmallclick.io, version `6c835f0f` (tag `a2b2-live`, deployed prompt 167, migration 0025). workers.dev and www 301 to it. Run `git pull` first: other sessions push here too. main was at `c2bc1d5`, clean and pushed.
+- **Done today (6 Dec, prompts 143–167):**
   - **Domain:** onesmallclick.io bought, connected (custom domains in wrangler.jsonc, `workers_dev: true` kept) and the redirect live; Turnstile and the Google OAuth client updated; Google branding links switched; link previews checked with microlink.io (a 192px icon added).
   - **Workers Paid on; email sign-in live** from signin@onesmallclick.io (checked on Nav's phone).
-  - **privacy@onesmallclick.io** forwards to Nav's Gmail (Email Routing rule; a test from another address arrived, in Spam at first: marked Not spam. Tip: a Gmail filter `to:privacy@onesmallclick.io` › Never send it to Spam). The privacy, terms and contact pages give it.
+  - **privacy@onesmallclick.io** forwards to Nav's Gmail (Email Routing rule; tip: a Gmail filter `to:privacy@onesmallclick.io` › Never send it to Spam). The privacy, terms and contact pages give it.
   - **Google Search Console** verified (TXT record at @: never delete it). **AdSense:** site added, ownership by `ads.txt` (live), **review requested** (prompt 159); no ad script loads yet.
-  - **8d-1 live** (migration 0024): crew emails' opt-in (the name screen's box, the home card for accounts from before 8d, the account page's switch), one-click unsubscribe, /admin › Messages › Crew emails (counts, test send), the privacy section. **Checked by Nav (prompts 160–161):** the switch, the test email from crew@onesmallclick.io, and the home card. Nav is opted in; the other 6 accounts see the card.
-  - A2b-1's Messages tab fixes (prompt 141) deployed (prompt 143).
+  - **8d-1 live** (migration 0024): crew emails' opt-in, one-click unsubscribe, /admin › Messages › Crew emails. Checked by Nav (prompts 160–161).
+  - **PixelLab round** (prompts 163–164): picks saved in public/sprites/, not wired in yet (Nav's picks: heliopause 15, fleet 44-48, comet 49).
+  - **A2b-2 live** (prompts 165–167, migration 0025): announcements from /admin › Messages › Announce to everyone: a banner (start/end, Take it down), a News push broadcast (the 4th alert switch, counted in the 3 a day), a Discord post. Templates in content/announce.json, approved by Nav as drafted. Code: shared/announce.ts, worker/announce.ts, src/pages/admin/Announce.tsx; check: scripts/check-broadcast.mjs.
 - **Nav to do:**
-  - [ ] Upload the latest backup to Drive (OneSmallClick › Backups): `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` in `Documents\onesmallclick-backups\encrypted\` (the Drive connector wasn't available).
+  - [ ] Upload `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` to Drive if not done yet (pre-a2b2 is already there).
   - [ ] Check A2b-1 on /admin with a test account (a message with a small gift: envelope count, Collect, Undo; an everyone message without a gift, then Withdraw).
   - [ ] Try A2b-2 live: /admin › Messages › Announce to everyone (a banner, then Take it down; a push to yourself with News on; a Discord post).
   - [ ] Watch for AdSense's review email. After approval: 9b (the consent message, the ad slots, the privacy page for ads).
 - **Next to build, in order (before launch on 15 Dec, then after):**
-  0. ~~**The 6 Dec PixelLab round**~~ **done** (prompts 163–164; picks saved in public/sprites/, not wired in yet; see "PixelLab art still to make"). Wiring the art in (replacing the code-drawn versions in mapArt.ts, flightArt.ts, rewardArt.ts) is its own small phase, any time; the fleet and lucky comet go in with H2/H3.
-  1. ~~**A2b-2**~~ **built** (prompts 165–166, migration 0025; docs/plan.md "A2b-2 status"). **LIVE** 2026-12-06 (prompt 167, version 6c835f0f, tag `a2b2-live`; backup pre-a2b2 on Drive; migration 0025 applied remote). Templates approved by Nav (draft wording kept).
-  2. **A2c:** the Flags queue, Report name, the name blocklist (before launch: the first real crowd).
-  3. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
-  4. **H:** home v3 (decisions 42–44 first; design group 3). H1 before launch if there's time.
-  5. **9b:** AdSense once approved; the live load test (docs/load-test.md) if Nav OKs it.
-  6. **G2** (sharing on the home), then 2c (cosmetics, after PixelLab art).
+  1. **A2c (next, prompt 168):** the Flags queue, Report name on the leaderboards, the name blocklist (before launch: the first real crowd). The design is in docs/plan.md, the A2 section ("2. The Flags queue", the Report name and blocklist bullets, "5. Feedback and Flags together"; decision 17: generated names only at launch). Start by explaining the plan (likely split A2c-1/A2c-2 if big) and wait for Nav's OK. Next migration 0026.
+  2. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
+  3. **H:** home v3 (decisions 42–44 first; design group 3). H1 before launch if there's time.
+  4. **9b:** AdSense once approved; the live load test (docs/load-test.md) if Nav OKs it.
+  5. **G2** (sharing on the home), then 2c (cosmetics, after PixelLab art).
+  - Any time: wire the PixelLab art in (replacing the code-drawn versions in mapArt.ts, flightArt.ts, rewardArt.ts); the fleet and lucky comet go in with H2/H3.
   - Start each by explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
-- **Deploying:** Claude runs `npm run deploy` only when Nav says "deploy" in that message (auto mode blocks it otherwise). Before a deploy that changes data: `npm run backup -- <label>` from Git Bash, upload the `.enc` to Drive, then `npx wrangler d1 migrations apply onesmallclick --remote`. Tag each release (`<phase>-live`).
-- **Backups:** latest `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` (prompt 160). Code, docs and tags on GitHub; art in Drive (OneSmallClick › Sprites). PowerShell can't find openssl: use Git Bash.
+- **Deploying:** Claude runs `npm run deploy` only when Nav says "deploy" in that message. Before a deploy that changes data: `npm run backup -- <label>` from Git Bash, upload the `.enc` to Drive (folder "Backups (encrypted)", id 1l2eQYh0pMyB5D_yzXMWQUWVNIWC8ILw3; the connector takes a `sha256:<hash>:<path>` file reference), then `npx wrangler d1 migrations apply onesmallclick --remote`. Tag each release (`<phase>-live`). A busy Probe keeps its old code up to ~5 minutes after a deploy.
+- **Backups:** latest `d1-onesmallclick-2026-12-06-1706-pre-a2b2.sql.enc` (prompt 167, on Drive). Code, docs and tags on GitHub; art in Drive (OneSmallClick › Sprites). PowerShell can't find openssl: use Git Bash.
 - **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (secrets; never in git). `npm run deploy` only needs `npx wrangler login`.
 - **Older checks done:** A1b and A2a on the live /admin (prompt 136); template texts approved (prompt 140).
 - **Next prompt 168, next migration 0026.**
