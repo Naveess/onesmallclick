@@ -16,7 +16,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 ## Build, in order
 1. [x] **O1: onesmallclick@gmail.com and a full backup** (built 6 Dec, prompt 171; **waiting for "deploy"**; docs/plan.md "O1").
 2. [ ] **A2c** (before launch): the Flags queue, Report name on the leaderboards, the name blocklist. Design in docs/plan.md, A2 section.
-3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 in Claude Design first (prompt in the hub), then L1 (decisions 46–49, docs/plan.md "L").
+3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 is in design/ (6 Dec); the social links are already in content/community.json `links` (O1). Next: L1 (decisions 46–49, docs/plan.md "L").
 4. [ ] **H1** (before launch if there's time): home v3 layout (decisions 42–44 first; design group 3). H2 (shop dock, fleet) and H3 (news ticker, lucky comet) after launch.
 5. [ ] **8d-2** (after launch, before the first halfway): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
 6. [ ] **9b** once AdSense approves: consent message, ad slots, privacy page for ads; plus the live load test if Nav OKs it.
