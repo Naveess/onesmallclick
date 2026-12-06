@@ -272,3 +272,11 @@
   align-self: flex-start;
   margin-top: 4px;
 }
+
+/* Phase O1: the other accounts, as text links in a row. */
+.profile__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+}

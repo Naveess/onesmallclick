@@ -24,7 +24,8 @@ What to do if progress is lost, a deploy breaks the game, the probe jumps, or th
 | Game save states | `/admin` › Save states (R2 `game/`). Taken hourly, daily, before every Game-tab control and on every new deploy. | Hourly: 7 days. The rest: 90 days |
 | The probe's own history | Cloudflare point-in-time recovery, any minute | 30 days |
 | The database's own history | D1 Time Travel, any minute | 7 days (30 on Workers Paid) |
-| Encrypted database backups | `../onesmallclick-backups/` and Drive › OneSmallClick › Backups (encrypted) | 90 days |
+| Encrypted database backups | `../onesmallclick-backups/` and, since O1, onesmallclick@gmail.com › Drive › "OneSmallClick backups" (the old Drive › OneSmallClick › Backups (encrypted) is history) | 90 days |
+| A full backup (D1, save states, git bundle, art, README) | `../onesmallclick-backups/full-<date>/`, in the same Drive folder; the README says how to open each file | Keep the newest two |
 | What every admin did | `/admin` › Players › a player's history, or the `admin_log` table | 1 year |
 
 **What lives where:** the **probe** (the Durable Object) holds the shared game and everyone's progress: credits, upgrades and patches. The **database** (D1) holds accounts, devices, km per day, pings, votes, badges, legs, crew lists and the mission log.
@@ -107,7 +108,7 @@ D1 can go back to any minute in the last 7 days (30 on Workers Paid). It covers 
 Use this when Cloudflare's own history can't help: past 7 days for D1, or Cloudflare itself has lost data.
 
 1. **Maintenance on.**
-2. Get the newest `.sql.enc` from `../onesmallclick-backups/`, or Drive › OneSmallClick › Backups (encrypted).
+2. Get the newest `.sql.enc` from `../onesmallclick-backups/`, or from onesmallclick@gmail.com › Drive › "OneSmallClick backups" (older ones: Drive › OneSmallClick › Backups (encrypted)).
 3. Decrypt it. The passphrase is `BACKUP_PASSPHRASE` in `.dev.vars`, with a copy in the password manager:
    ```
    export BACKUP_PASSPHRASE='…'
@@ -129,7 +130,7 @@ Use this when Cloudflare's own history can't help: past 7 days for D1, or Cloudf
 For a deploy that changes how progress, the probe or the database work:
 
 1. `git pull`, then run the local checks for what changed (`scripts/check-*.mjs`).
-2. `npm run backup -- pre-<phase>`, then upload the `.enc` to Drive.
+2. `npm run backup -- pre-<phase>`, then upload the `.enc` to onesmallclick@gmail.com › Drive › "OneSmallClick backups".
 3. **Maintenance on**, with a message such as "Upgrading mission control. Back in a few minutes."
 4. Run any migration first: `npx wrangler d1 migrations apply onesmallclick --remote`.
 5. `npm run deploy`. The probe takes a "new version" game save state the first time it starts on the new code, which can be up to 5 minutes after the deploy.

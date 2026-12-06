@@ -1,5 +1,37 @@
 {
-  "_note": "Where the crew chats (phase Q1b-1, prompt 105). The invite link is shown in the game's footer, on the profile and on How to play. It must never expire: in Discord, Invite People > Edit invite link > Expires after: Never.",
+  "_note": "Where the crew chats (phase Q1b-1, prompt 105). The invite link is shown in the game's footer, on the profile and on How to play. It must never expire: in Discord, Invite People > Edit invite link > Expires after: Never. Phase O1: `links` is every account the game has, in the order they show (text links, each opens in a new tab). Discord's entry mirrors discordInvite.",
   "discordInvite": "https://discord.gg/JPEree2vZF",
-  "discordName": "the OneSmallClick Discord"
+  "discordName": "the OneSmallClick Discord",
+  "links": [
+    {
+      "id": "discord",
+      "name": "Discord",
+      "url": "https://discord.gg/JPEree2vZF"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "url": "https://x.com/Onesmallclickio"
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "url": "https://www.tiktok.com/@onesmallclick"
+    },
+    {
+      "id": "reddit",
+      "name": "Reddit",
+      "url": "https://www.reddit.com/r/OneSmallClick/"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "url": "https://www.instagram.com/onesmallclick/"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@Onesmallclick"
+    }
+  ]
 }

@@ -1,6 +1,7 @@
 import { withMiles } from "../../shared/units";
 import { useUnits } from "../game/units";
 import { DISCORD_INVITE, DISCORD_NAME } from "../../shared/community";
+import { SocialLinks } from "../components/SocialLinks";
 import { AlertsPanel } from "../components/Alerts";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, fillNudge, signInHref } from "../game/nudges";
 import { Window } from "../components/Window";
@@ -279,6 +280,9 @@ export function ProfilePage() {
                 {DISCORD_NAME}
               </a>
               .
+            </p>
+            <p className="profile__note profile__social">
+              Find us on <SocialLinks skip="discord" />
             </p>
           </section>
           <AlertsPanel />

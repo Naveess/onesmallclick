@@ -63,6 +63,8 @@
     "SITE_URL": "https://onesmallclick.io",
     // Email sign-in (worker/email.ts; prompt 152): the sender, on onesmallclick.io onboarded in Email Sending.
     "EMAIL_FROM": "signin@onesmallclick.io",
+    // Phase O1 (decision 51): the daily digest of new feedback and appeals goes here (counts and a link only).
+    "DIGEST_TO": "onesmallclick@gmail.com",
     // Phase 8d (decision 23): crew emails come from their own address, through their own binding (CREW_EMAIL).
     "CREW_FROM": "crew@onesmallclick.io",
     // Phase Q1b-2: the public half of the push key pair (scripts/make-vapid.mjs); the private half is the secret VAPID_PRIVATE_KEY.

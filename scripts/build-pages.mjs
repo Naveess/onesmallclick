@@ -31,6 +31,8 @@ const jsonDir = (dir) =>
     .map((f) => milesInContent(JSON.parse(read(`${dir}/${f}`))));
 const { stops, probes } = milesInContent(JSON.parse(read("content/campaign.json")));
 const community = JSON.parse(read("content/community.json")); // the Discord invite (phase Q1b-1)
+// Phase O1: every account as a text link in a new tab (Discord first), for the page footers.
+const socialLinks = community.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(" ");
 // Every leg's milestones (E3), Mars first. `milestones` is the Mars leg's, for How to play.
 const legs = jsonDir("content/milestones").sort((a, b) => (a.stop === "mars" ? -1 : b.stop === "mars" ? 1 : 0));
 const milestones = legs.find((l) => l.stop === "mars").milestones;
@@ -217,7 +219,7 @@ ${share ? shareRow(share) : ""}
         <a href="/">Play OneSmallClick</a>
         <a href="/how-to-play">How to play</a>
         <a href="/log">Mission log</a>
-        <a href="${community.discordInvite}" rel="noopener noreferrer">Discord</a>
+        ${socialLinks}
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/contact">Contact</a>
@@ -306,6 +308,7 @@ ${betaNote()}
       <p class="page__note">The big date on the home screen moves with all of us. More play, sooner arrival.</p>
       <p class="page__note">Every day the crew has a goal, set at 00:00 UTC from the last week's pace. Reach it together and everyone who pushed that day gets 10% of their km as credits.</p>
       <p class="page__note">Chat with the rest of the crew, and follow the big moments (milestones, arrivals, the vote), on <a href="${community.discordInvite}" rel="noopener noreferrer">${community.discordName}</a>.</p>
+      <p class="page__note">Find us on ${community.links.filter((l) => l.id !== "discord").map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(", ")}.</p>
       <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/">Start pushing</a>
       <section aria-labelledby="milestones-title">
         <h2 id="milestones-title" class="page__h2">Six milestones on the way</h2>
@@ -415,8 +418,10 @@ ${d.facts
 
 // The contact address moves to an @onesmallclick.io one after payday (docs/todo.md, "Payday").
 const OPERATOR = { name: "websitesbynavee.co.uk", url: "https://websitesbynavee.co.uk" };
-const CONTACT_EMAIL = "privacy@onesmallclick.io"; // Email Routing forwards it to Nav (prompt 152)
+const CONTACT_EMAIL = "privacy@onesmallclick.io"; // Email Routing sends it to onesmallclick@gmail.com (O1; prompt 152 before)
 const mailto = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+const SUPPORT_EMAIL = "support@onesmallclick.io"; // phase O1: both go to the game's own inbox (Email Routing)
+const supportMailto = `<a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>`;
 const operatorLink = `<a href="${OPERATOR.url}" rel="noopener">${OPERATOR.name}</a>`;
 const LEGAL_UPDATED = "26 November 2026";
 // The privacy page: phase S1 (crew links and share counts), then phase A2a (moderation records, appeals).
@@ -532,14 +537,15 @@ const contact = page({
   path: "/contact",
   current: "/contact",
   title: "Contact · OneSmallClick",
-  description: "How to get in touch about OneSmallClick: bugs, a fact that looks wrong, your data, or anything else.",
+  description: "How to get in touch about OneSmallClick: support@onesmallclick.io for bugs, feedback and account help, privacy@onesmallclick.io for your data.",
   body: `      <div>
         <p class="page__label">CONTACT</p>
         <h1 id="page-title" class="page__title">Mission control</h1>
       </div>
       <section class="window prose" aria-labelledby="contact-0">
         <h2 id="contact-0" class="page__h2">Email</h2>
-        <p>${mailto}</p>
+        <p><strong>${supportMailto}</strong>: feedback, complaints and help with your account.</p>
+        <p><strong>${mailto}</strong>: your data (a copy of it, or deleting it) and privacy questions.</p>
         <p>OneSmallClick is run by ${operatorLink}. One person reads every message, so replies can take a few days.</p>
       </section>
       <section class="window prose" aria-labelledby="contact-1">

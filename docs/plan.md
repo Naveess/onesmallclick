@@ -872,7 +872,8 @@ Nav: Cloudflare's backup, plus an encrypted copy in Google Drive in case somethi
 - **Cloudflare D1 Time Travel:** any minute in the last 7 days (30 on Workers Paid). Automatic.
 - **`npm run backup -- <label>`** (`scripts/backup-d1.mjs`): before every deploy that changes data, and at least weekly. Exports D1, encrypts it (AES-256, PBKDF2 600,000 rounds, passphrase `BACKUP_PASSPHRASE` in `.dev.vars` with a copy in Nav's password manager), checks the encrypted copy decrypts to the same file, and prunes.
 - **Retention:** plain exports on this computer 30 days; encrypted copies 90 days, on this computer and in Drive (OneSmallClick › Backups (encrypted)); the newest 3 of each always kept. A deleted account is gone from every backup within 90 days. The privacy page says so (updated 25 November 2026).
-- **Drive:** Claude uploads each encrypted file and deletes Drive copies over 90 days when it runs a backup.
+- **Drive:** from O1 (6 Dec 2026) the home is the game's own account, onesmallclick@gmail.com › My Drive › "OneSmallClick backups". Claude can't upload there (the Drive connector is Nav's own account), so Nav uploads each encrypted file and deletes copies over 90 days. The old shared OneSmallClick folder is kept as history; nothing in it is deleted.
+- **Full backup (O1, 6 Dec 2026):** `../onesmallclick-backups/full-2026-12-06/`: the encrypted D1 export, the newest game save states and daily player file from R2 (encrypted), a `git bundle --all`, a zip of design/ and public/sprites/, and a README.txt (what each is, how to restore, secret names only).
 
 ## G: Grow: sharing on the home, the Players card, and sign-in nudges (added 2026-11-24)
 
@@ -1358,6 +1359,8 @@ Anything red also posts to Discord (Q5's error alerts).
 - **Email alerts for new feedback and appeals (decision 51):** one digest email a day to onesmallclick@gmail.com when "Report a bug or idea" or an appeal has anything new. It's sent from the existing sender, with no player emails in it, only a count and a link to /admin.
 - **/admin access (decision 52):** add onesmallclick@gmail.com to `ADMIN_EMAILS` alongside Nav's own (Nav sets the secret).
 - **The socials:** `content/community.json` gets every link (below). The game's footer, the profile and How to play show them as text links next to Discord. The landing page (L) shows them all as clickable links.
+
+**O1 status (built 2026-12-06, prompt 171; not deployed until Nav says "deploy"):** full backup made and checked (`full-2026-12-06`); contact page lists support@ and privacy@; `worker/digest.ts` (daily digest at 00:05 UTC, only when something is new in the last 24 hours, counts and a /admin link; owner test route `POST /api/admin/digest-test`; recipient is the `DIGEST_TO` var; check: `scripts/check-digest.mjs`, 11 pass); the six social links in `content/community.json` `links`, text links in the game footer, profile and How to play; backup docs updated. **Nav still sets:** `ADMIN_EMAILS` (current value plus `,onesmallclick@gmail.com`; `npx wrangler secret put ADMIN_EMAILS`).
 
 **The social links (Nav, 6 Dec):**
 - Discord: https://discord.gg/JPEree2vZF

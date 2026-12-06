@@ -4,17 +4,17 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `6c835f0f` (tag `a2b2-live`). `git pull` first: other sessions push here too.
-- **Next prompt 171, next migration 0026.**
+- **Next prompt 172, next migration 0026.**
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do
 - [x] Make the social accounts (Nav, 6 Dec; links in docs/plan.md "O1").
 - [ ] Wait for AdSense's review email (then 9b below), and the MSSS and Dawn replies about the two postcard photos (docs/postcard-photos.md). No replies yet (6 Dec, prompt 170).
 - [ ] Check the crew-email opt-in wording against UK rules (PECR/GDPR): the ICO's direct marketing checklist (ico.org.uk), against the opt-in box, the emails' footer and the privacy page. Claude isn't a lawyer.
-- [ ] **Backups:** the plan is changing (Nav, prompt 170; the pre-8d1 backup is uploaded and the passphrase saved). Update the Deploying and Backups notes here and in CLAUDE.md when Nav sends the new plan.
+- [ ] **O1:** upload `../onesmallclick-backups/full-2026-12-06/` to onesmallclick@gmail.com › Drive › "OneSmallClick backups"; set `ADMIN_EMAILS` (`npx wrangler secret put ADMIN_EMAILS`: the current value, then `,onesmallclick@gmail.com`); after deploy, run the O1 test list (changelog 6 Dec, prompt 171). Backups now go to that Drive folder.
 
 ## Build, in order
-1. [ ] **O1: onesmallclick@gmail.com and a full backup** (now; Nav, 6 Dec): Nav's dashboard steps, then the full backup, backups to the new account's Drive from now on, support@ and privacy@, a daily feedback digest, /admin access and the social links (docs/plan.md "O1", decisions 50–52).
+1. [x] **O1: onesmallclick@gmail.com and a full backup** (built 6 Dec, prompt 171; **waiting for "deploy"**; docs/plan.md "O1").
 2. [ ] **A2c** (before launch): the Flags queue, Report name on the leaderboards, the name blocklist. Design in docs/plan.md, A2 section.
 3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 in Claude Design first (prompt in the hub), then L1 (decisions 46–49, docs/plan.md "L").
 4. [ ] **H1** (before launch if there's time): home v3 layout (decisions 42–44 first; design group 3). H2 (shop dock, fleet) and H3 (news ticker, lucky comet) after launch.
@@ -32,7 +32,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - Day after: check the 00:05 UTC daily save state ran (Workers Logs "daily save state").
 
 ## How-tos
-- **Deploy:** only when Nav says "deploy" in that message. If data changes: `npm run backup -- <label>` from Git Bash, upload the `.enc` to Drive (folder id 1l2eQYh0pMyB5D_yzXMWQUWVNIWC8ILw3; connector takes `sha256:<hash>:<path>`), then `npx wrangler d1 migrations apply onesmallclick --remote`. Then `npm run deploy` and tag `<phase>-live`. A busy Probe keeps old code up to ~5 minutes.
+- **Deploy:** only when Nav says "deploy" in that message. If data changes: `npm run backup -- <label>` from Git Bash, Nav uploads the `.enc` to onesmallclick@gmail.com › Drive › "OneSmallClick backups" (since O1; the old folder 1l2eQYh0pMyB5D_yzXMWQUWVNIWC8ILw3 is history), then `npx wrangler d1 migrations apply onesmallclick --remote`. Then `npm run deploy` and tag `<phase>-live`. A busy Probe keeps old code up to ~5 minutes.
 - **Before each new leg:** `npm run check-leg <stop>` for both branches; content (milestones, facts, detours) checked and approved, art, postcards, previews, upgrade names, planet tech wired (Ganymede safeAuto, Enceladus pingCredits, Arrokoth postcardCredits, Titania nightTapCredits are not yet).
 - **PixelLab:** free plan 5 gens a night, banked to 20, one job at a time. Batch of 64 at 32px or 16 at 64px = 10; an engine loop = 1 (4 or 8 frames; code expects 5, switch it); 512 image = 25 and won't tile. Still to make: OSC-2 engine loops (2), the other nine probes' loops (9). Back up masters to Drive (OneSmallClick › Sprites).
 - **Another computer:** `git pull`, `npm install`, copy `.dev.vars` by hand, `npx wrangler login`.

@@ -1,5 +1,6 @@
 // Backs up the live database (prompt 92): exports D1, encrypts the export, checks it decrypts, and applies the
-// retention rules. The encrypted file is what goes to Google Drive (OneSmallClick › Backups); Claude uploads it.
+// retention rules. The encrypted file is what goes to Google Drive: from O1 (6 Dec 2026) the game's own account,
+// onesmallclick@gmail.com, folder "OneSmallClick backups" (Nav uploads it; the old OneSmallClick folder stays as history).
 //
 //   npm run backup -- <label>        e.g. npm run backup -- pre-G1   (label: letters, numbers and dashes)
 //
@@ -73,4 +74,4 @@ console.log(`\nExported:  ${plain}`);
 console.log(`Encrypted: ${enc} (${encBuf.length.toLocaleString("en-GB")} bytes, checked)`);
 console.log(`sha256:    ${sha(encBuf)}`);
 console.log(`Retention: removed ${prunedPlain.length} plain export(s) over ${PLAIN_DAYS} days, ${prunedEnc.length} encrypted over ${ENC_DAYS} days.`);
-console.log("Next: upload the encrypted file to Drive (OneSmallClick › Backups) and remove Drive copies over 90 days.");
+console.log("Next: upload the encrypted file to onesmallclick@gmail.com's Drive, "OneSmallClick backups", and remove copies there over 90 days.");

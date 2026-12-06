@@ -26,6 +26,7 @@ import { moderationPanel } from "./moderation";
 import { messagesPanel } from "./messages";
 import { announcePanel } from "./announce";
 import { crewEmailsPanel } from "./crewEmails";
+import { digestPanel } from "./digest";
 
 const ADMIN_COOKIE = "osc_admin";
 const ADMIN_TTL_MS = 12 * 3_600_000;
@@ -414,6 +415,8 @@ export async function adminPanel(request: Request, env: Env, action: string, who
   if (ann) return ann;
   const crew = await crewEmailsPanel(request, env, action, who); // phase 8d: crew emails (opt-ins, test send)
   if (crew) return crew;
+  const dig = await digestPanel(request, env, action, who); // phase O1: send the feedback digest now (test)
+  if (dig) return dig;
   if (action === "log" && request.method === "GET") {
     const target = url.searchParams.get("target");
     const rows = target
