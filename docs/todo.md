@@ -2,7 +2,7 @@
 
 What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finished items are gone from here, and their history is in docs/changelog.md (one line per phase) and docs/plan.md (each phase's status). Tick items off as they're done, or move them into docs/plan.md when they become a phase.
 
-## Start here (6 Dec 2026, prompt 167: handoff for a new chat)
+## Start here (6 Dec 2026, prompt 167: handoff for a new chat; this prompt saved as 168)
 - **Live:** https://onesmallclick.io, version `6c835f0f` (tag `a2b2-live`, deployed prompt 167, migration 0025). workers.dev and www 301 to it. Run `git pull` first: other sessions push here too. main was at `c2bc1d5`, clean and pushed.
 - **Done today (6 Dec, prompts 143–167):**
   - **Domain:** onesmallclick.io bought, connected (custom domains in wrangler.jsonc, `workers_dev: true` kept) and the redirect live; Turnstile and the Google OAuth client updated; Google branding links switched; link previews checked with microlink.io (a 192px icon added).
@@ -18,7 +18,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
   - [ ] Try A2b-2 live: /admin › Messages › Announce to everyone (a banner, then Take it down; a push to yourself with News on; a Discord post).
   - [ ] Watch for AdSense's review email. After approval: 9b (the consent message, the ad slots, the privacy page for ads).
 - **Next to build, in order (before launch on 15 Dec, then after):**
-  1. **A2c (next, prompt 168):** the Flags queue, Report name on the leaderboards, the name blocklist (before launch: the first real crowd). The design is in docs/plan.md, the A2 section ("2. The Flags queue", the Report name and blocklist bullets, "5. Feedback and Flags together"; decision 17: generated names only at launch). Start by explaining the plan (likely split A2c-1/A2c-2 if big) and wait for Nav's OK. Next migration 0026.
+  1. **A2c (next, prompt 169):** the Flags queue, Report name on the leaderboards, the name blocklist (before launch: the first real crowd). The design is in docs/plan.md, the A2 section ("2. The Flags queue", the Report name and blocklist bullets, "5. Feedback and Flags together"; decision 17: generated names only at launch). Start by explaining the plan (likely split A2c-1/A2c-2 if big) and wait for Nav's OK. Next migration 0026.
   2. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
   3. **H:** home v3 (decisions 42–44 first; design group 3). H1 before launch if there's time.
   4. **9b:** AdSense once approved; the live load test (docs/load-test.md) if Nav OKs it.
@@ -29,7 +29,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - **Backups:** latest `d1-onesmallclick-2026-12-06-1706-pre-a2b2.sql.enc` (prompt 167, on Drive). Code, docs and tags on GitHub; art in Drive (OneSmallClick › Sprites). PowerShell can't find openssl: use Git Bash.
 - **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (secrets; never in git). `npm run deploy` only needs `npx wrangler login`.
 - **Older checks done:** A1b and A2a on the live /admin (prompt 136); template texts approved (prompt 140).
-- **Next prompt 168, next migration 0026.**
+- **Next prompt 169, next migration 0026.**
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.
