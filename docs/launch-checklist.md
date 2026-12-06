@@ -25,7 +25,7 @@ Use mobile data for one run and Wi-Fi for another.
 
 ## Before launch (after payday: phase 9b)
 
-- onesmallclick.io connected (done, prompt 146), Turnstile and Google sign-in updated for it (done, prompts 145–146), workers.dev and www redirecting to it, email sign-in working.
+- onesmallclick.io connected (done, prompt 146), Turnstile and Google sign-in updated for it (done, prompts 145–146), workers.dev and www redirecting to it (done, prompt 148), email sign-in working.
 - Workers Paid on.
 - AdSense in the slots with its consent message, and the privacy page updated for ads.
 - The live load test (docs/load-test.md), if Nav OKs it.

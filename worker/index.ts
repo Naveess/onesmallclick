@@ -80,6 +80,18 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // Prompt 148: pages on the old workers.dev address and on www go to onesmallclick.io (SITE_URL). The API is left
+    // alone, so a tab still open on the old address keeps working until it reloads (a 301 would turn its POSTs into GETs).
+    const home = new URL(env.SITE_URL);
+    if (
+      url.host !== home.host &&
+      (url.hostname.endsWith(".workers.dev") || url.hostname === `www.${home.hostname}`) &&
+      !path.startsWith("/api/") &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      return Response.redirect(`${home.origin}${path}${url.search}`, 301);
+    }
+
     // Phase S1: pages the Worker sees first, for their link previews (run_worker_first in wrangler.jsonc).
     if (path.startsWith("/c/") && request.method === "GET") return crewPage(request, env, url);
     if (/^\/(milestones|destinations)\/|^\/how-to-play\/?$/.test(path)) return contentPage(request, env, url);
@@ -106,6 +118,9 @@ export default {
     if (path.startsWith("/api/auth/")) return auth(request, env, path.slice("/api/auth/".length), url);
     if (path.startsWith("/api/admin/")) return admin(request, env, path.slice("/api/admin/".length));
 
+    // Prompt 148: every other page reaches the Worker now (run_worker_first "/*"); the static files answer it,
+    // with the single-page app's index.html for unknown paths, as before.
+    if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
     return json({ error: "Not found" }, 404);
   },
 

@@ -147,7 +147,7 @@ For a deploy that changes how progress, the probe or the database work:
 
 ## If onesmallclick.io stops working (added prompt 147)
 
-- **Check the old address first:** https://onesmallclick.naveessharma.workers.dev. It's the same Worker. If it works, the game is fine and the problem is the domain (DNS, the certificate, or the zone).
+- **Check the old address first:** https://onesmallclick.naveessharma.workers.dev/api/health. It's the same Worker (its pages redirect to onesmallclick.io, but the API answers there). If it says ok, the game is fine and the problem is the domain (DNS, the certificate, or the zone). In an emergency, removing the redirect at the top of `worker/index.ts` and deploying makes workers.dev a working copy of the game again.
 - **Cloudflare dashboard › Workers & Pages › onesmallclick › Settings › Domains & Routes:** onesmallclick.io and www.onesmallclick.io should both be listed as custom domains. A deploy re-adds them from wrangler.jsonc `routes`.
 - **Never remove `"workers_dev": true` from wrangler.jsonc** while players might still use the old address: without it, adding routes turns workers.dev off and it shows "not found".
 - **Sign-in fails only on the new address:** the Google OAuth client needs `https://onesmallclick.io` as an origin and `https://onesmallclick.io/api/auth/google/callback` as a redirect URI. **Ping or votes fail only there:** the Turnstile widget needs onesmallclick.io in its hostnames.
