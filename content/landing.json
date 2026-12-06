@@ -1,6 +1,6 @@
 {
   "_note": "The landing page at / (phase L1, design group 4, docs/plan.md \"L\"). scripts/build-pages.mjs builds public/landing.html from this. approved: null until Nav OKs the wording (then the date). The live line and the countries rows are filled in by the page's script from /api/landing; they're never made up, and hidden when they can't load. {crew}, {km}, {dest} and {date} are filled in by that script.",
-  "approved": null,
+  "approved": "2026-12-06",
   "title": "OneSmallClick · push one probe to Mars together",
   "description": "A free browser game: the whole world flies one probe to Mars, one small click at a time. Tap to push it, Ping it once a day, vote on where it goes next.",
   "hero": {
