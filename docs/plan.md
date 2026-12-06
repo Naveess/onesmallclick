@@ -2,7 +2,7 @@
 
 The live phase list. Every phase ends deployed live: on **https://onesmallclick.io** since 6 Dec 2026 (prompt 146; before that on https://onesmallclick.naveessharma.workers.dev, which redirects there since prompt 148). After each one: a changelog line, a commit and push, a deploy, then a stop for your OK (see CLAUDE.md). `npm run deploy` builds, then runs `wrangler deploy`; Claude runs it when Nav asks, after an encrypted D1 backup.
 
-**Where things stand (6 Dec 2026, prompt 148):** everything built is live on onesmallclick.io (version `b047c016`, tag `redirect-live`). Done: phases 1–7, 8a–8c, 9a, S, E0–E4, E4b part 1, 2a and 2b, B1 (B2's wipe is built, run on launch day), G1, D, M, Q1, A1, A2a and A2b-1, and the domain move (workers.dev and www redirect to onesmallclick.io). Next: Email Service and Workers Paid, then email sign-in, then A2b-2 (on hold), A2c, H, G2. Launch is 15 December 2026 (may move).
+**Where things stand (6 Dec 2026, prompt 153):** everything built is live on onesmallclick.io (version `281729a4`, tag `email-live`). Done: phases 1–7, 8a–8c, 9a, S, E0–E4, E4b part 1, 2a and 2b, B1 (B2's wipe is built, run on launch day), G1, D, M, Q1, A1, A2a and A2b-1, the domain move (workers.dev and www redirect to onesmallclick.io), Workers Paid and email sign-in (links from signin@onesmallclick.io; Nav's phone test pending). Next: 8d crew emails and 9b (AdSense, the live load test), A2b-2 (on hold), A2c, H, G2. Launch is 15 December 2026 (may move).
 
 Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and design/sprites/README.md. Phases are ticked as they're built.
 
@@ -25,7 +25,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
   - [x] **E4b part 1: the medal pace line and the Destination file card** (before launch; straight after 8c). Built 2026-11-20 (prompts 49–50), with `/destinations/mars` pulled forward from E4; live (c6e1027f) and approved (prompt 52).
 - [ ] **Phase 9: Launch hardening, ads and legal pages** (split in two, prompt 54)
   - [x] **9a: now** (the network cap, the load test, terms and contact, the crash screen, monitoring, the launch checklist). **Deployed 2026-11-21** (prompt 58, version 17358aa0) and checked by Nav (prompt 60): see "Phase 9a status" below.
-  - [ ] **9b: after payday** (the domain, Workers Paid, AdSense and its consent message, the live load test). **The domain move is done** (prompts 143–148, 6 Dec, tags domain-live and redirect-live; see "Domain move status" below); still to do: email sign-in, AdSense, the live load test. The launch reset is now B2's launch wipe (docs/todo.md "Launch day").
+  - [ ] **9b: after payday** (the domain, Workers Paid, AdSense and its consent message, the live load test). **The domain move is done** (prompts 143–148, 6 Dec, tags domain-live and redirect-live; see "Domain move status" below); email sign-in LIVE prompt 153 (see "Email for sign-in"); still to do: AdSense, the live load test. The launch reset is now B2's launch wipe (docs/todo.md "Launch day").
 - [x] **S: Sharing and invites (K-factor)** (added 2026-11-20, after 9a and before E1, so the growth loop is ready for launch): share buttons for WhatsApp, X, Facebook and more at every big moment, rich link previews, personal crew invite links, recruit badges, and a K-factor panel in /admin. It also takes over E4's map card and share texts. Split in two (prompt 62):
   - [x] **S1: share kit, crew links, previews, share moments, counts.** Built 2026-11-22 (prompt 62); approved by Nav and **deployed 2026-11-23** (prompt 63, version 0bf5a6ee). See "S1 status" below.
   - [x] **S2: recruits, recruiter badges, "your recruits have pushed X km", the K-factor panel in /admin.** Built 2026-11-24 (prompts 64–65); **deployed 2026-11-24** (prompt 66, version 5875b23d). See "S2 status" below.
@@ -1660,6 +1660,7 @@ Also decided 2026-11-19 (evening): **the flight view** replaces the straight tra
   - It has been in public beta since April 2026, so its API could still change.
 - **The safeguard:** the sending code lives in one small function, so switching to Resend is a one-file change.
 - **Google sign-in sends no email at all**, which keeps volumes low.
+- **Live (prompts 150–153, 6 Dec 2026, version 281729a4, tag email-live):** onesmallclick.io onboarded in Email Sending at the top level (Cloudflare added MX, SPF and DKIM on `cf-bounce.onesmallclick.io` and DMARC `p=reject`); Workers Paid on; wrangler.jsonc has the `send_email` binding `EMAIL` (only signin@onesmallclick.io may send) and `EMAIL_FROM` signin@onesmallclick.io. Since 24 Nov 2026 Email Sending also works on the Free plan, but only to verified addresses in your own account, so players still need Paid. Email Routing forwards privacy@onesmallclick.io to Nav's Gmail; the privacy, terms and contact pages give that address.
 - **Crew emails (8d, added 2026-11-20)** use the same service and file, from a separate sender address, at about two per signed-in, opted-in player per leg. They're the main email volume once there are players.
 
 | Service | Free tier | Paid | Notes |

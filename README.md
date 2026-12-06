@@ -48,7 +48,7 @@ View the design file: `cd design && python -m http.server 8000`, then open http:
 
 ## Secrets
 
-Local secrets go in `.dev.vars` (git-ignored): `ADMIN_KEY`, `DEVICE_SECRET`, `TURNSTILE_SECRET` (Cloudflare's always-pass test secret locally), `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (empty locally unless you're testing Google sign-in), and `DEV_SIGN_IN_LINKS="1"` (local only: the email sign-in link shows on screen instead of being sent). Production secrets: `npx wrangler secret put NAME`, or the Cloudflare dashboard (Workers & Pages → onesmallclick → Settings → Variables and Secrets).
+Local secrets go in `.dev.vars` (git-ignored): `ADMIN_KEY`, `DEVICE_SECRET`, `TURNSTILE_SECRET` (Cloudflare's always-pass test secret locally), `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (empty locally unless you're testing Google sign-in), and `DEV_SIGN_IN_LINKS="1"` (local only: the email sign-in link shows on screen instead of being sent; in production the links are emailed from signin@onesmallclick.io through the `EMAIL` binding in wrangler.jsonc). Production secrets: `npx wrangler secret put NAME`, or the Cloudflare dashboard (Workers & Pages → onesmallclick → Settings → Variables and Secrets).
 
 New migrations go to production with `npx wrangler d1 migrations apply onesmallclick --remote` before the deploy that needs them.
 
@@ -61,4 +61,4 @@ New migrations go to production with `npx wrangler d1 migrations apply onesmallc
   - `npm run backup -- <label>` before every deploy that changes data, and at least weekly: exports to `Documents\onesmallclick-backups\` (plain, kept 30 days), encrypts it with AES-256 into `encrypted\` (kept 90 days), checks it decrypts, and prunes old files. The passphrase is `BACKUP_PASSPHRASE` in `.dev.vars`, with a copy in Nav's password manager.
   - The encrypted file goes to Google Drive, OneSmallClick › Backups (encrypted); copies over 90 days are deleted there too.
   - To open one: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in <file>.sql.enc -out <file>.sql -pass env:BACKUP_PASSPHRASE` (set the variable first). Never on GitHub: it holds players' emails.
-- **Releases:** each live version is tagged in git (`s1-live` … `a2b1-fixes-live`, `domain-live`).
+- **Releases:** each live version is tagged in git (`s1-live` … `a2b1-fixes-live`, `domain-live`, `redirect-live`, `email-live`).
