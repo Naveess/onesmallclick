@@ -2,7 +2,7 @@
 
 What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finished items are gone from here, and their history is in docs/changelog.md (one line per phase) and docs/plan.md (each phase's status). Tick items off as they're done, or move them into docs/plan.md when they become a phase.
 
-## Start here (6 Dec, prompt 153)
+## Start here (6 Dec, prompt 154)
 - **Everything built is live** on https://onesmallclick.io (connected prompt 146; workers.dev and www redirect to it since prompt 148): version `281729a4` (tag `email-live`, 6 Dec). Live, newest first:
   - **A2b-1** (prompts 138-141, migration 0023): messages from mission control, the inbox, templates and gifts; the Messages tab sends to everyone or one player, and an everyone gift can be taken back from one player (docs/plan.md "A2b-1 status").
   - **A2a** (prompts 132-135, migration 0022): moderation on the /admin player page (warn, time out 1/3/7/14 days, hide from the boards, ban, Lift, remove a cheat's km with Undo); what the player sees (warning box, paused banner, ban screen, hidden note); Appeal in "Report a bug or idea"; the crew rules on /terms. Also the Early Beta banner fix (closing it lasts 24 hours).
@@ -21,8 +21,8 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - **Backups (26 Nov, prompt 131):** live D1 backed up and encrypted, latest `d1-onesmallclick-2026-12-06-1227-pre-a2b1-fixes-domain.sql.enc` (prompt 143; uploaded to Drive by Nav, prompt 148), in Drive (OneSmallClick > Backups) and in `Documents\onesmallclick-backups\encrypted\`. Code, docs and tags are on GitHub; art in Drive (OneSmallClick > Sprites). Run `npm run backup -- <label>` from Git Bash (PowerShell can't find openssl).
 - **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (it holds the secrets and is never in git; without it local dev and `npm run backup` won't work, though `npm run deploy` only needs `npx wrangler login`). Then open this file and docs/plan.md "A2".
 - **Email sign-in is LIVE** (prompt 153, version `281729a4`, tag `email-live`): links from signin@onesmallclick.io; the legal pages give privacy@onesmallclick.io; the 192px link-preview icon too.
-- [ ] **Nav: try an email sign-in on a phone** (sign out, email link; check the inbox and spam) **and send a test email to privacy@onesmallclick.io** (it should reach Gmail).
-- **Next prompt 154, next migration 0024.** Run `git pull` first: other sessions push here too.
+- [x] **Nav: try an email sign-in on a phone and send a test email to privacy@onesmallclick.io** (prompt 154: both work).
+- **Next prompt 155, next migration 0024.** Run `git pull` first: other sessions push here too.
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.
@@ -57,8 +57,8 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - [x] **Google sign-in branding** (Nav, prompt 149): switch the home, privacy and terms links to onesmallclick.io (the logo can go on then, with verification).
 
 ### 3. Email sign-in goes live (Claude)
-- [ ] Add the `send_email` binding and `EMAIL_FROM` (see wrangler.jsonc), deploy, and test an email link on Nav's phone. **LIVE prompt 153** (version 281729a4; binding EMAIL, allowed sender signin@onesmallclick.io only; `EMAIL_FROM` signin@onesmallclick.io; `/api/session` says `emailSignIn: true`); Nav tries an email sign-in on a phone (and checks it didn't land in spam).
-- [ ] **privacy@onesmallclick.io** (Routing set up by Nav, prompt 152; `CONTACT_EMAIL` switched, **LIVE prompt 153**; Nav sends it a test email to check it reaches Gmail): set up where it forwards (Email Routing), then switch the privacy, terms and contact pages from the Gmail address to it (`CONTACT_EMAIL` in scripts/build-pages.mjs).
+- [x] Add the `send_email` binding and `EMAIL_FROM` (see wrangler.jsonc), deploy, and test an email link on Nav's phone. **LIVE prompt 153** (version 281729a4; binding EMAIL, allowed sender signin@onesmallclick.io only; `EMAIL_FROM` signin@onesmallclick.io; `/api/session` says `emailSignIn: true`); checked by Nav on a phone, prompt 154.
+- [x] **privacy@onesmallclick.io** (Routing set up by Nav, prompt 152; `CONTACT_EMAIL` switched, **LIVE prompt 153**; a test email reached Gmail, prompt 154): set up where it forwards (Email Routing), then switch the privacy, terms and contact pages from the Gmail address to it (`CONTACT_EMAIL` in scripts/build-pages.mjs).
 
 ### 4. 8d: Crew emails (Claude; docs/plan.md "8d: Crew emails")
 - [ ] **Set up the crew sender** (e.g. `crew@onesmallclick.io`), separate from the sign-in sender.
