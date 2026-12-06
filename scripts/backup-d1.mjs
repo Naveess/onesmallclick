@@ -74,4 +74,4 @@ console.log(`\nExported:  ${plain}`);
 console.log(`Encrypted: ${enc} (${encBuf.length.toLocaleString("en-GB")} bytes, checked)`);
 console.log(`sha256:    ${sha(encBuf)}`);
 console.log(`Retention: removed ${prunedPlain.length} plain export(s) over ${PLAIN_DAYS} days, ${prunedEnc.length} encrypted over ${ENC_DAYS} days.`);
-console.log("Next: upload the encrypted file to onesmallclick@gmail.com's Drive, "OneSmallClick backups", and remove copies there over 90 days.");
+console.log("Next: upload the encrypted file to onesmallclick@gmail.com Drive, folder \"OneSmallClick backups\", and remove copies there over 90 days.");
