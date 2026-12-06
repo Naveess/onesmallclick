@@ -193,7 +193,9 @@ export interface GameState {
   arrival: ArrivalInfo | null;
 }
 
-/** Test switches, from the URL: ?crew=handful  ?ads=off */
+/** Test switches, from the URL: ?crew=handful  ?ads=off  ?ads=preview
+ * The ad slots are placeholders until 9b sets an AdSense client, so they show only in dev (unless ?ads=off) or with
+ * ?ads=preview; players and AdSense's reviewers never see the dashed boxes (Impeccable critique, prompt 185). */
 export interface TestSwitches {
   handful: boolean;
   ads: boolean;
@@ -203,7 +205,7 @@ function readSwitches(): TestSwitches {
   const q = new URLSearchParams(window.location.search);
   return {
     handful: q.get("crew") === "handful",
-    ads: q.get("ads") !== "off",
+    ads: q.get("ads") === "preview" || (import.meta.env.DEV && q.get("ads") !== "off"),
   };
 }
 

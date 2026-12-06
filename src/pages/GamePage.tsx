@@ -18,6 +18,7 @@ import { int } from "../game/format";
 import { useUnits } from "../game/units";
 import { AlertsCard } from "../components/Alerts";
 import { CrewEmailsCard } from "../components/CrewEmails";
+import { TodayMission } from "../components/TodayMission";
 import { useDocumentTitle } from "./useDocumentTitle";
 import "./GamePage.css";
 
@@ -46,7 +47,7 @@ export function GamePage() {
 
   return (
     <GameShell tab="mission" sky={view.burn && burnOpen ? "arrival" : undefined}>
-      {({ wide, openUpgrades }) => {
+      {({ wide, openUpgrades, notices }) => {
         // The flight view replaces JourneyTrack (prompt 32); JourneyTrack.tsx stays until the flight view is approved.
         const flightProps = {
           progress: view.progress,
@@ -78,6 +79,8 @@ export function GamePage() {
         // The landing burn (E4b part 2b): the final hour before arrival.
         if (view.burn && burnOpen) {
           return (
+            <>
+            {notices}
             <BurnScreen
               burn={view.burn}
               wide={wide}
@@ -88,11 +91,14 @@ export function GamePage() {
               onThrust={thrust}
               onBack={() => setBurnOpen(false)}
             />
+            </>
           );
         }
         const burnCard = view.burn && <BurnCard burn={view.burn} wide={wide} onJoin={() => setBurnOpen(true)} />;
         if (view.safe) {
           return (
+            <>
+            {notices}
             <SafeMode
               banner={invite}
               wide={wide}
@@ -107,6 +113,7 @@ export function GamePage() {
               pinging={player.pinging}
               onPing={() => void ping()}
             />
+            </>
           );
         }
 
@@ -170,6 +177,16 @@ export function GamePage() {
             orbit={view.orbit}
           />
         );
+        // Prompt 185: the daily visit's three jobs, and "Done for today, crew" once they're done.
+        const today = (
+          <TodayMission
+            wide={wide}
+            tapsToday={player.tapsToday}
+            pinged={player.pingedToday}
+            voted={player.voteChoice !== null}
+            voteId={probe.vote.kind === "branch" ? "branch-label" : "vote-label"}
+          />
+        );
         const arrival = <ArrivalEstimate arrivalAt={view.arrivalAt} savedS={view.savedS} orbit={orbit} pace={view.pace} frozen={frozen} />;
         // Per tap, auto and credits: on a phone a slim panel under THRUST, where H2's shop dock goes.
         const rates = (
@@ -191,25 +208,30 @@ export function GamePage() {
               {burnCard}
               {hero}
               {track}
-              <section className="home__thrust" aria-label="Thrust">
+              <section id="thrust" tabIndex={-1} className="home__thrust" aria-label="Thrust">
                 <ThrustButton frozen={frozen || held} onThrust={onThrust} size="home" />
               </section>
               <div className="home__dockline">
                 <div className="home__dockrow">
                   {rates}
-                  <span className="home__credits num">{int(player.credits)} cr</span>
+                  <span className="home__credits">
+                    <span className="num">{int(player.credits)}</span> credits
+                  </span>
                 </div>
                 <button type="button" className="home__afford" onClick={openUpgrades} aria-haspopup="dialog">
                   <PixelIcon name="bolt" size={18} tone="blue" />
                   {view.affordable > 0 ? `Upgrades · ${view.affordable} you can buy` : "Upgrades"}
                 </button>
               </div>
+              {/* Prompt 185: the guest line and the banner come here on a phone, so THRUST stays above the fold. */}
+              {notices}
+              {today}
               {signal}
               {askPing}
+              {vote}
+              {goal}
               {arrival}
               {clicks}
-              {goal}
-              {vote}
               {destFile}
               <CrewEmailsCard />
               <AlertsCard />
@@ -225,17 +247,16 @@ export function GamePage() {
             {burnCard}
             <div className="home__grid">
               <div className="home__col home__col--mission">
-                <Window as="section" className="home__mission" aria-label="Thrust">
+                <Window as="section" id="thrust" tabIndex={-1} className="home__mission" aria-label="Thrust">
                   {hero}
                   <ThrustButton frozen={frozen || held} onThrust={onThrust} size="homeLg" hint="click to push" spaceKey />
                   <p className="home__hint">Click or press space</p>
                   {rates}
                 </Window>
-                {arrival}
+                {today}
                 {signal}
                 {askPing}
-                {clicks}
-                {goal}
+                {arrival}
               </div>
               <div className="home__col home__col--middle">
                 {track}
@@ -257,6 +278,9 @@ export function GamePage() {
                     Open upgrades
                   </button>
                 </Window>
+                {/* Prompt 185: moved from the Mission column, which ran to 1.5 screens while this one ended early. */}
+                {clicks}
+                {goal}
               </div>
               <div className="home__col home__col--side">
                 {vote}

@@ -110,12 +110,14 @@ export function UpgradesSheet({ open, onClose, player, live, view, onBuy, onHand
       <div className="sheet__body">
         <h3 className="sheet__group">
           <span className="sheet__group-name">AUTO-THRUSTERS · PUSH WHILE YOU'RE AWAY</span>
+          <span className="visually-hidden">: </span>
           <span className="sheet__group-rate">+{view.autoKmS.toFixed(2)}/s</span>
         </h3>
         {rows("auto")}
 
         <h3 className="sheet__group sheet__group--gap">
           <span className="sheet__group-name">TAP POWER</span>
+          <span className="visually-hidden">: </span>
           <span className="sheet__group-rate">+{units.fine(view.tapKm)} a tap</span>
         </h3>
         {rows("tap")}

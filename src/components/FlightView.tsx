@@ -422,9 +422,9 @@ export function FlightView({
             ) : null}
           </div>
           <span className="flight__strip-label">{fromName.toUpperCase()}</span>
-          <span className="flight__strip-label flight__strip-label--vote">
-            {fork ? `CREW VOTE AT ${destName.toUpperCase()}` : `ON TO ${destName.toUpperCase()}`}
-          </span>
+          {/* Prompt 185: at 13px "CREW VOTE AT MARS" ran into the fork's names, which already say it (so does the
+              view's label for screen readers). */}
+          {!fork && <span className="flight__strip-label flight__strip-label--vote">{`ON TO ${destName.toUpperCase()}`}</span>}
         </div>
       </div>
 

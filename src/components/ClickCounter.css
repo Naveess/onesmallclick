@@ -53,6 +53,11 @@
   border: 2px solid var(--line-blue);
 }
 
+/* Light mode: the digits sit on a light well, so blue text keeps its contrast (it was 2.6:1 on the dark outline). */
+[data-theme="light"] .clicks__digit {
+  background: var(--well);
+}
+
 .clicks__digit--lead {
   color: var(--text-dim);
 }

@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import landing from "../../content/landing.json";
 import { int } from "../game/format";
 import "./GuestLine.css";
 
 // Phase L1 (design 4c): one line for a guest on their first visits to /play, saying what this is:
-// "You're one of 1,204 crew pushing OSC-1 to Mars. Tap THRUST to help." The number is real (crew today, from
-// /api/landing, the landing page's cached numbers) or left out. Shown on the first 3 days a guest plays here,
+// "You're one of 1,204 crew pushing OSC-1 to Mars. Tap THRUST to help." The number is the crew here now, the same
+// one the header's "here now" and the flight view's "crew pushing" show (prompt 185: it was crew today, from
+// /api/landing, so the three disagreed), and it's left out when you're the only one. Shown on the first 3 days a guest plays here,
 // and never again once closed. The words are in content/landing.json (guestLine).
 
 const COPY = landing.guestLine;
@@ -32,23 +33,9 @@ function firstVisits(): boolean {
 
 const fill = (tpl: string, v: Record<string, string>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
-export function GuestLine({ probeTag, destName }: { probeTag: string; destName: string }) {
+export function GuestLine({ probeTag, destName, online }: { probeTag: string; destName: string; online: number }) {
   const [show, setShow] = useState(firstVisits);
-  const [crew, setCrew] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!show) return;
-    let live = true;
-    fetch("/api/landing")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { crew?: number } | null) => {
-        if (live && typeof d?.crew === "number" && d.crew > 0) setCrew(d.crew);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [show]);
+  const crew = online >= 2 ? online : null;
 
   if (!show) return null;
   const close = () => {

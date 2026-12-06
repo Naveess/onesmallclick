@@ -58,6 +58,17 @@
   white-space: nowrap;
 }
 
+/* Phone dock: "1,240 credits", the word spelled out (it was "cr"). */
+.home__dockrow .home__credits {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.home__dockrow .home__credits .num {
+  font-size: 20px;
+  color: var(--text-blue);
+}
+
 .home__afford {
   display: flex;
   align-items: center;

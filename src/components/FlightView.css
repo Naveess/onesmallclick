@@ -124,7 +124,7 @@
 .flight__far-label {
   position: absolute;
   transform: translateX(-50%);
-  font-size: 10px;
+  font-size: 13px;
   color: var(--space-text-faint);
   white-space: nowrap;
 }
@@ -183,8 +183,8 @@
 
 .flight__beacon-label {
   padding: 1px 5px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.06em;
   color: var(--space-orange);
   border: 2px solid var(--space-orange);
   background: var(--space-strip);
@@ -313,8 +313,8 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.1em;
   color: var(--space-text-muted);
 }
 
@@ -347,7 +347,7 @@
 
 .flight__eta-label {
   margin-left: 14px;
-  font: 10px var(--font-ui);
+  font: 13px var(--font-ui);
   letter-spacing: 0.12em;
   color: var(--space-text-muted);
 }
@@ -437,11 +437,11 @@
 .flight__info {
   position: absolute;
   left: 12px;
-  bottom: 54px;
+  bottom: 66px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.2;
   color: var(--space-text-soft);
 }
@@ -469,7 +469,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 44px;
+  height: 56px;
   background: var(--space-strip);
   border-top: 2px solid var(--space-line-dim);
 }
@@ -478,7 +478,7 @@
   position: absolute;
   left: 12px;
   right: 12px;
-  top: 12px;
+  top: 18px;
   height: 28px;
 }
 
@@ -545,17 +545,18 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--space-orange);
   white-space: nowrap;
 }
 
+/* Prompt 185: the flight view's labels were 9–10px; home v3's floor is 13px. */
 .flight__strip-label {
   position: absolute;
   left: 12px;
   top: 2px;
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.08em;
   color: var(--space-text-muted);
 }
 

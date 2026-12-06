@@ -31,7 +31,9 @@ export type GameTab = "mission" | "map" | "log" | "ranks" | "other";
 
 interface GameShellProps {
   tab: GameTab;
-  children: (ctx: { wide: boolean; openUpgrades: () => void }) => ReactNode;
+  /** `notices` is the guest line and the banner when the page places them itself (the game home on a phone, so THRUST
+   * stays above the fold); null when they're already shown under the header. */
+  children: (ctx: { wide: boolean; openUpgrades: () => void; notices: ReactNode }) => ReactNode;
   /** The page's sky: "arrival" is the landing burn's dusk (1o, phase D). */
   sky?: "arrival";
 }
@@ -146,8 +148,36 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
     );
   }
 
+  // The guest line and the banner. On the game home on a phone they go under the THRUST dock (the page places them):
+  // above it they pushed THRUST behind the tab bar (Impeccable critique, prompt 185). Elsewhere they stay under the header.
+  const notices = (
+    <>
+      {/* Phase L1 (4c): a guest's first visits to the game say what it is. */}
+      {tab === "mission" && guest && !hold && !probe.maintenance && (
+        <GuestLine probeTag={view.probeTag} destName={view.destName} online={probe.online} />
+      )}
+
+      {probe.maintenance ? (
+        <MaintenanceBanner message={probe.maintenance.message} />
+      ) : hold?.kind === "timeout" ? (
+        <PausedBanner hold={hold} signedIn={!!player.account} />
+      ) : hold ? null : annHere ? (
+        annShows && <AnnounceBanner a={ann!} onClose={() => setAnnClosed(closedAnnouncements())} />
+      ) : (
+        <BetaBanner signedIn={!!player.account} hasBadge={player.badges.some((b) => b.id === "early-beta")} safe={safe} />
+      )}
+    </>
+  );
+  // Maintenance and a time-out say why THRUST is grey, so they stay at the top.
+  const lowNotices = tab === "mission" && !wide && !probe.maintenance && hold?.kind !== "timeout";
+
   return (
     <>
+      {tab === "mission" && (
+        <a className="skip-link" href="#thrust">
+          Skip to THRUST
+        </a>
+      )}
       <Sky fixed plainLight safe={safe} arrival={sky === "arrival" && !safe} />
       <div className={wide ? "game game--wide" : "game"}>
         <div className="game__main">
@@ -216,20 +246,13 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
             )}
           </header>
 
-          {/* Phase L1 (4c): a guest's first visits to the game say what it is. */}
-          {tab === "mission" && guest && !hold && !probe.maintenance && <GuestLine probeTag={view.probeTag} destName={view.destName} />}
+          {!lowNotices && notices}
 
-          {probe.maintenance ? (
-            <MaintenanceBanner message={probe.maintenance.message} />
-          ) : hold?.kind === "timeout" ? (
-            <PausedBanner hold={hold} signedIn={!!player.account} />
-          ) : hold ? null : annHere ? (
-            annShows && <AnnounceBanner a={ann!} onClose={() => setAnnClosed(closedAnnouncements())} />
+          {hold?.kind === "ban" ? (
+            <BanScreen hold={hold} signedIn={!!player.account} />
           ) : (
-            <BetaBanner signedIn={!!player.account} hasBadge={player.badges.some((b) => b.id === "early-beta")} safe={safe} />
+            children({ wide, openUpgrades, notices: lowNotices ? notices : null })
           )}
-
-          {hold?.kind === "ban" ? <BanScreen hold={hold} signedIn={!!player.account} /> : children({ wide, openUpgrades })}
           {warning && <WarningDialog warning={warning} />}
 
           {!wide ? (

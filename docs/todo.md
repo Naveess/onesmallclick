@@ -4,7 +4,8 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `1e0698c9` (same code as `h1-live`, redeployed 6 Dec, prompt 184). `git pull` first: other sessions push here too.
-- **Next prompt 185, next migration 0027.**
+- **Next prompt 186, next migration 0027.**
+- **Impeccable pass on /play BUILT, not deployed (prompt 185, no migration).** Critique 27/40 in .impeccable/critique/. Nav, check locally (npm run dev, /play on a phone width): THRUST fully above the tab bar for a guest (the guest line and banner now sit under the dock on phones), the new "Today's mission" card (Push · Ping · Vote, then "Done for today, crew"), no ad placeholder (`?ads=preview` shows it), 13px flight labels. Deploy when happy. Still open: on a 375×667 phone THRUST is still mostly under the tab bar.
 - **H1 LIVE 6 Dec (prompt 183, tag `h1-live`).** Nav, check on a phone: THRUST above the fold once the banners are gone, the "+km" where you tap, light mode; desktop 1440+ shows three columns. Next H2 (shop dock, Shop column, Your fleet; decision 44), then H3 (ticker, lucky comet; decisions 42–43). Decisions 42–44 are decided (as recommended).
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 

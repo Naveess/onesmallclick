@@ -131,7 +131,8 @@ export function ArrivalEstimate({
       <p className="arrival__date">{arrivalAt === null ? "On hold" : longDate(arrivalAt)}</p>
       <p className="arrival__saved">
         <PixelIcon name="up" size={9} tone="blue" />
-        Your taps today: {minSec(savedS)} sooner
+        {/* Prompt 185: no "0 min 0 s sooner" before your first tap. */}
+        {savedS >= 1 ? `Your taps today: ${minSec(savedS)} sooner` : "Tap THRUST to bring this date closer"}
       </p>
       {pace && <MedalPaceLine pace={pace} />}
     </Window>
@@ -143,14 +144,15 @@ const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "shor
 /** The design's medal box: "Gold if we arrive by 14 Feb · on pace for Silver", a bar, and the days to go. */
 function MedalPaceLine({ pace }: { pace: MedalPace }) {
   const { medal, target } = pace;
-  const gap = medal === "gold" ? "top tier · hold it" : `${pace.gapDays.toFixed(1)} days to ${MEDAL_NAMES[target]}`;
+  // Prompt 185: "134.7 days to Silver" read like a countdown; it's the time the crew has to make up.
+  const gap = medal === "gold" ? "top tier · hold it" : `${pace.gapDays.toFixed(1)} days to make up`;
   return (
     <div className="pace">
       <p className="pace__line">
         <img className="pace__medal" src={medalArt(medal)} alt="" width={20} height={30} />
         <span>
-          {MEDAL_NAMES[target]} if we arrive by {dayMonth.format(new Date(pace.targetBy))} ·{" "}
-          <span className={`pace__name pace__name--${medal}`}>on pace for {MEDAL_NAMES[medal]}</span>
+          <span className={`pace__name pace__name--${medal}`}>On pace for {MEDAL_NAMES[medal]}</span>
+          {medal !== "gold" && <> · {MEDAL_NAMES[target]} if we arrive by {dayMonth.format(new Date(pace.targetBy))}</>}
         </span>
       </p>
       <div className="pace__row">
@@ -190,7 +192,7 @@ export function SignalCard({ leftS, urgent, pinged, pinging = false, streakDays,
     <div
       className={urgent ? "signal__timer signal__timer--urgent" : "signal__timer"}
       role="timer"
-      aria-label={`Signal time left ${hms(leftS)}`}
+      aria-label="Signal time left"
     >
       {hms(leftS)}
       {leftS > 86_400 && (
@@ -234,7 +236,11 @@ export function SignalCard({ leftS, urgent, pinged, pinging = false, streakDays,
         {timer}
         <div className="signal__streak">
           <PixelIcon name="star" size={9} tone="orange" />
-          {level > 0 ? `${keeperName} · ${days}` : `${days} streak · Keeper I at ${KEEPER_DAYS[0]}`}
+          {level > 0
+            ? `${keeperName} · ${days}`
+            : streakDays === 0
+              ? "Ping today to start a streak"
+              : `${days} streak · Keeper I at ${KEEPER_DAYS[0]}`}
         </div>
       </div>
       <PixelButton
@@ -275,7 +281,7 @@ export function VoteCard({ question, options, total, mine, leftS, closesAt, onVo
           Crew vote
         </h2>
         <span className="vote__left" aria-label={`Closes in ${hms(leftS)}`}>
-          {wide ? hms(leftS) : `closes ${hms(leftS)}`}
+          {wide ? hms(leftS) : `${hms(leftS)} left`}
         </span>
       </div>
       <p className="vote__question">{question}</p>
@@ -307,7 +313,8 @@ export function VoteCard({ question, options, total, mine, leftS, closesAt, onVo
         })}
       </ul>
       <p className="vote__foot">
-        {int(total)} vote{total === 1 ? "" : "s"} · result goes in the mission log
+        {total === 0 ? "Be the first to vote today" : `${int(total)} vote${total === 1 ? "" : "s"}`} · result goes in the mission
+        log
         {closesAt !== undefined && (
           <>
             <br />
@@ -325,6 +332,8 @@ export function VoteCard({ question, options, total, mine, leftS, closesAt, onVo
 export function GoalCard({ goal, destName, wide = false }: { goal: CrewGoal; destName: string; wide?: boolean }) {
   const pct = Math.min(100, Math.floor((goal.km / Math.max(1, goal.targetKm)) * 100));
   const reached = goal.reachedAt !== null;
+  // Prompt 185: past twice the goal the bar can't show it, so the number does ("8× goal").
+  const times = Math.floor(goal.km / Math.max(1, goal.targetKm));
   const units = useUnits();
   return (
     <Window as="section" tone={reached ? "orange" : "blue"} className={wide ? "goal goal--wide" : "goal"} aria-labelledby="goal-label">
@@ -333,7 +342,7 @@ export function GoalCard({ goal, destName, wide = false }: { goal: CrewGoal; des
           {wide && <PixelIcon name="trophy" size={18} tone="orange" />}
           {reached ? "Crew goal reached" : "Crew goal today"}
         </h2>
-        <span className="goal__pct num">{pct}%</span>
+        <span className="goal__pct num">{times >= 2 ? `${times}× goal` : `${pct}%`}</span>
       </div>
       <div
         className="goal__bar"
