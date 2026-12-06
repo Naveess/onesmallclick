@@ -3,8 +3,8 @@
 One flat list, in order. Tick items off or delete them when done; history lives in docs/changelog.md and docs/plan.md. Rewritten 2026-12-06 (prompt 169) to cut sub-tasks: finished items and the payday checklist are gone.
 
 ## Start here
-- **Live:** https://onesmallclick.io, version `dc0c4565` (tag `h1-live`, H1 deployed 6 Dec). `git pull` first: other sessions push here too.
-- **Next prompt 184, next migration 0027.**
+- **Live:** https://onesmallclick.io, version `1e0698c9` (same code as `h1-live`, redeployed 6 Dec, prompt 184). `git pull` first: other sessions push here too.
+- **Next prompt 185, next migration 0027.**
 - **H1 LIVE 6 Dec (prompt 183, tag `h1-live`).** Nav, check on a phone: THRUST above the fold once the banners are gone, the "+km" where you tap, light mode; desktop 1440+ shows three columns. Next H2 (shop dock, Shop column, Your fleet; decision 44), then H3 (ticker, lucky comet; decisions 42–43). Decisions 42–44 are decided (as recommended).
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
