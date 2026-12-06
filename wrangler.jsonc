@@ -15,6 +15,14 @@
   },
   "observability": { "enabled": true },
 
+  // The domain (prompt 144): Cloudflare makes the DNS records and certificates for these. workers.dev stays on too.
+  "routes": [
+    { "pattern": "onesmallclick.io", "custom_domain": true },
+    { "pattern": "www.onesmallclick.io", "custom_domain": true }
+  ],
+  // Keep the workers.dev address answering (adding routes turns it off by default), so old links and installed apps still work.
+  "workers_dev": true,
+
   // Phase 4: the shared probe. One Durable Object (SQLite-backed) holds the live distance;
   // every browser opens a WebSocket to it through /api/probe.
   "durable_objects": {
@@ -42,7 +50,7 @@
 
   // Where the game lives, for the links in the Discord posts (and later the notifications). Change it when the domain moves.
   "vars": {
-    "SITE_URL": "https://onesmallclick.naveessharma.workers.dev",
+    "SITE_URL": "https://onesmallclick.io",
     // Phase Q1b-2: the public half of the push key pair (scripts/make-vapid.mjs); the private half is the secret VAPID_PRIVATE_KEY.
     "VAPID_PUBLIC_KEY": "BLctcGySbY5seen9ohufA34rSq7p8Zvclw0PFRYrLAv1JJFT2IMQ8GnM4YkxLllcQfPjaQqI--0rAMOGWEUkN70"
   }
