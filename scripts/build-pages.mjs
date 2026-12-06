@@ -613,6 +613,13 @@ const privacySections = [
     ],
   ],
   [
+    "Crew emails (mission updates)",
+    [
+      "If you have an account, you can ask for mission updates by email: when the probe passes halfway, when its landing burn starts, and when it arrives, a few a month. It's off unless you tick the box (when you pick your name, on a card in the game, or on your account page). We keep whether you said yes or no, when, and where you said it, as our record of your choice, and which mission emails we've sent you, so nobody gets the same one twice.",
+      "They're sent with Cloudflare's Email Service from crew@onesmallclick.io, separately from sign-in links. Every one has a link to stop them that works without signing in, and your mail app's own Unsubscribe button works too. You can also turn them off on your account page. There are no tracking pixels and no tracked links. Deleting your account deletes all of this.",
+    ],
+  ],
+  [
     "Alerts and installing the app",
     [
       "If you turn on alerts, your browser gives us a push address: a web address from its own push service (Google's, Mozilla's, Microsoft's or Apple's). We keep it with a link to your device (and your account, if you're signed in), your three on/off switches, and how many alerts we sent you today, so we can send only the alerts you chose, at most 3 a day.",

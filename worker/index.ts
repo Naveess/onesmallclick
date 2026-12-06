@@ -52,6 +52,7 @@ import { LAST_SEEN_EVERY_MS, type PingResult } from "../shared/mission";
 import type { VoteResult } from "../shared/votes";
 import { accountInfo, auth, readSession, renewSession } from "./auth";
 import { emailReady } from "./email";
+import { unsubscribeRoute } from "./crewEmails";
 import { LAUNCH_WIPE_PHRASE } from "../shared/beta";
 import { BURN_TARGET_KM } from "../shared/burn";
 import { betaReport, credits, leaderboard, playersReport, profile, tour } from "./boards";
@@ -116,6 +117,7 @@ export default {
     if (path === "/api/share" && request.method === "POST") return countShare(request, env);
     if (path.startsWith("/api/crew/") && request.method === "GET") return crewInfo(request, env, path.slice("/api/crew/".length), url);
     if (path.startsWith("/api/auth/")) return auth(request, env, path.slice("/api/auth/".length), url);
+    if (path === "/api/email/unsubscribe") return unsubscribeRoute(request, env, url); // phase 8d: one click, no sign-in
     if (path.startsWith("/api/admin/")) return admin(request, env, path.slice("/api/admin/".length));
 
     // Prompt 148: every other page reaches the Worker now (run_worker_first "/*"); the static files answer it,

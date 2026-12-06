@@ -11,6 +11,8 @@ import { useGame } from "../game/store";
 import { turnstileToken } from "../game/turnstile";
 import { Link } from "../router";
 import { useDocumentTitle } from "./useDocumentTitle";
+import { CrewEmailsSwitch } from "../components/CrewEmails";
+import { CREW_EMAIL_TEXT, type UnsubscribeResult } from "../../shared/crewEmails";
 import "./SignInPage.css";
 
 // /sign-in (phase 8a). Guests get the design's 1i: email link or Google. The other states aren't in
@@ -184,6 +186,8 @@ function GuestForm({ crew }: { crew: number }) {
 function NamePicker({ current }: { current: string }) {
   const [offers, setOffers] = useState<string[]>([current]);
   const [pick, setPick] = useState(current);
+  // Phase 8d: crew emails, opt-in, never ticked for you (decision 22).
+  const [updates, setUpdates] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -197,7 +201,7 @@ function NamePicker({ current }: { current: string }) {
   const choose = async () => {
     setBusy(true);
     setError("");
-    const { data } = await post<{ ok: boolean; reason?: string }>("/api/auth/name", { name: pick });
+    const { data } = await post<{ ok: boolean; reason?: string }>("/api/auth/name", { name: pick, emailUpdates: updates });
     if (data.ok || data.reason === "already-chosen") window.location.replace("/sign-in");
     else {
       setError(data.reason === "taken" ? "Someone just took that one. Pick another." : "That didn't work. Please try again.");
@@ -226,6 +230,13 @@ function NamePicker({ current }: { current: string }) {
           </button>
         ))}
       </div>
+      <label className="signin__check">
+        <input type="checkbox" checked={updates} onChange={(e) => setUpdates(e.target.checked)} />
+        <span>
+          {CREW_EMAIL_TEXT.box}
+          <span className="signin__check-small">{CREW_EMAIL_TEXT.boxSmall}</span>
+        </span>
+      </label>
       <PixelButton block size="lg" disabled={busy} onClick={() => void choose()}>
         Use {pick}
       </PixelButton>
@@ -323,6 +334,8 @@ function AccountView() {
         )}
       </Window>
 
+      <CrewEmailsSwitch />
+
       <PixelButton block variant="outline" disabled={busy} onClick={() => void act("/api/auth/sign-out", {}, "/")}>
         Sign out
       </PixelButton>
@@ -410,6 +423,69 @@ export function ConfirmPage() {
       )}
       <Link href="/sign-in" className="signin__guest">
         Ask for a new link
+      </Link>
+    </Frame>
+  );
+}
+
+// ---------- /unsubscribe: the crew emails' "Stop these emails" link (phase 8d) ----------
+
+/** One button, so a mail scanner opening the link doesn't unsubscribe anyone (the mail app's own button posts directly). */
+export function UnsubscribePage() {
+  useDocumentTitle("Stop crew emails · OneSmallClick");
+  const token = new URLSearchParams(window.location.search).get("t") ?? "";
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null | false>(false);
+  const [error, setError] = useState(token ? "" : "This link isn't complete. Use the link at the bottom of a crew email.");
+
+  const stop = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await post<UnsubscribeResult>("/api/email/unsubscribe", { t: token });
+      if (data.ok) setDone(data.email);
+      else setError("This link doesn't work any more (the account may have been deleted).");
+    } catch {
+      setError("We couldn't reach the probe. Please try again.");
+    }
+    setBusy(false);
+  };
+
+  if (done !== false) {
+    return (
+      <Frame label="Crew emails stopped">
+        <div>
+          <h1 className="signin__title">Crew emails stopped</h1>
+          <p className="signin__lede">
+            You won't get any more mission updates{done ? ` at ${done}` : ""}. Sign-in links still work. Changed your mind? Turn them
+            back on from your account page.
+          </p>
+        </div>
+        <Link className="pbtn pbtn--blue pbtn--block" href="/">
+          Back to the mission
+        </Link>
+      </Frame>
+    );
+  }
+
+  return (
+    <Frame label="Stop crew emails">
+      <div>
+        <h1 className="signin__title">Stop crew emails?</h1>
+        <p className="signin__lede">No more mission updates by email: halfway, the landing burn and arrival. Your account and progress stay as they are.</p>
+      </div>
+      {token && (
+        <PixelButton block size="lg" variant="orange" disabled={busy} onClick={() => void stop()}>
+          {busy ? "Stopping…" : "Stop crew emails"}
+        </PixelButton>
+      )}
+      {error && (
+        <p className="signin__error" role="alert">
+          {error}
+        </p>
+      )}
+      <Link href="/" className="signin__guest">
+        Back to the mission
       </Link>
     </Frame>
   );

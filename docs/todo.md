@@ -2,7 +2,7 @@
 
 What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finished items are gone from here, and their history is in docs/changelog.md (one line per phase) and docs/plan.md (each phase's status). Tick items off as they're done, or move them into docs/plan.md when they become a phase.
 
-## Start here (6 Dec, prompt 158)
+## Start here (6 Dec, prompt 159)
 - **Everything built is live** on https://onesmallclick.io (connected prompt 146; workers.dev and www redirect to it since prompt 148): version `dc6801d9` (6 Dec, prompt 158: ads.txt; tag `email-live` is 281729a4). Live, newest first:
   - **A2b-1** (prompts 138-141, migration 0023): messages from mission control, the inbox, templates and gifts; the Messages tab sends to everyone or one player, and an everyone gift can be taken back from one player (docs/plan.md "A2b-1 status").
   - **A2a** (prompts 132-135, migration 0022): moderation on the /admin player page (warn, time out 1/3/7/14 days, hide from the boards, ban, Lift, remove a cheat's km with Undo); what the player sees (warning box, paused banner, ban screen, hidden note); Appeal in "Report a bug or idea"; the crew rules on /terms. Also the Early Beta banner fix (closing it lasts 24 hours).
@@ -23,8 +23,8 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - **Email sign-in is LIVE** (prompt 153, version `281729a4`, tag `email-live`): links from signin@onesmallclick.io; the legal pages give privacy@onesmallclick.io; the 192px link-preview icon too.
 - [x] **Nav: try an email sign-in on a phone and send a test email to privacy@onesmallclick.io** (prompt 154: both work).
 - **Google Search Console:** onesmallclick.io verified as a Domain property (prompts 155–156; a `google-site-verification` TXT record at @ in Cloudflare, beside the SPF one: never delete it).
-- **8d: crew emails** planned (prompt 156: 8d-1 consent and unsubscribe before launch, 8d-2 the three emails after), **paused** by Nav (prompt 157) for AdSense; three decisions waiting (the split, the box wording, existing accounts asked once).
-- **Next prompt 159, next migration 0024.** Run `git pull` first: other sessions push here too.
+- **8d-1 built** (prompt 159, migration 0024, not deployed): crew emails' consent (the name screen's box, the home card for accounts from before 8d, the account page's switch), one-click unsubscribe, /admin's Crew emails card with a test send, the privacy section. Decisions taken as recommended (prompt 159: split, the box wording, existing accounts asked once). Checks: check-crew-emails 29 pass, twice. **Next:** Nav says "deploy" (backup, migration 0024 `--remote`, deploy), then sends a test from /admin › Messages › Crew emails; then 8d-2 (the three emails) after launch, before the first halfway.
+- **Next prompt 160, next migration 0025.** Run `git pull` first: other sessions push here too.
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.
@@ -60,12 +60,12 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 
 ### 3. Email sign-in goes live (Claude)
 - [x] Add the `send_email` binding and `EMAIL_FROM` (see wrangler.jsonc), deploy, and test an email link on Nav's phone. **LIVE prompt 153** (version 281729a4; binding EMAIL, allowed sender signin@onesmallclick.io only; `EMAIL_FROM` signin@onesmallclick.io; `/api/session` says `emailSignIn: true`); checked by Nav on a phone, prompt 154.
-- [x] **privacy@onesmallclick.io** (Routing set up by Nav, prompt 152; `CONTACT_EMAIL` switched, **LIVE prompt 153**; a test email reached Gmail, prompt 154): set up where it forwards (Email Routing), then switch the privacy, terms and contact pages from the Gmail address to it (`CONTACT_EMAIL` in scripts/build-pages.mjs).
+- [ ] **privacy@onesmallclick.io** (Routing set up by Nav, prompt 152; `CONTACT_EMAIL` switched, **LIVE prompt 153**; **prompt 159: a test email BOUNCED, "550 5.1.1 Address does not exist"**: Email Routing is on (MX records are there) but there's no rule for privacy@. Nav: Email Routing › Routing rules › Create address `privacy` → send to the verified Gmail; then test again): set up where it forwards (Email Routing), then switch the privacy, terms and contact pages from the Gmail address to it (`CONTACT_EMAIL` in scripts/build-pages.mjs).
 
 ### 4. 8d: Crew emails (Claude; docs/plan.md "8d: Crew emails")
-- [ ] **Set up the crew sender** (e.g. `crew@onesmallclick.io`), separate from the sign-in sender.
+- [x] **Set up the crew sender** (prompt 159: the `CREW_EMAIL` binding, allowed sender crew@onesmallclick.io only, and `CREW_FROM`; no dashboard step: the domain is already onboarded).
 - [x] **Decisions 22–25 approved** (prompt 91): crew@onesmallclick.io, the top 10 named (km / miles), existing accounts asked once.
-- [ ] **Build 8d:** the opt-in box and toggle, one-click unsubscribe, the halfway, **landing burn** (prompt 85: "the final burn has started, join the final push"; the Probe's `onBurnStart()` hook) and arrival emails, batched sending, /admin previews and test sends.
+- [ ] **Build 8d:** (**8d-1 built prompt 159**: the opt-in box, the account switch, the home card, one-click unsubscribe, /admin counts and test send, the privacy section; **8d-2 still to do**: the three emails, batched sending, /admin previews) the opt-in box and toggle, one-click unsubscribe, the halfway, **landing burn** (prompt 85: "the final burn has started, join the final push"; the Probe's `onBurnStart()` hook) and arrival emails, batched sending, /admin previews and test sends.
 - [ ] **Check the opt-in and email wording** against UK rules (PECR and GDPR). Claude isn't a lawyer.
 - [ ] **Privacy page:** crew emails and how to stop them.
 

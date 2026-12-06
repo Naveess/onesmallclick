@@ -13,6 +13,10 @@ export interface AccountInfo {
   country: string | null;
   /** The country can be changed once (decision 16). */
   countryChangeable: boolean;
+  /** Phase 8d: opted in to crew emails (mission updates). */
+  emailUpdates?: boolean;
+  /** Phase 8d: still to be asked (an account from before 8d that hasn't answered): the home shows the card. */
+  emailUpdatesAsk?: boolean;
 }
 
 /** GET /api/session. */

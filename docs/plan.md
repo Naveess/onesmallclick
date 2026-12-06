@@ -657,6 +657,17 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
 - **Deliverability.** Keep it to two emails per leg, use a separate sender, keep the content plain, and send in batches. Email Service is still in public beta, so check its sending limits.
 - **Cost.** Workers Paid includes 3,000 emails a month, then about $0.35 per 1,000.
 
+**8d-1 status (built 2026-12-06, prompt 159; migration 0024; not deployed)**
+- **Decisions (prompt 159, Nav: "go back to 8d", taken as the recommendations):** split into 8d-1 (consent and unsubscribe, before launch) and 8d-2 (the three emails, after launch and before the first halfway); the box reads "Email me mission updates (a few a month)"; accounts from before 8d are asked once.
+- **Data (migration 0024):** `accounts.email_updates` (0/1), `email_updates_at`, `email_updates_source` (name-picker, account, home-card, unsubscribe), `email_updates_asked_at`; `email_consent` (every change of mind: when, yes or no, where; deleted with the account); `email_sends` (one row per account, mission and kind, for 8d-2).
+- **Asking:** the name screen has the box, unticked (`POST /api/auth/name` takes `emailUpdates`); answering there counts as asked. Accounts from before 8d (name chosen, never asked) see a "Mission updates" card on the home (`src/components/CrewEmails.tsx`): "Yes, email me" or "No thanks" (`POST /api/auth/email-updates`). The account page (/sign-in) has a "Crew emails" switch. `/api/session`'s account has `emailUpdates` and `emailUpdatesAsk`.
+- **Unsubscribe (`worker/crewEmails.ts`):** a signed token (HMAC with `DEVICE_SECRET`, labelled `crew-unsubscribe:`) that never expires and stops working when the account goes. `POST /api/email/unsubscribe?t=` (no sign-in, no origin check: it can only switch emails off) for the mail app's one-click button (`List-Unsubscribe` and `List-Unsubscribe-Post`, which Cloudflare allows); `/unsubscribe?t=` is a page with one "Stop crew emails" button, so a mail scanner opening the link changes nothing.
+- **Sending:** `worker/email.ts` `sendCrewEmail()` through a second binding, `CREW_EMAIL`, allowed to send only from crew@onesmallclick.io (`CREW_FROM`); one recipient per email (each has their own unsubscribe link); Cloudflare's rate or daily limit comes back as `limit`. `crewLayout()` makes the plain text and simple HTML (the link-preview image as header, the game's colours, no tracking).
+- **/admin:** Messages tab › Crew emails: opted in, said no, not asked yet, unsubscribed; "Send a test to me" (owner; locally a preview).
+- **Privacy page:** "Crew emails (mission updates)".
+- **Checks:** `scripts/check-crew-emails.mjs` (29 pass, twice); check-auth, check-messages and check-admin still pass.
+- **8d-2 (next, after launch):** the halfway, landing burn (from `Probe.onBurnStart`) and arrival emails, queued in `email_sends` and sent in batches by the Probe's alarm, km and miles side by side, the wording in content for Nav to approve, /admin previews.
+
 ## Phase 9: Launch hardening, ads and legal pages
 
 **Phase 9a status (2026-11-20, prompts 53–54; IN PROGRESS, not deployed; migration 0011 not applied live)**

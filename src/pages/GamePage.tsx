@@ -17,6 +17,7 @@ import { int } from "../game/format";
 import { useUnits } from "../game/units";
 import { UnitToggle } from "../components/UnitToggle";
 import { AlertsCard } from "../components/Alerts";
+import { CrewEmailsCard } from "../components/CrewEmails";
 import { useDocumentTitle } from "./useDocumentTitle";
 import "./GamePage.css";
 
@@ -187,6 +188,7 @@ export function GamePage() {
               {vote}
               {goal}
               {destFile}
+              <CrewEmailsCard />
               <AlertsCard />
               {switches.ads && <AdSlot width={320} height={50} />}
             </main>
@@ -242,6 +244,7 @@ export function GamePage() {
                 {vote}
                 {goal}
                 {destFile}
+                <CrewEmailsCard wide />
                 <AlertsCard wide />
               </div>
             </div>

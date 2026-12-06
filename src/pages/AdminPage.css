@@ -384,3 +384,17 @@
   min-height: 44px;
   text-align: left;
 }
+
+/* Phase 8d-1: the crew test email's text, locally. */
+.admin__pre {
+  margin: 0;
+  padding: 10px;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+}

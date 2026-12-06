@@ -10,6 +10,7 @@
 //   POST /api/auth/country          { country } → changes the country (once)
 //   POST /api/auth/sign-out         → this browser becomes a fresh guest (progress stays with the account)
 //   POST /api/auth/delete           → deletes the account; this browser becomes a fresh guest
+//   POST /api/auth/email-updates    { on, source } or { dismiss: true } → crew emails on or off (phase 8d)
 //
 // Tokens and session ids are random; only their SHA-256 hashes are stored.
 
@@ -27,6 +28,7 @@ import { generateName, isGeneratedName } from "../shared/names";
 import { SIGNUP_COOKIE, isNudgeSource } from "../shared/nudges";
 import { deviceCookie, readDevice } from "./device";
 import { emailReady, sendSignInLink } from "./email";
+import { CREW_EMAIL_SOURCES, type CrewEmailSource } from "../shared/crewEmails";
 
 const SESSION_COOKIE = "osc_session";
 const OAUTH_COOKIE = "osc_oauth";
@@ -49,6 +51,9 @@ export interface AccountRow {
   country: string | null;
   country_changed_at: number | null;
   created_at: number;
+  /** Phase 8d: crew emails (migration 0024). */
+  email_updates?: number;
+  email_updates_asked_at?: number | null;
 }
 
 export interface SignedIn {
@@ -143,7 +148,42 @@ export function accountInfo(a: AccountRow): AccountInfo {
     google: a.google_sub !== null,
     country: a.country,
     countryChangeable: a.country_changed_at === null,
+    emailUpdates: a.email_updates === 1,
+    emailUpdatesAsk: a.name_chosen === 1 && a.email_updates !== 1 && (a.email_updates_asked_at ?? null) === null,
   };
+}
+
+/**
+ * Phase 8d: turns crew emails on or off for an account, and records it (when and where) in email_consent.
+ * Answering also counts as having been asked, so the home card doesn't come back.
+ */
+export async function setEmailUpdates(env: Env, accountId: string, on: boolean, source: CrewEmailSource): Promise<void> {
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE accounts SET email_updates = ?, email_updates_at = ?, email_updates_source = ?,
+         email_updates_asked_at = COALESCE(email_updates_asked_at, ?) WHERE id = ?`,
+    ).bind(on ? 1 : 0, now, source, now, accountId),
+    env.DB.prepare(`INSERT INTO email_consent (account_id, at, updates, source) VALUES (?, ?, ?, ?)`).bind(accountId, now, on ? 1 : 0, source),
+  ]);
+}
+
+async function emailUpdates(request: Request, env: Env): Promise<Response> {
+  const s = await readSession(request, env);
+  if (!s) return json({ ok: false, reason: "signed-out" }, 401);
+  const body = (await request.json().catch(() => ({}))) as { on?: unknown; source?: unknown; dismiss?: unknown };
+  if (body.dismiss === true) {
+    // "No thanks" (or closing the card): asked, still off. Recorded as a no only if they hadn't said yes.
+    await env.DB.prepare(`UPDATE accounts SET email_updates_asked_at = COALESCE(email_updates_asked_at, ?) WHERE id = ?`)
+      .bind(Date.now(), s.account.id)
+      .run();
+    return json({ ok: true, on: s.account.email_updates === 1 });
+  }
+  const source = CREW_EMAIL_SOURCES.find((x) => x === body.source);
+  if (typeof body.on !== "boolean" || !source) return json({ ok: false, reason: "invalid" }, 400);
+  if (!s.account.email) return json({ ok: false, reason: "no-email" }, 400);
+  await setEmailUpdates(env, s.account.id, body.on, source);
+  return json({ ok: true, on: body.on });
 }
 
 /** A name no account has: the wanted one if it's free, else a numbered one. */
@@ -278,6 +318,7 @@ export async function auth(request: Request, env: Env, action: string, url: URL)
   if (action === "country") return changeCountry(request, env);
   if (action === "sign-out") return signOut(request, env);
   if (action === "delete") return deleteAccount(request, env);
+  if (action === "email-updates") return emailUpdates(request, env);
   return json({ error: "Not found" }, 404);
 }
 
@@ -485,7 +526,7 @@ async function chooseName(request: Request, env: Env): Promise<Response> {
   const s = await readSession(request, env);
   if (!s) return json({ ok: false, reason: "signed-out" }, 401);
   if (s.account.name_chosen === 1) return json({ ok: false, reason: "already-chosen" }, 400);
-  const body = (await request.json().catch(() => ({}))) as { name?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { name?: unknown; emailUpdates?: unknown };
   const name = typeof body.name === "string" ? body.name : "";
   if (!isGeneratedName(name)) return json({ ok: false, reason: "invalid" }, 400);
   try {
@@ -495,6 +536,12 @@ async function chooseName(request: Request, env: Env): Promise<Response> {
     if (res.meta.changes === 0) return json({ ok: false, reason: "already-chosen" }, 400);
   } catch {
     return json({ ok: false, reason: "taken" }, 409); // the UNIQUE name: someone took it meanwhile
+  }
+  // Phase 8d: the name screen's crew-emails box (unticked unless the player ticked it). Either way they've been asked.
+  if (s.account.email) {
+    await setEmailUpdates(env, s.account.id, body.emailUpdates === true, "name-picker").catch((err) =>
+      console.error("email updates (name picker) failed", err),
+    );
   }
   // Phase A1b: every name change is kept in the player's history (the admin panel shows it).
   if (name !== s.account.name) {
@@ -564,6 +611,8 @@ export async function removeAccount(env: Env, id: string, email: string | null):
     env.DB.prepare(`UPDATE feedback SET account_id = NULL WHERE account_id = ?`).bind(id), // phase Q1a: their "contact me" goes
     env.DB.prepare(`DELETE FROM push_subscriptions WHERE account_id = ?`).bind(id), // phase Q1b-2: their alerts go
     env.DB.prepare(`DELETE FROM name_history WHERE player_key = ?`).bind(`a:${id}`), // phase A1b
+    env.DB.prepare(`DELETE FROM email_consent WHERE account_id = ?`).bind(id), // phase 8d
+    env.DB.prepare(`DELETE FROM email_sends WHERE account_id = ?`).bind(id), // phase 8d
     env.DB.prepare(`DELETE FROM accounts WHERE id = ?`).bind(id),
   ]);
 }

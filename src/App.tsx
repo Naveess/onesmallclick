@@ -4,7 +4,7 @@ import { KitPage } from "./pages/KitPage";
 import { LogPage } from "./pages/LogPage";
 import { MapPage } from "./pages/MapPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { ConfirmPage, SignInPage } from "./pages/SignInPage";
+import { ConfirmPage, SignInPage, UnsubscribePage } from "./pages/SignInPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { RanksPage } from "./pages/RanksPage";
 import { usePath } from "./router";
@@ -34,6 +34,8 @@ export function App() {
       return <SignInPage />;
     case "/sign-in/confirm":
       return <ConfirmPage />;
+    case "/unsubscribe":
+      return <UnsubscribePage />;
     default:
       return <NotFoundPage />;
   }

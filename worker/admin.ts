@@ -24,6 +24,7 @@ import { fixesPanel } from "./fixes";
 import { gameSavesPanel } from "./gamesaves";
 import { moderationPanel } from "./moderation";
 import { messagesPanel } from "./messages";
+import { crewEmailsPanel } from "./crewEmails";
 
 const ADMIN_COOKIE = "osc_admin";
 const ADMIN_TTL_MS = 12 * 3_600_000;
@@ -408,6 +409,8 @@ export async function adminPanel(request: Request, env: Env, action: string, who
   if (mod) return mod;
   const msg = await messagesPanel(request, env, action, who); // phase A2b-1: messages and gifts
   if (msg) return msg;
+  const crew = await crewEmailsPanel(request, env, action, who); // phase 8d: crew emails (opt-ins, test send)
+  if (crew) return crew;
   if (action === "log" && request.method === "GET") {
     const target = url.searchParams.get("target");
     const rows = target

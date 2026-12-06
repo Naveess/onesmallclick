@@ -12,6 +12,7 @@ import {
   type Gift,
   type GiftCollector,
 } from "../../../shared/messages";
+import type { CrewEmailsReport, CrewTestResult } from "../../../shared/crewEmails";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
 
@@ -44,7 +45,81 @@ export function PlayerMessages({ p }: { p: PlayerDetail }) {
 
 /** The Messages tab: send to everyone or to one player; every recent message. */
 export function MessagesTab() {
-  return <MessagesCard player={null} />;
+  return (
+    <>
+      <MessagesCard player={null} />
+      <CrewEmailsCard />
+    </>
+  );
+}
+
+/** Phase 8d-1: crew emails. Who has opted in, and a test send to your own address (owner). */
+function CrewEmailsCard() {
+  const [r, setR] = useState<CrewEmailsReport | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<CrewTestResult | null>(null);
+  useEffect(() => {
+    call<CrewEmailsReport>("/api/admin/crew-emails").then(setR, (e: Error) => setError(e.message));
+  }, []);
+  const test = async () => {
+    setBusy(true);
+    setError("");
+    setSent(null);
+    try {
+      setSent(await call<CrewTestResult>("/api/admin/crew-email-test", {}));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+  return (
+    <Window as="section" className="admin__card" aria-labelledby="admin-crew-emails">
+      <h2 id="admin-crew-emails" className="admin__h2">
+        Crew emails
+      </h2>
+      <p className="admin__note">
+        Mission updates by email (halfway, the landing burn, arrival), for accounts that opted in. Sent from {r?.from ?? "crew@onesmallclick.io (not set up)"}.
+        The three emails themselves come in 8d-2.
+      </p>
+      {r && (
+        <dl className="admin__stats">
+          <div>
+            <dt>Opted in</dt>
+            <dd>
+              {n(r.optedIn)} of {n(r.accounts)} accounts
+            </dd>
+          </div>
+          <div>
+            <dt>Said no</dt>
+            <dd>{n(r.saidNo)}</dd>
+          </div>
+          <div>
+            <dt>Not asked yet</dt>
+            <dd>{n(r.notAsked)} (they see a card on the home)</dd>
+          </div>
+          <div>
+            <dt>Unsubscribed</dt>
+            <dd>{n(r.unsubscribed)}</dd>
+          </div>
+        </dl>
+      )}
+      <PixelButton variant="outline" disabled={busy} onClick={() => void test()}>
+        {busy ? "Sending…" : "Send a test to me"}
+      </PixelButton>
+      {sent?.ok && (
+        <p className="admin__note" role="status">
+          {sent.preview ? `Local: nothing sent. It would go to ${sent.to}: "${sent.preview.subject}".` : `Sent to ${sent.to}. Check the inbox and the spam folder.`}
+        </p>
+      )}
+      {sent?.ok && sent.preview && <pre className="admin__pre">{sent.preview.text}</pre>}
+      {error && (
+        <p className="admin__error" role="alert">
+          {error}
+        </p>
+      )}
+    </Window>
+  );
 }
 
 /** `player`: the player page's card (to them only). null: the Messages tab. */

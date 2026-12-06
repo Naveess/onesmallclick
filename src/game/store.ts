@@ -22,6 +22,7 @@ import {
 } from "../../shared/mission";
 import type { AccountInfo } from "../../shared/account";
 import type { CollectResult, InboxItem, InboxView } from "../../shared/messages";
+import type { EmailUpdatesBody } from "../../shared/crewEmails";
 import { BADGE_INFO, type BadgeId, type EarnedBadge } from "../../shared/badges";
 import { milestonesFor, type ReachedMilestone } from "../../shared/milestones";
 import { MOON_LEG_KM, probeFor, probeTag, stopName } from "../../shared/campaign";
@@ -797,6 +798,28 @@ export async function loadInbox(): Promise<InboxItem[] | null> {
     return ((await res.json()) as InboxView).items;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Phase 8d: crew emails on or off, or { dismiss: true } for the home card's "No thanks". Resolves false if it failed.
+ * The account's flags change here at once, so the card goes and the account page's switch follows.
+ */
+export async function setCrewEmails(body: EmailUpdatesBody): Promise<boolean> {
+  try {
+    const res = await fetch("/api/auth/email-updates", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      credentials: "same-origin",
+    });
+    const d = (await res.json().catch(() => ({}))) as { ok?: boolean; on?: boolean };
+    if (!d.ok) return false;
+    const acc = state.player.account;
+    if (acc) set({ ...state, player: { ...state.player, account: { ...acc, emailUpdates: d.on === true, emailUpdatesAsk: false } } });
+    return true;
+  } catch {
+    return false;
   }
 }
 

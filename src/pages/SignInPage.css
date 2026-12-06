@@ -211,3 +211,29 @@
     background: var(--window-top);
   }
 }
+
+/* Phase 8d: the crew emails box (name screen and account page). A 44px row; the box itself 20px. */
+.signin__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.signin__check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.signin__check-small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
