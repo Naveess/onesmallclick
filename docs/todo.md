@@ -2,8 +2,8 @@
 
 What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finished items are gone from here, and their history is in docs/changelog.md (one line per phase) and docs/plan.md (each phase's status). Tick items off as they're done, or move them into docs/plan.md when they become a phase.
 
-## Start here (6 Dec, prompt 157)
-- **Everything built is live** on https://onesmallclick.io (connected prompt 146; workers.dev and www redirect to it since prompt 148): version `281729a4` (tag `email-live`, 6 Dec). Live, newest first:
+## Start here (6 Dec, prompt 158)
+- **Everything built is live** on https://onesmallclick.io (connected prompt 146; workers.dev and www redirect to it since prompt 148): version `dc6801d9` (6 Dec, prompt 158: ads.txt; tag `email-live` is 281729a4). Live, newest first:
   - **A2b-1** (prompts 138-141, migration 0023): messages from mission control, the inbox, templates and gifts; the Messages tab sends to everyone or one player, and an everyone gift can be taken back from one player (docs/plan.md "A2b-1 status").
   - **A2a** (prompts 132-135, migration 0022): moderation on the /admin player page (warn, time out 1/3/7/14 days, hide from the boards, ban, Lift, remove a cheat's km with Undo); what the player sees (warning box, paused banner, ban screen, hidden note); Appeal in "Report a bug or idea"; the crew rules on /terms. Also the Early Beta banner fix (closing it lasts 24 hours).
   - **A1c** (prompts 128-131, no migration): game save states (hourly 7 days, daily, before every Game-tab control, each new version) and the /admin Save states tab with Restore the probe; maintenance mode (/admin › Game); Emergency: rewind the probe; docs/runbook.md.
@@ -24,7 +24,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - [x] **Nav: try an email sign-in on a phone and send a test email to privacy@onesmallclick.io** (prompt 154: both work).
 - **Google Search Console:** onesmallclick.io verified as a Domain property (prompts 155–156; a `google-site-verification` TXT record at @ in Cloudflare, beside the SPF one: never delete it).
 - **8d: crew emails** planned (prompt 156: 8d-1 consent and unsubscribe before launch, 8d-2 the three emails after), **paused** by Nav (prompt 157) for AdSense; three decisions waiting (the split, the box wording, existing accounts asked once).
-- **Next prompt 158, next migration 0024.** Run `git pull` first: other sessions push here too.
+- **Next prompt 159, next migration 0024.** Run `git pull` first: other sessions push here too.
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.
@@ -70,7 +70,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - [ ] **Privacy page:** crew emails and how to stop them.
 
 ### 5. Phase 9b (docs/plan.md, phase 9)
-- [ ] **AdSense** (Nav has an account, prompt 91; **site added prompt 157**, publisher `ca-pub-2495070274777193`; ownership by **ads.txt**, not the code snippet, so no ad script loads before the consent message exists: `public/ads.txt` built, waiting for "deploy", then Nav ticks Verify and Request review): add onesmallclick.io to it after the domain move, then the ad slots with the consent message, and the privacy page updated for ads.
+- [ ] **AdSense** (Nav has an account, prompt 91; **site added prompt 157**, publisher `ca-pub-2495070274777193`; ownership by **ads.txt**, not the code snippet, so no ad script loads before the consent message exists: `public/ads.txt` LIVE prompt 158, version dc6801d9; Nav: Verify (Ads.txt snippet), then Request review): add onesmallclick.io to it after the domain move, then the ad slots with the consent message, and the privacy page updated for ads.
 - [ ] **The live load test** (docs/load-test.md), if Nav OKs it.
 - [ ] **The launch checklist** on a real phone (docs/launch-checklist.md).
 
