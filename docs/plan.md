@@ -1383,7 +1383,7 @@ Anything red also posts to Discord (Q5's error alerts).
 **The idea** (Nav liked PixelLab's home page: one full-screen pixel scene, a name, one line, one button, a line of social proof):
 - **/ becomes a landing page**, a plain HTML page built at deploy time like How to play (fast, readable by search engines and AdSense), with a small script for the live numbers.
 - **The game moves to /play.** /log, /ranks, /map, /profile and the rest keep their addresses.
-- **The look is home v3's** (group 3's rules: solid panels, 13px and up, normal-sentence labels), so the two match once H ships. Design group 4 in `design/OneSmallClick.dc.html` (4a phone, 4b desktop, 4c the guest line on /play), made in Claude Design from the prompt in the hub.
+- **The look is home v3's** (group 3's rules: solid panels, 13px and up, normal-sentence labels), so the two match once H ships. Design group 4 in `design/OneSmallClick.dc.html` (4a phone, 4b desktop, each in dark and light; 4c the guest line on /play; and its notes card), added 2026-12-06. Its example numbers (crew today, km to Mars, the countries rows) are mock data.
 
 **The page, top to bottom:**
 1. A slim header: the name, a Play button and the theme toggle.
@@ -1408,7 +1408,7 @@ Anything red also posts to Discord (Q5's error alerts).
 46. ~~**Where L goes**~~ **Decided (Nav, 6 Dec): a landing page at /, the game at /play, in home v3's style; before H1.**
 47. **Returning players:** *(anyone with a device cookie that has played goes straight from / to /play with a server redirect, so there's no flash; the Play page's header links back to the landing as "About"; `/?about` always shows the landing.)*
 48. **The live numbers:** *(a small public endpoint, cached for 60 seconds at the edge: crew today, distance to go and the arrival estimate, real only; if it fails the line is hidden, never filled with made-up numbers.)*
-49. **The words and links:** *(the copy goes in `content/landing.json` for Nav to approve, like the nudges; the social links in `content/community.json`, and only the ones Nav has filled in show: Discord, X, TikTok, Reddit, Instagram, YouTube.)* **Update (Nav, 6 Dec): all six accounts exist (links in "O1"); every one shows on the landing page as a clickable link that opens the account in a new tab.**
+49. **The words and links:** *(the copy goes in `content/landing.json` for Nav to approve, like the nudges; the social links in `content/community.json`, and only the ones Nav has filled in show: Discord, X, TikTok, Reddit, Instagram, YouTube.)* All six exist; O1 put them in `content/community.json` `links`, so L uses that list. **Update (Nav, 6 Dec): all six accounts exist (links in "O1"); every one shows on the landing page as a clickable link that opens the account in a new tab.**
 
 ## H: Home v3, a readability pass with ideas from Cookie Clicker (added 2026-11-26)
 
