@@ -13,6 +13,8 @@ import {
 import { pushBatch } from "./push";
 import type { DayRow, GameDump, ProgressState } from "../shared/admin";
 import { buildStates, saveGame, saveGroup } from "./savestates";
+import { flagTapCap } from "./flags";
+import { CAP_MINUTES_PER_HOUR, CAP_MINUTE_SHARE } from "../shared/flags";
 import type { PushKind } from "../shared/push";
 import type { Announcement, AnnounceLevel } from "../shared/announce";
 import { GOAL_BONUS_CAP, GOAL_DAYS, goalBonus, goalTarget, type CrewGoal } from "../shared/goal";
@@ -245,6 +247,9 @@ interface Who {
   key: string;
 }
 
+/** Phase A2c: a minute "at the cap" has this many credited taps (80% of 15 a second). */
+const CAP_MINUTE_TAPS = Math.floor(MAX_TAPS_PER_S * 60 * CAP_MINUTE_SHARE);
+
 function who(deviceId: string, accountId: string | null): Who {
   return { deviceId, accountId, key: accountId ? `a:${accountId}` : deviceId };
 }
@@ -363,6 +368,11 @@ export class Probe extends DurableObject<Env> {
   private dirtyMinutes = new Set<number>();
   /** Today's numbers per player (key: Who.key). */
   private devices = new Map<string, DeviceEntry>();
+  /**
+   * Phase A2c: each player's taps at (or near) the cap, by real time: credited taps this minute, minutes at the cap this
+   * hour, and today's hours at the cap (UTC). In memory only: a player tapping keeps the object awake.
+   */
+  private capWatch = new Map<string, { day: string; hour: number; minute: number; minuteTaps: number; minutes: number; hours: number[] }>();
   private loadingDevices = new Map<string, Promise<DeviceEntry>>();
   private progress = new Map<string, ProgressEntry>();
   /** Progress to write to this object's SQLite at the next save, and to D1 at the next flush. */
@@ -2850,6 +2860,42 @@ export class Probe extends DurableObject<Env> {
     };
   }
 
+  /**
+   * Phase A2c: counts a player's credited taps by real minute. A minute with 80% of the cap's taps is "at the cap"; an
+   * hour with 45 such minutes is an hour at the cap; 2 in a UTC day raise a flag (worker/flags.ts). Nothing else happens.
+   */
+  private watchCap(key: string, taps: number, real: number) {
+    const minute = Math.floor(real / 60_000);
+    const hour = Math.floor(minute / 60);
+    const day = utcDay(real);
+    let c = this.capWatch.get(key);
+    if (!c || hour - c.hour > 1) {
+      // New, or back after more than an hour away: start counting afresh (today's hours kept for the same day).
+      c = { day, hour, minute, minuteTaps: 0, minutes: 0, hours: c && c.day === day ? c.hours : [] };
+      this.capWatch.set(key, c);
+    }
+    if (minute !== c.minute) {
+      if (c.minuteTaps >= CAP_MINUTE_TAPS) c.minutes++; // the minute that just ended
+      c.minute = minute;
+      c.minuteTaps = 0;
+    }
+    if (hour !== c.hour) {
+      if (c.minutes >= CAP_MINUTES_PER_HOUR) {
+        c.hours.push(c.hour % 24);
+        this.ctx.waitUntil(flagTapCap(this.env, key, c.day, [...c.hours]));
+      }
+      c.hour = hour;
+      c.minutes = 0;
+      if (c.day !== day) {
+        c.day = day; // a new UTC day: its hours start again
+        c.hours = [];
+      }
+    }
+    c.minuteTaps += taps;
+    // Drop players who stopped tapping a while ago, so the map doesn't grow all day.
+    if (this.capWatch.size > 5_000) for (const [k, v] of this.capWatch) if (minute - v.minute > 120) this.capWatch.delete(k);
+  }
+
   /** Phase A2a: timed out or banned right now. */
   private isHeld(key: string): boolean {
     const until = this.holds.get(key);
@@ -3039,6 +3085,7 @@ export class Probe extends DurableObject<Env> {
     // Maintenance (phase A1c-2) too: the game is frozen, so taps count for nothing.
     const taps = this.mission.safeSince === null && !this.maint ? Math.min(msg.n, Math.floor(dev.tokens)) : 0;
     dev.tokens -= taps;
+    if (taps > 0) this.watchCap(w.key, taps, real);
 
     // "You've clicked": only the taps credited here count (not those over the cap, or in safe mode).
     if (taps > 0) {

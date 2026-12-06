@@ -136,7 +136,7 @@
 }
 .admin__tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   border: 2px solid var(--line);
   outline: 2px solid var(--outline);
 }
@@ -331,7 +331,18 @@
   outline-offset: 2px;
 }
 
-/* Five tabs at phone width: a little smaller so "Save states" and "Messages" fit. */
+/* Six tabs (A2c added Flags): two rows of three at phone width, a little smaller so "Save states" fits. */
+@media (max-width: 600px) {
+  .admin__tabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .admin__tab:nth-child(n + 4) {
+    border-top: 2px solid var(--line);
+  }
+  .admin__tab:nth-child(4) {
+    border-left: 0;
+  }
+}
 @media (max-width: 430px) {
   .admin__tab {
     font-size: 13px;

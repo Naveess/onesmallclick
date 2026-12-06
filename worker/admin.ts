@@ -23,6 +23,7 @@ import { capCheck, capCount } from "./caps";
 import { fixesPanel } from "./fixes";
 import { gameSavesPanel } from "./gamesaves";
 import { moderationPanel } from "./moderation";
+import { flagsPanel } from "./flags";
 import { messagesPanel } from "./messages";
 import { announcePanel } from "./announce";
 import { crewEmailsPanel } from "./crewEmails";
@@ -409,6 +410,8 @@ export async function adminPanel(request: Request, env: Env, action: string, who
   if (saves) return saves;
   const mod = await moderationPanel(request, env, action, who); // phase A2a: warn, time out, hide, ban, remove km
   if (mod) return mod;
+  const flags = await flagsPanel(request, env, action, who); // phase A2c: the Flags queue and the name blocklist
+  if (flags) return flags;
   const msg = await messagesPanel(request, env, action, who); // phase A2b-1: messages and gifts
   if (msg) return msg;
   const ann = await announcePanel(request, env, action, who); // phase A2b-2: banner, push broadcast, Discord post

@@ -3,6 +3,7 @@ import { useUnits } from "../game/units";
 import { NUDGES, ctaLabel, fillNudge, signInHref } from "../game/nudges";
 import { useEffect, useState } from "react";
 import type { Board, BoardResult, BoardRow } from "../../shared/boards";
+import type { NameReportResult } from "../../shared/flags";
 import { Flag } from "../components/Flag";
 import { GameShell } from "../components/GameShell";
 import { PixelIcon } from "../components/PixelIcon";
@@ -33,16 +34,79 @@ function rankClass(rank: number | null): string {
   return "ranks__rank";
 }
 
-function Row({ row, board }: { row: BoardRow; board: Board }) {
+/** Phase A2c: what the Report name line says after sending. */
+const REPORT_TEXT: Record<Extract<NameReportResult, { ok: false }>["reason"] | "sent" | "error", string> = {
+  sent: "Thanks. Mission control will take a look.",
+  already: "You've already reported this name. Mission control will take a look.",
+  "too-many": "That's all the reports you can send today.",
+  paused: "Your account is paused, so you can't report names just now.",
+  "signed-out": "Sign in to report a name.",
+  yourself: "That's your own name.",
+  invalid: "That name isn't on the board any more.",
+  "no-device": "We couldn't send that. Try again in a moment.",
+  error: "We couldn't send that. Try again in a moment.",
+};
+
+async function sendReport(name: string): Promise<keyof typeof REPORT_TEXT> {
+  try {
+    const res = await fetch("/api/name-report", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    const r = (await res.json()) as NameReportResult;
+    return r.ok ? "sent" : r.reason;
+  } catch {
+    return "error";
+  }
+}
+
+/**
+ * A row. Phase A2c: on the players board, signed-in crew can tap someone else's name to report it (decision: one report
+ * per player per name, 10 a day). Nothing happens to the player: it goes to mission control's Flags queue.
+ */
+function Row({ row, board, reportable }: { row: BoardRow; board: Board; reportable: boolean }) {
   const units = useUnits();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<keyof typeof REPORT_TEXT | null>(null);
+  const label = board === "countries" ? countryName(row.cc) : row.name;
+  const report = async () => {
+    setBusy(true);
+    setSaid(await sendReport(row.name));
+    setBusy(false);
+  };
   return (
-    <li className="ranks__row">
+    <li className={open ? "ranks__row ranks__row--open" : "ranks__row"}>
       <span className={rankClass(row.rank)}>{row.rank ?? "–"}</span>
       <Flag cc={row.cc} label={countryName(row.cc)} />
-      <span className="ranks__name">{board === "countries" ? countryName(row.cc) : row.name}</span>
+      {reportable ? (
+        <button type="button" className="ranks__name ranks__name-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {label}
+        </button>
+      ) : (
+        <span className="ranks__name">{label}</span>
+      )}
       <span className="ranks__km num">
                 {units.dist(row.km)}
               </span>
+      {open && (
+        <div className="ranks__report">
+          {said ? (
+            <p className="ranks__report-said" role="status">
+              {REPORT_TEXT[said]}
+            </p>
+          ) : (
+            <>
+              <span className="ranks__report-ask">Is this name rude or hurtful?</span>
+              <button type="button" className="ranks__report-btn" disabled={busy} onClick={() => void report()}>
+                {busy ? "Sending…" : "Report name"}
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </li>
   );
 }
@@ -138,9 +202,17 @@ export function RanksPage() {
           {shown && shown.rows.length > 0 && (
             <ol className="ranks__list" aria-label={board === "players" ? "Top players today" : "Top countries today"}>
               {shown.rows.map((r) => (
-                <Row key={`${r.rank}-${r.name}`} row={r} board={board} />
+                <Row
+                  key={`${r.rank}-${r.name}`}
+                  row={r}
+                  board={board}
+                  reportable={board === "players" && shown.signedIn && r.name !== me?.name}
+                />
               ))}
             </ol>
+          )}
+          {shown && board === "players" && shown.signedIn && shown.rows.some((r) => r.name !== me?.name) && (
+            <p className="ranks__note">Tap a name to report it if it's rude or hurtful.</p>
           )}
 
           {shown && me && board === "players" && !shown.signedIn ? (

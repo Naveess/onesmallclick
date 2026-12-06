@@ -63,7 +63,7 @@ export function Moderation({ p, onChanged }: { p: PlayerDetail; onChanged: () =>
       {v && (
         <>
           <ModItems items={v.items} onDone={done} />
-          <Act p={p} onDone={done} />
+          <Act target={{ key: p.key, name: p.profile.name, account: p.kind === "account" }} onDone={done} />
           <RemoveKm p={p} v={v} onDone={done} />
         </>
       )}
@@ -126,7 +126,16 @@ function ModItems({ items, onDone }: { items: ModItem[]; onDone: (v: ModerationV
   );
 }
 
-function Act({ p, onDone }: { p: PlayerDetail; onDone: (v: ModerationView) => void }) {
+/** Warn, time out, hide or ban. Phase A2c: also the Flags tab's quick actions (with the flag's id, which closes it). */
+export function Act({
+  target,
+  flagId,
+  onDone,
+}: {
+  target: { key: string; name: string; account: boolean };
+  flagId?: number;
+  onDone: (v: ModerationView) => void;
+}) {
   const [kind, setKind] = useState<ModKind>("warn");
   const [days, setDays] = useState<number>(1);
   const [net, setNet] = useState(0);
@@ -135,7 +144,7 @@ function Act({ p, onDone }: { p: PlayerDetail; onDone: (v: ModerationView) => vo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
-  const name = p.profile.name;
+  const name = target.name;
   const needName = kind === "ban";
   const go = async (e: FormEvent) => {
     e.preventDefault();
@@ -144,9 +153,10 @@ function Act({ p, onDone }: { p: PlayerDetail; onDone: (v: ModerationView) => vo
     setMsg("");
     try {
       const r = await call<ModerationView>("/api/admin/moderate", {
-        key: p.key,
+        key: target.key,
         kind,
         reason,
+        ...(flagId !== undefined ? { flagId } : {}),
         ...(kind === "timeout" ? { days } : {}),
         ...(kind === "ban" && net > 0 ? { netDays: net } : {}),
         ...(needName ? { confirm: typed } : {}),
@@ -205,7 +215,7 @@ function Act({ p, onDone }: { p: PlayerDetail; onDone: (v: ModerationView) => vo
       )}
       <p className="admin__note">
         {kind === "timeout" || kind === "ban"
-          ? `Covers ${p.kind === "account" ? "the account and its devices" : "this device"}. Taps, auto-thrust, offline pay, pings, votes, upgrades and shares don't count.`
+          ? `Covers ${target.account ? "the account and its devices" : "this device"}. Taps, auto-thrust, offline pay, pings, votes, upgrades and shares don't count.`
           : kind === "hide"
             ? "They still play and help the probe; they're left off the boards, and told."
             : "A box they must tap OK on, next time they play."}

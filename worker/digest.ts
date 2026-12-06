@@ -9,6 +9,7 @@
 
 import type { AdminWho } from "../shared/admin";
 import { adminLog } from "./admin";
+import { flagCounts } from "./flags";
 
 const DAY_MS = 86_400_000;
 
@@ -19,6 +20,9 @@ export interface DigestCounts {
   appeals: number;
   /** Everything not yet marked done, new or old. */
   waiting: number;
+  /** Phase A2c: flags opened in the last 24 hours, and all still open. */
+  newFlags: number;
+  openFlags: number;
 }
 
 export async function digestCounts(env: Env, now = Date.now()): Promise<DigestCounts> {
@@ -30,8 +34,8 @@ export async function digestCounts(env: Env, now = Date.now()): Promise<DigestCo
      FROM feedback`,
   )
     .bind(now - DAY_MS)
-    .first<DigestCounts>();
-  return row ?? { feedback: 0, appeals: 0, waiting: 0 };
+    .first<{ feedback: number; appeals: number; waiting: number }>();
+  return { ...(row ?? { feedback: 0, appeals: 0, waiting: 0 }), ...(await flagCounts(env, now)) };
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -41,10 +45,11 @@ export function digestMessage(env: Env, c: DigestCounts): { subject: string; tex
   const lines: string[] = [];
   if (c.feedback) lines.push(`${plural(c.feedback, "new report or idea", "new reports and ideas")}`);
   if (c.appeals) lines.push(`${plural(c.appeals, "new appeal", "new appeals")}`);
+  if (c.newFlags) lines.push(`${plural(c.newFlags, "new flag", "new flags")} to look at (${c.openFlags} open)`);
   if (!lines.length) lines.push("Nothing new in the last 24 hours");
   const waiting = `${c.waiting} in total ${c.waiting === 1 ? "is" : "are"} still waiting to be marked done.`;
   const link = `${env.SITE_URL}/admin`;
-  const total = c.feedback + c.appeals;
+  const total = c.feedback + c.appeals + c.newFlags;
   const subject = total ? `OneSmallClick: ${plural(total, "new message", "new messages")}${c.appeals ? " (includes an appeal)" : ""}` : "OneSmallClick: nothing new today";
   const text = [...lines, "", waiting, "", `Open mission control: ${link}`].join("\n");
   const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#14244a">
@@ -60,7 +65,7 @@ export type DigestResult = { ok: true; sent: boolean; counts: DigestCounts; prev
 /** Sends today's digest. `force` sends it even when nothing is new (the admin test). Locally nothing is sent. */
 export async function sendDigest(env: Env, opts: { force?: boolean; now?: number } = {}): Promise<DigestResult> {
   const counts = await digestCounts(env, opts.now);
-  if (!opts.force && counts.feedback + counts.appeals === 0) return { ok: true, sent: false, counts };
+  if (!opts.force && counts.feedback + counts.appeals + counts.newFlags === 0) return { ok: true, sent: false, counts };
   const msg = digestMessage(env, counts);
   if (env.DEV_SIGN_IN_LINKS === "1") return { ok: true, sent: false, counts, preview: { subject: msg.subject, text: msg.text } };
   const to = (env as unknown as { DIGEST_TO?: string }).DIGEST_TO;

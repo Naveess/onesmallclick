@@ -57,12 +57,13 @@ import { LAUNCH_WIPE_PHRASE } from "../shared/beta";
 import { BURN_TARGET_KM } from "../shared/burn";
 import { betaReport, credits, leaderboard, playersReport, profile, tour } from "./boards";
 import { capCheck, capCount, capReport } from "./caps";
-import { deviceCookie, generateName, readDevice } from "./device";
+import { deviceCookie, readDevice } from "./device";
 import { contentPage, countShare, crewInfo, crewLink, crewPage, shareReport } from "./share";
 import { ackWarning, heldNow, pruneModeration, standingFor } from "./moderation";
 import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
 import { sendDigest } from "./digest";
+import { checkFastClimbers, noteSignup, noteTurnstileFail, pruneFlags, reportName, safeGeneratedName } from "./flags";
 
 export { Probe } from "./probe";
 
@@ -112,6 +113,7 @@ export default {
     if (path === "/api/report" && request.method === "POST") return crashReport(request, url);
     if (path === "/api/feedback" && request.method === "POST") return sendFeedback(request, env, turnstileOk);
     if (path === "/api/moderation/ack" && request.method === "POST") return ackWarning(request, env);
+    if (path === "/api/name-report" && request.method === "POST") return reportName(request, env); // phase A2c
     if (path === "/api/inbox" || path.startsWith("/api/inbox/")) return inboxRoute(request, env, path.slice("/api/inbox".length).replace(/^\//, ""));
     if (path === "/api/notice" && request.method === "POST") return pushRoute(request, env, "notice");
     if (path.startsWith("/api/push/")) return pushRoute(request, env, path.slice("/api/push/".length));
@@ -133,6 +135,7 @@ export default {
   async scheduled(controller, env, ctx) {
     if (controller.cron === "0 * * * *") {
       ctx.waitUntil(gameSaveNow(env, "hourly", "hourly", null).catch((err) => console.error("hourly game save state failed", err)));
+      ctx.waitUntil(checkFastClimbers(env).catch((err) => console.error("fast-climb check failed", err))); // phase A2c
       return;
     }
     ctx.waitUntil(
@@ -143,6 +146,7 @@ export default {
     ctx.waitUntil(gameSaveNow(env, "daily", "daily", null).catch((err) => console.error("daily game save state failed", err)));
     ctx.waitUntil(pruneModeration(env).catch((err) => console.error("moderation prune failed", err))); // phase A2a: kept 1 year
     ctx.waitUntil(pruneMessages(env).catch((err) => console.error("messages prune failed", err))); // phase A2b-1: kept 90 days
+    ctx.waitUntil(pruneFlags(env).catch((err) => console.error("flags prune failed", err))); // phase A2c: a year; counts 7 days
     ctx.waitUntil(pruneAnnouncements(env).catch((err) => console.error("announcements prune failed", err))); // phase A2b-2: kept 90 days
     ctx.waitUntil(sendDigest(env).then((r) => console.log("feedback digest", JSON.stringify(r.ok ? { sent: r.sent, counts: r.counts } : r))).catch((err) => console.error("feedback digest failed", err))); // phase O1: only when something is new
   },
@@ -169,10 +173,11 @@ async function session(request: Request, env: Env): Promise<Response> {
     // A new browser, or a valid cookie whose row was wiped (test data cleared).
     const fresh = !id;
     id ??= crypto.randomUUID();
-    const name = generateName();
+    const name = await safeGeneratedName(env); // phase A2c: no blocked word
     const res = await env.DB.prepare(`INSERT INTO devices (id, name, country, created_at, last_seen) VALUES (?, ?, ?, ?, ?)`)
       .bind(id, name, country, now, now)
       .run();
+    if (fresh) await noteSignup(request, env, id); // phase A2c: new players per network
     row = { crew: res.meta.last_row_id ?? 0, name };
     if (fresh) cookies.push(await deviceCookie(id, env.DEVICE_SECRET));
   }
@@ -233,7 +238,9 @@ async function turnstileOk(token: string, request: Request, env: Env, action: "p
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
     const out = (await res.json()) as { success?: boolean; action?: string };
-    return out.success === true && (!out.action || out.action === action);
+    const ok = out.success === true && (!out.action || out.action === action);
+    if (!ok) await noteTurnstileFail(request, env); // phase A2c: 5 in a day raise a flag
+    return ok;
   } catch (err) {
     console.error("turnstile check failed", err);
     return false;

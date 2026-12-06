@@ -76,7 +76,7 @@ function DayBars({ days }: { days: PlayerDetail["days"] }) {
   );
 }
 
-function Player({ playerKey, onBack, onOpen }: { playerKey: string; onBack: () => void; onOpen: (key: string) => void }) {
+export function Player({ playerKey, onBack, onOpen }: { playerKey: string; onBack: () => void; onOpen: (key: string) => void }) {
   const [p, setP] = useState<PlayerDetail | null>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");

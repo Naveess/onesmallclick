@@ -23,7 +23,8 @@
 
 import { BADGE_INFO } from "../shared/badges";
 import { isCountryCode } from "../shared/account";
-import { generateName, isGeneratedName } from "../shared/names";
+import { isGeneratedName } from "../shared/names";
+import { isBlockedName, safeGeneratedName } from "./flags";
 import { UPGRADE_KEYS } from "../shared/upgrades";
 import {
   ADMIN_TEXT_MAX,
@@ -180,6 +181,7 @@ async function apply(env: Env, key: string, before: PlayerState, fix: Fix, admin
     case "name": {
       const name = String(fix.name ?? "").trim().toLowerCase();
       if (!isGeneratedName(name) && !isAdminName(name)) throw new FixError("A name is 3–24 lower-case letters, digits or underscores.");
+      if (await isBlockedName(env, name)) throw new FixError("That name has a word from the blocklist in it (Flags tab).");
       try {
         if (account) await db.prepare(`UPDATE accounts SET name = ?, name_chosen = ? WHERE id = ?`).bind(name, fix.lock ? 1 : 0, id).run();
         else await db.prepare(`UPDATE devices SET name = ? WHERE id = ?`).bind(name, id).run();
@@ -478,7 +480,7 @@ async function exportRoute(env: Env, who: AdminWho, key: string): Promise<Respon
 async function nameOffers(env: Env): Promise<Response> {
   const offers: string[] = [];
   for (let i = 0; offers.length < 3 && i < 20; i++) {
-    const n = await freeName(env, generateName());
+    const n = await freeName(env, await safeGeneratedName(env));
     if (!offers.includes(n)) offers.push(n);
   }
   return json({ offers });

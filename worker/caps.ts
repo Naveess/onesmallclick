@@ -48,6 +48,12 @@ export interface CapTicket {
   kind: CapKind;
 }
 
+/** Phase A2c: today's hash of this request's network (the same per-day HMAC as the caps), for the new-players flag. */
+export async function todayNetHash(request: Request, secret: string): Promise<{ day: number; hash: string }> {
+  const day = Math.floor(Date.now() / DAY_MS);
+  return { day, hash: await netHash(secret, day, network(request)) };
+}
+
 /** Null when this network has used today's allowance of `kind`; otherwise a ticket to count a success with. */
 export async function capCheck(request: Request, env: Env, kind: CapKind): Promise<CapTicket | null> {
   const day = Math.floor(Date.now() / DAY_MS);

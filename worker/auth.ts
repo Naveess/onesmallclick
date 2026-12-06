@@ -24,7 +24,8 @@ import {
   type EmailLinkResult,
   type NameOffers,
 } from "../shared/account";
-import { generateName, isGeneratedName } from "../shared/names";
+import { isGeneratedName } from "../shared/names";
+import { isBlockedName, noteSignup, noteTurnstileFail, safeGeneratedName } from "./flags";
 import { SIGNUP_COOKIE, isNudgeSource } from "../shared/nudges";
 import { deviceCookie, readDevice } from "./device";
 import { emailReady, sendSignInLink } from "./email";
@@ -190,12 +191,13 @@ async function emailUpdates(request: Request, env: Env): Promise<Response> {
 export async function freeName(env: Env, wanted: string): Promise<string> {
   const taken = async (n: string) =>
     (await env.DB.prepare(`SELECT 1 FROM accounts WHERE name = ?`).bind(n).first()) !== null;
-  if (isGeneratedName(wanted) && !(await taken(wanted))) return wanted;
+  // Phase A2c: a name with a blocked word in it counts as taken.
+  if (isGeneratedName(wanted) && !(await isBlockedName(env, wanted)) && !(await taken(wanted))) return wanted;
   for (let i = 0; i < 40; i++) {
-    const n = i < 10 ? generateName() : generateName(true);
+    const n = await safeGeneratedName(env, i >= 10);
     if (!(await taken(n))) return n;
   }
-  return `${generateName()}_${Date.now() % 1000}`;
+  return `${await safeGeneratedName(env)}_${Date.now() % 1000}`;
 }
 
 /** Finds the account for this email or Google id, linking the two; or makes a new one. */
@@ -231,7 +233,7 @@ async function findOrCreate(
     id: crypto.randomUUID(),
     email: who.email,
     google_sub: who.googleSub ?? null,
-    name: await freeName(env, device?.name ?? generateName()),
+    name: await freeName(env, device?.name ?? (await safeGeneratedName(env))),
     name_chosen: 0,
     country: country && isCountryCode(country) ? country : null,
     country_changed_at: null,
@@ -248,6 +250,7 @@ async function findOrCreate(
   )
     .bind(account.id, account.email, account.google_sub, account.name, account.country, account.created_at, isNudgeSource(from) ? from : null)
     .run();
+  await noteSignup(request, env, `a:${account.id}`); // phase A2c: new accounts per network
   return account;
 }
 
@@ -292,8 +295,9 @@ async function freshDevice(request: Request, env: Env): Promise<string> {
   const now = Date.now();
   const country = (request.cf as IncomingRequestCfProperties | undefined)?.country ?? null;
   await env.DB.prepare(`INSERT INTO devices (id, name, country, created_at, last_seen) VALUES (?, ?, ?, ?, ?)`)
-    .bind(id, generateName(), country, now, now)
+    .bind(id, await safeGeneratedName(env), country, now, now)
     .run();
+  await noteSignup(request, env, id); // phase A2c
   return deviceCookie(id, env.DEVICE_SECRET);
 }
 
@@ -411,7 +415,9 @@ async function turnstileOk(token: string, request: Request, env: Env): Promise<b
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
     const out = (await res.json()) as { success?: boolean; action?: string };
-    return out.success === true && (!out.action || out.action === "signin");
+    const ok = out.success === true && (!out.action || out.action === "signin");
+    if (!ok) await noteTurnstileFail(request, env); // phase A2c
+    return ok;
   } catch (err) {
     console.error("turnstile check failed", err);
     return false;
@@ -514,9 +520,9 @@ async function googleCallback(request: Request, env: Env, url: URL): Promise<Res
 async function nameOffers(request: Request, env: Env): Promise<Response> {
   const s = await readSession(request, env);
   if (!s) return json({ error: "Not signed in" }, 401);
-  const offers = [s.account.name];
+  const offers = (await isBlockedName(env, s.account.name)) ? [] : [s.account.name]; // phase A2c
   for (let i = 0; offers.length < 3 && i < 20; i++) {
-    const n = await freeName(env, generateName());
+    const n = await freeName(env, await safeGeneratedName(env));
     if (!offers.includes(n)) offers.push(n);
   }
   return json({ offers } satisfies NameOffers);
@@ -528,7 +534,7 @@ async function chooseName(request: Request, env: Env): Promise<Response> {
   if (s.account.name_chosen === 1) return json({ ok: false, reason: "already-chosen" }, 400);
   const body = (await request.json().catch(() => ({}))) as { name?: unknown; emailUpdates?: unknown };
   const name = typeof body.name === "string" ? body.name : "";
-  if (!isGeneratedName(name)) return json({ ok: false, reason: "invalid" }, 400);
+  if (!isGeneratedName(name) || (await isBlockedName(env, name))) return json({ ok: false, reason: "invalid" }, 400);
   try {
     const res = await env.DB.prepare(`UPDATE accounts SET name = ?, name_chosen = 1 WHERE id = ? AND name_chosen = 0`)
       .bind(name, s.account.id)

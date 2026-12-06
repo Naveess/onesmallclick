@@ -106,6 +106,63 @@
   white-space: nowrap;
 }
 
+/* Phase A2c: a name you can tap to report it, and the line that opens under the row. */
+.ranks__name-btn {
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ranks__name-btn:focus-visible,
+.ranks__report-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.ranks__row--open {
+  padding-bottom: 8px;
+}
+
+.ranks__report {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.ranks__report-said {
+  margin: 0;
+  width: 100%;
+  text-align: right;
+}
+
+.ranks__report-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-orange);
+  background: none;
+  border: 2px solid var(--orange);
+  cursor: pointer;
+}
+
+.ranks__report-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .ranks__km {
   font-size: 22px;
   white-space: nowrap;

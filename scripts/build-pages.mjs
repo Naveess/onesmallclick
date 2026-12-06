@@ -423,9 +423,9 @@ const mailto = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 const SUPPORT_EMAIL = "support@onesmallclick.io"; // phase O1: both go to the game's own inbox (Email Routing)
 const supportMailto = `<a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>`;
 const operatorLink = `<a href="${OPERATOR.url}" rel="noopener">${OPERATOR.name}</a>`;
-const LEGAL_UPDATED = "26 November 2026";
+const LEGAL_UPDATED = "6 December 2026";
 // The privacy page: phase S1 (crew links and share counts), then phase A2a (moderation records, appeals).
-const PRIVACY_UPDATED = "26 November 2026";
+const PRIVACY_UPDATED = "6 December 2026";
 
 /** A page of titled sections in windows (privacy, terms): paragraphs are trusted HTML; an optional third item is an anchor id. */
 function sectionsHtml(id, sections) {
@@ -471,6 +471,7 @@ const termsSections = [
   [
     "If the rules are broken",
     [
+      "The game flags some things for mission control to look at: a name players have reported, taps at the cap for hours on end (an autoclicker), lots of new players from one network in a day, a brand-new account shooting up the board, and repeated failed bot checks. A flag on its own does nothing to you.",
       "Mission control looks at what happened (nothing happens automatically) and may, depending on how serious it is:",
       "<strong>Warn you:</strong> a message you tap OK on next time you play. It stays on your record. <strong>Pause your account</strong> for 1, 3, 7 or 14 days: you can look around, but taps, auto-thrust, pings, votes, upgrades and shares don't count, and it ends by itself. <strong>Hide you from the leaderboards:</strong> you still play and help the probe, but your name is off the boards. <strong>Ban the account</strong> and its devices, until we lift it; for a short time (at most 7 days) the network it plays from too. <strong>Remove km</strong> earned by cheating from the leaderboards, and if needed from the probe.",
       "You're always told: the game shows what was done and why. There are no secret bans.",
@@ -485,7 +486,7 @@ const termsSections = [
   [
     "Your account",
     [
-      "Signing in is optional. Crew names are generated, so nobody can pick an offensive one. Keep your sign-in to yourself.",
+      "Signing in is optional. Crew names are generated, so nobody can pick an offensive one, and we keep a list of words no name may contain. If a name on the leaderboard looks rude or hurtful, tap it and pick <strong>Report name</strong>; mission control can change it. Keep your sign-in to yourself.",
       "You can delete your account at any time from the sign-in page. The km you pushed stay in the mission, without your name.",
     ],
   ],
@@ -610,6 +611,14 @@ const privacySections = [
     [
       "If mission control warns, pauses, hides or bans a player (see the <a href=\"/terms#crew-rules\">crew rules</a>), we keep a record: what was done, the reason, when, until when, and when a warning was acknowledged. Records are kept for 1 year; a ban or hide that's still in force is kept while it is. Every action by mission control is also kept in an admin log for 1 year.",
       "A ban can also cover the network it's played from, for at most 7 days. We never keep network addresses: when a banned player next visits, we keep a one-way code made from their network (it can't be turned back into the address) until the network ban ends, so other devices on that network can be stopped too.",
+    ],
+  ],
+  [
+    "Flags and name reports",
+    [
+      "If you report a name from the leaderboard, we keep that your account reported it, and when, so each player reports a name only once (up to 10 reports a day). The player isn't told who reported them.",
+      "The game also raises flags for mission control to look at (see the <a href=\"/terms#crew-rules\">crew rules</a>): what was noticed, the player it's about, and the evidence (for example the hours someone tapped at the cap). A flag does nothing by itself. Flags and name reports are kept for 1 year, like moderation records.",
+      "To spot many new players from one network, we keep, for each new device or account, a one-way code made from its network that changes every day (the same kind we use for the daily ping and vote limits; it can't be turned back into the address), for 7 days. We also count failed bot checks per device per day, for 7 days.",
     ],
   ],
   [
