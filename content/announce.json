@@ -1,6 +1,6 @@
 {
   "_note": "Phase A2b-2: the announcement templates on /admin › Messages › Announce to everyone. Picking one fills the title and text, which can still be edited before sending. Titles stay within 50 characters and texts within 120 (what a phone shows in a notification). Drafted by Claude 2026-12-06 (prompt 166); a draft until Nav approves the wording.",
-  "approved": null,
+  "approved": "2026-12-06",
   "templates": [
     {
       "id": "maintenance",
