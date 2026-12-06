@@ -4,7 +4,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `e28f2741` (tag `a2c-live`, A2c deployed 6 Dec). `git pull` first: other sessions push here too.
-- **Next prompt 177, next migration 0027.**
+- **Next prompt 178, next migration 0027.**
 - **Next build: L, the landing page** (item 3 below). Start by explaining decisions 46–49 (docs/plan.md "L") and the plan; wait for Nav's OK.
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
