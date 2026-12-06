@@ -4,16 +4,14 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `6c835f0f` (tag `a2b2-live`). `git pull` first: other sessions push here too.
-- **Next prompt 170, next migration 0026.**
+- **Next prompt 171, next migration 0026.**
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do
-- [ ] Upload `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` to Drive (Backups (encrypted)).
-- [ ] Copy `BACKUP_PASSPHRASE` from `.dev.vars` into your password manager (the Drive backups can't be opened without it).
-- [ ] Try the admin messages live: a message with a gift (Collect, Undo, Withdraw), and Announce to everyone (banner + Take it down, a News push to yourself, a Discord post).
 - [x] Make the social accounts (Nav, 6 Dec; links in docs/plan.md "O1").
-- [ ] Wait for AdSense's review email (then 9b below), and the MSSS and Dawn replies about the two postcard photos (docs/postcard-photos.md).
-- [ ] Check the crew-email opt-in wording against UK rules (PECR/GDPR). Claude isn't a lawyer.
+- [ ] Wait for AdSense's review email (then 9b below), and the MSSS and Dawn replies about the two postcard photos (docs/postcard-photos.md). No replies yet (6 Dec, prompt 170).
+- [ ] Check the crew-email opt-in wording against UK rules (PECR/GDPR): the ICO's direct marketing checklist (ico.org.uk), against the opt-in box, the emails' footer and the privacy page. Claude isn't a lawyer.
+- [ ] **Backups:** the plan is changing (Nav, prompt 170; the pre-8d1 backup is uploaded and the passphrase saved). Update the Deploying and Backups notes here and in CLAUDE.md when Nav sends the new plan.
 
 ## Build, in order
 1. [ ] **O1: onesmallclick@gmail.com and a full backup** (now; Nav, 6 Dec): Nav's dashboard steps, then the full backup, backups to the new account's Drive from now on, support@ and privacy@, a daily feedback digest, /admin access and the social links (docs/plan.md "O1", decisions 50–52).
@@ -26,10 +24,6 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 8. [ ] **Wire in the PixelLab art** (saved in public/sprites/, replaces mapArt.ts, flightArt.ts, rewardArt.ts) and **2c cosmetics** (Mars's sky, trail and paint before the first arrival, mid-January).
 9. [ ] **Jupiter's content** (before the Ceres/Vesta arrival, mid-February): `npm run check-leg <stop>` lists what's missing.
 10. [ ] **Later:** A3 (Game, Health and Log tabs), Q2–Q6, E5 ideas. Each gets its own plan first.
-
-## Small clean-ups (Claude, any time)
-- [ ] Delete `src/components/JourneyTrack.tsx` + `.css` (flight view approved, prompt 33).
-- [ ] Campaign map and desktop arrival: use the 64px Mars instead of `mars.png` at half size.
 
 ## Launch day (15 Dec 2026, may move)
 - If the date moves: change `endsAt`, `launchLabel`, `launchShort` and the dates in `body`/`badgeHowGuest` in content/beta.json, then deploy.

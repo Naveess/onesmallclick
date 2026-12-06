@@ -1,0 +1,1 @@
+Prompt 170: Nav's checks done (backup uploaded, passphrase saved, admin messages tried); asked how to check the crew-email wording against PECR/GDPR; the two small clean-ups were dropped; the backup plan is changing.
