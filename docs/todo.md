@@ -55,7 +55,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - [x] **Claude: the custom domain in wrangler.jsonc** (prompt 146, version 030a4342; checked: home, pages, crew links, /api/session, the live socket (101) and the Google sign-in hand-off with the new redirect address all work on onesmallclick.io; www serves the same site; `workers_dev: true` added after the first deploy turned workers.dev off for about two minutes; no sitemap yet, so no Sitemap line) (`routes` with `custom_domain: true` for onesmallclick.io and www.onesmallclick.io; Cloudflare makes the DNS records and certificate), `SITE_URL` changed to https://onesmallclick.io (Discord links, push), a Sitemap line in robots.txt, then deploy and test both addresses.
 - [x] **Claude: redirect workers.dev and www to onesmallclick.io** (prompt 148, version b047c016, tag redirect-live: pages get a 301 to the same path on onesmallclick.io; `/api/*` is left alone so open tabs keep working; `run_worker_first` is now `/*` minus the static folders). Cloudflare does NOT do this by itself: the Worker sends a 301 for pages on any other host. Only after the new address is checked. Note: only `run_worker_first` paths reach the Worker, so the redirect needs `run_worker_first: true` (or a host check that covers the static pages); www could instead be a Redirect Rule in the zone. Installed apps and alerts made on workers.dev then open the new address (players may need to install again).
 - [x] **Add onesmallclick.io to the Turnstile widget's hostnames** (Nav, prompt 145), or Ping and votes fail there.
-- [ ] **Add the new address to the Google OAuth client** (authorised origin and redirect URI), or Google sign-in fails there.
+- [x] **Add the new address to the Google OAuth client** (Nav, prompt 145; checked on a phone, prompt 148).
 - [ ] Guests start fresh on the new address (cookies belong to the old one). Accounts just sign in again. That's fine before the 15 Dec wipe.
 - [x] **Nav: check onesmallclick.io on a phone** (prompt 148): Google sign-in, a Ping (Turnstile) and /admin sign-in all work.
 - [x] **Check crew-link previews** (Nav, prompt 149, with https://microlink.io/tools/sharing-debugger, free and shows WhatsApp, Facebook, X and more): image, title, text and onesmallclick.io all show. Its one note, the 64x40 icon, is fixed by a 192px icon link (index.html and the content pages), **LIVE prompt 153**.
@@ -116,7 +116,9 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - [ ] **E5: later ideas** (docs/plan.md): monthly country trophies, streamer mode, chiptune sound and the rest. Each gets its own plan first.
 
 ## PixelLab art still to make
-Free plan: 5 generations a night, banked up to 20, one job at a time. **About 31 generations in all (6–7 nights).** Prices checked 25 Nov:
+**Round planned 6 Dec (20 banked generations, before A2c; the hub's "Now" stage has the prompt):** batch 1 (item 2, the map and reveal art, 16 at 64px, 10 generations; the two spare slots are second tries at Arrokoth and the heliopause) and batch 2 (item 3, 64 at 32px, 10 generations: the 15 stamps and second tries, the branch icon, the flight view's bits, the home v3 fleet and gold comet (item 8), the medals (item 7) and five trails). Then 5 a night: night 2, the OSC-2 loops (item 1) and 3 later loops; nights 3–4, the other 6 loops (item 5). A v3 loop at 64px makes 8 frames, so switch the engine loop code from 5 frames to 8.
+
+Free plan: 5 generations a night, banked up to 20, one job at a time. **About 31 generations in all (6–7 nights).** Prices checked 25 Nov, and again 6 Dec (unchanged):
 - a `create_1_direction_object` batch costs 10 (64 items at 32px or less, or 16 items at up to 64px);
 - an `animate_object` engine loop costs 1 (4 or 8 frames only, not 5);
 - a 512×512 `create_image_pro` image costs 25 and won't tile.
