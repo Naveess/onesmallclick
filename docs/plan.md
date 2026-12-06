@@ -46,6 +46,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
   - [x] **A2b-2: the announcement banner, the push broadcast, the Discord post.** Built prompts 165-166 (migration 0025; "A2b-2 status" below); LIVE 2026-12-06 (prompt 167, version 6c835f0f, tag `a2b2-live`).
   - [ ] **A2c: the Flags queue, Report name, the name blocklist.** After A2b-2, before launch.
   - [ ] **A3: game controls, switches and health.** After launch.
+- [ ] **O1: onesmallclick@gmail.com and a full backup** (added 2026-12-06, now, before A2c): the new Google account becomes the home for every email (support@, privacy@ and a catch-all, forwarded to Nav's Gmail), the Drive backups and the accounts behind the game; a full backup into it now; the social links. Decisions 50–52. See "O1" below.
 - [ ] **L: The landing page** (added 2026-12-06, before H1): / becomes a landing page that says what the game is (a pixel hero scene, one line, Start pushing, live numbers, how it works, the Grand Tour, FAQ, socials), and the game moves to /play. Design group 4 first. Decisions 46–49. See "L: The landing page" below.
 - [ ] **H: Home v3, a readability pass with ideas from Cookie Clicker** (added 2026-11-26): the game home redone from design group 3 (3a phone, 3b desktop): text on solid panels at readable sizes, one big number, THRUST above the fold on phones, the shop always in view (a dock on phones, a Shop column and "Your fleet" on desktop), a news ticker and the lucky comet. Split into H1 (layout), H2 (shop and fleet), H3 (ticker and comet). Decisions 41–44 first. See "H: Home v3" below.
 - [ ] **E5: Later ideas from the brief**
@@ -1330,6 +1331,48 @@ Anything red also posts to Discord (Q5's error alerts).
 - **Pages:** the privacy page's messages section has a line on announcements; the alerts section says four switches.
 - **Checks:** `scripts/check-broadcast.mjs` (56 pass); check-push, check-messages and check-maintenance still pass.
 
+## O1: onesmallclick@gmail.com and a full backup (added 2026-12-06, before A2c)
+
+**Why (Nav, 6 Dec):** Nav made a Google account for the game, **onesmallclick@gmail.com**, and wants it to be the main home for everything: every email (feedback, complaints, privacy, the crew's replies), the Drive backups, and the accounts behind the game. Mail still reaches naveessharma@gmail.com as a forwarded copy. He wants a full backup made now, into the new account. The same day he made the social accounts, which go on the landing page (L) as clickable links.
+
+**Done already (6 Dec, Claude in the hub chat):** the existing Drive folder OneSmallClick (sprites, design files, the encrypted backups so far) is shared with onesmallclick@gmail.com as an editor, so the new account can see everything now.
+
+**Nav's steps (dashboards; about 30 minutes):**
+1. **Cloudflare › Email Routing (onesmallclick.io):** add onesmallclick@gmail.com as a destination address and verify it. Point privacy@ at it. Add support@onesmallclick.io (feedback, complaints, account help) and a catch-all, both to onesmallclick@gmail.com (decision 50).
+2. **Gmail (onesmallclick@gmail.com) › Settings › Forwarding:** forward a copy to naveessharma@gmail.com and keep Gmail's copy in the inbox. Add a filter so mail to privacy@ and support@ is never sent to Spam.
+3. **Cloudflare › Manage account › Members:** invite onesmallclick@gmail.com as Super Administrator, and set notifications (billing, Workers alerts) to go there.
+4. **Google Cloud (the sign-in app):** IAM › add onesmallclick@gmail.com as Owner. Then on the OAuth consent screen, set the user support email and the developer contact to it.
+5. **Search Console:** Settings › Users and permissions › add onesmallclick@gmail.com as Owner. **AdSense:** Account › Access and authorisation › invite it as Administrator. Payments stay on Nav's account.
+6. **Drive (in onesmallclick@gmail.com):** make a folder "OneSmallClick backups" in its own My Drive. Every backup from now on goes there (owned by the new account). The shared old folder stays as history.
+7. **Password manager:** BACKUP_PASSPHRASE (from .dev.vars), saved under the new account.
+
+**Claude Code's part (the O1 prompt in the hub):**
+- **A full backup now** into `../onesmallclick-backups/full-2026-12-06/`, for Nav to upload to the new account's Drive:
+  - an encrypted D1 export (`npm run backup -- full`);
+  - the newest game save states and the newest daily player file from R2, encrypted with the same passphrase (they hold player data);
+  - a `git bundle --all` of the repo, which is the whole history in one file;
+  - a zip of `design/` and `public/sprites/`, the art masters;
+  - a `README.txt` saying what each file is and how to restore it (pointing at docs/runbook.md), plus the names (not values) of every secret and where each is set.
+- **From now on backups go to the new account's Drive.** Update CLAUDE.md, docs/plan.md "Backups and retention", docs/runbook.md and the comment in `scripts/backup-d1.mjs`.
+- **Contact addresses:** the contact page lists support@onesmallclick.io (feedback, complaints, account help) and privacy@onesmallclick.io (data requests); privacy and terms keep privacy@. Both route to onesmallclick@gmail.com. The data controller stays websitesbynavee.co.uk.
+- **Email alerts for new feedback and appeals (decision 51):** one digest email a day to onesmallclick@gmail.com when "Report a bug or idea" or an appeal has anything new. It's sent from the existing sender, with no player emails in it, only a count and a link to /admin.
+- **/admin access (decision 52):** add onesmallclick@gmail.com to `ADMIN_EMAILS` alongside Nav's own (Nav sets the secret).
+- **The socials:** `content/community.json` gets every link (below). The game's footer, the profile and How to play show them as text links next to Discord. The landing page (L) shows them all as clickable links.
+
+**The social links (Nav, 6 Dec):**
+- Discord: https://discord.gg/JPEree2vZF
+- X: https://x.com/Onesmallclickio (@Onesmallclickio)
+- TikTok: https://www.tiktok.com/@onesmallclick
+- Reddit: https://www.reddit.com/r/OneSmallClick/
+- YouTube: https://www.youtube.com/@Onesmallclick
+- Instagram: https://www.instagram.com/onesmallclick/
+
+### Decisions for O1 (added 2026-12-06; recommendations in brackets)
+
+50. **The addresses:** *(support@onesmallclick.io for feedback, complaints and account help; privacy@onesmallclick.io for data requests; a catch-all for anything else. All go to onesmallclick@gmail.com, which forwards a copy to naveessharma@gmail.com.)*
+51. **Feedback and appeal alerts:** *(one digest a day, only when there's something new: a count and a link to /admin, no player details.)*
+52. **Who can use /admin:** *(both onesmallclick@gmail.com and Nav's own Google account.)*
+
 ## L: The landing page (added 2026-12-06, before H1)
 
 **Why:** Nav, 6 Dec: "When you open the game, there is absolutely no way to tell what this game is about." Today / opens straight into the game: no sentence says what it is, so people who arrive from a shared link or a search have to guess. Launch on 15 Dec brings the most strangers, and AdSense's reviewers look for real text on the home page too.
@@ -1362,7 +1405,7 @@ Anything red also posts to Discord (Q5's error alerts).
 46. ~~**Where L goes**~~ **Decided (Nav, 6 Dec): a landing page at /, the game at /play, in home v3's style; before H1.**
 47. **Returning players:** *(anyone with a device cookie that has played goes straight from / to /play with a server redirect, so there's no flash; the Play page's header links back to the landing as "About"; `/?about` always shows the landing.)*
 48. **The live numbers:** *(a small public endpoint, cached for 60 seconds at the edge: crew today, distance to go and the arrival estimate, real only; if it fails the line is hidden, never filled with made-up numbers.)*
-49. **The words and links:** *(the copy goes in `content/landing.json` for Nav to approve, like the nudges; the social links in `content/community.json`, and only the ones Nav has filled in show: Discord, X, TikTok, Reddit, Instagram, YouTube.)*
+49. **The words and links:** *(the copy goes in `content/landing.json` for Nav to approve, like the nudges; the social links in `content/community.json`, and only the ones Nav has filled in show: Discord, X, TikTok, Reddit, Instagram, YouTube.)* **Update (Nav, 6 Dec): all six accounts exist (links in "O1"); every one shows on the landing page as a clickable link that opens the account in a new tab.**
 
 ## H: Home v3, a readability pass with ideas from Cookie Clicker (added 2026-11-26)
 
