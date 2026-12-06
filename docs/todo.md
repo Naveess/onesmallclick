@@ -16,7 +16,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
   - [ ] Check A2b-1 on /admin with a test account (a message with a small gift: envelope count, Collect, Undo; an everyone message without a gift, then Withdraw).
   - [ ] Watch for AdSense's review email. After approval: 9b (the consent message, the ad slots, the privacy page for ads).
 - **Next to build, in order (before launch on 15 Dec, then after):**
-  0. **The 6 Dec PixelLab round** (20 generations; see "PixelLab art still to make").
+  0. ~~**The 6 Dec PixelLab round**~~ **done** (prompts 163–164; picks saved in public/sprites/, not wired in yet; see "PixelLab art still to make"). Wiring the art in (replacing the code-drawn versions in mapArt.ts, flightArt.ts, rewardArt.ts) is its own small phase, any time; the fleet and lucky comet go in with H2/H3.
   1. **A2b-2** (back on, Nav 6 Dec): the announcement banner, the push broadcast (the fourth alert switch "News from mission control", on by default for everyone with alerts on), the Discord post from /admin. Decided in prompt 139; the plan is in docs/plan.md A2 and "A2b".
   2. **A2c:** the Flags queue, Report name, the name blocklist (before launch: the first real crowd).
   3. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
@@ -28,7 +28,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - **Backups:** latest `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` (prompt 160). Code, docs and tags on GitHub; art in Drive (OneSmallClick › Sprites). PowerShell can't find openssl: use Git Bash.
 - **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (secrets; never in git). `npm run deploy` only needs `npx wrangler login`.
 - **Older checks done:** A1b and A2a on the live /admin (prompt 136); template texts approved (prompt 140).
-- **Next prompt 163, next migration 0025.**
+- **Next prompt 165, next migration 0025.**
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.
@@ -117,6 +117,13 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - [ ] **E5: later ideas** (docs/plan.md): monthly country trophies, streamer mode, chiptune sound and the rest. Each gets its own plan first.
 
 ## PixelLab art still to make
+**6 Dec round DONE (prompts 163–164, 20 generations spent; bank empty, +5 a night):** Nav's picks are saved by `scripts/pixellab/save-6dec-round.py`, at native size (cropped, never scaled; sizes differ from the code-drawn targets below, so the wiring phase sets each display size):
+- `public/sprites/<stop>.png` for Ceres, Vesta, Ganymede, Titan, Enceladus, Uranus, Miranda, Titania, Neptune, Pluto, Arrokoth and the heliopause, plus `heliopause-ring.png` and `probe-ring.png`.
+- `public/sprites/stamps/<stop>.png` for all 15 stops but Mars, plus `stamps/branch.png`: kept at **32×32** (the passport shows stamps at 32×32, like Mars's `mars-32.png`; halving to 16 lost too much).
+- `public/sprites/flight/` (flame-1…4, comet, sun, vesta-small, belt-asteroid, belt-kuiper), `fleet/` (cold, ion, sail, hands, chant, comet-lucky), `medals/` (gold, silver, bronze), `trails/` (red-dust, aurora, ring-dust, geyser-plume, fairy-light). The badge style put a dark disc behind these; the script cut it out.
+- Masters: all 80 candidates in Drive (OneSmallClick › Sprites › `pixellab-2026-12-06-masters.zip`) and in `Documents\onesmallclick-backups\pixellab-2026-12-06\`.
+- **Still to make from items 2–3:** nothing; item 7 (medals) and 8 (fleet, comet) have PixelLab versions now too. Next: night 2's engine loops (item 1).
+
 **Round planned 6 Dec (20 banked generations, before A2c; the hub's "Now" stage has the prompt):** batch 1 (item 2, the map and reveal art, 16 at 64px, 10 generations; the two spare slots are second tries at Arrokoth and the heliopause) and batch 2 (item 3, 64 at 32px, 10 generations: the 15 stamps and second tries, the branch icon, the flight view's bits, the home v3 fleet and gold comet (item 8), the medals (item 7) and five trails). Then 5 a night: night 2, the OSC-2 loops (item 1) and 3 later loops; nights 3–4, the other 6 loops (item 5). A v3 loop at 64px makes 8 frames, so switch the engine loop code from 5 frames to 8.
 
 Free plan: 5 generations a night, banked up to 20, one job at a time. **About 31 generations in all (6–7 nights).** Prices checked 25 Nov, and again 6 Dec (unchanged):
