@@ -171,6 +171,8 @@ function page({ path, title, description, body, current, image = "default", shar
     <meta property="og:image:alt" content="OneSmallClick, a pixel-art space game" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/sprites/probe.png" type="image/png" />
+    <link rel="icon" href="/app/app-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/app/apple-touch-180.png" />
     <link rel="preload" href="/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- The saved theme, else the system setting (same key as the game: src/theme.ts). -->
