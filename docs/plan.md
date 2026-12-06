@@ -1,6 +1,8 @@
 # Plan
 
-The live phase list. Every phase ends deployed on workers.dev (https://onesmallclick.naveessharma.workers.dev). After each one: a changelog line, a commit and push, a deploy, then a stop for your OK (see CLAUDE.md). Nav runs `npm run deploy` (from phase 2; it builds, then runs `wrangler deploy`). Claude's deploy command is blocked in auto mode.
+The live phase list. Every phase ends deployed live: on **https://onesmallclick.io** since 6 Dec 2026 (prompt 146; before that on https://onesmallclick.naveessharma.workers.dev, which still answers until the redirect is added). After each one: a changelog line, a commit and push, a deploy, then a stop for your OK (see CLAUDE.md). `npm run deploy` builds, then runs `wrangler deploy`; Claude runs it when Nav asks, after an encrypted D1 backup.
+
+**Where things stand (6 Dec 2026, prompt 147):** everything built is live (version `030a4342`, tag `domain-live`). Done: phases 1–7, 8a–8c, 9a, S, E0–E4, E4b part 1, 2a and 2b, B1 (B2's wipe is built, run on launch day), G1, D, M, Q1, A1, A2a and A2b-1, and the domain is connected. Next: finish the domain move (Nav's phone check, then the redirect from workers.dev and www), email sign-in, then A2b-2 (on hold), A2c, H, G2. Launch is 15 December 2026 (may move).
 
 Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and design/sprites/README.md. Phases are ticked as they're built.
 
@@ -23,7 +25,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
   - [x] **E4b part 1: the medal pace line and the Destination file card** (before launch; straight after 8c). Built 2026-11-20 (prompts 49–50), with `/destinations/mars` pulled forward from E4; live (c6e1027f) and approved (prompt 52).
 - [ ] **Phase 9: Launch hardening, ads and legal pages** (split in two, prompt 54)
   - [x] **9a: now** (the network cap, the load test, terms and contact, the crash screen, monitoring, the launch checklist). **Deployed 2026-11-21** (prompt 58, version 17358aa0) and checked by Nav (prompt 60): see "Phase 9a status" below.
-  - [ ] **9b: after payday** (the domain, Workers Paid, AdSense and its consent message, the live load test). The launch reset is now B2's launch wipe (docs/todo.md "Launch day").
+  - [ ] **9b: after payday** (the domain, Workers Paid, AdSense and its consent message, the live load test). **The domain is connected** (prompts 143–146, 6 Dec, tag domain-live; see "Domain move status" below); still to do: the redirect from workers.dev and www, email sign-in, AdSense, the live load test. The launch reset is now B2's launch wipe (docs/todo.md "Launch day").
 - [x] **S: Sharing and invites (K-factor)** (added 2026-11-20, after 9a and before E1, so the growth loop is ready for launch): share buttons for WhatsApp, X, Facebook and more at every big moment, rich link previews, personal crew invite links, recruit badges, and a K-factor panel in /admin. It also takes over E4's map card and share texts. Split in two (prompt 62):
   - [x] **S1: share kit, crew links, previews, share moments, counts.** Built 2026-11-22 (prompt 62); approved by Nav and **deployed 2026-11-23** (prompt 63, version 0bf5a6ee). See "S1 status" below.
   - [x] **S2: recruits, recruiter badges, "your recruits have pushed X km", the K-factor panel in /admin.** Built 2026-11-24 (prompts 64–65); **deployed 2026-11-24** (prompt 66, version 5875b23d). See "S2 status" below.
@@ -31,12 +33,19 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
 - [x] **E2: Per-mission probes, upgrade names and per-leg balance**. Built 2026-11-24 (prompts 70–71); **deployed 2026-11-24** (prompt 72, version 659a6f51); approved by Nav from screenshots (prompt 92). See "E2 status" below.
 - [x] **E3: A content pipeline for each new leg**. LIVE 2026-11-24 (prompts 73–75, version 34f3aabd); the Ceres and Vesta content approved by Nav (prompt 75). See "E3 status" below.
 - [ ] **G: Grow: sharing on the home, the Players card, and sign-in nudges** (split, prompt 89: **G1 LIVE 2026-11-25 (prompt 94, version 48bfb759, migration 0017, tag g1-live)**; G2 sharing on the home later) (added 2026-11-24, after the Reddit post brought 39 new players in a day but only about 1 in 8 signed in; next after the E4b part 2 step in progress). See "G: Grow" below.
-- [ ] **Q1: The first five (quality of life and community)** (added 2026-11-25, Nav: "focus on the first five"): install as an app with opt-in notifications, times in each player's own timezone, a daily crew goal, a Discord server with a bot, and a feedback button. Next after M (miles), before G2. See "Q: Quality of life, retention and community" below. **Split in two (prompt 105): Q1a (local times, the crew goal, feedback) built and deployed 2026-11-25 (see "Q1a status" below); Q1b (install and notifications, the Discord bot) waits for Nav's Discord webhook.** Decisions 29–32 approved (prompt 105).
+- [x] **Q1: The first five (quality of life and community)** (added 2026-11-25, Nav: "focus on the first five"): install as an app with opt-in notifications, times in each player's own timezone, a daily crew goal, a Discord server with a bot, and a feedback button. Next after M (miles), before G2. See "Q: Quality of life, retention and community" below. **Split in two (prompt 105): Q1a (local times, the crew goal, feedback) built and deployed 2026-11-25 (see "Q1a status" below); Q1b (install and notifications, the Discord bot) LIVE (prompts 107–119, tags q1b-live and q1b-fixes-live), checked by Nav on a real iPhone.** Decisions 29–32 approved (prompt 105).
 - [ ] **Q2–Q6: The rest of the 25 Nov ideas** (after Q1, roughly in this order; each gets its approach OK'd first): Q2 settings, first-visit guide, haptics and sound; Q3 random space events, the daily quiz, the postcard album and a seasonal cosmetic; Q4 the live crew ticker and emoji cheers; Q5 retention numbers and error alerts; Q6 after launch: science objectives, Season 2 and a supporter tip jar.
 - [x] **E4: Sharing, fun facts and destination pages** (the Destination file card and /destinations pages went live with E4b part 1, 2026-11-20; the share cards with phase S).
 - [ ] **E4b: Collective rewards** (medals, planet tech, stamps, cosmetics, landing burn; part 1 before launch). Part 2 split in three (prompt 76): **2a medals, planet tech, stamps: LIVE 2026-11-25 (prompt 81, version 92aabd39, migration 0014, tag e4b2a-live)**; **2b the landing burn: LIVE 2026-11-25 (prompt 86, version d79ceb92, migration 0016, tag e4b2b-live)**; 2c cosmetics (needs the art in docs/todo.md). See "E4b part 2a status" and "E4b part 2b status" below.
-- [ ] **D: Desktop layouts** (added 2026-11-25, prompts 99–100): the desktop designs for 1o (the landing burn), 1k (the arrival and credits) and 1n (the new probe reveal) had been built as a centred phone column. **LIVE 2026-11-25 (prompt 102, version 3c1bb51c, tag d-live).** See "D: Desktop layouts" below.
-- [ ] **M: Miles** (added 2026-11-25, prompt 92): every distance and speed in the game and the crew emails shows km and miles side by side ("38,266 km / 23,777 mi"). **LIVE 2026-11-25 (prompt 104, version 7746bc10, tag m-live).** See "M: Miles status" below. Order agreed: G1, then the NASA postcard photos, then M, then G2.
+- [x] **D: Desktop layouts** (added 2026-11-25, prompts 99–100): the desktop designs for 1o (the landing burn), 1k (the arrival and credits) and 1n (the new probe reveal) had been built as a centred phone column. **LIVE 2026-11-25 (prompt 102, version 3c1bb51c, tag d-live).** See "D: Desktop layouts" below.
+- [x] **M: Miles** (added 2026-11-25, prompt 92): every distance and speed in the game and the crew emails shows km and miles side by side ("38,266 km / 23,777 mi"). **LIVE 2026-11-25 (prompt 104, version 7746bc10, tag m-live).** See "M: Miles status" below. Order agreed: G1, then the NASA postcard photos, then M, then G2.
+- [ ] **A: The admin panel** (added 2026-11-25, before launch; see "A: The admin panel" below)
+  - [x] **A1: sign-in, players, fixes and save states.** A1a LIVE (prompt 121, migration 0020, tag a1a-live); A1b LIVE (prompts 124–127, migration 0021, tag a1b-live); A1c LIVE (prompts 128–131, tag a1c-live; maintenance mode, rewind, docs/runbook.md). Checked live by Nav (prompt 136).
+  - [x] **A2a: moderation.** LIVE (prompts 132–135, migration 0022, tag a2a-live). Checked live by Nav (prompt 136).
+  - [x] **A2b-1: messages from mission control, the inbox and gifts.** LIVE (prompts 138–140, migration 0023, tag a2b1-live); the Messages tab fixes (send to one player, take an everyone gift back from one player) LIVE prompt 143 (tag a2b1-fixes-live). Nav's live check with a test account is still to do.
+  - [ ] **A2b-2: the announcement banner, the push broadcast, the Discord post.** ON HOLD (Nav, prompt 140).
+  - [ ] **A2c: the Flags queue, Report name, the name blocklist.** Next after A2b-2.
+  - [ ] **A3: game controls, switches and health.** After launch.
 - [ ] **H: Home v3, a readability pass with ideas from Cookie Clicker** (added 2026-11-26): the game home redone from design group 3 (3a phone, 3b desktop): text on solid panels at readable sizes, one big number, THRUST above the fold on phones, the shop always in view (a dock on phones, a Shop column and "Your fleet" on desktop), a news ticker and the lucky comet. Split into H1 (layout), H2 (shop and fleet), H3 (ticker and comet). Decisions 41–44 first. See "H: Home v3" below.
 - [ ] **E5: Later ideas from the brief**
 - [ ] **B: Early beta and the launch wipe** (added 2026-11-25, prompts 82–83). Launch is planned for **15 December 2026** (it may move).
@@ -718,6 +727,14 @@ Done in prompt 57 (2026-11-21): **the automated checks** (docs/launch-checklist.
 - **A traffic spike on the free plan.** Move to Workers Paid before launch (decision 20).
 
 ---
+
+### Domain move status (prompts 143–146, 2026-12-06)
+- **Bought:** onesmallclick.io (Nav, prompt 143). The zone is Active in Cloudflare.
+- **Nav's dashboard steps (done):** onesmallclick.io added to the Turnstile widget's hostnames (prompt 145); `https://onesmallclick.io` added to the Google OAuth client as an origin, with the redirect URI `https://onesmallclick.io/api/auth/google/callback` (the workers.dev ones kept for now).
+- **Code (prompt 146, version 030a4342, tag domain-live):** wrangler.jsonc `routes` with `custom_domain: true` for onesmallclick.io and www.onesmallclick.io (Cloudflare made the DNS records and certificates); `SITE_URL` is https://onesmallclick.io (Discord links, push); `"workers_dev": true`, because adding routes turns the workers.dev address off by default (the first deploy, f0c63da5, did, for about two minutes).
+- **Checked on onesmallclick.io:** home, How to play, fact pages, crew links, the app files, /api/session, the live socket (101), and the Google sign-in hand-off with the new redirect address. www serves the same site.
+- **Still to do (docs/todo.md "Payday" step 2):** Nav tries Google sign-in, a Ping and /admin on a phone; then the 301 redirect from workers.dev and www (it needs `run_worker_first: true`, since the static pages don't reach the Worker; www could be a zone Redirect Rule instead); link previews in the Facebook and X debuggers; the Google sign-in branding links; then email sign-in (step 3) and AdSense (step 5). No sitemap yet, so robots.txt has no Sitemap line.
+- **What players notice:** guests start fresh on the new address (cookies belong to each address); accounts just sign in again. That's fine before the 15 Dec wipe. Apps installed from workers.dev may need installing again after the redirect.
 
 ## S: Sharing and invites (K-factor) (added 2026-11-20)
 
@@ -1664,7 +1681,7 @@ Prices were checked on 2026-11-18 from Cloudflare's docs and from pricing summar
 - **Turnstile and Google sign-in are free.**
 - **Workers Paid ($5/month)** is needed for Cloudflare Email Service and for launch traffic.
 - **Crew emails (8d):** the 3,000 emails a month included with Workers Paid cover about 1,500 opted-in players at two emails a leg. After that it's about $0.35 per 1,000.
-- **The domain:** the yearly cost of onesmallclick.io.
+- **The domain:** onesmallclick.io, bought by Nav on 6 Dec 2026 (prompt 143); its yearly renewal.
 - **Save states (A1):** R2's free tier (10 GB of storage, plus free monthly reads and writes) covers the daily player files, the hourly game files and the restores. Workers Paid also lifts the free plan's 10 ms CPU limit, which a big crowd could hit in the 00:05 daily save state.
 
 ## Cloudflare resources the plan uses (all created unless marked "payday")
@@ -1675,7 +1692,7 @@ Prices were checked on 2026-11-18 from Cloudflare's docs and from pricing summar
 | 5 | Turnstile widget (site key and secret) | You, in the dashboard (I'll list the steps) |
 | 8 | Google OAuth client; email sender on onesmallclick.io; secrets | You |
 | 8d | The crew email sender (e.g. crew@onesmallclick.io) in Email Service | You, in the dashboard (Claude lists the steps) |
-| 9 | Custom domain on the Worker; AdSense | You |
+| 9 | Custom domain on the Worker (done prompt 146: onesmallclick.io and www, from wrangler.jsonc `routes`); AdSense | You bought the domain; Claude connected it; AdSense is yours |
 | Q1b | Secrets `DISCORD_WEBHOOK_URL` and `VAPID_PRIVATE_KEY` | You (done) |
 | A1a | Secret `ADMIN_EMAILS` | You (done) |
 | A1b–A1c | R2 bucket `onesmallclick-snapshots` (players/ kept 90 days; game/hourly/ 7 days, game/ 90 days), the 00:05 UTC and hourly cron triggers | You made the bucket; Claude added the lifecycle rules and crons (done) |

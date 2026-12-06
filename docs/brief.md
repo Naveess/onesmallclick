@@ -109,4 +109,4 @@ Answered ones point to the decision in docs/plan.md ("Decisions").
 - ~~Country for leaderboards: detected automatically, or chosen by the player?~~ **Decided:** detected, changeable once (decision 16).
 - ~~Display names: how are rude names filtered out?~~ **Decided:** generated names only at launch, picked from three offers (decision 17).
 - Postcards: keep real space photos as a contrast, or convert them to pixel art? (Decision 13; can wait.)
-- Confirm the .io domain is bought (Nav is buying it on the next payday Friday; sign-in goes live once it's connected).
+- Confirm the .io domain is bought (Nav is buying it on the next payday Friday; sign-in goes live once it's connected). **Done:** bought 6 Dec 2026 and connected (prompt 146).
