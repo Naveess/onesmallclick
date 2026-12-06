@@ -4,10 +4,12 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `e28f2741` (tag `a2c-live`, A2c deployed 6 Dec). `git pull` first: other sessions push here too.
-- **Next prompt 176, next migration 0027.**
+- **Next prompt 177, next migration 0027.**
+- **Next build: L, the landing page** (item 3 below). Start by explaining decisions 46–49 (docs/plan.md "L") and the plan; wait for Nav's OK.
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do
+- [ ] **Once, at the home computer: `npm run backup:drive-setup`** (PowerShell or Git Bash, in the repo). A browser opens: sign in as onesmallclick@gmail.com and allow rclone. It then uploads every encrypted backup still waiting (pre-a2c included). After that every `npm run backup` uploads itself, so deploys don't need anyone at home.
 - [x] Make the social accounts (Nav, 6 Dec; links in docs/plan.md "O1").
 - [ ] Wait for AdSense's review email (then 9b below), and the MSSS and Dawn replies about the two postcard photos (docs/postcard-photos.md). No replies yet (6 Dec, prompt 170).
 - [ ] Check the crew-email opt-in wording against UK rules (PECR/GDPR): the ICO's direct marketing checklist (ico.org.uk), against the opt-in box, the emails' footer and the privacy page. Claude isn't a lawyer.
@@ -15,7 +17,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Build, in order
 1. [x] **O1: onesmallclick@gmail.com and a full backup**: DONE and LIVE (6 Dec, prompt 171-172; full backup and pre-o1 backup uploaded by Nav; ADMIN_EMAILS set). Still to see: the first digest after 00:05 UTC, and Nav's phone check of the footer and profile links (docs/plan.md "O1").
-2. [x] **A2c**: DONE and LIVE (6 Dec, prompts 173-175, migration 0026, version e28f2741, tag `a2c-live`). Nav: upload the pre-a2c backup; check Report name on a phone and /admin › Flags.
+2. [x] **A2c**: DONE and LIVE (6 Dec, prompts 173-175, migration 0026, version e28f2741, tag `a2c-live`). Nav: check Report name on a phone and /admin › Flags (the pre-a2c backup uploads with the Drive setup above).
 3. [ ] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. Design group 4 is in design/ (6 Dec); the social links are already in content/community.json `links` (O1). Next: L1 (decisions 46–49, docs/plan.md "L").
 4. [ ] **H: the new game page, home v3** (straight after L; Nav, 6 Dec): H1 (layout and readability), then H2 (shop dock, Shop column, Your fleet), then H3 (news ticker, lucky comet), one after another. Decisions 42–44 first; design group 3. H1 should be live before launch; H2 and H3 follow as soon as they're ready, before or after launch.
 5. [ ] **8d-2** (after launch, before the first halfway): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
@@ -32,7 +34,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - Day after: check the 00:05 UTC daily save state ran (Workers Logs "daily save state").
 
 ## How-tos
-- **Deploy:** only when Nav says "deploy" in that message. If data changes: `npm run backup -- <label>` from Git Bash, Nav uploads the `.enc` to onesmallclick@gmail.com › Drive › "OneSmallClick backups" (since O1; the old folder 1l2eQYh0pMyB5D_yzXMWQUWVNIWC8ILw3 is history), then `npx wrangler d1 migrations apply onesmallclick --remote`. Then `npm run deploy` and tag `<phase>-live`. A busy Probe keeps old code up to ~5 minutes.
+- **Deploy:** only when Nav says "deploy" in that message. If data changes: `npm run backup -- <label>` from Git Bash (it uploads to onesmallclick@gmail.com › Drive › "OneSmallClick backups (automatic)" by itself and checks it; exit code 2 means the upload didn't happen: tell Nav), then `npx wrangler d1 migrations apply onesmallclick --remote`. Then `npm run deploy` and tag `<phase>-live`. A busy Probe keeps old code up to ~5 minutes.
 - **Before each new leg:** `npm run check-leg <stop>` for both branches; content (milestones, facts, detours) checked and approved, art, postcards, previews, upgrade names, planet tech wired (Ganymede safeAuto, Enceladus pingCredits, Arrokoth postcardCredits, Titania nightTapCredits are not yet).
 - **PixelLab:** free plan 5 gens a night, banked to 20, one job at a time. Batch of 64 at 32px or 16 at 64px = 10; an engine loop = 1 (4 or 8 frames; code expects 5, switch it); 512 image = 25 and won't tile. Still to make: OSC-2 engine loops (2), the other nine probes' loops (9). Back up masters to Drive (OneSmallClick › Sprites).
 - **Another computer:** `git pull`, `npm install`, copy `.dev.vars` by hand, `npx wrangler login`.

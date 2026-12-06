@@ -1,8 +1,15 @@
 // Backs up the live database (prompt 92): exports D1, encrypts the export, checks it decrypts, and applies the
 // retention rules. The encrypted file is what goes to Google Drive: from O1 (6 Dec 2026) the game's own account,
-// onesmallclick@gmail.com, folder "OneSmallClick backups" (Nav uploads it; the old OneSmallClick folder stays as history).
+// onesmallclick@gmail.com. From prompt 176 the script uploads it itself, with rclone, to the folder
+// "OneSmallClick backups (automatic)" (rclone only sees files it made, so it keeps its own folder; the folders Nav
+// uploaded to by hand stay as history), checks the upload, and deletes Drive copies over 90 days (newest 3 kept).
 //
 //   npm run backup -- <label>        e.g. npm run backup -- pre-G1   (label: letters, numbers and dashes)
+//   npm run backup:drive-setup       once per computer: links rclone to onesmallclick@gmail.com (opens a browser)
+//   npm run backup:upload            uploads any encrypted backup not in Drive yet
+//
+// If rclone or its "osc-drive" remote is missing, the backup is still made and the script says the upload is to do
+// (exit code 2, so a deploy can stop and ask). It never uploads the plain export.
 //
 // Encryption: AES-256 (openssl enc -aes-256-cbc, PBKDF2 with 600,000 rounds and a random salt), with the passphrase in
 // BACKUP_PASSPHRASE (.dev.vars, git-ignored; Nav keeps a copy in a password manager: without it the backups can't
@@ -17,6 +24,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { uploadToDrive } from "./drive.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIR = join(ROOT, "..", "onesmallclick-backups");
@@ -74,4 +82,8 @@ console.log(`\nExported:  ${plain}`);
 console.log(`Encrypted: ${enc} (${encBuf.length.toLocaleString("en-GB")} bytes, checked)`);
 console.log(`sha256:    ${sha(encBuf)}`);
 console.log(`Retention: removed ${prunedPlain.length} plain export(s) over ${PLAIN_DAYS} days, ${prunedEnc.length} encrypted over ${ENC_DAYS} days.`);
-console.log("Next: upload the encrypted file to onesmallclick@gmail.com Drive, folder \"OneSmallClick backups\", and remove copies there over 90 days.");
+
+// 5. Upload the encrypted copy to onesmallclick@gmail.com's Drive (scripts/drive.mjs), check it, prune Drive.
+const up = uploadToDrive([enc]);
+console.log(up.ok ? `Drive:     ${up.message}` : `\nDrive upload NOT done: ${up.message}`);
+if (!up.ok) process.exit(2);

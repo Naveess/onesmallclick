@@ -130,7 +130,7 @@ Use this when Cloudflare's own history can't help: past 7 days for D1, or Cloudf
 For a deploy that changes how progress, the probe or the database work:
 
 1. `git pull`, then run the local checks for what changed (`scripts/check-*.mjs`).
-2. `npm run backup -- pre-<phase>`, then upload the `.enc` to onesmallclick@gmail.com › Drive › "OneSmallClick backups".
+2. `npm run backup -- pre-<phase>` (it uploads to onesmallclick@gmail.com's Drive by itself; if it says the upload wasn't done, run `npm run backup:upload` once rclone is linked).
 3. **Maintenance on**, with a message such as "Upgrading mission control. Back in a few minutes."
 4. Run any migration first: `npx wrangler d1 migrations apply onesmallclick --remote`.
 5. `npm run deploy`. The probe takes a "new version" game save state the first time it starts on the new code, which can be up to 5 minutes after the deploy.
