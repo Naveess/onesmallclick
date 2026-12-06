@@ -610,6 +610,7 @@ const privacySections = [
     "Messages from mission control",
     [
       "Mission control can send messages to your in-game inbox (the envelope at the top of the game), to you or to all the crew. We keep each message, when you opened it, and whether you collected any gift it carried (credits or a badge), for 90 days, then delete them.",
+      "Mission control can also post an announcement to everyone: a banner at the top of the game, an alert to browsers with “News from mission control” on, and a post in our Discord channel. Announcements carry no personal details. We keep each one for 90 days, then delete it. Closing a banner is remembered only on your device.",
     ],
   ],
   [
@@ -622,7 +623,7 @@ const privacySections = [
   [
     "Alerts and installing the app",
     [
-      "If you turn on alerts, your browser gives us a push address: a web address from its own push service (Google's, Mozilla's, Microsoft's or Apple's). We keep it with a link to your device (and your account, if you're signed in), your three on/off switches, and how many alerts we sent you today, so we can send only the alerts you chose, at most 3 a day.",
+      "If you turn on alerts, your browser gives us a push address: a web address from its own push service (Google's, Mozilla's, Microsoft's or Apple's). We keep it with a link to your device (and your account, if you're signed in), your four on/off switches, and how many alerts we sent you today, so we can send only the alerts you chose, at most 3 a day.",
       "An alert is sent through that push service, which sees that a notification was sent but not what it says: the text isn't sent with it. Your browser asks our server what to show.",
       "Turning alerts off, or deleting your account, deletes the address. We also delete it when the push service says your browser has gone. “Send me a test alert” works once an hour.",
       "Installing the game as an app adds an icon to your home screen. The game keeps one small page on your device, to show when you're offline, and nothing else.",

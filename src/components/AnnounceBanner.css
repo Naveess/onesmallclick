@@ -1,0 +1,27 @@
+/* Phase A2b-2: mission control's announcement, built on the early-access banner's layout (BetaBanner.css). */
+
+.announce__line--shut {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.announce__text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Info is news, so blue (the palette: blue for action and news, orange for signal and celebration). */
+.announce--blue .beta__line {
+  color: var(--text);
+}
+
+.announce--blue .beta__label,
+.announce--blue .beta__more {
+  color: var(--text-blue);
+}
+
+.announce--blue .beta__more:focus-visible,
+.announce--blue .beta__close:focus-visible {
+  outline-color: var(--text-blue);
+}

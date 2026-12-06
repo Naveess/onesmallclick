@@ -61,6 +61,7 @@ import { deviceCookie, generateName, readDevice } from "./device";
 import { contentPage, countShare, crewInfo, crewLink, crewPage, shareReport } from "./share";
 import { ackWarning, heldNow, pruneModeration, standingFor } from "./moderation";
 import { inboxRoute, pruneMessages, unreadCount } from "./messages";
+import { pruneAnnouncements } from "./announce";
 
 export { Probe } from "./probe";
 
@@ -141,6 +142,7 @@ export default {
     ctx.waitUntil(gameSaveNow(env, "daily", "daily", null).catch((err) => console.error("daily game save state failed", err)));
     ctx.waitUntil(pruneModeration(env).catch((err) => console.error("moderation prune failed", err))); // phase A2a: kept 1 year
     ctx.waitUntil(pruneMessages(env).catch((err) => console.error("messages prune failed", err))); // phase A2b-1: kept 90 days
+    ctx.waitUntil(pruneAnnouncements(env).catch((err) => console.error("announcements prune failed", err))); // phase A2b-2: kept 90 days
   },
 } satisfies ExportedHandler<Env>;
 

@@ -15,6 +15,7 @@ import {
 import type { CrewEmailsReport, CrewTestResult } from "../../../shared/crewEmails";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
+import { AnnounceCard } from "./Announce";
 
 // Phase A2b-1 (decisions 39 and 40): messages from mission control. On a player's page, the Messages card (to them).
 // The Messages tab (prompt 141): send to everyone (only players who existed when it's sent see it) or to one player
@@ -47,6 +48,7 @@ export function PlayerMessages({ p }: { p: PlayerDetail }) {
 export function MessagesTab() {
   return (
     <>
+      <AnnounceCard />
       <MessagesCard player={null} />
       <CrewEmailsCard />
     </>

@@ -14,10 +14,15 @@
 //   POST /api/push/unsubscribe  { endpoint }
 //   POST /api/push/test         { endpoint } → sends this browser a test alert (once an hour)
 //   POST /api/notice            { endpoint } → { title, body, url }: what to show for the push it just got
+//
+// Phase A2b-2 adds a fourth switch, "News from mission control" (column a_news, on by default, so browsers that turned
+// alerts on before it exist get it without being asked again). A broadcast is a push job of kind "news" whose `round`
+// is the announcement's id; each browser's pending_kind is then 'news:<id>', so /api/notice answers with that
+// announcement's own title and text.
 
 import {
   NOTICES,
-  PUSH_KINDS,
+  PUSH_KINDS_REQUIRED,
   PUSH_MAX_PER_DAY,
   PUSH_TEST_GAP_MS,
   isPushEndpoint,
@@ -31,7 +36,7 @@ import { capCheck, capCount } from "./caps";
 import { readDevice } from "./device";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-const COLUMN: Record<PushKind, string> = { signal: "a_signal", burn: "a_burn", vote: "a_vote" };
+const COLUMN: Record<PushKind, string> = { signal: "a_signal", burn: "a_burn", vote: "a_vote", news: "a_news" };
 
 // ---------- Sending (VAPID, RFC 8292) ----------
 
@@ -114,17 +119,23 @@ export async function pushBatch(
   ).results;
   if (rows.length === 0) return { next: cursor, done: true, sent: 0 };
   const ids = rows.map((r) => r.id).join(",");
-  // Mark first (the count, and which alert to explain): the browser asks the moment the push lands.
+  // Mark first (the count, and which alert to explain): the browser asks the moment the push lands. A broadcast
+  // (phase A2b-2) names its announcement, so the browser is shown that one's text.
+  const pending = kind === "news" && round ? `news:${round}` : kind;
   await env.DB.prepare(
     `UPDATE push_subscriptions SET sent_today = CASE WHEN sent_day = ? THEN sent_today + 1 ELSE 1 END, sent_day = ?, pending_kind = ? WHERE id IN (${ids})`,
   )
-    .bind(day, day, kind)
+    .bind(day, day, pending)
     .run();
-  const ttl = kind === "burn" ? 1800 : 3600;
+  const ttl = kind === "burn" ? 1800 : kind === "news" ? 6 * 3600 : 3600;
   const results = await Promise.all(rows.map((r) => sendPush(env, r.endpoint, ttl)));
   const gone = rows.filter((_, i) => results[i] === "gone").map((r) => r.id);
   if (gone.length > 0) await env.DB.prepare(`DELETE FROM push_subscriptions WHERE id IN (${gone.join(",")})`).run();
-  return { next: rows[rows.length - 1].id, done: rows.length < PUSH_BATCH, sent: results.filter((r) => r === "sent").length };
+  const sent = results.filter((r) => r === "sent").length;
+  if (kind === "news" && round && sent > 0) {
+    await env.DB.prepare(`UPDATE announcements SET push_sent = COALESCE(push_sent, 0) + ? WHERE id = ?`).bind(sent, Number(round)).run();
+  }
+  return { next: rows[rows.length - 1].id, done: rows.length < PUSH_BATCH, sent };
 }
 
 // ---------- The routes ----------
@@ -139,18 +150,31 @@ interface Row {
   a_signal: number;
   a_burn: number;
   a_vote: number;
+  a_news: number;
   test_at: number | null;
 }
+const ALL_ON: PushPrefs = { signal: true, burn: true, vote: true, news: true };
 const stateOf = (row: Row | null): PushState =>
   row
-    ? { on: true, prefs: { signal: !!row.a_signal, burn: !!row.a_burn, vote: !!row.a_vote }, testAt: row.test_at }
-    : { on: false, prefs: { signal: true, burn: true, vote: true }, testAt: null };
+    ? { on: true, prefs: { signal: !!row.a_signal, burn: !!row.a_burn, vote: !!row.a_vote, news: !!row.a_news }, testAt: row.test_at }
+    : { on: false, prefs: { ...ALL_ON }, testAt: null };
 
-function readPrefs(x: unknown): PushPrefs | null {
+/**
+ * The switches a browser sent. The first three are required; "news" (phase A2b-2) is optional, because an app loaded
+ * before it existed doesn't send it: then `news` is null and the switch is left as it is.
+ */
+function readPrefs(x: unknown): (Omit<PushPrefs, "news"> & { news: boolean | null }) | null {
   if (!x || typeof x !== "object") return null;
   const o = x as Record<string, unknown>;
-  if (!PUSH_KINDS.every((k) => typeof o[k] === "boolean")) return null;
-  return { signal: o.signal as boolean, burn: o.burn as boolean, vote: o.vote as boolean };
+  if (!PUSH_KINDS_REQUIRED.every((k) => typeof o[k] === "boolean")) return null;
+  if (o.news !== undefined && typeof o.news !== "boolean") return null;
+  return { signal: o.signal as boolean, burn: o.burn as boolean, vote: o.vote as boolean, news: typeof o.news === "boolean" ? o.news : null };
+}
+
+/** A broadcast's own words for /api/notice (phase A2b-2), or null if the announcement has gone. */
+async function newsNotice(env: Env, id: number): Promise<{ title: string; body: string } | null> {
+  if (!Number.isInteger(id)) return null;
+  return env.DB.prepare(`SELECT title, body FROM announcements WHERE id = ? AND push = 1`).bind(id).first<{ title: string; body: string }>();
 }
 
 export async function pushRoute(request: Request, env: Env, action: string): Promise<Response> {
@@ -166,25 +190,30 @@ export async function pushRoute(request: Request, env: Env, action: string): Pro
 
   // /api/notice is asked by the service worker with the endpoint alone: the address is the secret.
   if (action === "notice") {
-    const row = await env.DB.prepare(`SELECT pending_kind FROM push_subscriptions WHERE endpoint = ?`).bind(endpoint).first<{ pending_kind: NoticeKind | null }>();
-    const kind = row?.pending_kind && row.pending_kind in NOTICES ? row.pending_kind : null;
-    if (kind) await env.DB.prepare(`UPDATE push_subscriptions SET pending_kind = NULL WHERE endpoint = ?`).bind(endpoint).run();
-    const n = kind ? NOTICES[kind] : { title: "OneSmallClick", body: "The probe could use you. Open the game to see." };
-    return json({ ...n, url: "/", tag: kind ?? "osc" });
+    const row = await env.DB.prepare(`SELECT pending_kind FROM push_subscriptions WHERE endpoint = ?`).bind(endpoint).first<{ pending_kind: string | null }>();
+    const pending = row?.pending_kind ?? null;
+    // Phase A2b-2: 'news:<id>' is a broadcast, shown in its own words.
+    const newsId = pending?.startsWith("news:") ? Number(pending.slice(5)) : null;
+    const kind: NoticeKind | null = newsId !== null ? "news" : pending && pending in NOTICES ? (pending as NoticeKind) : null;
+    if (pending) await env.DB.prepare(`UPDATE push_subscriptions SET pending_kind = NULL WHERE endpoint = ?`).bind(endpoint).run();
+    const n = kind
+      ? ((newsId !== null ? await newsNotice(env, newsId) : null) ?? NOTICES[kind])
+      : { title: "OneSmallClick", body: "The probe could use you. Open the game to see." };
+    return json({ ...n, url: "/", tag: newsId !== null ? `osc-news-${newsId}` : (kind ?? "osc") });
   }
 
   const deviceId = env.DEVICE_SECRET ? await readDevice(request, env.DEVICE_SECRET) : null;
   if (!deviceId) return json({ error: "No device; call /api/session first" }, 401);
   const account = (await readSession(request, env))?.account ?? null;
   const mine = () =>
-    env.DB.prepare(`SELECT device_id, a_signal, a_burn, a_vote, test_at FROM push_subscriptions WHERE endpoint = ? AND device_id = ?`)
+    env.DB.prepare(`SELECT device_id, a_signal, a_burn, a_vote, a_news, test_at FROM push_subscriptions WHERE endpoint = ? AND device_id = ?`)
       .bind(endpoint, deviceId)
       .first<Row>();
 
   if (action === "state") return json(stateOf(await mine()));
 
   if (action === "subscribe") {
-    const prefs = readPrefs(body.prefs) ?? { signal: true, burn: true, vote: true }; // all three on to start (decision 29)
+    const prefs = readPrefs(body.prefs) ?? { ...ALL_ON, news: null }; // all on to start (decision 29)
     const existing = await mine();
     if (!existing) {
       const ticket = await capCheck(request, env, "push");
@@ -192,8 +221,8 @@ export async function pushRoute(request: Request, env: Env, action: string): Pro
       await env.DB.batch([
         env.DB.prepare(`DELETE FROM push_subscriptions WHERE device_id = ? OR endpoint = ?`).bind(deviceId, endpoint), // one browser, one row
         env.DB.prepare(
-          `INSERT INTO push_subscriptions (endpoint, device_id, account_id, created_at, a_signal, a_burn, a_vote) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        ).bind(endpoint, deviceId, account?.id ?? null, Date.now(), +prefs.signal, +prefs.burn, +prefs.vote),
+          `INSERT INTO push_subscriptions (endpoint, device_id, account_id, created_at, a_signal, a_burn, a_vote, a_news) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).bind(endpoint, deviceId, account?.id ?? null, Date.now(), +prefs.signal, +prefs.burn, +prefs.vote, +(prefs.news ?? true)),
       ]);
       await capCount(env, ticket);
     } else {
@@ -205,8 +234,10 @@ export async function pushRoute(request: Request, env: Env, action: string): Pro
   if (action === "prefs") {
     const prefs = readPrefs(body.prefs);
     if (!prefs) return json({ error: "invalid" }, 400);
-    await env.DB.prepare(`UPDATE push_subscriptions SET a_signal = ?, a_burn = ?, a_vote = ? WHERE endpoint = ? AND device_id = ?`)
-      .bind(+prefs.signal, +prefs.burn, +prefs.vote, endpoint, deviceId)
+    await env.DB.prepare(
+      `UPDATE push_subscriptions SET a_signal = ?, a_burn = ?, a_vote = ?, a_news = COALESCE(?, a_news) WHERE endpoint = ? AND device_id = ?`,
+    )
+      .bind(+prefs.signal, +prefs.burn, +prefs.vote, prefs.news === null ? null : +prefs.news, endpoint, deviceId)
       .run();
     return json(stateOf(await mine()));
   }

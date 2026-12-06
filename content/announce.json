@@ -1,0 +1,34 @@
+{
+  "_note": "Phase A2b-2: the announcement templates on /admin › Messages › Announce to everyone. Picking one fills the title and text, which can still be edited before sending. Titles stay within 50 characters and texts within 120 (what a phone shows in a notification). Drafted by Claude 2026-12-06 (prompt 166); a draft until Nav approves the wording.",
+  "approved": null,
+  "templates": [
+    {
+      "id": "maintenance",
+      "label": "Maintenance tonight",
+      "level": "warning",
+      "title": "Maintenance tonight",
+      "body": "The game pauses for a short fix tonight. The probe, the signal and the vote freeze, so nobody loses anything."
+    },
+    {
+      "id": "launch",
+      "label": "Launch day",
+      "level": "celebration",
+      "title": "We've launched!",
+      "body": "OneSmallClick is open to everyone. A fresh mission to Mars starts now: tap THRUST and bring a friend."
+    },
+    {
+      "id": "thanks",
+      "label": "Thank you, crew",
+      "level": "celebration",
+      "title": "Thank you, crew",
+      "body": "You got the probe this far together. Thank you for every tap, ping and vote."
+    },
+    {
+      "id": "heads-up",
+      "label": "Heads up (general)",
+      "level": "info",
+      "title": "News from mission control",
+      "body": ""
+    }
+  ]
+}

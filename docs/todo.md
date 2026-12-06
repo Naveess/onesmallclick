@@ -14,10 +14,11 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - **Nav to do:**
   - [ ] Upload the latest backup to Drive (OneSmallClick › Backups): `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` in `Documents\onesmallclick-backups\encrypted\` (the Drive connector wasn't available).
   - [ ] Check A2b-1 on /admin with a test account (a message with a small gift: envelope count, Collect, Undo; an everyone message without a gift, then Withdraw).
+  - [ ] Try A2b-2 locally or once deployed: /admin › Messages › Announce to everyone (a banner, then Take it down; a push to yourself with News on; a Discord post). Approve or change the templates' wording (content/announce.json).
   - [ ] Watch for AdSense's review email. After approval: 9b (the consent message, the ad slots, the privacy page for ads).
 - **Next to build, in order (before launch on 15 Dec, then after):**
   0. ~~**The 6 Dec PixelLab round**~~ **done** (prompts 163–164; picks saved in public/sprites/, not wired in yet; see "PixelLab art still to make"). Wiring the art in (replacing the code-drawn versions in mapArt.ts, flightArt.ts, rewardArt.ts) is its own small phase, any time; the fleet and lucky comet go in with H2/H3.
-  1. **A2b-2** (back on, Nav 6 Dec): the announcement banner, the push broadcast (the fourth alert switch "News from mission control", on by default for everyone with alerts on), the Discord post from /admin. Decided in prompt 139; the plan is in docs/plan.md A2 and "A2b".
+  1. ~~**A2b-2**~~ **built** (prompts 165–166, migration 0025; docs/plan.md "A2b-2 status"). **Not deployed:** waiting for Nav's "deploy" (backup, migration 0025 `--remote`, deploy). Nav to approve content/announce.json's template wording.
   2. **A2c:** the Flags queue, Report name, the name blocklist (before launch: the first real crowd).
   3. **8d-2:** the halfway, landing burn and arrival emails (after launch, before the first halfway). The plan is in docs/plan.md "8d-1 status" (last bullet) and "8d: Crew emails".
   4. **H:** home v3 (decisions 42–44 first; design group 3). H1 before launch if there's time.
@@ -28,7 +29,7 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 - **Backups:** latest `d1-onesmallclick-2026-12-06-1352-pre-8d1.sql.enc` (prompt 160). Code, docs and tags on GitHub; art in Drive (OneSmallClick › Sprites). PowerShell can't find openssl: use Git Bash.
 - **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (secrets; never in git). `npm run deploy` only needs `npx wrangler login`.
 - **Older checks done:** A1b and A2a on the live /admin (prompt 136); template texts approved (prompt 140).
-- **Next prompt 165, next migration 0025.**
+- **Next prompt 167, next migration 0026.**
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.

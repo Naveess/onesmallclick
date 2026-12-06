@@ -4,6 +4,8 @@ import { buyUpgrade, dismissArrival, dismissMoment, dismissWelcome, handOver, nu
 import { LAUNCH, NUDGES, betaLine, ctaLabel, dismissedToday, fillNudge, signInHref, toastNudgeUsed, spendToastNudge } from "../game/nudges";
 import { int } from "../game/format";
 import { ArrivalScreen } from "./ArrivalScreen";
+import { AnnounceBanner, closedAnnouncements } from "./AnnounceBanner";
+import { bannerLive, bannerShows } from "../../shared/announce";
 import { BetaBanner } from "./BetaBanner";
 import { InboxButton } from "./Inbox";
 import { MaintenanceBanner } from "./MaintenanceBanner";
@@ -45,6 +47,13 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
   // Phase A2a: timed out or banned (until it runs out), and the oldest warning still to acknowledge.
   const hold = player.standing.hold && (player.standing.hold.until === null || player.standing.hold.until > Date.now()) ? player.standing.hold : null;
   const warning = hold?.kind === "ban" ? null : (player.standing.warnings[0] ?? null);
+  // Phase A2b-2: mission control's announcement. While it's up (and not closed here) it has the Early Beta banner's
+  // place; it hides in safe mode and in the signal's final 60 seconds, so THRUST stays where it is.
+  const [annClosed, setAnnClosed] = useState(closedAnnouncements);
+  const ann = probe.announcement;
+  const realNow = Date.now();
+  const annHere = bannerLive(ann, realNow) && !annClosed.includes(ann!.id);
+  const annShows = bannerShows(ann, realNow, annClosed, { safe, urgent: !safe && view.signalLeftS <= 60 });
 
   // Phase G1: after real progress (an upgrade, a badge or 500 clicks), one toast a day asks a guest to sign in.
   // Never in safe mode, the signal's last minute, or over another screen or toast.
@@ -200,7 +209,9 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
             <MaintenanceBanner message={probe.maintenance.message} />
           ) : hold?.kind === "timeout" ? (
             <PausedBanner hold={hold} signedIn={!!player.account} />
-          ) : hold ? null : (
+          ) : hold ? null : annHere ? (
+            annShows && <AnnounceBanner a={ann!} onClose={() => setAnnClosed(closedAnnouncements())} />
+          ) : (
             <BetaBanner signedIn={!!player.account} hasBadge={player.badges.some((b) => b.id === "early-beta")} safe={safe} />
           )}
 

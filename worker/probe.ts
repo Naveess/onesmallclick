@@ -14,6 +14,7 @@ import { pushBatch } from "./push";
 import type { DayRow, GameDump, ProgressState } from "../shared/admin";
 import { buildStates, saveGame, saveGroup } from "./savestates";
 import type { PushKind } from "../shared/push";
+import type { Announcement, AnnounceLevel } from "../shared/announce";
 import { GOAL_BONUS_CAP, GOAL_DAYS, goalBonus, goalTarget, type CrewGoal } from "../shared/goal";
 import { DurableObject } from "cloudflare:workers";
 import {
@@ -346,6 +347,11 @@ export class Probe extends DurableObject<Env> {
    */
   private maint: { since: number; message: string; pausedAt: number | null } | null = null;
   /**
+   * Phase A2b-2: the announcement banner that's set (up, or waiting to start), or null. Real times. In its own table,
+   * outside the game tables, so restoring the probe (or the launch wipe) leaves it alone.
+   */
+  private ann: Announcement | null = null;
+  /**
    * Phase A2a: players timed out or banned (key → real ms until), from their sockets (the Worker reads D1 at connect).
    * While held, nothing is credited: no taps, no auto-thrust, no offline pay; purchases are refused.
    */
@@ -476,6 +482,10 @@ export class Probe extends DurableObject<Env> {
     // Phase A1c-2: maintenance mode, one row while it's on (not a game table: a probe restore leaves it alone).
     this.sql.exec(`CREATE TABLE IF NOT EXISTS maintenance (
       id INTEGER PRIMARY KEY CHECK (id = 1), since INTEGER NOT NULL, message TEXT NOT NULL, paused_at INTEGER)`);
+    // Phase A2b-2: the announcement banner, one row while one is set (not a game table).
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS announcement (
+      id INTEGER PRIMARY KEY CHECK (id = 1), ann_id INTEGER NOT NULL, level TEXT NOT NULL, title TEXT NOT NULL,
+      body TEXT NOT NULL, starts_at INTEGER NOT NULL, ends_at INTEGER NOT NULL)`);
     // The Discord bot's queue (phase Q1b-1): posts wait here until they can be sent (worker/discord.ts).
     this.sql.exec(`CREATE TABLE IF NOT EXISTS discord_out (
       id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, title TEXT NOT NULL, text TEXT NOT NULL,
@@ -597,6 +607,7 @@ export class Probe extends DurableObject<Env> {
     }
 
     this.loadMaintenance();
+    this.loadAnnouncement();
     // Phase A2a: who's held, from the sockets that survived hibernation.
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws.deserializeAttachment() as Attachment | null;
@@ -1138,6 +1149,7 @@ export class Probe extends DurableObject<Env> {
       burn: this.burnView(now),
       goal: this.goal && { ...this.goal, km: Math.round(this.goal.km) },
       maintenance: this.maintView(),
+      announcement: this.annView(),
     };
   }
 
@@ -3803,6 +3815,60 @@ export class Probe extends DurableObject<Env> {
     this.retune(now);
     this.saveSignal();
     this.saveBurn();
+  }
+
+  // ---------- Announcements (phase A2b-2) ----------
+
+  private loadAnnouncement() {
+    const r = this.sql
+      .exec<{ ann_id: number; level: string; title: string; body: string; starts_at: number; ends_at: number }>(
+        `SELECT ann_id, level, title, body, starts_at, ends_at FROM announcement WHERE id = 1`,
+      )
+      .toArray()[0];
+    this.ann = r ? { id: r.ann_id, level: r.level as AnnounceLevel, title: r.title, body: r.body, startsAt: r.starts_at, endsAt: r.ends_at } : null;
+  }
+
+  /** The banner for the snapshot: until it ends (each browser waits for its start and hides it at its end too). */
+  private annView(): Announcement | null {
+    return this.ann && Date.now() < this.ann.endsAt ? this.ann : null;
+  }
+
+  /** The banner that's set, for /admin. */
+  async announcement(): Promise<Announcement | null> {
+    return this.annView();
+  }
+
+  /**
+   * Sends an announcement where /admin chose (the Worker checks it, records it in D1 and logs it). `banner`: set it
+   * (replacing any other) or null to take it down, reaching every open screen at once. `pushId`: queue the broadcast
+   * to everyone with News on, through the usual batches and the 3-a-day limit. `discord`: queue the post.
+   */
+  async adminAnnounce(o: { banner?: Announcement | null; pushId?: number; discord?: DiscordPost }): Promise<{ banner: Announcement | null; pushQueued: boolean }> {
+    if (o.banner !== undefined) {
+      const a = o.banner;
+      if (a) {
+        this.sql.exec(
+          `INSERT OR REPLACE INTO announcement (id, ann_id, level, title, body, starts_at, ends_at) VALUES (1, ?, ?, ?, ?, ?, ?)`,
+          a.id,
+          a.level,
+          a.title,
+          a.body,
+          a.startsAt,
+          a.endsAt,
+        );
+      } else {
+        this.sql.exec(`DELETE FROM announcement`);
+      }
+      this.ann = a;
+      this.broadcast();
+    }
+    let pushQueued = false;
+    if (o.pushId !== undefined && this.env.VAPID_PRIVATE_KEY) {
+      this.queuePush("news", String(o.pushId));
+      pushQueued = true;
+    }
+    if (o.discord) this.queueDiscord(o.discord);
+    return { banner: this.annView(), pushQueued };
   }
 
   /** Switches maintenance on (or changes its message while it's on) or off. The Worker logs it and takes a save state. */

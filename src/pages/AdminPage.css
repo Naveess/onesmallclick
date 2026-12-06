@@ -398,3 +398,11 @@
   background: var(--well);
   border: 2px solid var(--line-blue);
 }
+
+/* Phase A2b-2: "Send to" on the Announce card. */
+fieldset.admin__fix {
+  min-width: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}

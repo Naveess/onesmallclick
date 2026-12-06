@@ -77,7 +77,7 @@ export function IosSteps() {
 }
 
 /**
- * "Alerts and app" on the profile (phase Q1b-2): install the game as an app, turn the three alerts on or off, and send
+ * "Alerts and app" on the profile (phase Q1b-2): install the game as an app, turn the four alerts on or off (the fourth, News, from phase A2b-2), and send
  * yourself a test. Each alert has its own switch.
  */
 export function AlertsPanel() {
@@ -117,7 +117,8 @@ export function AlertsPanel() {
       {p.status === "off" && (
         <>
           <p className="profile__note">
-            Get an alert when the signal is in its final hour, when the landing burn starts, and when the crew vote is about to close. At most 3 a day, and you can turn each one off.
+            Get an alert when the signal is in its final hour, when the landing burn starts, when the crew vote is about to close, and now and then
+            with news from mission control. At most 3 a day, and you can turn each one off.
           </p>
           <PixelButton onClick={() => void enablePush()} disabled={p.busy}>
             Turn on alerts

@@ -8,6 +8,7 @@ import type { LiveVote } from "./votes";
 import type { ReachedMilestone } from "./milestones";
 import type { BadgeId, EarnedBadge } from "./badges";
 import type { CrewTech } from "./tech";
+import type { Announcement } from "./announce";
 import { SETBACK_CAP_MS, SETBACK_HOURS_PER_QUIET_HOUR } from "./balance";
 
 // Every number that sets the trip's length lives in shared/balance.ts (the retune); these are re-exported.
@@ -135,6 +136,8 @@ export interface ProbeSnapshot {
   goal?: CrewGoal | null;
   /** Maintenance mode (phase A1c-2): the game is frozen and everyone sees the message, or null. */
   maintenance?: MaintenanceInfo | null;
+  /** Phase A2b-2: mission control's announcement banner (up, or waiting to start), or null. */
+  announcement?: Announcement | null;
 }
 
 /** Maintenance mode (phase A1c-2): since when (the probe's clock) and the banner's message. */

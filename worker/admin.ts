@@ -24,6 +24,7 @@ import { fixesPanel } from "./fixes";
 import { gameSavesPanel } from "./gamesaves";
 import { moderationPanel } from "./moderation";
 import { messagesPanel } from "./messages";
+import { announcePanel } from "./announce";
 import { crewEmailsPanel } from "./crewEmails";
 
 const ADMIN_COOKIE = "osc_admin";
@@ -409,6 +410,8 @@ export async function adminPanel(request: Request, env: Env, action: string, who
   if (mod) return mod;
   const msg = await messagesPanel(request, env, action, who); // phase A2b-1: messages and gifts
   if (msg) return msg;
+  const ann = await announcePanel(request, env, action, who); // phase A2b-2: banner, push broadcast, Discord post
+  if (ann) return ann;
   const crew = await crewEmailsPanel(request, env, action, who); // phase 8d: crew emails (opt-ins, test send)
   if (crew) return crew;
   if (action === "log" && request.method === "GET") {

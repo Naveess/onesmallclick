@@ -1,4 +1,5 @@
 import type { CrewGoal } from "../../shared/goal";
+import type { Announcement } from "../../shared/announce";
 import { burnKmAt, type BurnState } from "../../shared/burn";
 import { useSyncExternalStore } from "react";
 import {
@@ -101,6 +102,8 @@ export interface ProbeState {
   goal: CrewGoal | null;
   /** Maintenance mode (phase A1c-2): the game is frozen, with mission control's message; null normally. */
   maintenance: MaintenanceInfo | null;
+  /** Phase A2b-2: mission control's announcement banner (up, or waiting to start), or null. */
+  announcement: Announcement | null;
 }
 
 /** This player's own state. */
@@ -303,6 +306,7 @@ function initialState(): GameState {
       milestones: server?.milestones ?? [],
       goal: server?.goal ?? null,
       maintenance: server?.maintenance ?? null,
+      announcement: server?.announcement ?? null,
     },
     player: {
       name: "",
@@ -390,6 +394,7 @@ function compose(base: GameState, connection = base.connection): GameState {
         milestones: p.milestones ?? [],
         goal: p.goal ?? null,
         maintenance: p.maintenance ?? null,
+        announcement: p.announcement ?? null,
       }),
     },
     player: {

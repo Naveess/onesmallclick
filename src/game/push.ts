@@ -26,7 +26,7 @@ interface PushStore {
   error: string | null;
 }
 
-const ALL_ON: PushPrefs = { signal: true, burn: true, vote: true };
+const ALL_ON: PushPrefs = { signal: true, burn: true, vote: true, news: true };
 let store: PushStore = { status: "checking", prefs: ALL_ON, testAt: null, canInstall: false, installed: false, busy: false, error: null };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<PushStore>) => {
