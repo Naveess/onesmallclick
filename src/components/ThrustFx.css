@@ -1,0 +1,160 @@
+/* Prompt 190 (Impeccable overdrive): the THRUST previews, ?thrust=uplink | arcade | reactor (ThrustFx.ts and
+   ThrustFxViews.tsx). The packets, lights and core use THRUST's fixed --thrust-* colours, the same in both themes. */
+
+.home__thrust,
+.home__dockline,
+.home__mission {
+  position: relative;
+}
+
+/* --- Reactor: the core inside the face, under the label --- */
+.tfx-reactor {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  clip-path: var(--octagon);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* --- Uplink: the packets' canvas over the whole screen, and the dock's strip --- */
+.tfx-uplink {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.tfx-strip,
+.tfx-gauge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.tfx-strip__bar,
+.tfx-gauge__bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+}
+
+/* Twelve dim segments, drawn as one stepped background so the bar costs no extra elements. */
+.tfx-strip__bar {
+  background: repeating-linear-gradient(90deg, var(--line-blue) 0 calc(100% / 12 - 2px), transparent 0 calc(100% / 12));
+}
+
+.tfx-strip__run {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 12 - 2px);
+  height: 100%;
+  background: var(--thrust-rim);
+  box-shadow: 0 0 6px rgb(var(--glow-blue) / 0.8);
+  animation: tfx-run 0.4s steps(12, end) forwards;
+}
+
+@keyframes tfx-run {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(1200%) translateX(24px);
+    opacity: 0;
+  }
+}
+
+.tfx-strip__count,
+.tfx-gauge__pct {
+  min-width: 3ch;
+  text-align: right;
+  font-size: 18px;
+  color: var(--text-blue);
+}
+
+/* --- Arcade: the chasing lights over the box's border, and the streak --- */
+.tfx-chase {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.tfx-streak {
+  position: absolute;
+  top: -4px;
+  right: -36px;
+  white-space: nowrap;
+  z-index: 3;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-orange);
+  pointer-events: none;
+  animation: tfx-streak-pop 0.2s steps(2, end);
+}
+
+.tfx-streak .num {
+  font-size: 24px;
+  letter-spacing: 0;
+}
+
+@keyframes tfx-streak-pop {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* --- Reactor: the crew throttle gauge --- */
+.tfx-gauge__seg {
+  flex: 1;
+  background: var(--line-blue);
+}
+
+.tfx-gauge__seg.is-on {
+  background: var(--text-blue);
+}
+
+.tfx-gauge__seg.is-tip {
+  animation: tfx-tip 0.3s steps(3, end);
+}
+
+@keyframes tfx-tip {
+  from {
+    background: var(--thrust-rim);
+    box-shadow: 0 0 6px rgb(var(--glow-blue) / 0.8);
+  }
+}
+
+.home__mission .tfx-strip,
+.home__mission .tfx-gauge {
+  align-self: stretch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tfx-strip__run,
+  .tfx-streak,
+  .tfx-gauge__seg.is-tip {
+    animation: none;
+  }
+  .tfx-strip__run {
+    display: none;
+  }
+}

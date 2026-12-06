@@ -1,6 +1,8 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { usePrefersReducedMotion } from "../theme";
 import { PixelIcon } from "./PixelIcon";
+import { THRUST_FX, emitThrust } from "./ThrustFx";
+import { ReactorCore, StreakCount } from "./ThrustFxViews";
 import "./ThrustButton.css";
 
 interface ThrustButtonProps {
@@ -92,7 +94,21 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
   };
 
   const press = (at: { x: number; y: number } | null = null) => {
-    if (!frozen) burst(onThrust(), at);
+    if (frozen) return;
+    const km = onThrust();
+    burst(km, at);
+    // Prompt 190 previews (?thrust=…): tell the effects where the tap landed, in viewport pixels.
+    if (THRUST_FX && km > 0) {
+      const r = hostRef.current?.getBoundingClientRect();
+      if (r) emitThrust({ x: r.left + (at ? at.x : r.width / 2), y: r.top + (at ? at.y : r.height / 2), km });
+      if (THRUST_FX === "arcade" && !reduceMotion) {
+        buttonRef.current?.animate(
+          [{ transform: "translateY(0)" }, { transform: "translateY(6px) scale(0.95)" }, { transform: "translateY(2px) scale(0.98)" }, { transform: "translateY(0)" }],
+          { duration: 200, easing: "steps(4, end)" },
+        );
+        navigator.vibrate?.(8);
+      }
+    }
   };
   const where = (e: { clientX: number; clientY: number }) => {
     const r = hostRef.current?.getBoundingClientRect();
@@ -141,6 +157,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     <div ref={hostRef} className={["thrust", size === "lg" && "thrust--lg", size === "home" && "thrust--home", size === "homeLg" && "thrust--home-lg", frozen && "thrust--frozen"].filter(Boolean).join(" ")}>
       <div className="thrust__ring" aria-hidden="true" />
       <div className="thrust__focus" aria-hidden="true" />
+      {THRUST_FX === "arcade" && <StreakCount />}
       <button ref={buttonRef} type="button" className="thrust__button" aria-label={frozen ? "Thrust, paused" : "Thrust"}
         disabled={frozen}
         onPointerDown={onPointerDown}
@@ -148,6 +165,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       >
         <span className="thrust__gap" />
         <span className="thrust__face" />
+        {THRUST_FX === "reactor" && <ReactorCore />}
         <span className="thrust__label">
           {/* Always the dark theme's white, like the rest of THRUST */}
           <span style={{ color: "var(--thrust-label)" }}>
