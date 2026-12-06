@@ -11,8 +11,7 @@
 }
 .alerts__label {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
   color: var(--text-muted);
 }
 .alerts__text {
@@ -67,7 +66,7 @@
   color: var(--text);
 }
 .alerts__check small {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--text-muted);
 }
@@ -121,7 +120,7 @@
 }
 .alerts__small {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--text-muted);
 }

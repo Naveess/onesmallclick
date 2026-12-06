@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { ClickCounter } from "../components/ClickCounter";
 import { FlightView, type FlightHandle } from "../components/FlightView";
-import { AdSlot, ArrivalEstimate, GoalCard, SignalCard, VoteCard } from "../components/GameCards";
+import { AdSlot, ArrivalEstimate, GoalCard, HomeHero, SignalCard, VoteCard } from "../components/GameCards";
+import { Window } from "../components/Window";
 import { GameShell } from "../components/GameShell";
 import { SafeMode } from "../components/SafeMode";
 import { PixelIcon } from "../components/PixelIcon";
@@ -15,7 +16,6 @@ import { ShareNudge } from "../components/ShareNudge";
 import { milestonesFor } from "../../shared/milestones";
 import { int } from "../game/format";
 import { useUnits } from "../game/units";
-import { UnitToggle } from "../components/UnitToggle";
 import { AlertsCard } from "../components/Alerts";
 import { CrewEmailsCard } from "../components/CrewEmails";
 import { useDocumentTitle } from "./useDocumentTitle";
@@ -24,7 +24,8 @@ import "./GamePage.css";
 /** The signal's "final hour": the ask-the-crew share shows under this many seconds left. */
 const SIGNAL_ASK_S = 3600;
 
-/** "/": the game home (1a phone, 1b wide), the shared probe is live from phase 4 (store.ts says what is still fake). */
+/** "/play": the game home, home v3 from phase H1 (3a phone, 3b desktop; 1a/1b for the states they don't show).
+ * The shared probe is live from phase 4 (store.ts says what is still fake). */
 export function GamePage() {
   useDocumentTitle("OneSmallClick · push one probe to Mars together");
   const { probe, player, view, connection } = useGame();
@@ -72,7 +73,7 @@ export function GamePage() {
           moonLeg: view.moonLeg,
           burn: view.burn,
         };
-        const track = <FlightView handle={flight} wide={wide} {...flightProps} />;
+        const track = <FlightView handle={flight} wide={wide} foot={false} {...flightProps} />;
         const invite = <InviteBanner known={player.known} destName={view.destName} />;
         // The landing burn (E4b part 2b): the final hour before arrival.
         if (view.burn && burnOpen) {
@@ -113,10 +114,10 @@ export function GamePage() {
         const askPing = !view.paused && view.signalLeftS < SIGNAL_ASK_S && (
           <ShareNudge moment="signal" variant="orange" label="Under an hour left · ask the crew to Ping" title="Ask the crew to Ping" />
         );
-        const clicks = <ClickCounter wide={wide} today={player.tapsToday} all={player.tapsAll} />;
+        const clicks = <ClickCounter today={player.tapsToday} all={player.tapsAll} />;
+        // Home v3: the compact signal card ("Signal goes quiet in" and Ping) in both layouts.
         const signal = (
           <SignalCard
-            wide={wide}
             leftS={view.signalLeftS}
             urgent={view.signalUrgent}
             pinged={player.pingedToday}
@@ -153,10 +154,33 @@ export function GamePage() {
         );
         const orbit = view.orbit ? { at: probe.arrivedAt!, destName: view.destName, onCredits: openArrival } : null;
         // Phase Q1a: the daily crew goal.
-        const goal = probe.goal && <GoalCard goal={probe.goal} destName={view.destName} wide={wide} />;
+        const goal = probe.goal && <GoalCard goal={probe.goal} destName={view.destName} />;
         // Today's fact about where we're going (E4b part 1), on legs whose stop has its facts.
         const destFile = view.fact && (
           <DestinationFile wide={wide} stop={probe.stop} destName={view.destName} fact={view.fact} leftS={view.factLeftS} />
+        );
+
+        const hero = (
+          <HomeHero
+            wide={wide}
+            destName={view.destName}
+            toGo={units.dist(view.toGoKm)}
+            speed={units.probeSpeed(view.speedKmS, view.moonLeg)}
+            arrivalAt={view.arrivalAt}
+            orbit={view.orbit}
+          />
+        );
+        const arrival = <ArrivalEstimate arrivalAt={view.arrivalAt} savedS={view.savedS} orbit={orbit} pace={view.pace} frozen={frozen} />;
+        // Per tap, auto and credits: on a phone a slim panel under THRUST, where H2's shop dock goes.
+        const rates = (
+          <div className="home__rates">
+            <span>
+              <span className="num">+{units.fine(view.tapKm)}</span> per {wide ? "click" : "tap"}
+            </span>
+            <span>
+              <span className="num">+{units.speed(view.autoKmS)}</span> auto
+            </span>
+          </div>
         );
 
         if (!wide) {
@@ -165,28 +189,27 @@ export function GamePage() {
               <h1 className="visually-hidden">OneSmallClick mission control</h1>
               {invite}
               {burnCard}
-              <ArrivalEstimate arrivalAt={view.arrivalAt} savedS={view.savedS} orbit={orbit} pace={view.pace} frozen={frozen} />
+              {hero}
               {track}
+              <section className="home__thrust" aria-label="Thrust">
+                <ThrustButton frozen={frozen || held} onThrust={onThrust} size="home" />
+              </section>
+              <div className="home__dockline">
+                <div className="home__dockrow">
+                  {rates}
+                  <span className="home__credits num">{int(player.credits)} cr</span>
+                </div>
+                <button type="button" className="home__afford" onClick={openUpgrades} aria-haspopup="dialog">
+                  <PixelIcon name="bolt" size={18} tone="blue" />
+                  {view.affordable > 0 ? `Upgrades · ${view.affordable} you can buy` : "Upgrades"}
+                </button>
+              </div>
               {signal}
               {askPing}
-              <section className="home__thrust" aria-label="Thrust">
-                <ThrustButton frozen={frozen || held} onThrust={onThrust} />
-                <div className="home__rates">
-                  <span className="num">
-                    +{units.fine(view.tapKm)} <small>per tap</small>
-                  </span>
-                  <span className="num">
-                    +{units.speed(view.autoKmS)} <small>auto</small>
-                  </span>
-                </div>
-                {clicks}
-                <button type="button" className="home__afford" onClick={openUpgrades} aria-haspopup="dialog">
-                  {view.affordable} upgrades affordable · {int(player.credits)} cr
-                </button>
-              </section>
-              <div className="home__spacer" aria-hidden="true" />
-              {vote}
+              {arrival}
+              {clicks}
               {goal}
+              {vote}
               {destFile}
               <CrewEmailsCard />
               <AlertsCard />
@@ -200,49 +223,43 @@ export function GamePage() {
             <h1 className="visually-hidden">OneSmallClick mission control</h1>
             {invite}
             {burnCard}
-            <div className="home__top">
-              <ArrivalEstimate wide arrivalAt={view.arrivalAt} savedS={view.savedS} orbit={orbit} pace={view.pace} frozen={frozen} />
-              <div className="home__statrow">
-                <dl className="home__stats">
-                  <div>
-                    <dt>TRAVELLED</dt>
-                    <dd className="num">{units.dist(probe.distanceKm)}</dd>
-                  </div>
-                  <div>
-                    <dt>PROBE SPEED</dt>
-                    <dd className="num">{units.probeSpeed(view.speedKmS, view.moonLeg)}</dd>
-                  </div>
-                  <div>
-                    <dt>TO GO</dt>
-                    <dd className="num">{units.dist(view.toGoKm)}</dd>
-                  </div>
-                </dl>
-                <UnitToggle />
-              </div>
-            </div>
-            {track}
-            <div className="home__columns">
-              {signal}
-              <section className="home__thrust home__thrust--wide" aria-label="Thrust">
-                <ThrustButton frozen={frozen || held} onThrust={onThrust} size="lg" hint="click or press space" spaceKey />
-                <div className="home__rates">
-                  <span className="num">
-                    +{units.fine(view.tapKm)} <small>per click</small>
-                  </span>
-                  <span className="num">
-                    +{units.speed(view.autoKmS)} <small>auto-thrust</small>
-                  </span>
-                </div>
-                {clicks}
-                <button type="button" className="home__upgrades" onClick={openUpgrades} aria-haspopup="dialog">
-                  <PixelIcon name="bolt" size={18} tone="blue" />
-                  Upgrades · {view.affordable} affordable · {int(player.credits)} cr
-                </button>
-              </section>
-              <div className="home__side">
+            <div className="home__grid">
+              <div className="home__col home__col--mission">
+                <Window as="section" className="home__mission" aria-label="Thrust">
+                  {hero}
+                  <ThrustButton frozen={frozen || held} onThrust={onThrust} size="homeLg" hint="click to push" spaceKey />
+                  <p className="home__hint">Click or press space</p>
+                  {rates}
+                </Window>
+                {arrival}
+                {signal}
                 {askPing}
-                {vote}
+                {clicks}
                 {goal}
+              </div>
+              <div className="home__col home__col--middle">
+                {track}
+                {/* Until H2 brings Your fleet and the Shop column, the upgrades open from here. */}
+                <Window as="section" className="home__upgrades-card" aria-labelledby="upgrades-label">
+                  <div className="home__upgrades-head">
+                    <h2 id="upgrades-label" className="home__upgrades-title">
+                      Upgrades
+                    </h2>
+                    <span className="home__credits num">{int(player.credits)} cr</span>
+                  </div>
+                  <p className="home__upgrades-text">
+                    {view.affordable > 0
+                      ? `You can buy ${view.affordable} upgrade${view.affordable === 1 ? "" : "s"} now. They keep pushing while you're away.`
+                      : "Earn credits by pushing. Upgrades keep pushing while you're away."}
+                  </p>
+                  <button type="button" className="pbtn pbtn--blue home__upgrades-open" onClick={openUpgrades} aria-haspopup="dialog">
+                    <PixelIcon name="bolt" size={18} tone="blue" />
+                    Open upgrades
+                  </button>
+                </Window>
+              </div>
+              <div className="home__col home__col--side">
+                {vote}
                 {destFile}
                 <CrewEmailsCard wide />
                 <AlertsCard wide />

@@ -1471,6 +1471,14 @@ Nav looked at Cookie Clicker for ideas ("don't copy it like for like").
 
 **Widths:** 3b's three columns (340 + 640 + 380) from 1440 up. Above 1440 the layout is centred with a maximum width; the 1440p/2560 question is parked (Nav, 26 Nov). From 1024 to 1439: two columns (Mission + middle), with the Shop and crew panels in a row under them. Under 1024: the phone layout.
 
+**H1 as built (6 Dec, prompts 181-182, not deployed):**
+- `src/pages/GamePage.tsx`/`.css`: phone = header, banners, `HomeHero` (GameCards.tsx: "Distance to <stop>" 46px, crew speed, arrive date, KM | MI), the flight view (`foot={false}`: its old Travelled row is gone), THRUST (`size="home"`, 196/168px), a per tap · auto · credits panel with the Upgrades button (H2's dock goes there), then signal, ask-to-Ping, the arrival card, You've clicked, crew goal, vote, Destination file, crew emails, alerts, ad. Desktop = `.home__grid`: from 1440 Mission 340 · middle 640 · crew 380; from 900 two columns with the crew panels under the middle column. Mission column: hero + THRUST (`homeLg`, 248/212px) + "Click or press space" + rates, then the arrival card, signal, clicks, goal. Middle: flight view + an Upgrades card (stand-in until H2's Your fleet). Right: vote, Destination file, crew emails, alerts.
+- ThrustButton: the "+km" and 5 sparks start where the tap landed (keyboard: the middle).
+- Readability pass on GameCards, ClickCounter, DestinationFile, Alerts, BranchVote, SafeMode, LandingBurn, BetaBanner, MaintenanceBanner and GameShell CSS: 9–12px → 13px, no letter-spaced capitals; the caps labels are sentences now. Full-screen moments (arrival, milestone, new probe, welcome back, upgrades sheet) are unchanged.
+- Sky `plainLight` (GameShell): light mode on game pages is the plain warm `--sky-6` with no cloud layer.
+- Accepted: the early-access banner (until 15 Dec) and the guest line (a guest's first 3 days) push THRUST under the fold at 390 × 844; without them it's above.
+- Safe mode and the landing burn screen keep their layouts (text rules only).
+
 **Split in three, each deployed on its own:**
 - **H1: Layout and readability** (no data change): the panels, text sizes, light-mode background, the big number, THRUST's place, the tap-position "+km", and every live part in its new slot. Desktop columns, with the old upgrades sheet still in use.
 - **H2: The shop dock, the Shop column and Your fleet** (no data change; the same upgrades and prices from `shared/upgrades.ts`, and the server still checks every buy).
@@ -1479,9 +1487,9 @@ Nav looked at Cookie Clicker for ideas ("don't copy it like for like").
 ### Decisions for H (added 2026-11-26; recommendations in brackets)
 
 41. ~~**Where H goes**~~ **Decided (Nav, prompt 135): after A2b and A2c, then G2. A2 lands before launch on 15 Dec; H follows it.**
-42. **The ticker's events:** *(from the mission log, milestones, pings saved in the final hour, new daily records, new countries joining and the leg's facts; no player names unless they're signed in and on the leaderboard; at most one line every 6 seconds; it pauses when the tab is hidden.)*
-43. **The lucky comet:** *(the server decides when a comet appears for each player: at most one every 20–40 minutes of active play, none in safe mode, the idle pause, the final 60 seconds or the landing burn. A catch is checked on the server. It doubles tap power only for 30 seconds and still respects the tap cap. Not in the leaderboard's maths beyond the km it really adds.)*
-44. **The phone's dock:** *(tap a chip to buy one; long-press or the credits open the full upgrades sheet. The chips show a short price: 2.1k, 12k, 1.4M.)*
+42. **Decided (Nav, 6 Dec, prompt 182: as recommended).** **The ticker's events:** *(from the mission log, milestones, pings saved in the final hour, new daily records, new countries joining and the leg's facts; no player names unless they're signed in and on the leaderboard; at most one line every 6 seconds; it pauses when the tab is hidden.)*
+43. **Decided (Nav, 6 Dec, prompt 182: as recommended).** **The lucky comet:** *(the server decides when a comet appears for each player: at most one every 20–40 minutes of active play, none in safe mode, the idle pause, the final 60 seconds or the landing burn. A catch is checked on the server. It doubles tap power only for 30 seconds and still respects the tap cap. Not in the leaderboard's maths beyond the km it really adds.)*
+44. **Decided (Nav, 6 Dec, prompt 182: as recommended).** **The phone's dock:** *(tap a chip to buy one; long-press or the credits open the full upgrades sheet. The chips show a short price: 2.1k, 12k, 1.4M.)*
 
 ## The Grand Tour: expansion phases (E1–E5, planned in E0 on 2026-11-20)
 

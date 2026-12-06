@@ -21,14 +21,13 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 .clicks__label {
   margin: 0;
   font: inherit;
-  letter-spacing: 0.12em;
 }
 
 .clicks__row {
@@ -71,7 +70,7 @@
 
 .clicks__all {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   color: var(--text-soft);
 }

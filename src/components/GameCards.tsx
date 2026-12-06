@@ -9,6 +9,7 @@ import { hms, int, longDate, minSec } from "../game/format";
 import type { VoteOption } from "../game/store";
 import { PixelButton } from "./PixelButton";
 import { PixelIcon } from "./PixelIcon";
+import { UnitToggle } from "./UnitToggle";
 import { Window } from "./Window";
 import "./GameCards.css";
 
@@ -37,25 +38,71 @@ export function SafeChip() {
   return (
     <div className="safe-chip">
       <span className="safe-chip__dot" aria-hidden="true" />
-      <span className="safe-chip__word">SAFE MODE</span>
+      <span className="safe-chip__word">Safe mode</span>
     </div>
+  );
+}
+
+/* ---------- Home v3: the one big number (phase H1, design 3a/3b) ---------- */
+
+const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/**
+ * "Distance to Mars" in VT323 46px (phone) or 48px (desktop), with the crew speed under it and, on a phone, the
+ * arrival date. The KM | MI toggle sits next to it. In orbit it says so instead.
+ */
+export function HomeHero({
+  destName,
+  toGo,
+  speed,
+  arrivalAt,
+  orbit,
+  wide = false,
+}: {
+  destName: string;
+  /** Already formatted in the player's unit ("297,593,600 km"). */
+  toGo: string;
+  speed: string;
+  arrivalAt: number | null;
+  orbit: boolean;
+  wide?: boolean;
+}) {
+  return (
+    <section className={wide ? "hero hero--wide" : "hero"} aria-labelledby="hero-label">
+      <div className="hero__top">
+        <h2 id="hero-label" className="hero__label">
+          {orbit ? `In orbit at ${destName}` : `Distance to ${destName}`}
+        </h2>
+        <UnitToggle className="hero__units" />
+      </div>
+      <p className="hero__num num">{orbit ? "Arrived" : toGo}</p>
+      <p className="hero__sub">
+        <span>
+          <span className="hero__speed num">{speed}</span> crew speed
+        </span>
+        {!wide && !orbit && (
+          <span>
+            Arrive <span className="hero__date num">{arrivalAt === null ? "on hold" : shortDate.format(new Date(arrivalAt))}</span>
+          </span>
+        )}
+      </p>
+    </section>
   );
 }
 
 /* ---------- Live arrival estimate ---------- */
 
-/** `arrivalAt` is null while the probe is paused for lack of players (decision 5): the date is on hold. */
+/** "We arrive at this pace on 16 February 2027", with your taps' share and the medal pace (3b's card).
+ * `arrivalAt` is null while the probe is paused for lack of players (decision 5): the date is on hold. */
 export function ArrivalEstimate({
   arrivalAt,
   savedS,
-  wide = false,
   orbit = null,
   pace = null,
   frozen = false,
 }: {
   arrivalAt: number | null;
   savedS: number;
-  wide?: boolean;
   /** In orbit (phase 8c): when we arrived, and a way back to the credits. */
   orbit?: { at: number; destName: string; onCredits: () => void } | null;
   /** The medal we're on pace for (E4b part 1); null hides the line. */
@@ -65,31 +112,29 @@ export function ArrivalEstimate({
 }) {
   if (orbit) {
     return (
-      <section className={wide ? "arrival arrival--wide" : "arrival"} aria-labelledby="arrival-label">
+      <Window as="section" tone="orange" className="arrival" aria-labelledby="arrival-label">
         <h2 id="arrival-label" className="arrival__label">
-          {orbit.destName} orbit reached
+          {orbit.destName} orbit reached. We arrived on
         </h2>
-        <p className="arrival__lede">We made it. We arrived on</p>
         <p className="arrival__date">{longDate(orbit.at)}</p>
         <button type="button" className="arrival__credits" onClick={orbit.onCredits}>
           Watch the credits again
         </button>
-      </section>
+      </Window>
     );
   }
   return (
-    <section className={wide ? "arrival arrival--wide" : "arrival"} aria-labelledby="arrival-label">
+    <Window as="section" className="arrival" aria-labelledby="arrival-label">
       <h2 id="arrival-label" className="arrival__label">
-        Live arrival estimate
+        {frozen ? "Paused for maintenance" : arrivalAt === null ? "The probe is idle. Tap THRUST to wake it" : "We arrive at this pace on"}
       </h2>
-      <p className="arrival__lede">{frozen ? "Paused for maintenance" : arrivalAt === null ? "Probe idle: tap to wake it" : "At this pace we arrive"}</p>
       <p className="arrival__date">{arrivalAt === null ? "On hold" : longDate(arrivalAt)}</p>
       <p className="arrival__saved">
         <PixelIcon name="up" size={9} tone="blue" />
         Your taps today: {minSec(savedS)} sooner
       </p>
       {pace && <MedalPaceLine pace={pace} />}
-    </section>
+    </Window>
   );
 }
 
@@ -162,7 +207,7 @@ export function SignalCard({ leftS, urgent, pinged, pinging = false, streakDays,
       <Window as="section" className="signal signal--wide" aria-labelledby="signal-label">
         <h2 id="signal-label" className="signal__label">
           <PixelIcon name="signal" size={18} tone="orange" />
-          KEEP THE SIGNAL ALIVE
+          Signal goes quiet in
         </h2>
         {timer}
         <p className="signal__note">If this hits zero the probe goes quiet. Anyone can reset it, once a day each.</p>
@@ -184,7 +229,7 @@ export function SignalCard({ leftS, urgent, pinged, pinging = false, streakDays,
     <Window as="section" className={urgent ? "signal signal--urgent" : "signal"} aria-labelledby="signal-label">
       <div className="signal__info">
         <h2 id="signal-label" className="signal__label">
-          {urgent ? "SIGNAL FADING · PING NOW" : "KEEP THE SIGNAL ALIVE"}
+          {urgent ? "Signal fading · Ping now" : "Signal goes quiet in"}
         </h2>
         {timer}
         <div className="signal__streak">
@@ -227,7 +272,7 @@ export function VoteCard({ question, options, total, mine, leftS, closesAt, onVo
       <div className="vote__head">
         <h2 id="vote-label" className="vote__label">
           {wide && <PixelIcon name="check" size={18} tone="blue" />}
-          TODAY'S CREW VOTE
+          Crew vote
         </h2>
         <span className="vote__left" aria-label={`Closes in ${hms(leftS)}`}>
           {wide ? hms(leftS) : `closes ${hms(leftS)}`}
@@ -253,7 +298,7 @@ export function VoteCard({ question, options, total, mine, leftS, closesAt, onVo
               >
                 <span className="vote__text">
                   <span>{o.label}</span>
-                  {isMine && <span className="vote__mine">YOUR VOTE</span>}
+                  {isMine && <span className="vote__mine">Your vote</span>}
                 </span>
                 <span className="vote__pct">{pct}%</span>
               </button>
@@ -286,7 +331,7 @@ export function GoalCard({ goal, destName, wide = false }: { goal: CrewGoal; des
       <div className="goal__head">
         <h2 id="goal-label" className="goal__label">
           {wide && <PixelIcon name="trophy" size={18} tone="orange" />}
-          {reached ? "CREW GOAL REACHED" : "CREW GOAL TODAY"}
+          {reached ? "Crew goal reached" : "Crew goal today"}
         </h2>
         <span className="goal__pct num">{pct}%</span>
       </div>
@@ -332,7 +377,7 @@ export function AdSlot({ width, height, wide = false }: { width: number; height:
   return (
     <aside className={wide ? "ad-slot ad-slot--wide" : "ad-slot"} aria-label="Advertisement">
       <div className="ad-slot__label" aria-hidden="true">
-        ADVERTISEMENT
+        Advertisement
       </div>
       <div className="ad-slot__box" style={{ width, height }}>
         AD SLOT · {width}×{height}

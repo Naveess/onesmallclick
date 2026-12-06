@@ -29,6 +29,14 @@
   }
 }
 
+/* Phase H1: 3b's three columns (340 + 640 + 380) need the design's 24px sides at 1440. */
+@media (min-width: 1440px) {
+  .game--wide .game__main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
 /* --- Phone header --- */
 .game-head {
   display: flex;
@@ -59,23 +67,25 @@
 }
 
 .game-head__sub {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 /* Safe mode (1f): the name goes quiet, and on phones the mission line steps aside for the chip. */
 /* Phase G1: a guest's way to sign in, under the probe line on phones. */
 /* Phase L1: "About", back to the landing page (design 4c). */
-.game-head__title .game-head__about {
+.game-head__sub .nowrap {
+  white-space: nowrap;
+}
+
+.game-head__about {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin: -12px 0 -12px 12px;
+  margin: -14px 0;
   padding: 0;
   text-decoration: underline;
-  font: 400 15px/1 var(--font-ui);
+  font: 400 13px/1 var(--font-ui);
   letter-spacing: 0;
   color: var(--text-blue);
   text-underline-offset: 3px;
@@ -92,7 +102,7 @@
   align-items: center;
   min-height: 24px;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--text-orange);
   text-decoration: underline;
@@ -167,7 +177,7 @@
 }
 
 .game-head--wide .game-head__sub {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .game-nav {
@@ -223,7 +233,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0;
-  font: 400 12px/1 var(--font-ui);
+  font: 400 13px/1 var(--font-ui);
   color: var(--text-muted);
   text-decoration: none;
   background: transparent;
@@ -270,7 +280,7 @@
   justify-content: center;
   gap: 4px;
   padding: 0;
-  font: 400 12px/1 var(--font-ui);
+  font: 400 13px/1 var(--font-ui);
   color: var(--text-muted);
   text-decoration: none;
   background: transparent;

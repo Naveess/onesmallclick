@@ -157,7 +157,7 @@
 }
 
 .thrust__hint {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.2;
   color: var(--thrust-hint);
 }
@@ -194,4 +194,37 @@
 .thrust--frozen .thrust__button {
   cursor: not-allowed;
   filter: grayscale(1) brightness(0.7);
+}
+
+/* Phase H1 (home v3): 3a's THRUST (196px with its ring, 168px button) and 3b's (248px, 212px). */
+.thrust--home {
+  width: 196px;
+  height: 196px;
+}
+.thrust--home .thrust__button {
+  width: 168px;
+  height: 168px;
+}
+.thrust--home .thrust__focus {
+  width: 182px;
+  height: 182px;
+}
+
+.thrust--home-lg {
+  width: 248px;
+  height: 248px;
+}
+.thrust--home-lg .thrust__button {
+  width: 212px;
+  height: 212px;
+}
+.thrust--home-lg .thrust__focus {
+  width: 230px;
+  height: 230px;
+}
+.thrust--home-lg .thrust__word {
+  font-size: 28px;
+}
+.thrust--home-lg .thrust__hint {
+  font-size: 14px;
 }

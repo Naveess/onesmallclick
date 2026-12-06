@@ -28,7 +28,7 @@ export function ClickCounter({ today, all, wide = false }: ClickCounterProps) {
     <Window as="section" className={wide ? "clicks clicks--wide" : "clicks"} aria-labelledby="clicks-label">
       <div className="clicks__head">
         <h2 id="clicks-label" className="clicks__label">
-          YOU&rsquo;VE CLICKED
+          You&rsquo;ve clicked
         </h2>
         <span className="clicks__when">today</span>
       </div>

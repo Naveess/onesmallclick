@@ -35,6 +35,8 @@ export interface FlightHandle {
 
 interface FlightViewProps {
   wide?: boolean;
+  /** The phone's Travelled · KM | MI · Next row under the picture. Home v3 (phase H1) shows those in the big number instead. */
+  foot?: boolean;
   /** 0..1 along the route. */
   progress: number;
   distanceKm: number;
@@ -96,6 +98,7 @@ const at = (left: number, top: number, extra?: CSSProperties): CSSProperties => 
  */
 export function FlightView({
   wide = false,
+  foot = true,
   progress,
   distanceKm,
   routeKm,
@@ -425,7 +428,7 @@ export function FlightView({
         </div>
       </div>
 
-      {!wide && (
+      {!wide && foot && (
         <div className="flightview__foot">
           <div>
             <div className="flightview__foot-label">Travelled</div>

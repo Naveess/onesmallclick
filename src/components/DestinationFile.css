@@ -22,9 +22,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.12em;
   color: var(--text-muted);
 }
 
@@ -63,7 +62,7 @@
 }
 
 .dest__next {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -106,8 +105,7 @@
   position: absolute;
   left: 16px;
   top: 16px;
-  font: 12px/1.2 var(--font-ui);
-  letter-spacing: 0.12em;
+  font: 13px/1.2 var(--font-ui);
   color: var(--space-orange);
 }
 

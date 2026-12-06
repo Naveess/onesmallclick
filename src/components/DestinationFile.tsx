@@ -33,7 +33,7 @@ export function DestinationFile({ stop, destName, fact, leftS, wide = false }: D
       <div className="dest__head">
         <h2 id="dest-label" className="dest__label">
           {art && <img src={art.small} alt="" width={32} height={32} />}
-          DESTINATION FILE · {destName.toUpperCase()}
+          Destination file · {destName}
         </h2>
         <span className="dest__n num">
           Fact {fact.n} of {fact.total}
@@ -116,9 +116,9 @@ function ShareFactDialog({ stop, destName, fact, planet, onClose }: ShareFactDia
       >
         {planet && <img className="share-card__planet" src={planet} alt="" width={128} height={128} />}
         <div className="share-card__label">
-          DESTINATION FILE
+          Destination file
           <br />
-          {destName.toUpperCase()} · FACT {fact.n}
+          {destName} · fact {fact.n}
         </div>
         <div className="share-card__fact">{fact.fact}</div>
         <div className="share-card__foot">

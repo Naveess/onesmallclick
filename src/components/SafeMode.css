@@ -28,9 +28,8 @@
 }
 
 .safe__label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.12em;
   color: var(--text-muted);
 }
 
@@ -84,7 +83,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -108,7 +107,7 @@
 .safe__rule {
   max-width: 170px;
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-soft);
 }

@@ -86,7 +86,7 @@ export function AlertsPanel() {
   return (
     <section className="profile__section alerts-panel" id="alerts" aria-labelledby="alerts-label">
       <h2 id="alerts-label" className="profile__label">
-        ALERTS AND APP
+        Alerts and app
       </h2>
 
       {p.installed ? (
@@ -172,7 +172,7 @@ export function AlertsCard({ wide = false }: { wide?: boolean }) {
   return (
     <Window as="section" tone="blue" className={wide ? "alerts alerts--wide" : "alerts"} aria-labelledby="alerts-card-label">
       <h2 id="alerts-card-label" className="alerts__label">
-        ALERTS
+        Alerts
       </h2>
       <p className="alerts__text">
         {ios

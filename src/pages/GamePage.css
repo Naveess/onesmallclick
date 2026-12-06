@@ -1,165 +1,193 @@
+/* The game home, home v3 from phase H1 (design 3a phone, 3b desktop; docs/plan.md "H").
+   Rules: text on solid panels, nothing under 13px, labels as normal sentences, numbers in VT323 20px and up. */
+
 .home {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .home--wide {
-  gap: 22px;
+  gap: 16px;
 }
 
-/* THRUST with its rates underneath */
+/* --- THRUST --- */
 .home__thrust {
   display: flex;
+  justify-content: center;
+}
+
+/* Per tap, auto and credits (where H2's shop dock goes), on a solid panel like the dock. */
+.home__dockline {
+  display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 4px;
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+}
+
+.home__dockrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 8px;
-  padding-top: 6px;
 }
 
 .home__rates {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 16px;
   align-items: baseline;
+  gap: 2px 12px;
+  font-size: 14px;
+  color: var(--text-soft);
 }
 
 .home__rates > span {
   white-space: nowrap;
 }
 
-.home__rates .num {
-  font-size: 24px;
+.home__rates .num,
+.home__credits {
+  font-size: 20px;
   line-height: 1;
   color: var(--text-blue);
 }
 
-.home__rates small {
-  font: 12px var(--font-ui);
-  color: var(--text-muted);
+.home__credits {
+  white-space: nowrap;
 }
 
 .home__afford {
-  min-height: 44px;
-  padding: 0 8px;
-  font: 12px/1 var(--font-ui);
-  color: var(--text-muted);
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
-.home__afford:hover {
-  color: var(--text);
-}
-
-.home__spacer {
-  height: 24px;
-}
-
-/* --- Wide layout (1b) --- */
-.home__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 16px 40px;
-}
-
-.home__stats {
-  display: flex;
-  gap: 40px;
-  margin: 0;
-  padding-bottom: 6px;
-}
-
-.home__stats dt {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
-}
-
-.home__stats dd {
-  margin: 0;
-  font-size: 36px;
-  line-height: 1;
-}
-
-.home__columns {
-  display: grid;
-  grid-template-columns: minmax(250px, 360px) minmax(280px, 1fr) minmax(250px, 360px);
-  gap: 32px;
-  align-items: start;
-  padding-top: 6px;
-}
-
-@media (max-width: 1199px) {
-  .home__columns {
-    gap: 20px;
-  }
-  .home__stats {
-    gap: 24px;
-  }
-}
-
-/* The right column: the vote, then the Destination file (E4b part 1). */
-.home__side {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
-}
-
-.home__thrust--wide {
-  gap: 12px;
-  padding-top: 0;
-}
-
-.home__thrust--wide .home__rates {
-  gap: 24px;
-}
-
-.home__thrust--wide .home__rates .num {
-  font-size: 30px;
-}
-
-.home__thrust--wide .home__rates small {
-  font-size: 13px;
-}
-
-.home__upgrades {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 8px;
   font: 500 15px/1.2 var(--font-ui);
-  text-align: center;
-  color: var(--text);
+  color: var(--text-blue);
   background: transparent;
-  border: 2px solid var(--line);
+  border: 0;
+  border-top: 2px solid var(--line-dim);
   cursor: pointer;
 }
 
 @media (hover: hover) {
-  .home__upgrades:hover {
-    background: var(--window-top);
+  .home__afford:hover {
+    color: var(--text);
   }
 }
 
-/* 28px under the columns, as in the design. That keeps the ad about 190px below the THRUST
-   button at 1440px wide; CLAUDE.md asks for at least 150px. */
+/* --- Desktop (3b): Mission 340 · flight view 640 · crew 380 from 1440; two columns below that --- */
+.home__grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-areas:
+    "mission middle"
+    "mission side";
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.home__col--mission {
+  grid-area: mission;
+}
+
+.home__col--middle {
+  grid-area: middle;
+}
+
+.home__col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Two columns (900–1439): the crew panels stack under the flight view, so neither column leaves a hole. */
+.home__col--side {
+  grid-area: side;
+}
+
+@media (min-width: 1440px) {
+  .home__grid {
+    grid-template-columns: 340px minmax(0, 640px) 380px;
+    grid-template-areas: "mission middle side";
+    grid-template-rows: auto;
+    justify-content: center;
+  }
+}
+
+.home__mission {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+}
+
+.home__mission .hero {
+  align-self: stretch;
+  padding: 0;
+}
+
+.home__hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+.home__mission .home__rates {
+  justify-content: center;
+  gap: 4px 18px;
+  font-size: 15px;
+}
+
+.home__mission .home__rates .num {
+  font-size: 26px;
+}
+
+/* The upgrades card under the flight view, until H2's Your fleet and Shop column. */
+.home__upgrades-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.home__upgrades-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.home__upgrades-title {
+  margin: 0;
+  font: 600 19px/1.2 var(--font-ui);
+  color: var(--text);
+}
+
+.home__upgrades-head .home__credits {
+  font-size: 24px;
+}
+
+.home__upgrades-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.home__upgrades-open {
+  align-self: flex-start;
+}
+
+/* 28px under the columns, as in the design: well over 150px from THRUST (CLAUDE.md). */
 .home__ad {
   padding-top: 28px;
   display: flex;
   justify-content: center;
-}
-
-/* The stats with KM | MI beside them (prompts 107–108). */
-.home__statrow {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 12px 24px;
 }

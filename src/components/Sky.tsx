@@ -9,11 +9,13 @@ interface SkyProps {
   milestone?: boolean;
   /** The dusk sky of the arrival (1k) and the landing burn (1o). */
   arrival?: boolean;
+  /** Phase H1 (home v3 rule 1): in the light theme, a plain warm background with no cloud layer, so text never sits on clouds. */
+  plainLight?: boolean;
 }
 
 /** The night sky (or the daylight one in the light theme). Purely decorative. */
-export function Sky({ fixed = false, safe = false, milestone = false, arrival = false }: SkyProps) {
-  const classes = ["sky", fixed && "sky--fixed", safe && "sky--safe", milestone && "sky--milestone", arrival && "sky--arrival"]
+export function Sky({ fixed = false, safe = false, milestone = false, arrival = false, plainLight = false }: SkyProps) {
+  const classes = ["sky", fixed && "sky--fixed", plainLight && "sky--plain-light", safe && "sky--safe", milestone && "sky--milestone", arrival && "sky--arrival"]
     .filter(Boolean)
     .join(" ");
   return (

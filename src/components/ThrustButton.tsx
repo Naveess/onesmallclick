@@ -6,8 +6,8 @@ import "./ThrustButton.css";
 interface ThrustButtonProps {
   /** Called on every tap; returns the km it added, for the "+km" popup. */
   onThrust: () => number;
-  /** md: 184px button (phone) · lg: 240px (wide layout). */
-  size?: "md" | "lg";
+  /** md: 184px button · lg: 240px (the landing burn, /kit) · home: 168px (3a phone) · homeLg: 212px (3b desktop). */
+  size?: "md" | "lg" | "home" | "homeLg";
   /** Small line under THRUST. */
   hint?: string;
   /** Let the Space bar press THRUST from anywhere on the page (the wide layout). */
@@ -32,18 +32,22 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
   const mousePressed = useRef(false);
   const reduceMotion = usePrefersReducedMotion();
 
-  const burst = (km: number) => {
+  /** at: where the tap landed, in the host's own pixels (phase H1: the "+km" pops up there); null = the middle (keyboard). */
+  const burst = (km: number, at: { x: number; y: number } | null) => {
     const host = hostRef.current;
     if (!host || reduceMotion) return;
     const w = host.offsetWidth;
     const h = host.offsetHeight;
+    const x = at ? at.x : w / 2;
+    const y = at ? at.y : h / 2;
 
-    // Ten pixel sparks fly up from the top of the button (design: 650–1000 ms, steps(9)).
-    for (let i = 0; i < 10 && live.current.particles < MAX_PARTICLES; i++) {
+    // Pixel sparks fly up from where you tapped (design: 650–1000 ms, steps(9)). Home v3: a few, not ten.
+    const sparks = at ? 5 : 10;
+    for (let i = 0; i < sparks && live.current.particles < MAX_PARTICLES; i++) {
       const p = document.createElement("span");
       const z = i % 3 ? 4 : 6;
       p.className = "thrust__particle";
-      p.style.cssText = `left:${Math.round(w / 2 - z / 2 + (Math.random() - 0.5) * 40)}px;top:${Math.round(h * 0.25)}px;width:${z}px;height:${z}px;background:${PARTICLE_COLOURS[i % 4]}`;
+      p.style.cssText = `left:${Math.round(x - z / 2 + (Math.random() - 0.5) * 24)}px;top:${Math.round(y - z / 2)}px;width:${z}px;height:${z}px;background:${PARTICLE_COLOURS[i % 4]}`;
       host.appendChild(p);
       live.current.particles++;
       const dx = Math.round((Math.random() - 0.5) * 120);
@@ -69,6 +73,8 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     const t = document.createElement("span");
     t.className = "thrust__popup";
     t.textContent = `+${km} km`;
+    t.style.left = `${Math.round(x)}px`;
+    t.style.top = `${Math.round(y - 34)}px`;
     host.appendChild(t);
     const anim = t.animate(
       [
@@ -85,15 +91,19 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     };
   };
 
-  const press = () => {
-    if (!frozen) burst(onThrust());
+  const press = (at: { x: number; y: number } | null = null) => {
+    if (!frozen) burst(onThrust(), at);
+  };
+  const where = (e: { clientX: number; clientY: number }) => {
+    const r = hostRef.current?.getBoundingClientRect();
+    return r ? { x: e.clientX - r.left, y: e.clientY - r.top } : null;
   };
 
   // A mouse fires THRUST the moment it goes down, not on release, so the "+km" appears straight away.
   // Touch still fires on the click (on release), so a scroll that starts on THRUST doesn't count.
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     mousePressed.current = e.pointerType === "mouse" && e.button === 0;
-    if (mousePressed.current) press();
+    if (mousePressed.current) press(where(e));
   };
   // Keyboard clicks (Space/Enter on the focused button) have detail 0 and always count.
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
@@ -101,7 +111,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       mousePressed.current = false;
       return;
     }
-    press();
+    press(e.detail === 0 ? null : where(e));
   };
 
   // Space presses THRUST anywhere on the page, unless you're typing or on another control.
@@ -126,9 +136,9 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     return () => window.removeEventListener("keydown", onKey);
   }, [spaceKey]);
 
-  const lg = size === "lg";
+  const lg = size === "lg" || size === "homeLg";
   return (
-    <div ref={hostRef} className={["thrust", lg && "thrust--lg", frozen && "thrust--frozen"].filter(Boolean).join(" ")}>
+    <div ref={hostRef} className={["thrust", size === "lg" && "thrust--lg", size === "home" && "thrust--home", size === "homeLg" && "thrust--home-lg", frozen && "thrust--frozen"].filter(Boolean).join(" ")}>
       <div className="thrust__ring" aria-hidden="true" />
       <div className="thrust__focus" aria-hidden="true" />
       <button ref={buttonRef} type="button" className="thrust__button" aria-label={frozen ? "Thrust, paused" : "Thrust"}

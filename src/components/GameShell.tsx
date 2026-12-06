@@ -148,23 +148,26 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
 
   return (
     <>
-      <Sky fixed safe={safe} arrival={sky === "arrival" && !safe} />
+      <Sky fixed plainLight safe={safe} arrival={sky === "arrival" && !safe} />
       <div className={wide ? "game game--wide" : "game"}>
         <div className="game__main">
           <header className={["game-head", wide && "game-head--wide", safe && "game-head--safe"].filter(Boolean).join(" ")}>
             <div className="game-head__brand">
               <p className="game-head__title">
                 <Link href="/play">OneSmallClick</Link>
+              </p>
+              <p className="game-head__sub">
+                <span className="nowrap">Probe {view.probeTag}</span> · <span className="nowrap">Mission day {view.missionDay}</span>
                 {/* Phase L1: back to the landing page, which says what the game is (a plain link: it isn't part of the app).
                     On wide screens the header is full, so it's in the footer there. */}
                 {!wide && (
-                  <a href="/?about" className="game-head__about">
-                    About
-                  </a>
+                  <>
+                    {" · "}
+                    <a href="/?about" className="game-head__about">
+                      About
+                    </a>
+                  </>
                 )}
-              </p>
-              <p className="game-head__sub">
-                Probe {view.probeTag} · Mission day {view.missionDay}
               </p>
               {guest && !wide && (
                 <Link href={signInHref("chip")} className="game-head__guest">

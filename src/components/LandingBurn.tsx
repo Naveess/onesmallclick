@@ -55,7 +55,7 @@ export function BurnCard({ burn, wide, onJoin }: { burn: BurnView; wide: boolean
     <section className={wide ? "burn-card burn-card--wide" : "burn-card"} aria-labelledby="burn-card-title">
       <div className="burn-card__top">
         <h2 id="burn-card-title" className="burn-card__label">
-          {burn.filled ? "LANDING STUCK · KEEP BURNING" : "FINAL HOUR · LANDING BURN"}
+          {burn.filled ? "Landing stuck · keep burning" : "Final hour · landing burn"}
         </h2>
         <span className="burn-card__left num" aria-label={`${Math.ceil(burn.leftS / 60)} minutes to landing`}>
           {hms(burn.leftS)}
@@ -110,7 +110,7 @@ export function BurnScreen({ burn, wide, online, stop, probeId, probeTag, onThru
 
       <div className="burn__panel">
         <header className="burn__head">
-          <p className="burn__kick">{burn.filled ? "LANDING STUCK · KEEP BURNING" : "FINAL HOUR · LANDING BURN"}</p>
+          <p className="burn__kick">{burn.filled ? "Landing stuck · keep burning" : "Final hour · landing burn"}</p>
           <p className="burn__left num" aria-label={`${Math.ceil(burn.leftS / 60)} minutes to landing on ${dest}`}>
             {hms(burn.leftS)}
           </p>

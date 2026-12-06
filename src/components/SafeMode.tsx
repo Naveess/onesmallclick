@@ -27,14 +27,14 @@ interface SafeModeProps {
   onPing: () => void;
 }
 
-/** "12 MIN AGO", "3 HOURS AGO", "2 DAYS AGO". */
+/** "12 min ago", "3 hours ago", "2 days ago". */
 function ago(s: number): string {
-  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} MIN AGO`;
+  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} min ago`;
   if (s < 2 * 86_400) {
     const h = Math.floor(s / 3600);
-    return `${h} HOUR${h === 1 ? "" : "S"} AGO`;
+    return `${h} hour${h === 1 ? "" : "s"} ago`;
   }
-  return `${Math.floor(s / 86_400)} DAYS AGO`;
+  return `${Math.floor(s / 86_400)} days ago`;
 }
 
 /** "+5 DAYS", or hours while it's under two days. */
@@ -71,7 +71,7 @@ export function SafeMode({
 
       <section className="safe__lost" aria-labelledby="safe-lost-label">
         <h2 id="safe-lost-label" className="safe__label">
-          SIGNAL LOST {ago(quietS)}
+          Signal lost {ago(quietS)}
         </h2>
         <p className="safe__lede">The probe has gone quiet. We now arrive</p>
         <p className="safe__date">{arrivalAt === null ? "On hold" : longDate(arrivalAt)}</p>
@@ -94,7 +94,7 @@ export function SafeMode({
       <Window tone="muted" as="section" className="safe__signal" aria-labelledby="safe-signal-label">
         <div>
           <h2 id="safe-signal-label" className="safe__label">
-            SIGNAL
+            Signal
           </h2>
           <div className="safe__timer num" role="timer" aria-label="Signal time left 00:00:00">
             00:00:00

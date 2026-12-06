@@ -70,7 +70,7 @@ export function BranchVote({ at, options, total, mine, leftS, closesAt, onVote, 
             <div className="branch__top">
               <div>
                 <p className="branch__kick">
-                  {i === 0 ? "BRANCH A" : "BRANCH B"}
+                  {i === 0 ? "Branch A" : "Branch B"}
                   {isMine ? " · YOUR VOTE" : ""}
                 </p>
                 <p className="branch__title">{names[i]}</p>
@@ -83,7 +83,7 @@ export function BranchVote({ at, options, total, mine, leftS, closesAt, onVote, 
             </div>
             {probe && (
               <div className="branch__box">
-                <p className="branch__box-label">NEW PROBE</p>
+                <p className="branch__box-label">New probe</p>
                 <p className="branch__box-name">{probe.name}</p>
                 <p className="branch__box-text">{probe.pitch}</p>
               </div>
@@ -92,7 +92,7 @@ export function BranchVote({ at, options, total, mine, leftS, closesAt, onVote, 
               <div className="branch__box branch__box--tech">
                 <PixelIcon name="bolt" size={18} tone="blue" />
                 <div>
-                  <p className="branch__box-label branch__box-label--blue">PLANET TECH IF WE GO HERE</p>
+                  <p className="branch__box-label branch__box-label--blue">Planet tech if we go here</p>
                   <p className="branch__box-name">{s.tech.name}</p>
                   <ul className="branch__medals">
                     <li>
