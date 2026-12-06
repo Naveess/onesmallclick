@@ -415,7 +415,7 @@ ${d.facts
 
 // The contact address moves to an @onesmallclick.io one after payday (docs/todo.md, "Payday").
 const OPERATOR = { name: "websitesbynavee.co.uk", url: "https://websitesbynavee.co.uk" };
-const CONTACT_EMAIL = "naveessharma@gmail.com";
+const CONTACT_EMAIL = "privacy@onesmallclick.io"; // Email Routing forwards it to Nav (prompt 152)
 const mailto = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 const operatorLink = `<a href="${OPERATOR.url}" rel="noopener">${OPERATOR.name}</a>`;
 const LEGAL_UPDATED = "26 November 2026";
