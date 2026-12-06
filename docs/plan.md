@@ -44,7 +44,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
   - [x] **A2a: moderation.** LIVE (prompts 132–135, migration 0022, tag a2a-live). Checked live by Nav (prompt 136).
   - [x] **A2b-1: messages from mission control, the inbox and gifts.** LIVE (prompts 138–140, migration 0023, tag a2b1-live); the Messages tab fixes (send to one player, take an everyone gift back from one player) LIVE prompt 143 (tag a2b1-fixes-live). Nav's live check with a test account is still to do.
   - [ ] **A2b-2: the announcement banner, the push broadcast, the Discord post.** ON HOLD (Nav, prompt 140).
-  - [ ] **A2c: the Flags queue, Report name, the name blocklist.** Next after A2b-2.
+  - [ ] **A2c: the Flags queue, Report name, the name blocklist.** Next (A2b-2 is on hold, so A2c doesn't wait for it).
   - [ ] **A3: game controls, switches and health.** After launch.
 - [ ] **H: Home v3, a readability pass with ideas from Cookie Clicker** (added 2026-11-26): the game home redone from design group 3 (3a phone, 3b desktop): text on solid panels at readable sizes, one big number, THRUST above the fold on phones, the shop always in view (a dock on phones, a Shop column and "Your fleet" on desktop), a news ticker and the lucky comet. Split into H1 (layout), H2 (shop and fleet), H3 (ticker and comet). Decisions 41–44 first. See "H: Home v3" below.
 - [ ] **E5: Later ideas from the brief**
