@@ -2,8 +2,9 @@
 
 What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finished items are gone from here, and their history is in docs/changelog.md (one line per phase) and docs/plan.md (each phase's status). Tick items off as they're done, or move them into docs/plan.md when they become a phase.
 
-## Start here (26 Nov, prompt 142)
-- **Everything built is live:** version `c8f57d04` (tag `a2a-live`, prompt 135, 26 Nov). Live, newest first:
+## Start here (6 Dec, prompt 143)
+- **Everything built is live:** version `95bde8fa` (tag `a2b1-fixes-live`, prompt 143, 6 Dec). Live, newest first:
+  - **A2b-1** (prompts 138-141, migration 0023): messages from mission control, the inbox, templates and gifts; the Messages tab sends to everyone or one player, and an everyone gift can be taken back from one player (docs/plan.md "A2b-1 status").
   - **A2a** (prompts 132-135, migration 0022): moderation on the /admin player page (warn, time out 1/3/7/14 days, hide from the boards, ban, Lift, remove a cheat's km with Undo); what the player sees (warning box, paused banner, ban screen, hidden note); Appeal in "Report a bug or idea"; the crew rules on /terms. Also the Early Beta banner fix (closing it lasts 24 hours).
   - **A1c** (prompts 128-131, no migration): game save states (hourly 7 days, daily, before every Game-tab control, each new version) and the /admin Save states tab with Restore the probe; maintenance mode (/admin › Game); Emergency: rewind the probe; docs/runbook.md.
   - **A1b** (prompts 124-127, migration 0021): the admin fixes, Undo, export, name history; player save states in R2 (bucket `onesmallclick-snapshots`, 90 days); compare and restore; the daily save state at 00:05 UTC (cron); save states at prestige, arrival and sign-in merges; merge a guest, move a device.
@@ -13,13 +14,13 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
   - Earlier: Q1a (local times, crew goal, Report a bug or idea), M (miles), D (desktop layouts), the NASA postcard photos, G1 (sign-in nudges), 2b (landing burn), B1 (Early Beta) and B2 (the launch wipe, not run).
 - [x] **A1b checked on the live /admin** (Nav, 26 Nov, prompt 136: fixes, Undo, save states, export, compare and restore, merge, move: all fine).
 - [x] **A2a checked on the live /admin** (Nav, 26 Nov, prompt 136: warn, time out, hide, ban, Lift: all fine).
-- **Built, waiting to deploy: the prompt 141 Messages tab fixes** (send to one player from the tab; take an everyone gift back from one player; no migration). A2b-1 is LIVE (prompt 140, version `7ad687ae`, tag `a2b1-live`): messages from mission control, the inbox, templates and gifts (docs/plan.md "A2b-1 status").
+- **Next: the domain move** (Nav bought onesmallclick.io, prompt 143): "Payday" below, steps 1 and 2.
 - [x] **Template texts approved** (Nav, prompt 140).
 - [ ] **Nav: check A2b-1 on the live /admin with a test account:** on its player page, Messages card, send a message with a small credits gift; on the game the envelope shows a count; open it and press Collect (the credits appear); back on /admin, "Undo the gift" (type the name). Also try a message to everyone from the Messages tab without a gift, and Withdraw it.
 - **Next to build (Nav changed the order, prompt 135; A2b-2 ON HOLD, Nav, prompt 140):** A2b-2 (the announcement banner, the push broadcast with a fourth alert switch "News from mission control", the Discord post), then A2c (the Flags queue, Report name, the name blocklist), then H, home v3 (decisions 41–44 first; design group 3, docs/plan.md "H"), then G2. Start A2b by explaining the plan and waiting for OK.
-- **Backups (26 Nov, prompt 131):** live D1 backed up and encrypted, latest `d1-onesmallclick-2026-11-26-2003-pre-a2b1.sql.enc` (prompt 140), in Drive (OneSmallClick > Backups) and in `Documents\onesmallclick-backups\encrypted\`. Code, docs and tags are on GitHub; art in Drive (OneSmallClick > Sprites). Run `npm run backup -- <label>` from Git Bash (PowerShell can't find openssl).
+- **Backups (26 Nov, prompt 131):** live D1 backed up and encrypted, latest `d1-onesmallclick-2026-12-06-1227-pre-a2b1-fixes-domain.sql.enc` (prompt 143; **Nav to upload it to Drive**, the connector wasn't available), in Drive (OneSmallClick > Backups) and in `Documents\onesmallclick-backups\encrypted\`. Code, docs and tags are on GitHub; art in Drive (OneSmallClick > Sprites). Run `npm run backup -- <label>` from Git Bash (PowerShell can't find openssl).
 - **Carrying on from another computer:** `git pull` (or clone Naveess/onesmallclick), `npm install`, and copy `.dev.vars` across by hand (it holds the secrets and is never in git; without it local dev and `npm run backup` won't work, though `npm run deploy` only needs `npx wrangler login`). Then open this file and docs/plan.md "A2".
-- **Next prompt 143, next migration 0024.** Run `git pull` first: other sessions push here too.
+- **Next prompt 144, next migration 0024.** Run `git pull` first: other sessions push here too.
 
 ## Launch day (15 Dec 2026, may move)
 - [ ] **If the date moves:** change `endsAt`, `launchLabel` and `launchShort` in content/beta.json, and the date in its `body` and `badgeHowGuest` lines ("15 December", "15 Dec"), then deploy. Early Beta badges are given until `endsAt`, and the banner shows until then.
@@ -37,16 +38,20 @@ What's left, in the order it's needed. Rewritten 2026-11-25 (prompt 86): finishe
 ## Payday (from Monday 30 Nov): domain, Email Service and Workers Paid
 
 ### 1. Setup (Nav)
-- [ ] **Buy onesmallclick.io and add it to Cloudflare** (.com is taken; .co.uk reads as UK-only).
+- [x] **Buy onesmallclick.io** (Nav, prompt 143; .com is taken; .co.uk reads as UK-only).
+- [ ] **Add it to Cloudflare** as a zone (already one if it was bought through Cloudflare Registrar; otherwise add the site and change the nameservers at the registrar, then wait for "Active").
 - [ ] **Turn on Email Service for onesmallclick.io** (its DNS records are added in Cloudflare).
 - [ ] **Switch on Workers Paid** ($5/month). Email Service needs it, and so does launch traffic.
 
 ### 2. The domain move (Claude, after step 1; Nav does the dashboard steps Claude lists)
-- [ ] Add the custom domain to the Worker. workers.dev then redirects to it.
+- [ ] **Nav, before the code change:** add `https://onesmallclick.io` to the Google OAuth client (Authorised JavaScript origin, and redirect URI `https://onesmallclick.io/api/auth/google/callback`; keep the workers.dev ones until the move is checked), and onesmallclick.io to the Turnstile widget's hostnames (below).
+- [ ] **Claude: the custom domain in wrangler.jsonc** (`routes` with `custom_domain: true` for onesmallclick.io and www.onesmallclick.io; Cloudflare makes the DNS records and certificate), `SITE_URL` changed to https://onesmallclick.io (Discord links, push), a Sitemap line in robots.txt, then deploy and test both addresses.
+- [ ] **Claude: redirect workers.dev and www to onesmallclick.io.** Cloudflare does NOT do this by itself: the Worker sends a 301 for pages on any other host. Only after the new address is checked. Installed apps and alerts made on workers.dev then open the new address (players may need to install again).
 - [ ] **Add onesmallclick.io to the Turnstile widget's hostnames**, or Ping and votes fail there.
 - [ ] **Add the new address to the Google OAuth client** (authorised origin and redirect URI), or Google sign-in fails there.
 - [ ] Guests start fresh on the new address (cookies belong to the old one). Accounts just sign in again. That's fine before the 15 Dec wipe.
 - [ ] **Check crew-link previews** in the Facebook and X link debuggers.
+- [ ] **Google sign-in branding:** switch the home, privacy and terms links to onesmallclick.io (the logo can go on then, with verification).
 
 ### 3. Email sign-in goes live (Claude)
 - [ ] Add the `send_email` binding and `EMAIL_FROM` (see wrangler.jsonc), deploy, and test an email link on Nav's phone.
