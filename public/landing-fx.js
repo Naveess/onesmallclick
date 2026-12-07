@@ -1,17 +1,16 @@
-// Prompt 193 (Impeccable overdrive): three previews of the landing page at /, to compare side by side.
-// Loaded only by /?about&land=a|b|c (scripts/landing.mjs); without it the landing page is unchanged.
-//   a · Try THRUST: tap OSC-1 in the hero for a practice push (a surge, a shock ring, "+4 km", the stars speed up);
-//       after five taps Start pushing lights up as "Make it count".
-//   b · The page is the flight: scrolling flies OSC-1 out of the hero towards Mars, then along a mission rail of the
-//       Grand Tour (the left margin on wide screens, a strip along the bottom on phones) to "The probe is waiting".
-//   c · Live mission control: the live line becomes a readout; the km to Mars counts down at today's pace in rolling
-//       digits, and pulses run up the trail into OSC-1 as often as the crew is pushing. Real numbers only.
-// Everything draws in stepped frames (12 fps) and respects reduced motion. Styles: src/content/landing.css.
+// Prompt 194 (Impeccable overdrive, second round): three more previews of the landing page at /, to compare.
+// Loaded only by /?about&land=d|e|f (scripts/landing.mjs); without it the landing page is unchanged.
+//   d · Launch sequence: a pixel mission-control countdown, liftoff, then the hero opens out of THRUST's 8-sided shape.
+//       About 4 seconds; any tap, key or scroll skips it. (Plays on every load in the preview; once a visit if picked.)
+//   e · Star wordmark: a giant ONE SMALL CLICK made of stars that fly in and assemble; your pointer or finger scatters
+//       them and they settle back; now and then OSC-1 flies straight through the letters.
+//   f · Launch into the game: point at Start pushing and OSC-1 fires up its engine; click it and a shock wave and a
+//       warp jump carry you into /play.
+// Everything draws in stepped frames and respects reduced motion (d and f are skipped, e is drawn still).
 (function () {
   var mode = document.documentElement.dataset.land;
-  if (mode !== "a" && mode !== "b" && mode !== "c") return;
+  if (mode !== "d" && mode !== "e" && mode !== "f") return;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var FPS = 12;
   var root = getComputedStyle(document.documentElement);
   var tok = function (name, fallback) {
     return root.getPropertyValue(name).trim() || fallback;
@@ -26,548 +25,492 @@
     soft: tok("--space-text-soft", "#c9d4ee"),
     muted: tok("--space-text-muted", "#a8b6d6"),
     warm: tok("--space-text-warm", "#ffd9a8"),
-    origin: tok("--space-origin", "#2b5a8f"),
+    deep: tok("--space-3", "#05091a"),
     rim: tok("--thrust-rim", "#b9e2ff"),
     t1: tok("--thrust-1", "#4a8fe0"),
     t3: tok("--thrust-3", "#25599f"),
+    sky: tok("--sky-6", "#05091a"),
   };
   var scene = document.querySelector(".land-scene");
   var probe = document.querySelector(".land-scene__probe");
 
-  /** A canvas over the hero scene, under the probe, at the scene's size (1 canvas pixel = 1 CSS pixel). */
-  function sceneCanvas() {
-    var c = document.createElement("canvas");
-    c.className = "landfx-canvas";
-    c.setAttribute("aria-hidden", "true");
-    scene.insertBefore(c, document.querySelector(".land-scene__mars"));
-    var fit = function () {
-      c.width = scene.clientWidth;
-      c.height = scene.clientHeight;
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    var ctx = c.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-    return ctx;
-  }
-
-  /** Runs `frame` at 12 fps while it returns true; `kick()` starts it again. */
-  function stepLoop(frame) {
+  /** Runs `frame` every `ms` while it returns true; `kick()` starts it again. */
+  function stepLoop(ms, frame) {
     var t = 0;
     var run = function () {
-      t = frame() ? window.setTimeout(run, 1000 / FPS) : 0;
+      t = frame() ? window.setTimeout(run, ms) : 0;
     };
     return function () {
       if (!t) t = window.setTimeout(run, 0);
     };
   }
 
-  /** The probe's box and its engine (the left middle) in scene pixels. */
-  function probeAt() {
-    var s = scene.getBoundingClientRect();
-    var p = probe.getBoundingClientRect();
-    return { x: p.left - s.left, y: p.top - s.top, w: p.width, h: p.height, ex: p.left - s.left + 4, ey: p.top - s.top + p.height * 0.55 };
-  }
-
-  /** A stepped pixel ring of radius r. */
-  function ring(ctx, x, y, r, px) {
-    var n = Math.max(8, Math.round((r * 6.28) / (px + 2)));
-    for (var k = 0; k < n; k++) {
-      var a = (k / n) * Math.PI * 2;
-      ctx.fillRect(Math.round(x + Math.cos(a) * r - px / 2), Math.round(y + Math.sin(a) * r - px / 2), px, px);
+  /** An 8-sided outline (THRUST's shape) of half-size h round (x, y), in px squares. */
+  function octagon(ctx, x, y, h, px) {
+    var c = h * 0.6;
+    var pts = [[-h + c, -h], [h - c, -h], [h, -h + c], [h, h - c], [h - c, h], [-h + c, h], [-h, h - c], [-h, -h + c]];
+    for (var i = 0; i < 8; i++) {
+      var a = pts[i];
+      var b = pts[(i + 1) % 8];
+      var n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / px));
+      for (var k = 0; k < n; k++) ctx.fillRect(Math.round(x + a[0] + ((b[0] - a[0]) * k) / n - px / 2), Math.round(y + a[1] + ((b[1] - a[1]) * k) / n - px / 2), px, px);
     }
   }
 
-  /* ------------------------------------------------------------------ A · Try THRUST ------------------------------ */
-  function tryThrust() {
-    var KM = 4; // a new player's push per tap
-    var heat = 0;
-    var last = performance.now();
-    var taps = 0;
-    var rings = [];
-    var bits = [];
-    var warp = [];
-    var ctx = reduce ? null : sceneCanvas();
-    var stars = Array.prototype.slice.call(document.querySelectorAll(".land-scene__stars"));
+  /** The probe's thruster sheet (5 frames of 64×40), for drawing OSC-1 on a canvas at a whole-number scale. */
+  var sheet = new Image();
+  sheet.src = "/sprites/thruster-sheet.png";
+  function drawProbe(ctx, x, y, scale, frame) {
+    if (!sheet.complete || !sheet.naturalWidth) return;
+    ctx.drawImage(sheet, (frame % 5) * 64, 0, 64, 40, Math.round(x - 32 * scale), Math.round(y - 20 * scale), 64 * scale, 40 * scale);
+  }
 
-    // The probe becomes a button (a 64px+ target over the sprite), with a hint under it.
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "landfx-tap";
-    btn.setAttribute("aria-label", "Push OSC-1 (practice)");
-    scene.appendChild(btn);
-    var hint = document.createElement("span");
-    hint.className = "land-scene__tag landfx-hint";
-    hint.setAttribute("aria-hidden", "true");
-    hint.textContent = "Tap to push";
-    scene.appendChild(hint);
-    var place = function () {
-      var p = probeAt();
-      btn.style.left = Math.round(p.x - 10) + "px";
-      btn.style.top = Math.round(p.y + p.h / 2 - Math.max(32, p.h / 2 + 10)) + "px";
-      btn.style.width = Math.round(p.w + 20) + "px";
-      btn.style.height = Math.round(Math.max(64, p.h + 20)) + "px";
-      hint.style.left = Math.round(p.x + p.w / 2) + "px";
-      hint.style.top = Math.round(p.y + p.h + 10) + "px";
-    };
-    place();
-    window.addEventListener("resize", place);
+  /** A full-screen canvas (1 canvas pixel = 1 CSS pixel). */
+  function screenCanvas(cls) {
+    var c = document.createElement("canvas");
+    c.className = cls;
+    c.setAttribute("aria-hidden", "true");
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    return { c: c, ctx: ctx };
+  }
 
-    var cool = function () {
-      var now = performance.now();
-      heat = Math.max(0, heat - ((now - last) / 1000) * 0.5);
-      last = now;
-      return heat;
+  /* ------------------------------------------------------------------ D · Launch sequence ------------------------- */
+  function launchSequence() {
+    if (reduce) return;
+    var wrap = document.createElement("div");
+    wrap.className = "landfx-intro";
+    wrap.setAttribute("aria-hidden", "true");
+    var cv = screenCanvas("landfx-intro__canvas");
+    wrap.appendChild(cv.c);
+    var text = document.createElement("div");
+    text.className = "landfx-intro__text";
+    wrap.appendChild(text);
+    var big = document.createElement("div");
+    big.className = "landfx-intro__count";
+    wrap.appendChild(big);
+    var skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "landfx-intro__skip";
+    skip.textContent = "Skip";
+    wrap.appendChild(skip);
+    document.body.appendChild(wrap);
+
+    var ctx = cv.ctx;
+    var W = cv.c.width;
+    var H = cv.c.height;
+    var crew = null;
+    fetch("/api/landing", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d.crew === "number") crew = d.crew; })
+      .catch(function () {});
+    var lines = function () {
+      return ["MISSION CONTROL", "OSC-1 · EARTH TO MARS", crew === null ? "ALL STATIONS GO" : "CREW TODAY: " + crew.toLocaleString("en-GB"), "GO FOR LAUNCH"];
     };
-    var setStars = function (h) {
-      stars.forEach(function (el) {
-        el.getAnimations().forEach(function (a) {
-          a.playbackRate = 1 + 9 * h;
-        });
+    var stars = [];
+    for (var i = 0; i < 110; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, z: 1 + Math.floor(Math.random() * 3) });
+    var smoke = [];
+    var f = 0;
+    var done = false;
+
+    var end = function () {
+      if (done) return;
+      done = true;
+      wrap.remove();
+    };
+    skip.addEventListener("click", end);
+    window.setTimeout(function () {
+      ["keydown", "wheel", "pointerdown", "touchmove"].forEach(function (ev) {
+        window.addEventListener(ev, function (e) { if (e.target !== skip) end(); }, { once: true, passive: true });
       });
-    };
+    }, 300);
 
-    var kick = stepLoop(function () {
-      var h = cool();
-      setStars(h);
-      if (!ctx) return h > 0;
-      var w = ctx.canvas.width;
-      var hh = ctx.canvas.height;
-      ctx.clearRect(0, 0, w, hh);
-      var p = probeAt();
-      // Warp lines rush past behind the probe while it's hot.
-      if (h > 0.25) for (var i = 0; i < Math.round(h * 4); i++) warp.push({ x: w + Math.random() * 40, y: Math.random() * hh, len: 12 + Math.random() * 40 * h, v: 30 + 60 * h });
-      warp = warp.filter(function (l) {
-        l.x -= l.v;
-        if (l.x + l.len < 0) return false;
-        ctx.fillStyle = l.len > 30 ? C.blue : C.line;
-        ctx.fillRect(Math.round(l.x), Math.round(l.y), Math.round(l.len), 2);
+    var T_TYPE = 20; // the checklist types in
+    var T_COUNT = T_TYPE + 21; // 3, 2, 1 (7 frames each)
+    var T_LIFT = T_COUNT + 18; // liftoff and the climb
+    var T_IRIS = T_LIFT + 9; // the hero opens out of the octagon
+    var groundY = Math.round(H * 0.8);
+    var padY = groundY - 22;
+    var scale = W >= 1024 ? 3 : 2;
+
+    stepLoop(1000 / 15, function () {
+      if (done) return false;
+      f += 1;
+      ctx.fillStyle = C.deep;
+      ctx.fillRect(0, 0, W, H);
+      var lift = Math.max(0, f - T_COUNT);
+      // Stars: still on the pad, streaking down as the camera follows the climb.
+      var v = lift > 0 ? Math.min(70, 3 + lift * lift * 0.5) : 0;
+      stars.forEach(function (s) {
+        var dv = v * (s.z / 3);
+        s.y += dv;
+        if (s.y > H) { s.y -= H; s.x = Math.random() * W; }
+        ctx.fillStyle = s.z === 3 ? C.text : s.z === 2 ? C.blue : C.line;
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), s.z === 3 ? 2 : 1, Math.max(s.z === 3 ? 2 : 1, Math.round(dv * 0.7)));
+      });
+
+      // The checklist, three letters a frame, until liftoff.
+      if (f <= T_COUNT) {
+        var budget = f * 3;
+        text.textContent = lines()
+          .map(function (l) { var take = Math.max(0, Math.min(l.length, budget)); budget -= l.length; return l.slice(0, take); })
+          .filter(Boolean)
+          .join("\n");
+      } else text.textContent = "";
+
+      // T-3, T-2, T-1, then LIFTOFF for half a second.
+      var label = "";
+      if (f > T_TYPE && f <= T_COUNT) label = String(3 - Math.floor((f - T_TYPE - 1) / 7));
+      else if (lift > 0 && lift <= 8) label = "LIFTOFF";
+      if (big.textContent !== label) {
+        big.textContent = label;
+        big.classList.remove("is-pop");
+        void big.offsetWidth;
+        if (label) big.classList.add("is-pop");
+      }
+
+      // The pad falls away below as OSC-1 climbs; the camera keeps it a little above the middle.
+      var rise = lift > 0 ? Math.min(lift * lift * 2.2, H * 0.32) : 0;
+      var py = padY - rise;
+      var gy = groundY + (lift > 0 ? Math.round(lift * lift * 3) : 0);
+      if (gy < H) {
+        ctx.fillStyle = C.dim;
+        ctx.fillRect(0, gy, W, H - gy);
+        ctx.fillStyle = C.line;
+        for (var x = 0; x < W; x += 8) ctx.fillRect(x, gy, 4, 2);
+        ctx.fillStyle = C.t3;
+        ctx.fillRect(Math.round(W / 2 - 40), gy - 6, 80, 6);
+      }
+      wrap.style.translate = lift > 0 && lift < 12 ? ((f % 2) * 4 - 2) + "px 0" : "";
+      // The engine flickers on in the last second of the count and roars from liftoff.
+      var flame = lift > 0 ? 40 + (f % 2) * 20 + Math.min(110, lift * 9) : f > T_COUNT - 7 && f % 2 ? 10 : 0;
+      for (var k = 0; k < flame; k += 4) {
+        var w = Math.max(2, scale * 8 - Math.floor(k / 12) * 2 + (f % 2) * 2);
+        ctx.fillStyle = k < 8 ? C.rim : k < 30 ? C.warm : k < 64 ? C.orange : C.mars;
+        ctx.fillRect(Math.round(W / 2 - w / 2), Math.round(py + 10 * scale + k), w, 4);
+      }
+      if (lift > 0 && lift < 14) for (var s = 0; s < 7; s++) smoke.push({ x: W / 2 + (Math.random() - 0.5) * 30, y: gy - 6, vx: (Math.random() - 0.5) * 26, r: 4, life: 9 });
+      smoke = smoke.filter(function (p) {
+        p.x += p.vx;
+        p.y += lift * 3;
+        p.r += 3;
+        p.life -= 1;
+        if (p.life <= 0 || p.y - p.r > H) return false;
+        ctx.fillStyle = p.life > 6 ? C.text : p.life > 3 ? C.soft : C.muted;
+        ctx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r / 2), p.r * 2, p.r);
         return true;
       });
-      // Exhaust from the engine, then the shock rings.
+      drawProbe(ctx, W / 2, py, scale, f);
+
+      // The hero opens out of an 8-sided hole that grows from the middle, rimmed in THRUST's light blue.
+      if (f > T_LIFT) {
+        var t = (f - T_LIFT) / (T_IRIS - T_LIFT);
+        var r = Math.round(t * t * Math.hypot(W, H) * 0.62);
+        var cx = W / 2;
+        var cy = H / 2;
+        var c = r * 0.6;
+        var hole = [[cx - r + c, cy - r], [cx + r - c, cy - r], [cx + r, cy - r + c], [cx + r, cy + r - c], [cx + r - c, cy + r], [cx - r + c, cy + r], [cx - r, cy + r - c], [cx - r, cy - r + c]];
+        var px = function (p) { return Math.round(p[0]) + "px " + Math.round(p[1]) + "px"; };
+        wrap.style.clipPath = "polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, " + hole.map(px).join(", ") + ", " + px(hole[0]) + ")";
+        ctx.fillStyle = C.rim;
+        octagon(ctx, cx, cy, r + 4, 6);
+        ctx.fillStyle = C.t1;
+        octagon(ctx, cx, cy, r + 12, 4);
+      }
+      if (f > T_IRIS) {
+        end();
+        return false;
+      }
+      return true;
+    })();
+  }
+  /* ------------------------------------------------------------------ E · Star wordmark --------------------------- */
+  function starWordmark() {
+    var cv = document.createElement("canvas");
+    cv.className = "landfx-word";
+    cv.setAttribute("aria-hidden", "true");
+    scene.appendChild(cv);
+    var ctx = cv.getContext("2d");
+    var stars = [];
+    var W = 0;
+    var H = 0;
+    var cell = 4;
+    var pointer = null;
+    var fly = null; // OSC-1 crossing through the letters
+    var nextFly = 70;
+    var f = 0;
+    var palette = [C.text, C.text, C.soft, C.blue];
+
+    /** Lays the words out as a grid of star cells, sampled from Pixelify Sans drawn off screen. */
+    var build = function () {
+      W = cv.width = scene.clientWidth;
+      H = cv.height = scene.clientHeight;
+      ctx.imageSmoothingEnabled = false;
+      var wide = W >= 1024;
+      cell = wide ? 6 : 4;
+      var rows = wide ? [["ONE SMALL ", "CLICK"]] : [["ONE SMALL", ""], ["", "CLICK"]];
+      var maxW = wide ? Math.min(980, W - 340) : W - 28;
+      var off = document.createElement("canvas");
+      var o = off.getContext("2d");
+      var fs = 100;
+      o.font = "600 " + fs + 'px "Pixelify Sans"';
+      var widest = Math.max.apply(null, rows.map(function (r) { return o.measureText(r[0] + r[1]).width; }));
+      fs = Math.floor((fs * maxW) / widest / cell) * cell;
+      var lineH = Math.round(fs * 1.05);
+      off.width = Math.ceil(maxW + cell * 4);
+      off.height = lineH * rows.length + cell * 2;
+      o.font = "600 " + fs + 'px "Pixelify Sans"';
+      o.textBaseline = "top";
+      rows.forEach(function (r, i) {
+        var total = o.measureText(r[0] + r[1]).width;
+        var x0 = (off.width - total) / 2;
+        o.fillStyle = "#fff";
+        o.fillText(r[0], x0, i * lineH);
+        var split = x0 + o.measureText(r[0]).width;
+        if (r[1]) {
+          o.fillStyle = "#f00";
+          o.fillText(r[1], split, i * lineH);
+        }
+      });
+      var img = o.getImageData(0, 0, off.width, off.height).data;
+      var left = Math.round((W - off.width) / 2);
+      var top = wide ? 42 : 16;
+      var old = stars;
+      stars = [];
+      for (var y = 0; y < off.height; y += cell) {
+        for (var x = 0; x < off.width; x += cell) {
+          var p = ((y + (cell >> 1)) * off.width + x + (cell >> 1)) * 4;
+          if (y + (cell >> 1) >= off.height || x + (cell >> 1) >= off.width || !(img[p + 3] >= 128)) continue;
+          var orange = img[p + 1] < 100; // the red pass marks CLICK
+          var prev = old[stars.length];
+          stars.push({
+            tx: left + x, ty: top + y,
+            x: prev ? prev.x : Math.random() * W, y: prev ? prev.y : Math.random() * H,
+            vx: 0, vy: 0,
+            col: orange ? (Math.random() < 0.2 ? C.warm : C.orange) : palette[Math.floor(Math.random() * palette.length)],
+          });
+        }
+      }
+      if (reduce) stars.forEach(function (s) { s.x = s.tx; s.y = s.ty; });
+    };
+
+    var draw = function () {
+      ctx.clearRect(0, 0, W, H);
+      var sz = cell - 1;
+      stars.forEach(function (s) {
+        var tw = !reduce && Math.random() < 0.006;
+        ctx.fillStyle = tw ? C.rim : s.col;
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), sz, sz);
+      });
+    };
+
+    var push = function (px, py, R, k) {
+      stars.forEach(function (s) {
+        var dx = s.x - px;
+        var dy = s.y - py;
+        var d2 = dx * dx + dy * dy;
+        if (d2 > R * R || d2 === 0) return;
+        var d = Math.sqrt(d2);
+        var force = ((R - d) / R) * k;
+        s.vx += (dx / d) * force;
+        s.vy += (dy / d) * force;
+      });
+    };
+
+    var step = function () {
+      f += 1;
+      if (pointer) push(pointer.x, pointer.y, W >= 1024 ? 70 : 46, 9);
+      // OSC-1's pass through the letters, every eight seconds or so, left to right along the middle of the words.
+      if (!fly && f >= nextFly && stars.length) {
+        var ys = stars.map(function (s) { return s.ty; });
+        var mid = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+        fly = { x: -80, y: mid + (W >= 1024 ? 0 : (Math.random() < 0.5 ? -24 : 24)), v: W / 34 };
+      }
+      stars.forEach(function (s) {
+        s.vx += (s.tx - s.x) * 0.12;
+        s.vy += (s.ty - s.y) * 0.12;
+        s.vx *= 0.72;
+        s.vy *= 0.72;
+        s.x += s.vx;
+        s.y += s.vy;
+      });
+      draw();
+      if (fly) {
+        fly.x += fly.v;
+        push(fly.x, fly.y, W >= 1024 ? 54 : 36, 14);
+        // Exhaust behind it.
+        for (var k = 0; k < 6; k++) {
+          ctx.fillStyle = k < 2 ? C.rim : k < 4 ? C.t1 : C.t3;
+          ctx.fillRect(Math.round(fly.x - 40 - k * 10 - Math.random() * 6), Math.round(fly.y + (Math.random() - 0.5) * 8), 4, 4);
+        }
+        drawProbe(ctx, fly.x, fly.y, W >= 1024 ? 2 : 1, f);
+        if (fly.x > W + 80) {
+          fly = null;
+          nextFly = f + 90 + Math.round(Math.random() * 40);
+        }
+      }
+      return true;
+    };
+
+    var started = false;
+    var go = function () {
+      build();
+      if (reduce) {
+        draw();
+        return;
+      }
+      if (started) return;
+      started = true;
+      // 20 fps while the hero is on screen; idle otherwise.
+      stepLoop(50, function () {
+        if (document.hidden || scene.getBoundingClientRect().bottom < 0) return true;
+        return step();
+      })();
+    };
+    var ready = document.fonts && document.fonts.load ? document.fonts.load('600 40px "Pixelify Sans"') : Promise.resolve();
+    ready.then(go, go);
+    window.addEventListener("resize", function () { if (W !== scene.clientWidth) build(); });
+
+    var at = function (e) {
+      var r = scene.getBoundingClientRect();
+      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    scene.addEventListener("pointermove", at);
+    scene.addEventListener("pointerdown", at);
+    scene.addEventListener("pointerleave", function () { pointer = null; });
+    scene.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") pointer = null; });
+  }
+  /* ------------------------------------------------------------------ F · Launch into the game -------------------- */
+  function launchIntoGame() {
+    // Engine ready: pointing at (or focusing) a Start pushing button lights OSC-1's engine in the hero.
+    var cv = document.createElement("canvas");
+    cv.className = "landfx-engine";
+    cv.setAttribute("aria-hidden", "true");
+    scene.insertBefore(cv, probe);
+    var ctx = cv.getContext("2d");
+    var bits = [];
+    var ready = false;
+    var f = 0;
+    var fit = function () {
+      cv.width = scene.clientWidth;
+      cv.height = scene.clientHeight;
+      ctx.imageSmoothingEnabled = false;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    var kick = stepLoop(1000 / 12, function () {
+      f += 1;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      var s = scene.getBoundingClientRect();
+      var p = probe.getBoundingClientRect();
+      var ex = p.left - s.left + p.width * 0.12;
+      var ey = p.top - s.top + p.height * 0.62;
+      if (ready) for (var i = 0; i < 8; i++) bits.push({ x: ex, y: ey + (Math.random() - 0.5) * 8, vx: -5 - Math.random() * 10, vy: (Math.random() - 0.5) * 3, life: 5 + Math.round(Math.random() * 4), s: Math.random() < 0.4 ? 6 : 4 });
       bits = bits.filter(function (b) {
         b.x += b.vx;
         b.y += b.vy;
         b.life -= 1;
         if (b.life <= 0) return false;
-        ctx.fillStyle = b.life > 4 ? C.rim : b.life > 2 ? C.t1 : C.t3;
+        ctx.fillStyle = b.life > 5 ? C.warm : b.life > 3 ? C.orange : C.mars;
         ctx.fillRect(Math.round(b.x), Math.round(b.y), b.s, b.s);
         return true;
       });
-      rings = rings.filter(function (r) {
-        if (r.step > 4) return false;
-        ctx.fillStyle = r.step < 2 ? C.rim : C.t1;
-        ring(ctx, p.x + p.w / 2, p.y + p.h / 2, p.w * 0.45 + r.step * 9, r.step < 2 ? 3 : 2);
-        r.step += 1;
-        return true;
-      });
-      return h > 0 || bits.length > 0 || rings.length > 0 || warp.length > 0;
+      if (ready && f % 6 < 3) {
+        // A small ring pulses round the probe while it waits for you.
+        ctx.fillStyle = f % 6 === 0 ? C.rim : C.t1;
+        octagon(ctx, p.left - s.left + p.width / 2, p.top - s.top + p.height / 2, p.width * 0.5 + (f % 6) * 5, 2);
+      }
+      return ready || bits.length > 0;
     });
-
-    var pop = function () {
-      var p = probeAt();
-      var t = document.createElement("span");
-      t.className = "landfx-pop";
-      t.textContent = "+" + KM + " km";
-      t.style.left = Math.round(p.x + p.w + 26 + Math.random() * 16) + "px";
-      t.style.top = Math.round(p.y + (Math.random() - 0.5) * 10) + "px";
-      scene.appendChild(t);
-      if (reduce) {
-        window.setTimeout(function () { t.remove(); }, 700);
-        return;
-      }
-      t.animate(
-        [
-          { transform: "translate(-50%, 0)", opacity: 1 },
-          { transform: "translate(-50%, -36px)", opacity: 0 },
-        ],
-        { duration: 800, easing: "steps(8)" },
-      ).onfinish = function () { t.remove(); };
+    var setReady = function (on) {
+      ready = on && !reduce;
+      probe.classList.toggle("landfx-ready", ready);
+      if (ready) kick();
     };
 
-    var cta = document.getElementById("start");
-    var hot = function () {
-      if (!cta || cta.classList.contains("landfx-hot")) return;
-      cta.classList.add("landfx-hot");
-      var label = cta.querySelector("span");
-      if (label) label.textContent = "Make it count";
-      var note = document.createElement("p");
-      note.className = "landfx-note";
-      note.setAttribute("role", "status");
-      note.textContent = "Those were practice taps. In the game, every tap moves OSC-1.";
-      cta.parentElement.insertAdjacentElement("afterend", note);
-      hint.textContent = "Keep going";
-    };
-
-    btn.addEventListener("click", function () {
-      cool();
-      heat = Math.min(1, heat + 0.16);
-      taps += 1;
-      pop();
-      if (taps >= 5) hot();
-      if (!reduce) {
-        var p = probeAt();
-        rings.push({ step: 0 });
-        for (var i = 0; i < 10 + Math.round(10 * heat); i++) {
-          bits.push({ x: p.ex, y: p.ey + (Math.random() - 0.5) * 8, vx: -3 - Math.random() * 8 * (1 + heat), vy: (Math.random() - 0.5) * 4, s: Math.random() < 0.3 ? 4 : 2, life: 4 + Math.round(Math.random() * 4) });
+    var launching = false;
+    var launch = function (from, href) {
+      launching = true;
+      setReady(true);
+      var sc = screenCanvas("landfx-launch");
+      document.body.appendChild(sc.c);
+      var x = sc.ctx;
+      var W = sc.c.width;
+      var H = sc.c.height;
+      var cx = from.left + from.width / 2;
+      var cy = from.top + from.height / 2;
+      var far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+      var warp = [];
+      var n = 0;
+      var FR = 16; // frames, at 20 fps: 0.8 s
+      document.documentElement.classList.add("landfx-launching");
+      stepLoop(50, function () {
+        n += 1;
+        x.clearRect(0, 0, W, H);
+        var t = n / FR;
+        // The sky closes in behind the shock waves, darker every frame.
+        x.globalAlpha = Math.min(1, Math.max(0, (t - 0.25) * 1.6));
+        x.fillStyle = C.sky;
+        x.fillRect(0, 0, W, H);
+        x.globalAlpha = 1;
+        // Warp lines from the middle of the screen, longer and faster each frame.
+        for (var i = 0; i < 10 + n * 3; i++) {
+          var a = Math.random() * Math.PI * 2;
+          warp.push({ a: a, r: 20 + Math.random() * 60, v: 30 + n * 8 });
         }
-        // The surge: forward along the path, deeper when hot, then back in steps.
-        var d = Math.round(6 + 10 * heat);
-        probe.animate(
-          [{ translate: "0 0" }, { translate: d + "px " + -Math.round(d / 4) + "px" }, { translate: "0 0" }],
-          { duration: 420, easing: "steps(6, end)" },
-        );
-      }
-      kick();
-    });
-  }
-
-  /* ------------------------------------------------------------------ C · Live mission control -------------------- */
-  function liveControl() {
-    var mi = false;
-    try { mi = localStorage.getItem("osc-units") === "mi"; } catch (e) {}
-    var unit = mi ? "mi" : "km";
-    var per = mi ? 1.609344 : 1;
-    var gb = function (n) { return Math.max(0, Math.round(n)).toLocaleString("en-GB"); };
-    var live = document.getElementById("land-live");
-    var base = null; // { km, at, speed (km a second) }
-    var crew = 0;
-
-    // The readout: To <dest> (rolling digits), crew today, arriving about. Built once real numbers arrive.
-    var box = document.createElement("div");
-    box.className = "landfx-readout";
-    box.hidden = true;
-    box.innerHTML =
-      '<div class="landfx-readout__cell landfx-readout__cell--km"><span class="landfx-readout__label"><span class="land-live__dot" aria-hidden="true"></span><span id="landfx-to">To Mars</span></span>' +
-      '<span class="landfx-readout__km"><span class="landfx-odo" id="landfx-odo" aria-hidden="true"></span><span class="landfx-readout__unit">' + unit + "</span></span>" +
-      '<span class="visually-hidden" id="landfx-km-text"></span></div>' +
-      '<div class="landfx-readout__cell"><span class="landfx-readout__label">Crew today</span><span class="landfx-readout__value" id="landfx-crew"></span></div>' +
-      '<div class="landfx-readout__cell" id="landfx-eta-cell"><span class="landfx-readout__label">Arriving about</span><span class="landfx-readout__value landfx-readout__value--date" id="landfx-eta"></span></div>';
-    live.insertAdjacentElement("afterend", box);
-    var odo = document.getElementById("landfx-odo");
-    var cells = [];
-
-    /** Shows `text` in the odometer: each changed character rolls in from above, in steps. */
-    var show = function (text) {
-      while (cells.length < text.length) {
-        var s = document.createElement("span");
-        s.className = "landfx-odo__ch";
-        s.appendChild(document.createElement("span"));
-        odo.insertBefore(s, odo.firstChild);
-        cells.unshift(s);
-      }
-      while (cells.length > text.length) odo.removeChild(cells.shift());
-      for (var i = 0; i < text.length; i++) {
-        var ch = text.charAt(i);
-        var el = cells[i];
-        var inner = el.firstChild;
-        if (inner.textContent === ch) continue;
-        inner.textContent = ch;
-        el.classList.toggle("is-sep", ch === ",");
-        if (!reduce && el.dataset.seen) {
-          inner.classList.remove("is-roll");
-          void inner.offsetWidth;
-          inner.classList.add("is-roll");
-        }
-        el.dataset.seen = "1";
-      }
-    };
-    var now = function () {
-      if (!base) return 0;
-      return base.km - (base.speed * (Date.now() - base.at)) / 1000;
-    };
-    var tick = function () {
-      if (!base) return;
-      show(gb(now() / per));
-    };
-    var load = function () {
-      fetch("/api/landing", { headers: { Accept: "application/json" } })
-        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then(function (d) {
-          if (typeof d.crew !== "number" || typeof d.toGoKm !== "number" || !d.dest) return;
-          crew = d.crew;
-          // Today's pace, from the same arrival estimate the game shows: km to go over the time left.
-          var left = d.arrivalAt ? (d.arrivalAt - Date.now()) / 1000 : 0;
-          base = { km: d.toGoKm, at: Date.now(), speed: left > 0 ? d.toGoKm / left : 0 };
-          document.getElementById("landfx-to").textContent = "To " + d.dest;
-          document.getElementById("landfx-crew").textContent = gb(d.crew);
-          document.getElementById("landfx-km-text").textContent = gb(d.toGoKm / per) + " " + unit + " to " + d.dest;
-          var eta = document.getElementById("landfx-eta-cell");
-          if (d.arrivalAt) {
-            document.getElementById("landfx-eta").textContent = new Date(d.arrivalAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-            eta.hidden = false;
-          } else eta.hidden = true;
-          box.classList.toggle("no-eta", !d.arrivalAt);
-          tick();
-          box.hidden = false;
-          live.classList.add("landfx-replaced");
-          if (!reduce) startPulses();
-        })
-        .catch(function () {});
-    };
-    load();
-    window.setInterval(load, 60000);
-    window.setInterval(tick, reduce ? 5000 : 250);
-
-    // Pulses run up the trail into OSC-1: about one every 2 s for a lone player, up to 6 a second for a big crew.
-    var started = false;
-    function startPulses() {
-      if (started) return;
-      started = true;
-      var ctx = sceneCanvas();
-      var pulses = [];
-      var flashes = [];
-      var acc = 0;
-      var trail = function () {
-        var paths = document.querySelectorAll(".land-scene__trail");
-        for (var i = 0; i < paths.length; i++) if (paths[i].getBoundingClientRect().width > 0) return paths[i];
-        return null;
-      };
-      var STEPS = 14;
-      var kick = stepLoop(function () {
-        var p = trail();
-        if (!p || document.hidden || scene.getBoundingClientRect().bottom < 0) return true;
-        var svg = p.ownerSVGElement;
-        var vb = svg.viewBox.baseVal;
-        var sx = ctx.canvas.width / vb.width;
-        var sy = ctx.canvas.height / vb.height;
-        var len = p.getTotalLength();
-        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-        acc += Math.min(6, 0.8 + crew * 0.25) / FPS;
-        while (acc >= 1 && pulses.length < 24) {
-          acc -= 1;
-          pulses.push({ step: 0 });
-        }
-        pulses = pulses.filter(function (u) {
-          u.step += 1;
-          if (u.step > STEPS) {
-            flashes.push({ step: 0 });
-            return false;
-          }
-          for (var k = 3; k >= 0; k--) {
-            var t = Math.max(0, u.step - k * 0.6) / STEPS;
-            var pt = p.getPointAtLength(t * len);
-            var sz = k === 0 ? 6 : k === 1 ? 4 : 2;
-            var x = Math.round(pt.x * sx);
-            var y = Math.round(pt.y * sy);
-            if (k === 0) {
-              ctx.globalAlpha = 0.35;
-              ctx.fillStyle = C.blue;
-              ctx.fillRect(x - 7, y - 7, 14, 14);
-              ctx.globalAlpha = 1;
-            }
-            ctx.fillStyle = k === 0 ? C.text : k === 1 ? C.rim : k === 2 ? C.blue : C.line;
-            ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+        warp = warp.filter(function (w) {
+          w.r += w.v;
+          if (w.r > Math.hypot(W, H)) return false;
+          var len = Math.min(140, w.v * 1.4);
+          for (var d = 0; d < len; d += 6) {
+            x.fillStyle = d < 12 ? C.text : C.blue;
+            x.fillRect(Math.round(W / 2 + Math.cos(w.a) * (w.r - d)), Math.round(H / 2 + Math.sin(w.a) * (w.r - d)), 3, 3);
           }
           return true;
         });
-        var pa = probeAt();
-        flashes = flashes.filter(function (f) {
-          if (f.step > 2) return false;
-          ctx.fillStyle = f.step === 0 ? C.rim : C.t1;
-          var d = 3 + f.step * 4;
-          ctx.fillRect(Math.round(pa.ex - d), Math.round(pa.ey - 1), d * 2, 2);
-          ctx.fillRect(Math.round(pa.ex - 1), Math.round(pa.ey - d), 2, d * 2);
-          f.step += 1;
-          return true;
-        });
-        return true; // runs while the page is open; stepLoop stops nothing else
-      });
-      kick();
-    }
-  }
-
-  /* ------------------------------------------------------------------ B · The page is the flight ------------------ */
-  function pageFlight() {
-    // The Grand Tour's stops, each pinned to the part of the page where OSC-1 reaches it.
-    var STOPS = [
-      { name: "Earth", at: function () { return 0; }, draw: "earth" },
-      { name: "Mars", at: function () { return top(".land-under"); }, draw: "mars" },
-      { name: "Ceres or Vesta", at: function () { return top("#land-how"); }, draw: "rocks" },
-      { name: "Jupiter", at: function () { return top("#land-mission"); }, draw: "jupiter" },
-      { name: "Saturn", at: function () { return top("#land-tour"); }, draw: "saturn" },
-      { name: "Uranus, Neptune, Pluto", at: function () { return top("#land-space"); }, draw: "outer" },
-      { name: "The heliopause", at: function () { return top(".land-end") + 120; }, draw: "edge" },
-    ];
-    function top(sel) {
-      var el = document.querySelector(sel);
-      return el ? el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.55 : 0;
-    }
-    var wide = function () { return window.innerWidth >= 1280; };
-
-    var c = document.createElement("canvas");
-    c.className = "landfx-rail";
-    c.setAttribute("aria-hidden", "true");
-    document.body.appendChild(c);
-    var label = document.createElement("p");
-    label.className = "landfx-rail__label";
-    label.setAttribute("aria-hidden", "true");
-    document.body.appendChild(label);
-    document.documentElement.classList.add("landfx-has-rail");
-    var ctx = c.getContext("2d");
-    var marks = []; // the scroll position of each stop
-    var size = function () {
-      var w = wide();
-      var gutter = Math.floor((window.innerWidth - Math.min(window.innerWidth - 64, 1200)) / 2);
-      var k = w ? 2 : 1;
-      c.width = Math.floor((w ? gutter : window.innerWidth) / k);
-      c.height = Math.floor((w ? window.innerHeight : 48) / k);
-      c.style.width = c.width * k + "px";
-      c.style.height = c.height * k + "px";
-      c.classList.toggle("is-wide", w);
-      label.classList.toggle("is-wide", w);
-      // Each stop at least 40px after the last, and the last one reachable (no further than the page scrolls).
-      var maxY = document.documentElement.scrollHeight - window.innerHeight;
-      marks = STOPS.map(function (s) { return Math.max(0, s.at()); });
-      marks[marks.length - 1] = Math.min(marks[marks.length - 1], maxY - 4);
-      for (var i = marks.length - 2; i > 0; i--) marks[i] = Math.min(marks[i], marks[i + 1] - 40);
-      ctx.imageSmoothingEnabled = false;
-    };
-    size();
-    window.addEventListener("resize", size);
-    window.addEventListener("load", size);
-
-    /** Where along the rail (0..1) OSC-1 is for this scroll position, and the last stop it reached. */
-    var along = function (y) {
-      var n = STOPS.length - 1;
-      for (var i = 0; i < n; i++) {
-        if (y < marks[i + 1]) {
-          var span = Math.max(1, marks[i + 1] - marks[i]);
-          return { t: (i + Math.max(0, (y - marks[i]) / span)) / n, at: i };
+        // Three 8-sided shock waves out of the button.
+        for (var k = 0; k < 3; k++) {
+          var tk = t - k * 0.12;
+          if (tk <= 0) continue;
+          x.fillStyle = k === 0 ? C.rim : k === 1 ? C.t1 : C.orange;
+          octagon(x, cx, cy, Math.round(from.height / 2 + tk * tk * far * 1.3), k === 0 ? 8 : 5);
         }
-      }
-      return { t: 1, at: n };
-    };
-
-    // The rail's ends, in canvas pixels: down the gutter on wide screens, across the strip on phones.
-    var railPoint = function (t) {
-      if (wide()) {
-        var x = Math.round(c.width / 2);
-        return { x: x, y: Math.round(60 + t * (c.height - 60 - 24)) };
-      }
-      return { x: Math.round(140 + t * (c.width - 140 - 24)), y: 24 };
-    };
-    var disc = function (x, y, r, fill) {
-      ctx.fillStyle = fill;
-      for (var dy = -r; dy <= r; dy++) {
-        var dx = Math.floor(Math.sqrt(r * r - dy * dy));
-        ctx.fillRect(x - dx, y + dy, dx * 2 + 1, 1);
-      }
-    };
-    var art = function (kind, x, y, lit) {
-      if (kind === "earth") { disc(x, y, 6, C.t1); disc(x - 1, y - 2, 2, C.blue); ctx.fillStyle = C.origin; ctx.fillRect(x + 1, y + 1, 3, 2); }
-      else if (kind === "mars") { disc(x, y, 6, C.mars); ctx.fillStyle = C.orange; ctx.fillRect(x - 3, y - 4, 3, 2); }
-      else if (kind === "rocks") { disc(x - 4, y, 3, C.muted); disc(x + 4, y + 1, 3, C.soft); }
-      else if (kind === "jupiter") { disc(x, y, 8, C.warm); ctx.fillStyle = C.mars; ctx.fillRect(x - 7, y - 3, 15, 2); ctx.fillRect(x - 8, y + 2, 17, 2); }
-      else if (kind === "saturn") { disc(x, y, 6, C.warm); ctx.fillStyle = C.soft; ctx.fillRect(x - 11, y, 23, 2); }
-      else if (kind === "outer") { ctx.fillStyle = C.blue; for (var k = -1; k <= 1; k++) ctx.fillRect(x + k * 6 - 1, y - 1, 3, 3); }
-      else { ctx.fillStyle = C.blue; ring(ctx, x, y, 8, 2); }
-      if (lit) { ctx.fillStyle = C.orange; ring(ctx, x, y, 12, 2); }
-    };
-    // OSC-1, drawn in code: a body with two panels, and a flame behind it while it moves.
-    var drawProbe = function (x, y, moving, frame) {
-      var down = wide();
-      ctx.fillStyle = C.t1;
-      if (down) { ctx.fillRect(x - 11, y - 2, 6, 4); ctx.fillRect(x + 6, y - 2, 6, 4); }
-      else { ctx.fillRect(x - 2, y - 11, 4, 6); ctx.fillRect(x - 2, y + 6, 4, 6); }
-      ctx.fillStyle = C.text;
-      ctx.fillRect(x - 4, y - 4, 9, 9);
-      ctx.fillStyle = C.t3;
-      ctx.fillRect(x - 1, y - 1, 3, 3);
-      if (moving) {
-        var f = 3 + (frame % 2) * 3;
-        ctx.fillStyle = frame % 2 ? C.orange : C.warm;
-        if (down) ctx.fillRect(x - 2, y - 5 - f, 5, f);
-        else ctx.fillRect(x - 5 - f, y - 2, f, 5);
-      }
-    };
-
-    var lastY = window.scrollY;
-    var moving = 0;
-    var frame = 0;
-    var reached = -1;
-    var flash = { i: -1, step: 0 };
-    var puffs = [];
-    var heroH = scene.offsetHeight;
-    var endProbe = document.querySelector(".land-end__probe");
-    var mars = document.querySelector(".land-scene__mars");
-    var starEls = Array.prototype.slice.call(document.querySelectorAll(".land-scene__stars"));
-
-    var draw = function () {
-      frame += 1;
-      var y = window.scrollY;
-      if (Math.abs(y - lastY) > 1) moving = 4;
-      else if (moving > 0) moving -= 1;
-      lastY = y;
-      var pos = along(y);
-
-      // The hero: OSC-1 leaves for Mars as you scroll; Mars and the stars drift at their own depth.
-      if (!reduce) {
-        var p = Math.min(1, y / heroH);
-        var q = function (v) { return Math.round(v / 2) * 2; };
-        var m = mars.getBoundingClientRect();
-        var pr = probe.getBoundingClientRect();
-        var tx = (m.left + m.width * 0.3 - (pr.left - (parseFloat(probe.dataset.tx) || 0))) * p;
-        var ty = (m.top + m.height * 0.4 - (pr.top - (parseFloat(probe.dataset.ty) || 0))) * p;
-        probe.dataset.tx = String(q(tx));
-        probe.dataset.ty = String(q(ty));
-        probe.style.translate = q(tx) + "px " + q(ty) + "px";
-        mars.style.translate = "0 " + q(-p * 40) + "px";
-        starEls.forEach(function (el, i) { el.style.translate = "0 " + q(-y * (i ? 0.35 : 0.15)) + "px"; });
-      }
-
-      // The rail shows once the hero is half gone.
-      var show = y > heroH * 0.5;
-      c.classList.toggle("is-on", show);
-      label.classList.toggle("is-on", show);
-      ctx.clearRect(0, 0, c.width, c.height);
-      var a = railPoint(0);
-      var b = railPoint(1);
-      var len = wide() ? b.y - a.y : b.x - a.x;
-      var done = Math.round(pos.t * len);
-      for (var d = 0; d <= len; d += 2) {
-        var on = d <= done;
-        if (on ? d % 6 >= 4 : d % 10 >= 4) continue;
-        ctx.fillStyle = on ? C.blue : C.line;
-        if (wide()) ctx.fillRect(a.x - 1, a.y + d, 2, 2);
-        else ctx.fillRect(a.x + d, a.y - 1, 2, 2);
-      }
-      if (pos.at > reached) {
-        reached = pos.at;
-        flash = { i: pos.at, step: 0 };
-        label.textContent = pos.at === 0 ? "Leaving Earth" : "Reached " + STOPS[pos.at].name.replace(/^The /, "the ");
-        if (pos.at === STOPS.length - 1 && endProbe && !reduce) {
-          endProbe.classList.remove("landfx-docked");
-          void endProbe.offsetWidth;
-          endProbe.classList.add("landfx-docked");
+        if (n === 1) {
+          x.fillStyle = C.rim;
+          x.fillRect(from.left - 6, from.top - 6, from.width + 12, from.height + 12);
         }
-      } else if (pos.at < reached) {
-        reached = pos.at;
-        label.textContent = pos.at === 0 ? "Leaving Earth" : "Reached " + STOPS[pos.at].name.replace(/^The /, "the ");
-      }
-      STOPS.forEach(function (s, i) {
-        var pt = railPoint(i / (STOPS.length - 1));
-        art(s.draw, pt.x, pt.y, !reduce && flash.i === i && flash.step < 6 && flash.step % 2 === 0);
-      });
-      if (flash.step < 6) flash.step += 1;
-      var me = railPoint(pos.t);
-      if (moving && !reduce && frame % 2 === 0) puffs.push({ x: me.x, y: me.y, life: 5 });
-      puffs = puffs.filter(function (u) {
-        u.life -= 1;
-        if (u.life <= 0) return false;
-        ctx.fillStyle = u.life > 3 ? C.blue : C.line;
-        ctx.fillRect(u.x - 1 - (wide() ? 0 : 8), u.y - 1 - (wide() ? 8 : 0), 2, 2);
+        if (n >= FR) {
+          window.location.href = href;
+          return false;
+        }
         return true;
-      });
-      drawProbe(me.x, me.y, moving > 0 && !reduce, frame);
-      return moving > 0 || puffs.length > 0 || flash.step < 6;
+      })();
+      // Coming back to this page (the back button): clear the launch.
+      window.addEventListener("pageshow", function () {
+        sc.c.remove();
+        launching = false;
+        document.documentElement.classList.remove("landfx-launching");
+        setReady(false);
+      }, { once: true });
     };
-    var kick = stepLoop(draw);
-    window.addEventListener("scroll", kick, { passive: true });
-    kick();
+
+    Array.prototype.forEach.call(document.querySelectorAll("a.land-cta"), function (a) {
+      a.addEventListener("pointerenter", function () { setReady(true); });
+      a.addEventListener("pointerleave", function () { if (!launching) setReady(false); });
+      a.addEventListener("focus", function () { setReady(true); });
+      a.addEventListener("blur", function () { if (!launching) setReady(false); });
+      a.addEventListener("click", function (e) {
+        // A plain click only; new tabs, new windows and reduced motion go straight there.
+        if (reduce || launching || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        launch(a.getBoundingClientRect(), a.href);
+      });
+    });
   }
 
-  if (mode === "a") tryThrust();
-  if (mode === "b") pageFlight();
-  if (mode === "c") liveControl();
+  if (mode === "d") launchSequence();
+  if (mode === "e") starWordmark();
+  if (mode === "f") launchIntoGame();
 })();

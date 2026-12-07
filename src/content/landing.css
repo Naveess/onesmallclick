@@ -954,9 +954,151 @@
   }
 }
 
-/* ---------- Prompt 193 previews (/?about&land=a|b|c, public/landing-fx.js). Nothing here applies without ?land. ---------- */
+/* ---------- Prompt 194 previews (/?about&land=d|e|f, public/landing-fx.js). Nothing here applies without ?land. ---------- */
 
-.landfx-canvas {
+/* D · Launch sequence: a full-screen overlay over the page while it plays. */
+.landfx-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--space-3);
+  image-rendering: pixelated;
+}
+
+.landfx-intro__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.landfx-intro__text {
+  position: absolute;
+  left: 20px;
+  top: 76px;
+  margin: 0;
+  font: 22px/1.35 var(--font-num);
+  letter-spacing: 0.06em;
+  color: var(--space-blue);
+  white-space: pre;
+  text-shadow: 2px 2px 0 var(--space-text-shadow);
+}
+
+.landfx-intro__count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  text-align: center;
+  font: 600 96px/1 var(--font-ui);
+  color: var(--space-text);
+  text-shadow: 4px 4px 0 var(--space-text-shadow);
+}
+
+.landfx-intro__count.is-pop {
+  animation: landfx-count 0.3s steps(3, end);
+}
+
+@keyframes landfx-count {
+  from {
+    transform: scale(1.6);
+    color: var(--space-orange);
+  }
+}
+
+.landfx-intro__skip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 14px;
+  font: 600 16px/1 var(--font-ui);
+  color: var(--space-text-soft);
+  background: var(--space-strip);
+  border: 2px solid var(--space-rule);
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .landfx-intro__text {
+    left: 48px;
+    top: 96px;
+    font-size: 30px;
+  }
+  .landfx-intro__count {
+    font-size: 160px;
+  }
+  .landfx-intro__skip {
+    top: 20px;
+    right: 24px;
+  }
+}
+
+/* E · Star wordmark: the canvas over the scene, and the hero rearranged around it. */
+.land-scene > .landfx-word {
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+[data-land="e"] .land-scene {
+  touch-action: pan-y;
+}
+
+[data-land="e"] .land-scene__path,
+[data-land="e"] .land-scene__probe,
+[data-land="e"] .land-scene__tag--probe {
+  display: none;
+}
+
+[data-land="e"] .land-panel__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  [data-land="e"] .land-scene {
+    height: 300px;
+  }
+  [data-land="e"] .land-scene__mars {
+    top: 136px;
+  }
+  [data-land="e"] .land-scene__glow {
+    top: 96px;
+  }
+  [data-land="e"] .land-scene__tag--mars {
+    top: 252px;
+  }
+  [data-land="e"] .land-scene__earth {
+    top: 184px;
+  }
+  [data-land="e"] .land-scene__tag--earth {
+    top: 250px;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-land="e"] .land-scene__mars {
+    top: 250px;
+  }
+  [data-land="e"] .land-scene__glow {
+    top: 170px;
+  }
+  [data-land="e"] .land-scene__tag--mars {
+    top: 510px;
+  }
+}
+
+/* F · Launch into the game: the engine-ready canvas in the hero, the launch over everything. */
+.land-scene > .landfx-engine {
   inset: 0;
   width: 100%;
   height: 100%;
@@ -964,278 +1106,27 @@
   pointer-events: none;
 }
 
-/* A · Try THRUST: the probe is a button, with a hint under it. */
-.land-scene > .landfx-tap {
-  z-index: 3;
-  padding: 0;
-  background: none;
-  border: 2px dashed transparent;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+.land-scene__probe.landfx-ready {
+  animation-duration: 0.3s;
+  filter: drop-shadow(0 0 10px rgb(var(--glow-orange) / 0.9));
 }
 
-.land-scene > .landfx-tap:focus-visible {
-  outline: none;
-  border-color: var(--space-blue);
-}
-
-@media (hover: hover) {
-  .land-scene > .landfx-tap:hover {
-    border-color: var(--space-line);
-  }
-}
-
-.land-scene > .landfx-hint {
-  z-index: 2;
-  padding: 1px 6px;
-  color: var(--space-orange);
-  border: 2px solid var(--space-orange);
-  pointer-events: none;
-  animation: land-blink 1.4s steps(1) infinite;
-}
-
-.land-scene > .landfx-pop {
-  z-index: 4;
-  font: 26px/1 var(--font-num);
-  color: var(--space-text);
-  text-shadow: 2px 2px 0 var(--space-text-shadow);
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.land-cta.landfx-hot {
-  animation: landfx-hot 0.9s steps(3) infinite;
-}
-
-@keyframes landfx-hot {
-  0%,
-  100% {
-    box-shadow: 0 6px 0 4px var(--thrust-6), 0 0 26px 4px rgb(140 207 255 / 0.35);
-  }
-  50% {
-    box-shadow: 0 6px 0 4px var(--thrust-6), 0 0 0 10px rgb(var(--glow-orange) / 0.45);
-  }
-}
-
-.landfx-note {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--text-orange);
-}
-
-/* C · Live mission control: the readout in place of the live line. */
-.land-live.landfx-replaced {
-  display: none;
-}
-
-.landfx-readout {
-  align-self: stretch;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  background: var(--line-blue);
-  border: 2px solid var(--line-blue);
-}
-
-.landfx-readout[hidden] {
-  display: none;
-}
-
-.landfx-readout__cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 6px 6px;
-  background: var(--well);
-}
-
-.landfx-readout__cell--km {
-  grid-column: 1 / -1;
-}
-
-.landfx-readout__cell[hidden] {
-  display: none;
-}
-
-.landfx-readout.no-eta .landfx-readout__cell:not(.landfx-readout__cell--km) {
-  grid-column: 1 / -1;
-}
-
-.landfx-readout__label {
-  display: inline-flex;
-  align-items: center;
-  font-size: 14px;
-  color: var(--text-soft);
-}
-
-.landfx-readout__km {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.landfx-odo {
-  display: inline-flex;
-  font: 40px/1 var(--font-num);
-  color: var(--text-blue);
-}
-
-/* Each digit in its own window, so a rolling digit is clipped to it. */
-.landfx-odo__ch {
-  display: inline-block;
-  min-width: 0.5em;
-  height: 1em;
-  text-align: center;
-  overflow: hidden;
-}
-
-.landfx-odo__ch > span {
-  display: inline-block;
-}
-
-.landfx-odo__ch.is-sep {
-  min-width: 0.3em;
-}
-
-.landfx-odo__ch > .is-roll {
-  animation: landfx-roll 0.25s steps(3, end);
-}
-
-@keyframes landfx-roll {
-  from {
-    transform: translateY(-70%);
-    color: var(--text);
-  }
-}
-
-.landfx-readout__unit {
-  font: 24px/1 var(--font-num);
-  color: var(--text-soft);
-}
-
-.landfx-readout__value {
-  font: 28px/1 var(--font-num);
-  color: var(--text);
-}
-
-.landfx-readout__value--date {
-  color: var(--text-orange);
-}
-
-/* B · The page is the flight: the mission rail (a strip along the bottom; the left margin on wide screens). */
-.landfx-rail {
+.landfx-launch {
   position: fixed;
-  left: 0;
-  bottom: 0;
-  z-index: 20;
+  inset: 0;
+  z-index: 100;
+  width: 100vw;
+  height: 100vh;
   image-rendering: pixelated;
   pointer-events: none;
-  background: var(--space-strip);
-  border-top: 2px solid var(--space-rule);
-  opacity: 0;
-  transition: opacity 0.3s steps(3);
 }
 
-.landfx-rail.is-wide {
-  top: 0;
-  bottom: auto;
-  background: none;
-  border-top: 0;
-}
-
-.landfx-rail.is-on,
-.landfx-rail__label.is-on {
-  opacity: 1;
-}
-
-.landfx-rail__label {
-  position: fixed;
-  left: 12px;
-  bottom: 0;
-  z-index: 21;
-  display: flex;
-  align-items: center;
-  width: 120px;
-  height: 48px;
-  margin: 0;
-  font: 13px/1.2 var(--font-ui);
-  color: var(--space-orange);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s steps(3);
-}
-
-.landfx-rail__label.is-wide {
-  top: 40px;
-  bottom: auto;
-  left: 8px;
-  width: 104px;
-  height: auto;
-  text-align: center;
-  justify-content: center;
-}
-
-.landfx-has-rail .land-foot {
-  padding-bottom: 76px;
-}
-
-.land-end__probe.landfx-docked {
-  animation: landfx-dock 0.8s steps(4, end);
-}
-
-@keyframes landfx-dock {
-  0% {
-    transform: translateY(-24px);
-  }
-  50% {
-    transform: translateY(4px);
-    filter: drop-shadow(0 0 14px rgb(var(--glow-orange) / 0.9));
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-@media (min-width: 1024px) {
-  .landfx-readout {
-    grid-template-columns: 2fr 1fr 1fr;
-  }
-  .landfx-readout__cell--km {
-    grid-column: auto;
-  }
-  .landfx-readout.no-eta {
-    grid-template-columns: 2fr 1fr;
-  }
-  .landfx-readout.no-eta .landfx-readout__cell:not(.landfx-readout__cell--km) {
-    grid-column: auto;
-  }
-  .landfx-readout__cell {
-    padding: 6px 6px 4px;
-  }
-  .landfx-odo {
-    font-size: 40px;
-  }
-  /* The readout is taller than the live line: lift the panel so it stays inside the hero. */
-  [data-land="c"] .land-panel {
-    top: 180px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .landfx-has-rail .land-foot {
-    padding-bottom: 28px;
-  }
+.landfx-launching .land-cta {
+  transform: translateY(4px) scale(0.96);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .land-scene > .landfx-hint,
-  .land-cta.landfx-hot,
-  .landfx-odo__ch > .is-roll,
-  .land-end__probe.landfx-docked {
+  .landfx-intro__count.is-pop {
     animation: none;
   }
 }

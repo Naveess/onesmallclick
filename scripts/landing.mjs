@@ -76,10 +76,10 @@ export function landingPage({ copy, beta, community, postcard, flags, cssVersion
         if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         document.documentElement.dataset.theme = t;
         if (t === "light") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#b8dcff");
-        // Prompt 193 previews: ?land=a|b|c loads public/landing-fx.js (see the end of the page).
+        // Prompt 194 previews: ?land=d|e|f loads public/landing-fx.js (see the end of the page).
         var land = null;
         try { land = new URLSearchParams(location.search).get("land"); } catch (e) {}
-        if (land === "a" || land === "b" || land === "c") document.documentElement.dataset.land = land;
+        if (land === "d" || land === "e" || land === "f") document.documentElement.dataset.land = land;
       })();
     </script>
     <style>
@@ -290,7 +290,7 @@ ${L.faq.items
           })
           .catch(function () {});
 
-        // Prompt 193 previews (?land=a|b|c): the effects load only then.
+        // Prompt 194 previews (?land=d|e|f): the effects load only then.
         if (document.documentElement.dataset.land) {
           var fx = document.createElement("script");
           fx.src = "/landing-fx.js?v=${cssVersion}";
