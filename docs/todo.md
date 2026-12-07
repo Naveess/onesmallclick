@@ -4,7 +4,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `574e6344` (tag `sky1-live`: the live thrust sky, prompt 189). `git pull` first: other sessions push here too.
-- **Next prompt 199, next migration 0027.**
+- **Next prompt 200, next migration 0027.**
 - **Arcade THRUST LIVE (prompt 191, deployed prompt 192, version c6e616f0, tag `arc1-live`).**
 - **Landing page launch sequence LIVE (prompt 195, deployed prompt 196, ba135086, `intro1-live`).** Plays once a visit over /; /?about&intro replays it.
 - **Live thrust sky LIVE 6 Dec (prompt 189, tag `sky1-live`, no migration).** Nav, check on a phone: tap THRUST and see the shock ring and burst off the nose; tap fast for heat (warp lines, 2px jolt). Known: THRUST's own particles fly up over the route strip when tapping fast.
