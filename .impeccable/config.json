@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-18T17:45:52.947Z",
         "reason": "Claude triage: .probe img 'sheet' animation is a 4-frame pixel sprite-sheet loop (steps(4)), same technique as design/OneSmallClick.dc.html osc-sheet; not scrolling content"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/components/Shop.css"
+        ],
+        "createdAt": "2026-12-07T21:45:27.324Z",
+        "reason": "Design spec: docs/plan.md H rule 5 and design 3b's Shop row (inset 4px blue edge when affordable); square pixel-art row, not a rounded card"
       }
     ]
   }
