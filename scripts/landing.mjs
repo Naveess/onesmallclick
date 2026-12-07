@@ -76,15 +76,25 @@ export function landingPage({ copy, beta, community, postcard, flags, cssVersion
         if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         document.documentElement.dataset.theme = t;
         if (t === "light") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#b8dcff");
-        // Prompt 194 previews: ?land=d|e|f loads public/landing-fx.js (see the end of the page).
-        var land = null;
-        try { land = new URLSearchParams(location.search).get("land"); } catch (e) {}
-        if (land === "d" || land === "e" || land === "f") document.documentElement.dataset.land = land;
+        // Prompt 195: the launch sequence (public/landing-intro.js) plays once a visit, never with reduced motion
+        // or when the link points at a section; ?intro replays it. The page stays hidden until the overlay is up,
+        // or for 3 seconds at most if the script never arrives.
+        try {
+          var replay = new URLSearchParams(location.search).has("intro");
+          var seen = sessionStorage.getItem("osc-intro") === "1";
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !location.hash && (replay || !seen)) {
+            sessionStorage.setItem("osc-intro", "1");
+            document.documentElement.dataset.intro = "1";
+            window.setTimeout(function () { delete document.documentElement.dataset.intro; }, 3000);
+          }
+        } catch (e) {}
       })();
     </script>
     <style>
       html { background: #05091a; }
       html[data-theme="light"] { background: #fff0e2; }
+      html[data-intro] { background: #05091a; }
+      html[data-intro] body > * { visibility: hidden; }
     </style>
     <link rel="stylesheet" href="/content.css?v=${cssVersion}" />
   </head>
@@ -290,10 +300,10 @@ ${L.faq.items
           })
           .catch(function () {});
 
-        // Prompt 194 previews (?land=d|e|f): the effects load only then.
-        if (document.documentElement.dataset.land) {
+        // Prompt 195: the launch sequence loads only when the head script chose to play it.
+        if (document.documentElement.dataset.intro) {
           var fx = document.createElement("script");
-          fx.src = "/landing-fx.js?v=${cssVersion}";
+          fx.src = "/landing-intro.js?v=${cssVersion}";
           document.body.appendChild(fx);
         }
       })();

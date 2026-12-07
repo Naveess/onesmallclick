@@ -954,9 +954,7 @@
   }
 }
 
-/* ---------- Prompt 194 previews (/?about&land=d|e|f, public/landing-fx.js). Nothing here applies without ?land. ---------- */
-
-/* D · Launch sequence: a full-screen overlay over the page while it plays. */
+/* ---------- Launch sequence (prompt 195, public/landing-intro.js): plays once a visit over the page at /. ---------- */
 .landfx-intro {
   position: fixed;
   inset: 0;
@@ -1033,96 +1031,6 @@
     top: 20px;
     right: 24px;
   }
-}
-
-/* E · Star wordmark: the canvas over the scene, and the hero rearranged around it. */
-.land-scene > .landfx-word {
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-[data-land="e"] .land-scene {
-  touch-action: pan-y;
-}
-
-[data-land="e"] .land-scene__path,
-[data-land="e"] .land-scene__probe,
-[data-land="e"] .land-scene__tag--probe {
-  display: none;
-}
-
-[data-land="e"] .land-panel__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media (max-width: 1023px) {
-  [data-land="e"] .land-scene {
-    height: 300px;
-  }
-  [data-land="e"] .land-scene__mars {
-    top: 136px;
-  }
-  [data-land="e"] .land-scene__glow {
-    top: 96px;
-  }
-  [data-land="e"] .land-scene__tag--mars {
-    top: 252px;
-  }
-  [data-land="e"] .land-scene__earth {
-    top: 184px;
-  }
-  [data-land="e"] .land-scene__tag--earth {
-    top: 250px;
-  }
-}
-
-@media (min-width: 1024px) {
-  [data-land="e"] .land-scene__mars {
-    top: 250px;
-  }
-  [data-land="e"] .land-scene__glow {
-    top: 170px;
-  }
-  [data-land="e"] .land-scene__tag--mars {
-    top: 510px;
-  }
-}
-
-/* F · Launch into the game: the engine-ready canvas in the hero, the launch over everything. */
-.land-scene > .landfx-engine {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-.land-scene__probe.landfx-ready {
-  animation-duration: 0.3s;
-  filter: drop-shadow(0 0 10px rgb(var(--glow-orange) / 0.9));
-}
-
-.landfx-launch {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  width: 100vw;
-  height: 100vh;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-.landfx-launching .land-cta {
-  transform: translateY(4px) scale(0.96);
 }
 
 @media (prefers-reduced-motion: reduce) {
