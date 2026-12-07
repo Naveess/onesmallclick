@@ -4,8 +4,9 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `574e6344` (tag `sky1-live`: the live thrust sky, prompt 189). `git pull` first: other sessions push here too.
-- **Next prompt 193, next migration 0027.**
+- **Next prompt 194, next migration 0027.**
 - **Arcade THRUST LIVE (prompt 191, deployed prompt 192, version c6e616f0, tag `arc1-live`).**
+- **Landing page overdrive previews BUILT (prompt 193, not deployed; the landing page is unchanged without the switch).** Nav: `npm run dev`, open /?about&land=a, &land=b, &land=c and pick one (or a mix). The pick becomes the default; the rest come out of public/landing-fx.js and the end of src/content/landing.css.
 - **Live thrust sky LIVE 6 Dec (prompt 189, tag `sky1-live`, no migration).** Nav, check on a phone: tap THRUST and see the shock ring and burst off the nose; tap fast for heat (warp lines, 2px jolt). Known: THRUST's own particles fly up over the route strip when tapping fast.
 - **Impeccable pass on /play LIVE 6 Dec (prompt 186, tag `imp1-live`, no migration).** Critique 27/40 in .impeccable/critique/. Nav, check on a phone: THRUST fully above the tab bar for a guest (the guest line and banner now sit under the dock on phones), the new "Today's mission" card (Push · Ping · Vote, then "Done for today, crew"), no ad placeholder (`?ads=preview` shows it), 13px flight labels. Still open: on a 375×667 phone THRUST is still mostly under the tab bar.
 - **H1 LIVE 6 Dec (prompt 183, tag `h1-live`).** Nav, check on a phone: THRUST above the fold once the banners are gone, the "+km" where you tap, light mode; desktop 1440+ shows three columns. Next H2 (shop dock, Shop column, Your fleet; decision 44), then H3 (ticker, lucky comet; decisions 42–43). Decisions 42–44 are decided (as recommended).
