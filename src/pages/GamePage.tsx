@@ -5,7 +5,6 @@ import { AdSlot, ArrivalEstimate, GoalCard, HomeHero, SignalCard, VoteCard } fro
 import { Window } from "../components/Window";
 import { GameShell } from "../components/GameShell";
 import { SafeMode } from "../components/SafeMode";
-import { PixelIcon } from "../components/PixelIcon";
 import { ThrustButton } from "../components/ThrustButton";
 import { castVote, openArrival, ping, switches, thrust, useGame } from "../game/store";
 import { BranchVote } from "../components/BranchVote";
@@ -14,13 +13,14 @@ import { InviteBanner } from "../components/InviteBanner";
 import { BurnCard, BurnScreen } from "../components/LandingBurn";
 import { ShareNudge } from "../components/ShareNudge";
 import { milestonesFor } from "../../shared/milestones";
-import { int } from "../game/format";
 import { useUnits } from "../game/units";
 import { AlertsCard } from "../components/Alerts";
 import { CrewEmailsCard } from "../components/CrewEmails";
 import { TodayMission } from "../components/TodayMission";
 import { useDocumentTitle } from "./useDocumentTitle";
 import { DockLights } from "../components/ThrustFxViews";
+import { FleetPanel, ShopDock, ShopPanel } from "../components/Shop";
+import { useMediaQuery } from "../useMediaQuery";
 import "./GamePage.css";
 
 /** The signal's "final hour": the ask-the-crew share shows under this many seconds left. */
@@ -32,6 +32,8 @@ export function GamePage() {
   useDocumentTitle("OneSmallClick · push one probe to Mars together");
   const { probe, player, view, connection } = useGame();
   const units = useUnits();
+  // 3b's three columns start at 1440: the Shop heads the right column. Below that it follows Your fleet.
+  const threeCols = useMediaQuery("(min-width: 1440px)");
   const flight = useRef<FlightHandle>(null);
   // The landing burn screen (1o), opened from the home card's "Join the burn".
   const [burnOpen, setBurnOpen] = useState(false);
@@ -189,7 +191,15 @@ export function GamePage() {
           />
         );
         const arrival = <ArrivalEstimate arrivalAt={view.arrivalAt} savedS={view.savedS} orbit={orbit} pace={view.pace} frozen={frozen} />;
-        // Per tap, auto and credits: on a phone a slim panel under THRUST, where H2's shop dock goes.
+        // Phase H2: the shop (dock, Shop panel, Your fleet). The same props for each.
+        const shop = {
+          items: view.upgrades,
+          credits: player.credits,
+          ready: connection === "live",
+          buying: player.buying,
+          onMore: openUpgrades,
+        };
+        // Per tap and auto: in the phone's dock, and under THRUST on desktop.
         const rates = (
           <div className="home__rates">
             <span>
@@ -203,7 +213,7 @@ export function GamePage() {
 
         if (!wide) {
           return (
-            <main className="home" aria-label="Mission">
+            <main className="home home--docked" aria-label="Mission">
               <h1 className="visually-hidden">OneSmallClick mission control</h1>
               {invite}
               {burnCard}
@@ -212,20 +222,8 @@ export function GamePage() {
               <section id="thrust" tabIndex={-1} className="home__thrust" aria-label="Thrust">
                 <ThrustButton frozen={frozen || held} onThrust={onThrust} size="home" />
               </section>
-              <div className="home__dockline">
-                {/* Prompt 191: the box's border is THRUST's streak meter. */}
-                <DockLights />
-                <div className="home__dockrow">
-                  {rates}
-                  <span className="home__credits">
-                    <span className="num">{int(player.credits)}</span> credits
-                  </span>
-                </div>
-                <button type="button" className="home__afford" onClick={openUpgrades} aria-haspopup="dialog">
-                  <PixelIcon name="bolt" size={18} tone="blue" />
-                  {view.affordable > 0 ? `Upgrades · ${view.affordable} you can buy` : "Upgrades"}
-                </button>
-              </div>
+              {/* Phase H2: the shop dock (fixed above the tab bar on phones 700px tall or more). */}
+              <ShopDock {...shop} rates={rates} />
               {/* Prompt 185: the guest line and the banner come here on a phone, so THRUST stays above the fold. */}
               {notices}
               {today}
@@ -235,6 +233,7 @@ export function GamePage() {
               {goal}
               {arrival}
               {clicks}
+              <ShopPanel {...shop} wide={false} />
               {destFile}
               <CrewEmailsCard />
               <AlertsCard />
@@ -264,29 +263,15 @@ export function GamePage() {
               </div>
               <div className="home__col home__col--middle">
                 {track}
-                {/* Until H2 brings Your fleet and the Shop column, the upgrades open from here. */}
-                <Window as="section" className="home__upgrades-card" aria-labelledby="upgrades-label">
-                  <div className="home__upgrades-head">
-                    <h2 id="upgrades-label" className="home__upgrades-title">
-                      Upgrades
-                    </h2>
-                    <span className="home__credits num">{int(player.credits)} cr</span>
-                  </div>
-                  <p className="home__upgrades-text">
-                    {view.affordable > 0
-                      ? `You can buy ${view.affordable} upgrade${view.affordable === 1 ? "" : "s"} now. They keep pushing while you're away.`
-                      : "Earn credits by pushing. Upgrades keep pushing while you're away."}
-                  </p>
-                  <button type="button" className="pbtn pbtn--blue home__upgrades-open" onClick={openUpgrades} aria-haspopup="dialog">
-                    <PixelIcon name="bolt" size={18} tone="blue" />
-                    Open upgrades
-                  </button>
-                </Window>
+                {/* Phase H2: Your fleet; on two columns the Shop follows it. */}
+                <FleetPanel items={view.upgrades} />
+                {!threeCols && <ShopPanel {...shop} wide />}
                 {/* Prompt 185: moved from the Mission column, which ran to 1.5 screens while this one ended early. */}
                 {clicks}
                 {goal}
               </div>
               <div className="home__col home__col--side">
+                {threeCols && <ShopPanel {...shop} wide />}
                 {vote}
                 {destFile}
                 <CrewEmailsCard wide />

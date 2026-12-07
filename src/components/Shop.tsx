@@ -1,0 +1,248 @@
+// Phase H2 (docs/plan.md "H", decision 44): the shop dock (phone), the Shop panel and Your fleet (desktop).
+// The same upgrades, prices and per-leg names as the upgrades sheet (store.ts derive()); the server checks every buy.
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { buyUpgrade, type useGame } from "../game/store";
+import { int, shortNum } from "../game/format";
+import { useUnits } from "../game/units";
+import type { UpgradeKey } from "../game/rules";
+import { Window } from "./Window";
+import { DockLights } from "./ThrustFxViews";
+import "./Shop.css";
+
+type View = ReturnType<typeof useGame>["view"];
+type Item = View["upgrades"][number];
+
+/** The PixelLab fleet sprites (6 Dec round), shown at 1×. Generic shapes: each leg renames the upgrades (E2). */
+const FLEET_ART: Record<UpgradeKey, { src: string; w: number; h: number }> = {
+  cold: { src: "/sprites/fleet/cold.png", w: 26, h: 12 },
+  ion: { src: "/sprites/fleet/ion.png", w: 26, h: 14 },
+  sail: { src: "/sprites/fleet/sail.png", w: 21, h: 28 },
+  hands: { src: "/sprites/fleet/hands.png", w: 24, h: 17 },
+  chant: { src: "/sprites/fleet/chant.png", w: 22, h: 16 },
+};
+
+/** Hold this long on a dock chip to open the full upgrades sheet. */
+const LONG_PRESS_MS = 500;
+
+interface ShopProps {
+  items: Item[];
+  credits: number;
+  /** Connected, and no buy already waiting for the server. */
+  ready: boolean;
+  /** The upgrade being bought, while the server answers. */
+  buying: string | null;
+  /** Opens the full upgrades sheet (prestige, patches). */
+  onMore: () => void;
+}
+
+function FleetSprite({ k, className }: { k: UpgradeKey; className?: string }) {
+  const a = FLEET_ART[k];
+  return <img className={className} src={a.src} alt="" width={a.w} height={a.h} draggable={false} />;
+}
+
+function buyLabel(u: Item, ready: boolean): string {
+  const base = `Buy ${u.def.name}, level ${u.level + 1}, for ${int(u.cost)} credits. You own ${u.level}.`;
+  if (!u.affordable) return `${base} Not enough credits yet.`;
+  return ready ? base : `${base} Waiting for the connection.`;
+}
+
+/** Long-press for the dock's chips: opens the sheet, and the tap that follows doesn't buy. */
+function useLongPress(onLong: () => void) {
+  const timer = useRef(0);
+  const fired = useRef(false);
+  const start = useRef({ x: 0, y: 0 });
+  const clear = () => window.clearTimeout(timer.current);
+  useEffect(() => clear, []);
+  return {
+    handlers: {
+      onPointerDown: (e: React.PointerEvent) => {
+        if (e.button !== 0) return;
+        fired.current = false;
+        start.current = { x: e.clientX, y: e.clientY };
+        clear();
+        timer.current = window.setTimeout(() => {
+          fired.current = true;
+          onLong();
+        }, LONG_PRESS_MS);
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        if (Math.abs(e.clientX - start.current.x) + Math.abs(e.clientY - start.current.y) > 10) clear();
+      },
+      onPointerUp: clear,
+      onPointerCancel: clear,
+      onPointerLeave: clear,
+      // Android's long-press menu and iOS's callout would cover the sheet.
+      onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    },
+    /** True (once) when the click that ends a long-press arrives. */
+    consume: () => {
+      const f = fired.current;
+      fired.current = false;
+      return f;
+    },
+  };
+}
+
+function DockChip({ u, ready, buying, onMore }: { u: Item; ready: boolean; buying: string | null; onMore: () => void }) {
+  const press = useLongPress(onMore);
+  const can = u.affordable && ready && buying === null;
+  return (
+    <button
+      type="button"
+      className={`dock__chip${u.affordable ? " is-lit" : ""}`}
+      aria-disabled={!can}
+      aria-busy={buying === u.def.key}
+      aria-label={buyLabel(u, ready)}
+      {...press.handlers}
+      onClick={() => {
+        if (press.consume() || !can) return;
+        buyUpgrade(u.def.key);
+      }}
+    >
+      <span className="dock__well">
+        <FleetSprite k={u.def.key} />
+      </span>
+      <span className="dock__price num">{shortNum(u.cost)}</span>
+      <span className="dock__owned num">{u.level}</span>
+    </button>
+  );
+}
+
+/** The phone's dock (3a): per tap, auto and credits on top, then the five upgrades as chips.
+ * Fixed above the tab bar on screens 700px tall or more (prompt 201); in the page under THRUST on shorter ones. */
+export function ShopDock({ items, credits, ready, buying, onMore, rates }: ShopProps & { rates: ReactNode }) {
+  // The toast moves up over a fixed dock (Shop.css).
+  useEffect(() => {
+    document.documentElement.classList.add("has-dock");
+    return () => document.documentElement.classList.remove("has-dock");
+  }, []);
+  return (
+    <section className="dock" aria-label="Shop">
+      {/* Prompt 191: the box's border is THRUST's streak meter. */}
+      <DockLights />
+      <div className="dock__top">
+        {rates}
+        <button type="button" className="dock__credits" onClick={onMore} aria-haspopup="dialog" aria-label={`${int(credits)} credits: open all upgrades`}>
+          <span className="num">{int(credits)}</span> credits
+        </button>
+      </div>
+      <div className="dock__chips">
+        {items.map((u) => (
+          <DockChip key={u.def.key} u={u} ready={ready} buying={buying} onMore={onMore} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The Shop (3b's column; on a phone, a panel in the scroll): a row per upgrade, lit with a blue edge when affordable. */
+export function ShopPanel({ items, credits, ready, buying, onMore, wide }: ShopProps & { wide: boolean }) {
+  return (
+    <Window as="section" className={`shop${wide ? " shop--wide" : ""}`} aria-labelledby="shop-label">
+      <div className="shop__head">
+        <h2 id="shop-label" className="shop__title">
+          Shop
+        </h2>
+        <span className="shop__credits num">{int(credits)} cr</span>
+      </div>
+      {items.map((u) => {
+        const can = u.affordable && ready && buying === null;
+        return (
+          <button
+            key={u.def.key}
+            type="button"
+            className={`shop__row${u.affordable ? " is-lit" : ""}`}
+            aria-disabled={!can}
+            aria-busy={buying === u.def.key}
+            aria-label={buyLabel(u, ready)}
+            onClick={() => can && buyUpgrade(u.def.key)}
+          >
+            <span className="shop__well">
+              <FleetSprite k={u.def.key} />
+            </span>
+            <span className="shop__text">
+              <span className="shop__name">{u.def.name}</span>
+              <span className="shop__effect">{u.def.effect}</span>
+              <span className="shop__price num">{int(u.cost)} cr</span>
+            </span>
+            <span className="shop__owned num">{u.level}</span>
+          </button>
+        );
+      })}
+      <button type="button" className="shop__more" onClick={onMore} aria-haspopup="dialog">
+        Hand over the shift and patches
+      </button>
+    </Window>
+  );
+}
+
+/** Your fleet (3b, desktop only): a strip per upgrade where every one you own flies along. */
+export function FleetPanel({ items }: { items: Item[] }) {
+  const units = useUnits();
+  // Up to 14 per strip (3b), fewer when the strip is narrower: each ship takes about 32px, "+N more" about 80.
+  const [max, setMax] = useState(14);
+  const rows = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = rows.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const strip = Math.max(0, el.clientWidth - 170 - 24 - 80);
+      setMax(Math.max(1, Math.min(14, Math.floor(strip / 32))));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const total = (u: Item): string => {
+    switch (u.def.key) {
+      case "cold":
+        return `+${units.speed(0.02 * u.level)}`;
+      case "ion":
+        return `+${units.speed(0.08 * u.level)}`;
+      case "sail":
+        return `+${units.speed(0.3 * u.level)}`;
+      case "hands":
+        return `+${units.fine(2 * u.level)} per click`;
+      case "chant":
+        return `+${25 * u.level}% click power`;
+    }
+  };
+  return (
+    <Window as="section" className="fleet" aria-labelledby="fleet-label">
+      <div className="fleet__head">
+        <h2 id="fleet-label" className="fleet__title">
+          Your fleet
+        </h2>
+        <span className="fleet__sub">Everything you've bought, working for the crew</span>
+      </div>
+      <ul className="fleet__rows" ref={rows}>
+        {items.map((u, i) => {
+          const shown = Math.min(u.level, max);
+          return (
+            <li key={u.def.key} className="fleet__row">
+              <div className="fleet__label">
+                <span className="fleet__name">
+                  {u.def.name} <span className="num fleet__count">×{u.level}</span>
+                </span>
+                <span className="fleet__total">{u.level > 0 ? total(u) : "Nothing yet"}</span>
+              </div>
+              <div className="fleet__strip" style={{ animationDuration: `${30 - i * 4}s` }} aria-hidden="true">
+                {u.level === 0 ? (
+                  <span className="fleet__empty">None yet · buy one in the shop</span>
+                ) : (
+                  <div className="fleet__ships">
+                    {Array.from({ length: shown }, (_, j) => (
+                      <span key={j} className="fleet__ship" style={{ animationDelay: `${(j * 0.23).toFixed(2)}s` }}>
+                        <FleetSprite k={u.def.key} />
+                      </span>
+                    ))}
+                    {u.level > shown && <span className="fleet__more num">+{u.level - shown} more</span>}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Window>
+  );
+}

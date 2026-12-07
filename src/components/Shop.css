@@ -1,0 +1,441 @@
+/* Phase H2: the shop dock (3a), the Shop panel and Your fleet (3b). Sprites sit on the dark --space-deep in both
+   themes (they're art in space); everything else follows the theme. Sprites at 1×, pixelated. */
+
+.dock img,
+.shop img,
+.fleet img {
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
+
+/* --- The dock --- */
+.dock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 10px 6px;
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+}
+
+/* Fixed above the tab bar on phones 700px tall or more (prompt 201); the page keeps room for it. */
+@media (max-width: 899px) and (min-height: 700px) {
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    z-index: 9;
+    border-width: 2px 0 0;
+  }
+
+  .home--docked {
+    padding-bottom: 100px;
+  }
+
+  /* THRUST's box keeps room for its shock waves; on a docked phone it tucks 14px under the flight view's gap
+     (the waves are drawn outside the box anyway), so the button clears the dock. */
+  .home--docked .home__thrust {
+    margin-top: -14px;
+  }
+
+  .has-dock .toast-region:not(.toast-region--wide) {
+    bottom: calc(72px + 92px + env(safe-area-inset-bottom) + 12px);
+  }
+}
+
+.dock__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dock__credits {
+  position: relative;
+  padding: 0;
+  font: 400 14px/1 var(--font-ui);
+  color: var(--text-soft);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* A 44px tall target without growing the dock. */
+.dock__credits::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.dock__credits .num {
+  font-size: 20px;
+  color: var(--text-blue);
+}
+
+.dock__chips {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.dock__chip {
+  position: relative;
+  height: 54px;
+  padding: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--tabbar);
+  border: 2px solid var(--line-blue);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dock__chip[aria-disabled="true"] {
+  cursor: default;
+}
+
+.dock__chip.is-lit {
+  background: var(--window-top);
+  border-color: var(--blue);
+  box-shadow: 0 0 10px rgb(var(--glow-blue) / 0.45);
+}
+
+.dock__chip[aria-busy="true"] {
+  animation: shop-busy 0.6s steps(2) infinite;
+}
+
+.dock__well {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--space-deep);
+}
+
+.dock__price {
+  font-size: 17px;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.dock__chip.is-lit .dock__price {
+  color: var(--text-blue);
+}
+
+.dock__owned {
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text);
+}
+
+/* --- The Shop panel --- */
+.shop {
+  display: flex;
+  flex-direction: column;
+}
+
+.shop__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--line-dim);
+}
+
+.shop__title {
+  margin: 0;
+  font: 600 18px/1.2 var(--font-ui);
+  color: var(--text);
+}
+
+.shop__credits {
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-blue);
+}
+
+.shop__row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 62px;
+  padding: 8px 12px;
+  text-align: left;
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--well);
+  border: 0;
+  border-bottom: 2px solid var(--line-dim);
+  cursor: pointer;
+}
+
+.shop__row[aria-disabled="true"] {
+  cursor: default;
+}
+
+.shop__row.is-lit {
+  background: var(--window-top);
+  box-shadow: inset 4px 0 0 var(--blue);
+}
+
+.shop__row[aria-busy="true"] {
+  animation: shop-busy 0.6s steps(2) infinite;
+}
+
+@media (hover: hover) {
+  .shop__row.is-lit:not([aria-disabled="true"]):hover {
+    background: var(--window-active-top);
+  }
+}
+
+.shop__well {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--space-deep);
+  border: 2px solid var(--line-blue);
+}
+
+.shop__row.is-lit .shop__well {
+  border-color: var(--blue);
+}
+
+.shop__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.shop__name {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text-soft);
+}
+
+.shop__row.is-lit .shop__name {
+  color: var(--text);
+}
+
+.shop__effect {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.shop__price {
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--text-muted);
+}
+
+.shop__row.is-lit .shop__price {
+  color: var(--text-blue);
+}
+
+.shop__owned {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.shop__more {
+  min-height: 44px;
+  padding: 0 12px;
+  font: 500 15px/1.2 var(--font-ui);
+  color: var(--text-blue);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .shop__more:hover {
+    color: var(--text);
+  }
+}
+
+.shop--wide .shop__head {
+  padding: 12px 14px;
+}
+
+.shop--wide .shop__title {
+  font-size: 19px;
+}
+
+.shop--wide .shop__credits {
+  font-size: 26px;
+}
+
+.shop--wide .shop__row {
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  min-height: 68px;
+  padding: 8px 14px;
+}
+
+.shop--wide .shop__well {
+  width: 44px;
+  height: 44px;
+}
+
+.shop--wide .shop__name {
+  font-size: 17px;
+}
+
+.shop--wide .shop__owned {
+  font-size: 40px;
+}
+
+/* --- Your fleet --- */
+.fleet {
+  display: flex;
+  flex-direction: column;
+}
+
+.fleet__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--line-dim);
+}
+
+.fleet__title {
+  margin: 0;
+  font: 600 19px/1.2 var(--font-ui);
+  color: var(--text);
+}
+
+.fleet__sub {
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+.fleet__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fleet__row {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  height: 64px;
+  border-bottom: 2px solid var(--line-dim);
+}
+
+.fleet__row:last-child {
+  border-bottom: 0;
+}
+
+.fleet__label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--well);
+  min-width: 0;
+}
+
+.fleet__name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.fleet__count {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-blue);
+}
+
+.fleet__total {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.fleet__strip {
+  position: relative;
+  overflow: hidden;
+  background: var(--space-deep) url("/sprites/stars-near.png") 0 0 / 256px 256px;
+  image-rendering: pixelated;
+  animation: fleet-stars 30s steps(64) infinite;
+}
+
+.fleet__empty {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--space-text-muted);
+}
+
+.fleet__ships {
+  position: absolute;
+  inset: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fleet__ship {
+  display: block;
+  flex: none;
+  line-height: 0;
+  animation: fleet-bob 1.4s steps(2) infinite;
+}
+
+.fleet__more {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--space-text-muted);
+  white-space: nowrap;
+}
+
+@keyframes fleet-stars {
+  to {
+    background-position-x: -256px;
+  }
+}
+
+@keyframes fleet-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes shop-busy {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleet__strip,
+  .fleet__ship,
+  .dock__chip[aria-busy="true"],
+  .shop__row[aria-busy="true"] {
+    animation: none;
+  }
+}

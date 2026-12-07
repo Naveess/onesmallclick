@@ -1,6 +1,6 @@
 /* Prompt 191: arcade THRUST on the game home (ThrustFx.ts, ThrustFxViews.tsx, ThrustButton.tsx). Display only. */
 
-.home__dockline,
+.dock,
 .home__mission {
   position: relative;
 }

@@ -17,23 +17,7 @@
   justify-content: center;
 }
 
-/* Per tap, auto and credits (where H2's shop dock goes), on a solid panel like the dock. */
-.home__dockline {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 10px 4px;
-  background: var(--well);
-  border: 2px solid var(--line-blue);
-}
-
-.home__dockrow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-
+/* Per tap and auto: in the shop dock on a phone (Shop.css), under THRUST on desktop. */
 .home__rates {
   display: flex;
   flex-wrap: wrap;
@@ -47,47 +31,10 @@
   white-space: nowrap;
 }
 
-.home__rates .num,
-.home__credits {
+.home__rates .num {
   font-size: 20px;
   line-height: 1;
   color: var(--text-blue);
-}
-
-.home__credits {
-  white-space: nowrap;
-}
-
-/* Phone dock: "1,240 credits", the word spelled out (it was "cr"). */
-.home__dockrow .home__credits {
-  font-size: 14px;
-  color: var(--text-soft);
-}
-
-.home__dockrow .home__credits .num {
-  font-size: 20px;
-  color: var(--text-blue);
-}
-
-.home__afford {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 8px;
-  font: 500 15px/1.2 var(--font-ui);
-  color: var(--text-blue);
-  background: transparent;
-  border: 0;
-  border-top: 2px solid var(--line-dim);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .home__afford:hover {
-    color: var(--text);
-  }
 }
 
 /* --- Desktop (3b): Mission 340 · flight view 640 · crew 380 from 1440; two columns below that --- */
@@ -158,42 +105,6 @@
 
 .home__mission .home__rates .num {
   font-size: 26px;
-}
-
-/* The upgrades card under the flight view, until H2's Your fleet and Shop column. */
-.home__upgrades-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-}
-
-.home__upgrades-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.home__upgrades-title {
-  margin: 0;
-  font: 600 19px/1.2 var(--font-ui);
-  color: var(--text);
-}
-
-.home__upgrades-head .home__credits {
-  font-size: 24px;
-}
-
-.home__upgrades-text {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--text-soft);
-}
-
-.home__upgrades-open {
-  align-self: flex-start;
 }
 
 /* 28px under the columns, as in the design: well over 150px from THRUST (CLAUDE.md). */

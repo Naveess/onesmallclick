@@ -77,3 +77,14 @@ export function onUtc(ms: number): boolean {
 export function yourTime(ms: number, now = Date.now()): string {
   return onUtc(ms) ? utcTime(ms, now) : `${localTime(ms, now)} your time (${utcTime(ms, now)})`;
 }
+
+/** Phase H2 (decision 44): a short price for the shop dock and Shop: 950, 2.1k, 12k, 1.4M, 3.2B (".0" dropped). */
+export function shortNum(n: number): string {
+  const v = Math.floor(n);
+  const one = (x: number) => (Math.floor(x * 10) / 10).toFixed(1).replace(/\.0$/, ""); // rounded down, like int()
+  if (v >= 1e9) return one(v / 1e9) + "B";
+  if (v >= 1e6) return one(v / 1e6) + "M";
+  if (v >= 1e4) return Math.floor(v / 1e3) + "k";
+  if (v >= 1e3) return one(v / 1e3) + "k";
+  return String(v);
+}
