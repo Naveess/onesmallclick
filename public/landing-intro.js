@@ -26,15 +26,25 @@
     sky: tok("--sky-6", "#05091a"),
   };
 
-  /** Runs `frame` every `ms` while it returns true; `kick()` starts it again. */
-  function stepLoop(ms, frame) {
-    var t = 0;
-    var run = function () {
-      t = frame() ? window.setTimeout(run, ms) : 0;
+  /**
+   * Prompt 198: draws in step with the screen (requestAnimationFrame), at most 30 times a second. `frame(f, dt)`
+   * gets the time in beats of 1/15 s (the timeline below is written in beats, so it lasts the same at any rate) and
+   * the beats since the last draw; it returns false to stop.
+   */
+  var BEAT = 1000 / 15;
+  var DRAW = 1000 / 30;
+  function beatLoop(frame) {
+    var start = 0;
+    var last = 0;
+    var run = function (now) {
+      if (!start) start = last = now - DRAW;
+      // A frame or two of slack, so a 60 Hz screen draws every other refresh instead of drifting.
+      if (now - last < DRAW - 4) return window.requestAnimationFrame(run);
+      var dt = Math.min(now - last, 100) / BEAT;
+      last = now;
+      if (frame((now - start) / BEAT, dt)) window.requestAnimationFrame(run);
     };
-    return function () {
-      if (!t) t = window.setTimeout(run, 0);
-    };
+    window.requestAnimationFrame(run);
   }
 
   /** An 8-sided outline (THRUST's shape) of half-size h round (x, y), in px squares. */
@@ -105,7 +115,6 @@
     var stars = [];
     for (var i = 0; i < 110; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, z: 1 + Math.floor(Math.random() * 3) });
     var smoke = [];
-    var f = 0;
     var done = false;
 
     var end = function () {
@@ -128,9 +137,11 @@
     var padY = groundY - 22;
     var scale = W >= 1024 ? 3 : 2;
 
-    stepLoop(1000 / 15, function () {
+    // Motion (stars, the climb, smoke, the opening) uses the smooth clock f; the retro bits (typing, the count,
+    // the engine flicker, the shake, the probe's sprite) still change on the 15-a-second tick, `tick`.
+    beatLoop(function (f, dt) {
       if (done) return false;
-      f += 1;
+      var tick = Math.floor(f);
       ctx.fillStyle = C.deep;
       ctx.fillRect(0, 0, W, H);
       var lift = Math.max(0, f - T_COUNT);
@@ -138,7 +149,7 @@
       var v = lift > 0 ? Math.min(70, 3 + lift * lift * 0.5) : 0;
       stars.forEach(function (s) {
         var dv = v * (s.z / 3);
-        s.y += dv;
+        s.y += dv * dt;
         if (s.y > H) { s.y -= H; s.x = Math.random() * W; }
         ctx.fillStyle = s.z === 3 ? C.text : s.z === 2 ? C.blue : C.line;
         ctx.fillRect(Math.round(s.x), Math.round(s.y), s.z === 3 ? 2 : 1, Math.max(s.z === 3 ? 2 : 1, Math.round(dv * 0.7)));
@@ -146,7 +157,7 @@
 
       // The checklist, three letters a frame, until liftoff.
       if (f <= T_COUNT) {
-        var budget = f * 3;
+        var budget = tick * 3;
         text.textContent = lines()
           .map(function (l) { var take = Math.max(0, Math.min(l.length, budget)); budget -= l.length; return l.slice(0, take); })
           .filter(Boolean)
@@ -155,12 +166,13 @@
 
       // T-3, T-2, T-1, then LIFTOFF for half a second.
       var label = "";
-      if (f > T_TYPE && f <= T_COUNT) label = String(3 - Math.floor((f - T_TYPE - 1) / 7));
+      if (f > T_TYPE && f <= T_COUNT) label = String(3 - Math.floor((tick - T_TYPE - 1) / 7));
       else if (lift > 0 && lift <= 8) label = "LIFTOFF";
       if (big.textContent !== label) {
         big.textContent = label;
         big.classList.remove("is-pop");
         void big.offsetWidth;
+        big.classList.toggle("is-word", label.length > 1);
         if (label) big.classList.add("is-pop");
       }
 
@@ -176,26 +188,26 @@
         ctx.fillStyle = C.t3;
         ctx.fillRect(Math.round(W / 2 - 40), gy - 6, 80, 6);
       }
-      wrap.style.translate = lift > 0 && lift < 12 ? ((f % 2) * 4 - 2) + "px 0" : "";
+      wrap.style.translate = lift > 0 && lift < 12 ? ((tick % 2) * 4 - 2) + "px 0" : "";
       // The engine flickers on in the last second of the count and roars from liftoff.
-      var flame = lift > 0 ? 40 + (f % 2) * 20 + Math.min(110, lift * 9) : f > T_COUNT - 7 && f % 2 ? 10 : 0;
+      var flame = lift > 0 ? 40 + (tick % 2) * 20 + Math.min(110, lift * 9) : f > T_COUNT - 7 && tick % 2 ? 10 : 0;
       for (var k = 0; k < flame; k += 4) {
-        var w = Math.max(2, scale * 8 - Math.floor(k / 12) * 2 + (f % 2) * 2);
+        var w = Math.max(2, scale * 8 - Math.floor(k / 12) * 2 + (tick % 2) * 2);
         ctx.fillStyle = k < 8 ? C.rim : k < 30 ? C.warm : k < 64 ? C.orange : C.mars;
         ctx.fillRect(Math.round(W / 2 - w / 2), Math.round(py + 10 * scale + k), w, 4);
       }
-      if (lift > 0 && lift < 14) for (var s = 0; s < 7; s++) smoke.push({ x: W / 2 + (Math.random() - 0.5) * 30, y: gy - 6, vx: (Math.random() - 0.5) * 26, r: 4, life: 9 });
+      if (lift > 0 && lift < 14) for (var s = 0, n = Math.round(7 * dt); s < n; s++) smoke.push({ x: W / 2 + (Math.random() - 0.5) * 30, y: gy - 6, vx: (Math.random() - 0.5) * 26, r: 4, life: 9 });
       smoke = smoke.filter(function (p) {
-        p.x += p.vx;
-        p.y += lift * 3;
-        p.r += 3;
-        p.life -= 1;
+        p.x += p.vx * dt;
+        p.y += lift * 3 * dt;
+        p.r += 3 * dt;
+        p.life -= dt;
         if (p.life <= 0 || p.y - p.r > H) return false;
         ctx.fillStyle = p.life > 6 ? C.text : p.life > 3 ? C.soft : C.muted;
-        ctx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r / 2), p.r * 2, p.r);
+        ctx.fillRect(Math.round(p.x - p.r), Math.round(p.y - p.r / 2), Math.round(p.r * 2), Math.round(p.r));
         return true;
       });
-      drawProbe(ctx, W / 2, py, scale, f);
+      drawProbe(ctx, W / 2, py, scale, tick);
 
       // The hero opens out of an 8-sided hole that grows from the middle, rimmed in THRUST's light blue.
       if (f > T_LIFT) {
@@ -217,7 +229,7 @@
         return false;
       }
       return true;
-    })();
+    });
   }
 
   launchSequence();

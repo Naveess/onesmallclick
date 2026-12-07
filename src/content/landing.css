@@ -997,6 +997,11 @@
   animation: landfx-count 0.3s steps(3, end);
 }
 
+/* LIFTOFF: small enough on a phone that its 1.6x pop stays on screen (the digits keep their full size). */
+.landfx-intro__count.is-word {
+  font-size: min(96px, 15vw);
+}
+
 @keyframes landfx-count {
   from {
     transform: scale(1.6);
@@ -1024,7 +1029,8 @@
     top: 96px;
     font-size: 30px;
   }
-  .landfx-intro__count {
+  .landfx-intro__count,
+  .landfx-intro__count.is-word {
     font-size: 160px;
   }
   .landfx-intro__skip {
