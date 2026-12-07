@@ -20,8 +20,7 @@ import { AlertsCard } from "../components/Alerts";
 import { CrewEmailsCard } from "../components/CrewEmails";
 import { TodayMission } from "../components/TodayMission";
 import { useDocumentTitle } from "./useDocumentTitle";
-import { ArcadeChase, THRUST_FX, ThrottleGauge, UplinkOverlay, UplinkStrip } from "../components/ThrustFxViews";
-import { CREW_TOP_KM_S } from "../../shared/balance";
+import { DockLights } from "../components/ThrustFxViews";
 import "./GamePage.css";
 
 /** The signal's "final hour": the ask-the-crew share shows under this many seconds left. */
@@ -48,8 +47,6 @@ export function GamePage() {
   };
 
   return (
-    <>
-    {THRUST_FX === "uplink" && <UplinkOverlay />}
     <GameShell tab="mission" sky={view.burn && burnOpen ? "arrival" : undefined}>
       {({ wide, openUpgrades, notices }) => {
         // The flight view replaces JourneyTrack (prompt 32); JourneyTrack.tsx stays until the flight view is approved.
@@ -204,11 +201,6 @@ export function GamePage() {
           </div>
         );
 
-        // Prompt 190 previews (?thrust=…, ThrustFx.ts): what each adds to the dock box.
-        const fx = THRUST_FX;
-        const crewShare = Math.max(0, Math.min(1, probe.crewKmS / CREW_TOP_KM_S));
-        const dockFx = fx === "uplink" ? <UplinkStrip /> : fx === "reactor" ? <ThrottleGauge share={crewShare} /> : null;
-
         if (!wide) {
           return (
             <main className="home" aria-label="Mission">
@@ -221,8 +213,8 @@ export function GamePage() {
                 <ThrustButton frozen={frozen || held} onThrust={onThrust} size="home" />
               </section>
               <div className="home__dockline">
-                {fx === "arcade" && <ArcadeChase />}
-                {dockFx}
+                {/* Prompt 191: the box's border is THRUST's streak meter. */}
+                <DockLights />
                 <div className="home__dockrow">
                   {rates}
                   <span className="home__credits">
@@ -263,8 +255,7 @@ export function GamePage() {
                   <ThrustButton frozen={frozen || held} onThrust={onThrust} size="homeLg" hint="click to push" spaceKey />
                   <p className="home__hint">Click or press space</p>
                   {rates}
-                  {dockFx}
-                  {fx === "arcade" && <ArcadeChase />}
+                  <DockLights />
                 </Window>
                 {today}
                 {signal}
@@ -311,6 +302,5 @@ export function GamePage() {
         );
       }}
     </GameShell>
-    </>
   );
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { usePrefersReducedMotion } from "../theme";
 import { PixelIcon } from "./PixelIcon";
-import { THRUST_FX, emitThrust } from "./ThrustFx";
-import { ReactorCore, StreakCount } from "./ThrustFxViews";
+import { LEVELS, emitThrust, useThrustTaps, type ThrustTap } from "./ThrustFx";
+import { StreakHint, ThrustWaves } from "./ThrustFxViews";
 import "./ThrustButton.css";
 
 interface ThrustButtonProps {
@@ -33,9 +33,19 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
   // True when a mouse press already fired THRUST, so the click that follows doesn't count twice.
   const mousePressed = useRef(false);
   const reduceMotion = usePrefersReducedMotion();
+  // Prompt 191: arcade THRUST (streaks, shock waves, the deeper press) on the game home only, not the landing burn.
+  const arcade = size === "home" || size === "homeLg";
+  const level = useRef(0);
+  useThrustTaps(
+    () => {},
+    () => {
+      level.current = 0;
+      if (hostRef.current) delete hostRef.current.dataset.level;
+    },
+  );
 
   /** at: where the tap landed, in the host's own pixels (phase H1: the "+km" pops up there); null = the middle (keyboard). */
-  const burst = (km: number, at: { x: number; y: number } | null) => {
+  const burst = (km: number, at: { x: number; y: number } | null, tap: ThrustTap | null = null) => {
     const host = hostRef.current;
     if (!host || reduceMotion) return;
     const w = host.offsetWidth;
@@ -44,7 +54,8 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     const y = at ? at.y : h / 2;
 
     // Pixel sparks fly up from where you tapped (design: 650–1000 ms, steps(9)). Home v3: a few, not ten.
-    const sparks = at ? 5 : 10;
+    // Arcade: two more for each streak level.
+    const sparks = (at ? 5 : 10) + (tap ? tap.level * 2 : 0);
     for (let i = 0; i < sparks && live.current.particles < MAX_PARTICLES; i++) {
       const p = document.createElement("span");
       const z = i % 3 ? 4 : 6;
@@ -91,24 +102,51 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       t.remove();
       popups.current = popups.current.filter((x) => x !== entry);
     };
+
+    // Arcade: reaching Boost, Overdrive or Max Q pops the level's name above THRUST.
+    if (tap?.levelUp) {
+      const l = document.createElement("span");
+      l.className = "thrust__popup thrust__popup--level";
+      l.textContent = `${LEVELS[tap.level - 1].name}!`;
+      l.style.left = "50%";
+      l.style.top = "-6px";
+      host.appendChild(l);
+      l.animate(
+        [
+          { transform: "translate(-50%,8px) scale(1.5)", opacity: 1 },
+          { transform: "translate(-50%,0) scale(1)", opacity: 1, offset: 0.3 },
+          { transform: "translate(-50%,-30px) scale(1)", opacity: 0 },
+        ],
+        { duration: 1000, easing: "steps(10)" },
+      ).onfinish = () => l.remove();
+    }
   };
 
   const press = (at: { x: number; y: number } | null = null) => {
     if (frozen) return;
     const km = onThrust();
-    burst(km, at);
-    // Prompt 190 previews (?thrust=…): tell the effects where the tap landed, in viewport pixels.
-    if (THRUST_FX && km > 0) {
-      const r = hostRef.current?.getBoundingClientRect();
-      if (r) emitThrust({ x: r.left + (at ? at.x : r.width / 2), y: r.top + (at ? at.y : r.height / 2), km });
-      if (THRUST_FX === "arcade" && !reduceMotion) {
-        buttonRef.current?.animate(
-          [{ transform: "translateY(0)" }, { transform: "translateY(6px) scale(0.95)" }, { transform: "translateY(2px) scale(0.98)" }, { transform: "translateY(0)" }],
-          { duration: 200, easing: "steps(4, end)" },
-        );
-        navigator.vibrate?.(8);
-      }
+    const host = hostRef.current;
+    if (!arcade || km <= 0 || !host) {
+      burst(km, at);
+      return;
     }
+    // Arcade (prompt 191): count the streak and tell the dock and the waves, in viewport pixels.
+    const r = host.getBoundingClientRect();
+    const tap = emitThrust({ x: r.left + (at ? at.x : r.width / 2), y: r.top + (at ? at.y : r.height / 2), km });
+    if (tap.level !== level.current) {
+      level.current = tap.level;
+      if (tap.level > 0) host.dataset.level = String(tap.level);
+    }
+    burst(km, at, tap);
+    if (!reduceMotion) {
+      // A deeper stepped press, deeper again at each level.
+      const d = 6 + tap.level;
+      buttonRef.current?.animate(
+        [{ transform: "translateY(0)" }, { transform: `translateY(${d}px) scale(${0.95 - tap.level * 0.005})` }, { transform: "translateY(2px) scale(0.98)" }, { transform: "translateY(0)" }],
+        { duration: 200, easing: "steps(4, end)" },
+      );
+    }
+    navigator.vibrate?.(tap.levelUp ? [20, 40, 30] : 8);
   };
   const where = (e: { clientX: number; clientY: number }) => {
     const r = hostRef.current?.getBoundingClientRect();
@@ -157,7 +195,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     <div ref={hostRef} className={["thrust", size === "lg" && "thrust--lg", size === "home" && "thrust--home", size === "homeLg" && "thrust--home-lg", frozen && "thrust--frozen"].filter(Boolean).join(" ")}>
       <div className="thrust__ring" aria-hidden="true" />
       <div className="thrust__focus" aria-hidden="true" />
-      {THRUST_FX === "arcade" && <StreakCount />}
+      {arcade && <ThrustWaves />}
       <button ref={buttonRef} type="button" className="thrust__button" aria-label={frozen ? "Thrust, paused" : "Thrust"}
         disabled={frozen}
         onPointerDown={onPointerDown}
@@ -165,14 +203,13 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       >
         <span className="thrust__gap" />
         <span className="thrust__face" />
-        {THRUST_FX === "reactor" && <ReactorCore />}
         <span className="thrust__label">
           {/* Always the dark theme's white, like the rest of THRUST */}
           <span style={{ color: "var(--thrust-label)" }}>
             <PixelIcon name="up" size={lg ? 36 : 27} />
           </span>
           <span className="thrust__word">THRUST</span>
-          <span className="thrust__hint">{frozen ? "paused" : hint}</span>
+          <span className="thrust__hint">{frozen ? "paused" : arcade ? <StreakHint hint={hint} /> : hint}</span>
         </span>
       </button>
     </div>
