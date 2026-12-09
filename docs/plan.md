@@ -2,7 +2,7 @@
 
 The live phase list. Every phase ends deployed live: on **https://onesmallclick.io** since 6 Dec 2026 (prompt 146; before that on https://onesmallclick.naveessharma.workers.dev, which redirects there since prompt 148). After each one: a changelog line, a commit and push, a deploy, then a stop for your OK (see CLAUDE.md). `npm run deploy` builds, then runs `wrangler deploy`; Claude runs it when Nav asks, after an encrypted D1 backup.
 
-**Where things stand (6 Dec 2026, prompt 167; docs/todo.md "Start here" has the full handoff):** everything built is live on onesmallclick.io (version `6c835f0f`, tag `a2b2-live`, prompt 167: announcements from mission control, migration 0025). Search Console is verified and AdSense has the site, waiting for its review. Done: phases 1–7, 8a–8c, 9a, S, E0–E4, E4b part 1, 2a and 2b, B1 (B2's wipe is built, run on launch day), G1, D, M, Q1, A1, A2a, A2b-1 and A2b-2, the domain move, Workers Paid and email sign-in, privacy@onesmallclick.io, Search Console, AdSense's review requested, 8d-1, and the 6 Dec PixelLab round (art saved, not wired in). Next: A2c (prompt 169, migration 0026), 8d-2 (after launch, before the first halfway), H, 9b once AdSense approves, G2. Launch is 15 December 2026 (may move).
+**Where things stand (6 Dec 2026, prompt 167; docs/todo.md "Start here" has the full handoff):** everything built is live on onesmallclick.io (version `6c835f0f`, tag `a2b2-live`, prompt 167: announcements from mission control, migration 0025). Search Console is verified and AdSense has the site, waiting for its review. Done: phases 1–7, 8a–8c, 9a, S, E0–E4, E4b part 1, 2a and 2b, B1 (B2's wipe is built, run on launch day), G1, D, M, Q1, A1, A2a, A2b-1 and A2b-2, the domain move, Workers Paid and email sign-in, privacy@onesmallclick.io, Search Console, AdSense's review requested, 8d-1, and the 6 Dec PixelLab round (art saved, not wired in). Next (9 Dec): H3, the launch move, F1 (fair play), then 8d-2, G2, the art and 2c, 9b once AdSense approves. **Launch moved to the end of January 2027 (Nav, 9 Dec; exact date to pick; see "Launch moved").**
 
 Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and design/sprites/README.md. Phases are ticked as they're built.
 
@@ -49,8 +49,9 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
 - [x] **O1 (LIVE 6 Dec): onesmallclick@gmail.com and a full backup** (added 2026-12-06, now, before A2c): the new Google account becomes the home for every email (support@, privacy@ and a catch-all, forwarded to Nav's Gmail), the Drive backups and the accounts behind the game; a full backup into it now; the social links. Decisions 50–52. See "O1" below.
 - [ ] **L: The landing page** (added 2026-12-06, before H1; **L1 LIVE 6 Dec, prompt 180, version cd377975, tag `l1-live`; copy approved by Nav 6 Dec**): / becomes a landing page that says what the game is (a pixel hero scene, one line, Start pushing, live numbers, how it works, the Grand Tour, FAQ, socials), and the game moves to /play. Design group 4 first. Decisions 46–49. See "L: The landing page" below.
 - [ ] **H: Home v3, a readability pass with ideas from Cookie Clicker** (added 2026-11-26): the game home redone from design group 3 (3a phone, 3b desktop): text on solid panels at readable sizes, one big number, THRUST above the fold on phones, the shop always in view (a dock on phones, a Shop column and "Your fleet" on desktop), a news ticker and the lucky comet. Split into H1 (layout), H2 (shop and fleet), H3 (ticker and comet). Decisions 41–44 first. **Order (Nav, 6 Dec): all three straight after L (the landing page), one after another, not split around launch.** See "H: Home v3" below.
+- [ ] **F: Fair play** (added 2026-12-09, before launch): each player's taps on the shared probe taper after a daily allowance (credits and clicks stay full), auto-thrust re-tuned, two new flags (very high taps, machine-steady rhythm), and guests count from their first tap. Decisions 53–58. See "F: Fair play" below.
 - [ ] **E5: Later ideas from the brief**
-- [ ] **B: Early beta and the launch wipe** (added 2026-11-25, prompts 82–83). Launch is planned for **15 December 2026** (it may move).
+- [ ] **B: Early beta and the launch wipe** (added 2026-11-25, prompts 82–83). Launch was planned for 15 December 2026; **moved to the end of January 2027** (Nav, 9 Dec; exact date to pick).
   - [x] **B1: the early-access banner and the Early Beta badge.** Built 2026-11-25 (prompts 82–83); **LIVE 2026-11-25** (prompt 84, version 451823e2, migration 0015, tag b1-live). See "B1 status" below.
   - [ ] **B2: the launch wipe.** Built 2026-11-25 (prompt 85); **live 2026-11-25** (prompt 86, version d79ceb92), not run yet. Run on launch day by Nav (or Claude when asked), after a D1 backup (docs/todo.md "Launch day"). See "B2 status" below.
 
@@ -872,7 +873,9 @@ Nav: Cloudflare's backup, plus an encrypted copy in Google Drive in case somethi
 - **Cloudflare D1 Time Travel:** any minute in the last 7 days (30 on Workers Paid). Automatic.
 - **`npm run backup -- <label>`** (`scripts/backup-d1.mjs`): before every deploy that changes data, and at least weekly. Exports D1, encrypts it (AES-256, PBKDF2 600,000 rounds, passphrase `BACKUP_PASSPHRASE` in `.dev.vars` with a copy in Nav's password manager), checks the encrypted copy decrypts to the same file, and prunes.
 - **Retention:** plain exports on this computer 30 days; encrypted copies 90 days, on this computer and in Drive (OneSmallClick › Backups (encrypted)); the newest 3 of each always kept. A deleted account is gone from every backup within 90 days. The privacy page says so (updated 25 November 2026).
-- **Drive:** from O1 (6 Dec 2026) the home is the game's own account, onesmallclick@gmail.com. **Automatic from prompt 176** (Nav works remotely and isn't always home to upload): `scripts/drive.mjs` uses rclone (installed with winget), linked once per computer to onesmallclick@gmail.com by `npm run backup:drive-setup` with Drive's narrowest access (`drive.file`: rclone sees only files it made). `npm run backup` uploads the encrypted file to "OneSmallClick backups (automatic)", checks it's there at the right size, and deletes copies there over 90 days (newest 3 kept); `npm run backup:upload` sends anything still waiting. Only `.sql.enc` files are sent. The token lives in rclone's config (%APPDATA%cloneclone.conf), not the repo. The hand-filled folders ("OneSmallClick backups", and the old shared OneSmallClick one) are kept as history.
+- **Drive:** from O1 (6 Dec 2026) the home is the game's own account, onesmallclick@gmail.com. **Automatic from prompt 176** (Nav works remotely and isn't always home to upload): `scripts/drive.mjs` uses rclone (installed with winget), linked once per computer to onesmallclick@gmail.com by `npm run backup:drive-setup` with Drive's narrowest access (`drive.file`: rclone sees only files it made). `npm run backup` uploads the encrypted file to "OneSmallClick backups (automatic)", checks it's there at the right size, and deletes copies there over 90 days (newest 3 kept); `npm run backup:upload` sends anything still waiting. Only `.sql.enc` files are sent. The token lives in rclone's config (%APPDATA%
+clone
+clone.conf), not the repo. The hand-filled folders ("OneSmallClick backups", and the old shared OneSmallClick one) are kept as history.
 - **Full backup (O1, 6 Dec 2026):** `../onesmallclick-backups/full-2026-12-06/`: the encrypted D1 export, the newest game save states and daily player file from R2 (encrypted), a `git bundle --all`, a zip of design/ and public/sprites/, and a README.txt (what each is, how to restore, secret names only).
 
 ## G: Grow: sharing on the home, the Players card, and sign-in nudges (added 2026-11-24)
@@ -1342,6 +1345,41 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **Kept:** flags and name reports 1 year (as moderation records), the counts 7 days; the 00:05 cron prunes them. **Pages:** terms (what gets flagged, Report name, the blocklist) and privacy ("Flags and name reports"), both dated 6 December 2026.
 - **Checks:** `scripts/check-flags.mjs` (25 pass; the tap-cap and Turnstile flags need real hours or a failing bot check, so they're checked by reading the code); check-digest and check-moderation still pass.
 - **Deployed** (prompt 175): encrypted backup pre-a2c (Nav uploads it), migration 0026 `--remote`, `npm run deploy`, version e28f2741. Smoke test: home, /ranks, /admin, /terms and /privacy load (privacy has "Flags and name reports", both dated 6 December 2026); /api/name-report turns away a request with no device; /api/admin/flags refuses anyone not signed in.
+
+## F: Fair play: fresh engines, a fairer share of the probe, and two new flags (added 2026-12-09, before launch)
+
+**Why (Nav, 9 Dec):** on 8 Dec one new player (radar_egret, a friend of Nav's, probably running a clicking macro) tapped 29,397 times in an evening and moved the probe 2.04 million km. That's 98% of everything the crew moved that day, when a normal day is about 200,000 km. He averaged about 2 taps a second, well under the 15-a-second cap, so the autoclicker flag never fired. Nav doesn't want to ban anyone or spoil people's fun ("I did the same in Cookie Clicker"), but the game is shared: one person can rush the trip, top the boards for good, and, through the self-balancing thrust, make everyone else's taps count for less. **Rate limits and timeouts aren't the answer**: they hit real fast tappers and a macro just slows down. Instead, how much one person moves the *shared* probe in a day tapers off, while tapping stays as fun as ever.
+
+**The design (F1):**
+1. **Fresh engines each day.** Each player (the account when signed in, else the device) gets a daily allowance of full-value taps on the shared probe. Past it, each tap still moves the probe, but for less: half, then a quarter, then a floor that never reaches zero (decisions 53–54). It resets at 00:00 UTC.
+2. **Only the shared side tapers** (decision 55): the probe's distance, today's leaderboard km and the countries board. Credits, "You've clicked", the click badges and the arcade THRUST effects stay at full value, so mashing (or a macro) is still fun for the person doing it.
+3. **Honest on screen.** A small engine-heat line near THRUST once the allowance is passed: e.g. "Engines running hot: your taps count half until 00:00 your time" (copy in `content/` for Nav to approve). How to play explains it in one short paragraph. No hidden penalties (the same rule as moderation: no shadow anything).
+4. **The self-balancing thrust uses the tapered numbers,** so a heavy tapper no longer dilutes everyone else's taps.
+5. **Auto-thrust is worth buying** (decision 56): re-tune its effect with `npm run sim` so a well-upgraded auto-thrust is the game's own, better answer to a macro.
+6. **Two new flags** for the /admin Flags queue (decision 57), flags only, nothing automatic:
+   - **Very high taps today:** over 10,000 credited taps in a UTC day.
+   - **Machine-steady rhythm:** a long run of taps at near-perfect intervals, which hands can't keep up. The client sends tap timings with its batches; the Probe checks how much they vary. It can be faked, so it's a prompt to look, never a verdict.
+7. **Guests count from their first tap** (decision 58): opening the page doesn't make a new player. A device row (and a count toward the "many new players on one network" flag) only starts with the first THRUST, Ping or vote. On 8 Dec, 12 of 13 "new players" on one network were page reloads from one person whose browser didn't keep the cookie.
+8. **Check scripts:** `scripts/check-fairplay.mjs` (the allowance, each tier, the reset, credits untouched, the balance, both flags, guests on first tap), plus a fresh `npm run sim` table in this section for 10, 100 and 1,000 players with and without a macro player.
+
+**Order:** F1 next (before H3), so the rules are fair from day one of the real launch. It needs no wipe; the launch wipe resets everything anyway.
+
+### Decisions for F (added 2026-12-09; recommendations in brackets)
+
+53. **The daily allowance of full-value taps:** *(set from `npm run sim`; the starting point is about 2,000 taps, roughly what a keen human does in a long session. Count it in taps, so upgrades don't change it.)*
+54. **The falloff after it:** *(half for the next 2,000, a quarter for the 4,000 after that, then a tenth; never zero; resets 00:00 UTC.)*
+55. **What tapers:** *(only the shared side: the probe, today's leaderboard km and the countries board. Credits, "You've clicked", click badges and effects stay full.)*
+56. **Auto-thrust:** *(re-tune with the sim so a well-upgraded auto-thrust brings about what a casual macro's daily allowance would; no change to its price.)*
+57. **The two new flags:** *(very high taps: over 10,000 credited taps in a UTC day; steady rhythm: 300 taps in a row whose intervals vary by under about 3%. Flags only.)*
+58. **Guests count from their first tap:** *(page loads alone don't create a device or count toward the network flag; the first THRUST, Ping or vote does.)*
+
+## Launch moved to the end of January 2027 (Nav, 9 Dec)
+
+Nav moved launch from 15 December 2026 to **the end of January 2027 (exact date to pick)**, to spend the time promoting (TikTok and Instagram trailers, Reddit, sharing the link). What changes:
+- **The words in the game:** `content/beta.json` (`endsAt`, `launchLabel`, `launchShort`, the banner text and "Sign in before 15 Dec"), the landing page's early-access line (`content/landing.json`), How to play, and anywhere else "15 Dec" appears. The Early Beta badge keeps going to everyone who signs in before the new date.
+- **The beta probe arrives at Mars first.** The current (beta) Mars leg reaches Mars around mid-January, before launch. That's a full dress rehearsal: the landing burn, the arrival, the medals, the branch vote and the next leg, with real players watching. Worth getting the PixelLab art and 2c's Mars cosmetics wired in before then.
+- **More fits before launch:** F, H3, G2 (sharing, which matters for promotion), the art and 2c, and 8d-2 (try the crew emails on the beta's landing burn and arrival).
+- **The launch wipe** (B2) still runs on the new launch day.
 
 ## O1: onesmallclick@gmail.com and a full backup (added 2026-12-06, before A2c)
 

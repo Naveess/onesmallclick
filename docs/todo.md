@@ -25,14 +25,16 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 2. [x] **A2c**: DONE and LIVE (6 Dec, prompts 173-175, migration 0026, version e28f2741, tag `a2c-live`). Nav: check Report name on a phone and /admin › Flags (the pre-a2c backup uploads with the Drive setup above).
 3. [x] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. **L1 LIVE 6 Dec (prompt 180, tag `l1-live`), copy approved.** Nav, check on a phone: / in a private window shows the landing; after tapping Start pushing, / goes straight to the game; `/?about` shows the landing; the guest line and its × on /play.
 4. [ ] **H: the new game page, home v3** (straight after L; Nav, 6 Dec): H1 (layout and readability; **LIVE 6 Dec, prompt 183, tag `h1-live`**), then H2 (shop dock, Shop column, Your fleet; **LIVE 7 Dec, prompt 202, tag `h2-live`**), then H3 (news ticker, lucky comet), one after another. Decisions 42–44 first; design group 3. H1 should be live before launch; H2 and H3 follow as soon as they're ready, before or after launch.
-5. [ ] **8d-2** (after launch, before the first halfway): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
-6. [ ] **9b** once AdSense approves: consent message, ad slots, privacy page for ads; plus the live load test if Nav OKs it.
-7. [ ] **G2**: sharing on the home.
-8. [ ] **Wire in the PixelLab art** (saved in public/sprites/, replaces mapArt.ts, flightArt.ts, rewardArt.ts) and **2c cosmetics** (Mars's sky, trail and paint before the first arrival, mid-January).
-9. [ ] **Jupiter's content** (before the Ceres/Vesta arrival, mid-February): `npm run check-leg <stop>` lists what's missing.
-10. [ ] **Later:** A3 (Game, Health and Log tabs), Q2–Q6, E5 ideas. Each gets its own plan first.
+5. [ ] **Move the launch to the end of January** (Nav, 9 Dec; exact date to pick): content/beta.json, the landing page's early-access line, How to play and every "15 Dec" (docs/plan.md "Launch moved").
+6. [ ] **F1: Fair play** (before launch; Nav, 9 Dec): the daily tap allowance and falloff on the shared probe, auto-thrust re-tuned, two new flags, guests from their first tap (docs/plan.md "F", decisions 53–58).
+7. [ ] **8d-2** (before launch now: try it on the beta's landing burn and arrival, mid-January): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
+8. [ ] **9b** once AdSense approves: consent message, ad slots, privacy page for ads; plus the live load test if Nav OKs it.
+9. [ ] **G2**: sharing on the home (before launch: it matters for promotion).
+10. [ ] **Wire in the PixelLab art** (saved in public/sprites/, replaces mapArt.ts, flightArt.ts, rewardArt.ts) and **2c cosmetics** (Mars's sky, trail and paint before the beta probe's Mars arrival, mid-January).
+11. [ ] **Jupiter's content** (before the Ceres/Vesta arrival, mid-February): `npm run check-leg <stop>` lists what's missing.
+12. [ ] **Later:** A3 (Game, Health and Log tabs), Q2–Q6, E5 ideas. Each gets its own plan first.
 
-## Launch day (15 Dec 2026, may move)
+## Launch day (end of January 2027, moved by Nav 9 Dec; exact date to pick)
 - If the date moves: change `endsAt`, `launchLabel`, `launchShort` and the dates in `body`/`badgeHowGuest` in content/beta.json, then deploy.
 - At 00:00 UTC: `npm run backup -- pre-launch`, then /admin › Launch wipe, type WIPE EVERYTHING. Check: day 1 and 0 km, log says "Launch day", profile has only Early Beta, empty leaderboard, no banner.
 - Redeploy once after `endsAt` (How to play drops its early-access box).
