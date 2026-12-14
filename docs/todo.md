@@ -24,6 +24,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Nav to do
 - [x] **Once, at the home computer: `npm run backup:drive-setup`** (done: every backup since uploads by itself) (PowerShell or Git Bash, in the repo). A browser opens: sign in as onesmallclick@gmail.com and allow rclone. It then uploads every encrypted backup still waiting (pre-a2c included). After that every `npm run backup` uploads itself, so deploys don't need anyone at home.
+- [ ] **Soon: rclone needs its own Google client id.** rclone warns its shared Google Drive client "is being retired and will stop working during 2026"; when it stops, `npm run backup` still makes and keeps the encrypted file but the Drive upload fails (exit code 2). Fix (about 15 minutes, Claude can walk you through it): Google Cloud console, signed in as onesmallclick@gmail.com: a project, enable the Drive API, an OAuth client of type "Desktop app"; then `rclone config` › edit osc-drive › paste the client id and secret › re-link. Steps: https://rclone.org/drive/#making-your-own-client-id
 - [x] Make the social accounts (Nav, 6 Dec; links in docs/plan.md "O1").
 - [ ] Wait for AdSense's review email (then 9b below), and the MSSS and Dawn replies about the two postcard photos (docs/postcard-photos.md). No replies yet (6 Dec, prompt 170).
 - [ ] Check the crew-email opt-in wording against UK rules (PECR/GDPR): the ICO's direct marketing checklist (ico.org.uk), against the opt-in box, the emails' footer and the privacy page. Claude isn't a lawyer.
