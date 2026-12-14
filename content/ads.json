@@ -1,0 +1,19 @@
+{
+  "_": "Phase 9b (prompts 223-224): Google AdSense on the landing page, How to play, and the milestone and destination pages, one fixed slot each (never Auto ads, never in the game at /play, never on Privacy, Terms, Contact or Lost signal). Ads stay OFF until both 'slot' is set (the display ad unit's number from AdSense, once the site is approved) and 'privacyApproved' is a date (Nav approved the privacy wording below). Until then no ad script, no slot and the privacy page keeps saying there are no ads. 'client' is the AdSense publisher id (also in public/ads.txt). The consent message for the UK, EEA and Switzerland is Google's own, set up in AdSense > Privacy & messaging; it needs no code here.",
+  "client": "ca-pub-2495070274777193",
+  "slot": null,
+  "label": "ADVERTISEMENT",
+  "_privacy": "The privacy page's Ads section, and the sentence that replaces 'There are no ads, no analytics trackers and no Google scripts on our pages.' Both appear only once ads are on. Paragraphs are trusted HTML.",
+  "privacyApproved": null,
+  "privacyUpdated": "the day ads go on",
+  "privacy": {
+    "title": "Ads",
+    "paragraphs": [
+      "Some pages show one ad, from Google AdSense: the landing page, How to play, and the milestone and destination pages. The game itself has no ads, and neither do this page, the terms or the contact page.",
+      "Google uses cookies and similar technology on those pages to show ads, count them and stop fraud. With your permission it may also use them to show ads based on your visits to this and other sites. Google explains how in <a href=\"https://policies.google.com/technologies/partner-sites\" rel=\"noopener\">How Google uses information from sites that use its services</a>.",
+      "If you're in the UK, the EEA or Switzerland, Google's consent message asks you first. You can change your choice at any time from the “Privacy and cookie settings” link Google shows on pages with ads. Anywhere, you can turn off personalised ads in Google's <a href=\"https://myadcenter.google.com/\" rel=\"noopener\">My Ad Center</a>.",
+      "Ads are never tied to the game: nothing you see or click in an ad earns credits, boosts, badges or anything else."
+    ],
+    "noTrackers": "There are no analytics trackers, and Google's ad script loads only on the pages with an ad. We never sell your data and never post anything for you."
+  }
+}

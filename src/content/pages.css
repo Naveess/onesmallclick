@@ -268,12 +268,14 @@
   font: 500 18px var(--font-ui);
 }
 
-/* --- Ad slot placeholder (no real ads until phase 9) --- */
+/* --- The one ad slot (phase 9b; scripts/ads.mjs). Only in the page while ads are on. ---
+   The unit is Google's responsive display ad; the reserved height keeps the page from jumping when it fills. */
 .ad-slot {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  width: 100%;
 }
 
 .ad-slot__label {
@@ -282,15 +284,19 @@
   color: var(--text-dim);
 }
 
-.ad-slot__box {
-  width: 320px;
-  height: 100px;
-  max-width: 100%;
-  display: grid;
-  place-items: center;
-  border: 2px dashed var(--line-blue);
-  font: 18px/1 var(--font-num);
-  color: var(--text-dim);
+.ad-slot__unit {
+  width: 100%;
+  max-width: 728px;
+  min-height: 100px;
+}
+
+/* An unfilled unit (no ad to show) collapses instead of leaving a gap. */
+.ad-slot:has(.ad-slot__unit[data-ad-status="unfilled"]) {
+  display: none;
+}
+
+.land-ad {
+  margin: 8px auto;
 }
 
 /* --- Footer --- */

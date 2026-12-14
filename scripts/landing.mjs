@@ -3,6 +3,8 @@
 // Every word is in content/landing.json. The live line and the countries rows come from /api/landing (real
 // numbers only, cached for 60 seconds); if that fails they stay hidden. Styles: src/content/landing.css.
 
+import { adHead, adSlot } from "./ads.mjs"; // phase 9b
+
 /**
  * @param {object} o
  * @param {object} o.copy        content/landing.json
@@ -96,7 +98,7 @@ export function landingPage({ copy, beta, community, postcard, flags, cssVersion
       html[data-intro] { background: #05091a; }
       html[data-intro] body > * { visibility: hidden; }
     </style>
-    <link rel="stylesheet" href="/content.css?v=${cssVersion}" />
+    <link rel="stylesheet" href="/content.css?v=${cssVersion}" />${adHead()}
   </head>
   <body class="land-body">
     <header class="land-head">
@@ -210,7 +212,8 @@ ${L.tour.stops
             </a>
           </section>
 
-          <!-- Phase 9b's one ad slot goes here: between Real space and Questions, far from both Start pushing buttons. -->
+          <!-- Phase 9b's one ad slot (scripts/ads.mjs; empty until ads are on): between Real space and Questions, far from both Start pushing buttons. -->
+${adSlot("ad-slot land-ad", "          ")}
 
           <section class="land-section" aria-labelledby="land-faq">
             <h2 id="land-faq" class="land-h2">${esc(L.faq.title)}</h2>

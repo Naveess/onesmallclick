@@ -13,6 +13,7 @@
 
 import { kmMi, milesInContent } from "../shared/units.ts";
 import { landingPage } from "./landing.mjs";
+import { ADS, ADS_ON, adHead, adSlot } from "./ads.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -148,7 +149,8 @@ ${apps.map(([v, label]) => `          <a class="pbtn pbtn--outline" data-share="
       </script>`;
 }
 
-function page({ path, title, description, body, current, image = "default", share = null, noindex = false }) {
+// `ads`: this page may carry the one ad slot (phase 9b; only How to play and the milestone and destination pages).
+function page({ path, title, description, body, current, image = "default", share = null, noindex = false, ads = false }) {
   const nav = [
     ["/play", "Play"],
     ["/how-to-play", "How to play"],
@@ -194,7 +196,7 @@ function page({ path, title, description, body, current, image = "default", shar
       html { background: #02040b; }
       html[data-theme="light"] { background: #e9eef7; }
     </style>
-    <link rel="stylesheet" href="/content.css?v=${cssVersion}" />
+    <link rel="stylesheet" href="/content.css?v=${cssVersion}" />${ads ? adHead() : ""}
   </head>
   <body>
     <div class="sky sky--fixed" aria-hidden="true">
@@ -213,11 +215,7 @@ function page({ path, title, description, body, current, image = "default", shar
       <main class="page__body" aria-labelledby="page-title">
 ${body}
 ${share ? shareRow(share) : ""}
-      </main>
-      <aside class="ad-slot" aria-label="Advertisement">
-        <div class="ad-slot__label" aria-hidden="true">ADVERTISEMENT</div>
-        <div class="ad-slot__box">AD SLOT · 320×100</div>
-      </aside>
+      </main>${ads ? `\n${adSlot()}` : ""}
       <footer class="page__foot">
         <a href="/play">Play OneSmallClick</a>
         <a href="/how-to-play">How to play</a>
@@ -288,6 +286,7 @@ ${beta.body.map((p) => `        <p class="page__note">${esc(p)}</p>`).join("\n")
 }
 
 const howToPlay = page({
+  ads: true,
   path: "/how-to-play",
   current: "/how-to-play",
   title: "How to play · OneSmallClick",
@@ -341,6 +340,7 @@ function factPage(leg, m, i) {
     title: `${m.name}: milestone ${m.n} of ${list.length} · OneSmallClick`,
     description: m.description,
     noindex: !leg.approved,
+    ads: Boolean(leg.approved),
     body: `      <div>${leg.approved ? "" : `\n        ${DRAFT_NOTE}`}
         <p class="page__label page__label--orange">${leg.stop === "mars" ? "" : `${esc(from.toUpperCase())} → ${esc(dest.toUpperCase())} · `}MILESTONE ${m.n} OF ${list.length} · ${kmMi(m.km).toUpperCase()} FROM ${esc(from.toUpperCase())}</p>
         <h1 id="page-title" class="page__title">${esc(m.name)}</h1>
@@ -400,6 +400,7 @@ function destinationPage(d) {
     title: `${total} facts about ${name} · Destination file · OneSmallClick`,
     description: `${total} fun facts about ${name}, each checked against NASA, from OneSmallClick's Destination file: one a day while the crew flies there.`,
     noindex: !d.approved,
+    ads: Boolean(d.approved),
     body: `      <div>${d.approved ? "" : `\n        ${DRAFT_NOTE}`}
         <p class="page__label page__label--orange dest-page__label">${iconSrc ? `<img src="${iconSrc}" alt="" width="32" height="32" />` : ""}DESTINATION FILE · ${esc(name.toUpperCase())}</p>
         <h1 id="page-title" class="page__title">${total} facts about ${esc(name)}</h1>
@@ -431,7 +432,11 @@ const supportMailto = `<a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>`;
 const operatorLink = `<a href="${OPERATOR.url}" rel="noopener">${OPERATOR.name}</a>`;
 const LEGAL_UPDATED = "6 December 2026";
 // The privacy page: phase S1 (crew links and share counts), then phase A2a (moderation records, appeals).
-const PRIVACY_UPDATED = "6 December 2026";
+// Phase 9b: once ads are on, the date Nav approved the ads wording (content/ads.json).
+const PRIVACY_UPDATED =
+  ADS_ON && ADS.privacyApproved
+    ? new Date(`${ADS.privacyApproved}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    : "6 December 2026";
 
 /** A page of titled sections in windows (privacy, terms): paragraphs are trusted HTML; an optional third item is an anchor id. */
 function sectionsHtml(id, sections) {
@@ -671,9 +676,13 @@ const privacySections = [
       "Ping, the daily vote, the email sign-in and the feedback form use Cloudflare Turnstile, an invisible check that you're not a bot. It runs in your browser and Cloudflare processes signals from it for that check only. See Cloudflare's <a href=\"https://www.cloudflare.com/turnstile-privacy-policy/\" rel=\"noopener\">Turnstile Privacy Addendum</a>.",
       "Sign-in emails are sent with Cloudflare's Email Service. Google sees that you signed in to OneSmallClick if you use “Continue with Google”.",
       "The database is backed up by Cloudflare, and as encrypted copies in our private Google Drive, in case something goes wrong with either. The copies are locked with a key only we hold, so Google can't read them, and each is deleted after 90 days. We also keep save states of each player's progress (taken each day you play, at big moments such as handing over the shift or a leg arriving, and before we fix anything on an account, so a mistake can be put right), stored with Cloudflare and deleted after 90 days.",
-      "There are no ads, no analytics trackers and no Google scripts on our pages. We never sell your data and never post anything for you.",
+      ADS_ON
+        ? ADS.privacy.noTrackers
+        : "There are no ads, no analytics trackers and no Google scripts on our pages. We never sell your data and never post anything for you.",
     ],
   ],
+  // Phase 9b: the Ads section, only once ads are on (content/ads.json).
+  ...(ADS_ON ? [[ADS.privacy.title, ADS.privacy.paragraphs, "ads"]] : []),
   [
     "Your choices",
     [
