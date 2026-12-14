@@ -4,9 +4,16 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 
 ## Start here
 - **Live:** https://onesmallclick.io, version `24ad85c1` (tag `f1a-live`: F1a, the daily taper, prompt 207; before it `5a4142c3`, `launch30-live`, launch moved to Saturday 30 January 2027, prompt 204). `git pull` first: other sessions push here too.
-- **Next prompt 208, next migration 0027.**
+- **Next prompt 209, next migration 0027.** Handoff saved 14 Dec (prompt 208): main is clean and pushed; nothing is built but not deployed.
+- **NEXT: F1b** (docs/plan.md "F" points 6–7, decisions 57–58; explain the plan first and wait for Nav's OK). Notes for it:
+  - **Two flags** (flags only, nothing automatic): "very high taps" over 10,000 credited taps in a UTC day (the Probe already counts them per player: `dev.tapsToday`); "machine-steady rhythm", 300 taps in a row whose gaps vary by under ~3%. Add both to `FLAG_KINDS` and the labels in `shared/flags.ts` and the /admin Flags tab; migration 0026's `flags.kind` has no CHECK, so maybe no migration.
+  - **Rhythm data:** the browser sends tap batches as `{ t: "taps", n, seq }` and the Probe drops any message over 200 characters (`webSocketMessage`), so send a small summary per batch (count, mean and spread of the gaps in ms), not every timing.
+  - **Guests from their first tap:** today `session()` in `worker/index.ts` inserts the `devices` row and calls `noteSignup` (the network flag) on the first page load; `worker/auth.ts` also inserts devices. Plan: keep giving the signed cookie on load but write the row and `noteSignup` on the first THRUST, Ping or vote. The riskiest part of F1: the app expects a name and crew number from the session.
+  - Then a `check-*.mjs` for it (extend `scripts/check-fairplay.mjs` or `check-flags.mjs`).
+- **After F1b: H3** (the news ticker and the lucky comet, decisions 42–43; plan first). The comet's double tap power must go through F1a's taper (`sharedTaps` in `shared/fairplay.ts`).
+- **Open:** the real daily tap counts per player were never checked (a read-only D1 query through the Cloudflare connector was blocked by the permission check; Nav can allow it). F1a's 3,000 comes from `npm run sim`.
 - **F1a (the daily taper) LIVE 14 Dec (prompt 207, version 24ad85c1, tag `f1a-live`, no migration; backup pre-f1a uploaded).** Wording approved by Nav. Nav, check on a phone: tapping still feels the same; How to play has "Fresh engines every day"; the engine-heat strip only shows past 3,000 taps in a UTC day. Next: **F1b** (the two flags, guests from their first tap; explain first), then H3.
-- **Launch moved to Sat 30 Jan 2027 LIVE 14 Dec (prompt 204, version 5a4142c3).** The Early Beta badge and the early-access banner now run until 2027-01-30 00:00 UTC; the banner, landing line and How to play say 30 Jan. Next: **F1 (fair play), then H3**: Claude goes through decisions 53–58 with `npm run sim` numbers first.
+- **Launch moved to Sat 30 Jan 2027 LIVE 14 Dec (prompt 204, version 5a4142c3).** The Early Beta badge and the early-access banner now run until 2027-01-30 00:00 UTC; the banner, landing line and How to play say 30 Jan. F1a followed it (prompts 205-207).
 - **H2 LIVE 7 Dec (prompt 202, tag `h2-live`, no migration).** Nav, check on a phone: the dock above the tab bar (tap a chip to buy, long-press or the credits for the full sheet), the Shop panel in the scroll; desktop 1440: the Shop column and Your fleet. Next: H3 (ticker, lucky comet; decisions 42–43), explain first.
 - **Arcade THRUST LIVE (prompt 191, deployed prompt 192, version c6e616f0, tag `arc1-live`).**
 - **Landing page launch sequence LIVE (prompt 195, 30 fps since prompt 198; live version 1600f23c, `intro2-live`).** Plays once a visit over /; /?about&intro replays it.
