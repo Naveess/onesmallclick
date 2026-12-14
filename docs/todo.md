@@ -3,8 +3,9 @@
 One flat list, in order. Tick items off or delete them when done; history lives in docs/changelog.md and docs/plan.md. Rewritten 2026-12-06 (prompt 169) to cut sub-tasks: finished items and the payday checklist are gone.
 
 ## Start here
-- **Live:** https://onesmallclick.io, version `d1d7c7bc` (tag `h2-live`: H2, the shop dock, the Shop and Your fleet, prompt 202). `git pull` first: other sessions push here too.
-- **Next prompt 203, next migration 0027.**
+- **Live:** https://onesmallclick.io, version `5a4142c3` (tag `launch30-live`: launch moved to Saturday 30 January 2027, prompt 204; H2 before it, `d1d7c7bc`). `git pull` first: other sessions push here too.
+- **Next prompt 205, next migration 0027.**
+- **Launch moved to Sat 30 Jan 2027 LIVE 14 Dec (prompt 204, version 5a4142c3).** The Early Beta badge and the early-access banner now run until 2027-01-30 00:00 UTC; the banner, landing line and How to play say 30 Jan. Next: **F1 (fair play), then H3**: Claude goes through decisions 53–58 with `npm run sim` numbers first.
 - **H2 LIVE 7 Dec (prompt 202, tag `h2-live`, no migration).** Nav, check on a phone: the dock above the tab bar (tap a chip to buy, long-press or the credits for the full sheet), the Shop panel in the scroll; desktop 1440: the Shop column and Your fleet. Next: H3 (ticker, lucky comet; decisions 42–43), explain first.
 - **Arcade THRUST LIVE (prompt 191, deployed prompt 192, version c6e616f0, tag `arc1-live`).**
 - **Landing page launch sequence LIVE (prompt 195, 30 fps since prompt 198; live version 1600f23c, `intro2-live`).** Plays once a visit over /; /?about&intro replays it.
@@ -25,7 +26,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 2. [x] **A2c**: DONE and LIVE (6 Dec, prompts 173-175, migration 0026, version e28f2741, tag `a2c-live`). Nav: check Report name on a phone and /admin › Flags (the pre-a2c backup uploads with the Drive setup above).
 3. [x] **L: the landing page** (before launch, before H1; Nav, 6 Dec): / says what the game is, the game moves to /play. **L1 LIVE 6 Dec (prompt 180, tag `l1-live`), copy approved.** Nav, check on a phone: / in a private window shows the landing; after tapping Start pushing, / goes straight to the game; `/?about` shows the landing; the guest line and its × on /play.
 4. [ ] **H: the new game page, home v3** (straight after L; Nav, 6 Dec): H1 (layout and readability; **LIVE 6 Dec, prompt 183, tag `h1-live`**), then H2 (shop dock, Shop column, Your fleet; **LIVE 7 Dec, prompt 202, tag `h2-live`**), then H3 (news ticker, lucky comet), one after another. Decisions 42–44 first; design group 3. H1 should be live before launch; H2 and H3 follow as soon as they're ready, before or after launch.
-5. [ ] **Move the launch to the end of January** (Nav, 9 Dec; exact date to pick): content/beta.json, the landing page's early-access line, How to play and every "15 Dec" (docs/plan.md "Launch moved").
+5. [x] **Move the launch to Saturday 30 January 2027**: DONE and LIVE 14 Dec (prompt 204, version 5a4142c3). Was: content/beta.json, the landing page's early-access line, How to play and every "15 Dec" (docs/plan.md "Launch moved").
 6. [ ] **F1: Fair play** (before launch; Nav, 9 Dec): the daily tap allowance and falloff on the shared probe, auto-thrust re-tuned, two new flags, guests from their first tap (docs/plan.md "F", decisions 53–58).
 7. [ ] **8d-2** (before launch now: try it on the beta's landing burn and arrival, mid-January): the halfway, landing burn and arrival crew emails (docs/plan.md "8d").
 8. [ ] **9b** once AdSense approves: consent message, ad slots, privacy page for ads; plus the live load test if Nav OKs it.

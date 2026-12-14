@@ -30,7 +30,7 @@ Use mobile data for one run and Wi-Fi for another.
 - AdSense in the slots with its consent message, and the privacy page updated for ads.
 - The live load test (docs/load-test.md), if Nav OKs it.
 
-## Launch day (15 Dec 2026; phase B2, prompts 83–85)
+## Launch day (Saturday 30 Jan 2027, moved from 15 Dec in prompt 204; phase B2, prompts 83–85)
 
 The step-by-step list is in docs/todo.md ("Launch day"): back up D1, then /admin → "Launch wipe (phase B2)" (type WIPE EVERYTHING). It replaces the old "Reset mission (keep players)": the game starts fresh, and only accounts, devices, crew links and Early Beta badges stay. Then check mission day 1, the "Launch day" log entry, an empty leaderboard, and your profile with only Early Beta. Redeploy once after `endsAt` so How to play loses its early-access box.
 

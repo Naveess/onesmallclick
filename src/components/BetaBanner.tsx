@@ -20,7 +20,7 @@ function readClosed(): boolean {
 
 /**
  * The early-access notice (prompts 82-83), at the top of every game page until launch (content/beta.json).
- * One line on a phone ("Progress resets at launch on 15 Dec"), opening to the full text: the reset, the launch
+ * One line on a phone ("Progress resets at launch on 30 Jan"), opening to the full text: the reset, the launch
  * date that may move, the Early Beta badge for signing in, and the thank-you. Closing it hides it on this device for
  * 24 hours (prompt 134). Hidden in safe mode, when the Ping matters more.
  */

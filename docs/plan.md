@@ -1375,7 +1375,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 
 ## Launch moved to the end of January 2027 (Nav, 9 Dec)
 
-Nav moved launch from 15 December 2026 to **the end of January 2027 (exact date to pick)**, to spend the time promoting (TikTok and Instagram trailers, Reddit, sharing the link). What changes:
+Nav moved launch from 15 December 2026 to **the end of January 2027: Saturday 30 January 2027** (date picked by Nav, 14 Dec, prompt 204; `endsAt` 2027-01-30T00:00Z, LIVE version 5a4142c3), to spend the time promoting (TikTok and Instagram trailers, Reddit, sharing the link). What changes:
 - **The words in the game:** `content/beta.json` (`endsAt`, `launchLabel`, `launchShort`, the banner text and "Sign in before 15 Dec"), the landing page's early-access line (`content/landing.json`), How to play, and anywhere else "15 Dec" appears. The Early Beta badge keeps going to everyone who signs in before the new date.
 - **The beta probe arrives at Mars first.** The current (beta) Mars leg reaches Mars around mid-January, before launch. That's a full dress rehearsal: the landing burn, the arrival, the medals, the branch vote and the next leg, with real players watching. Worth getting the PixelLab art and 2c's Mars cosmetics wired in before then.
 - **More fits before launch:** F, H3, G2 (sharing, which matters for promotion), the art and 2c, and 8d-2 (try the crew emails on the beta's landing burn and arrival).
