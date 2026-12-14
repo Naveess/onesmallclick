@@ -93,7 +93,7 @@
     }
   },
   "_home": "Phase G2 (prompts 220-221): sharing on the home. 'header', 'card' and 'nudge' above are the three new share moments (the header's Invite crew, the Bring your crew card, and the once-a-day toast after 200 taps). 'home' is the card's and the nudge's words. Fill-ins: {n} a count, {km} a distance in the player's KM | MI, {left} how many more recruits, {badge} the next Crew Recruiter badge, {taps} the recruit rule's taps. Draft until Nav approves (set 'homeApproved' to the date).",
-  "homeApproved": null,
+  "homeApproved": "2026-12-14",
   "home": {
     "invite": "Invite crew",
     "inviteTitle": "Invite your crew",
