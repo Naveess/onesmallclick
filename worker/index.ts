@@ -20,6 +20,7 @@
 //   GET  /api/inbox, POST /api/inbox/read, POST /api/inbox/collect → messages from mission control (phase A2b-1, worker/messages.ts)
 //   /api/push/*, POST /api/notice   opt-in notifications: subscribe, switches, test, and what to show (phase Q1b-2, worker/push.ts)
 //   GET  /api/crew-link, POST /api/share, GET /api/crew/<code>   crew links and share counts (phase S1, worker/share.ts)
+//   GET  /api/crew-card       the home's Bring your crew card: your code, recruits and their km (phase G2)
 //   GET  /                    the landing page, or /play for anyone who has played (phase L1, worker/landing.ts)
 //   GET  /api/landing         the landing page's live numbers, cached 60 s (phase L1)
 //   GET  /c/<code>            the game with that crew link's link preview (phase S1; run_worker_first in wrangler.jsonc)
@@ -64,7 +65,7 @@ import { BURN_TARGET_KM } from "../shared/burn";
 import { betaReport, credits, leaderboard, playersReport, profile, tour } from "./boards";
 import { capCheck, capCount, capReport } from "./caps";
 import { deviceCookie, readDevice } from "./device";
-import { contentPage, countShare, crewInfo, crewLink, crewPage, shareReport } from "./share";
+import { contentPage, countShare, crewCard, crewInfo, crewLink, crewPage, shareReport } from "./share";
 import { ackWarning, heldNow, pruneModeration, standingFor } from "./moderation";
 import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
@@ -131,6 +132,7 @@ export default {
     if (path === "/api/notice" && request.method === "POST") return pushRoute(request, env, "notice");
     if (path.startsWith("/api/push/")) return pushRoute(request, env, path.slice("/api/push/".length));
     if (path === "/api/crew-link" && request.method === "GET") return crewLink(request, env);
+    if (path === "/api/crew-card" && request.method === "GET") return crewCard(request, env); // phase G2
     if (path === "/api/share" && request.method === "POST") return countShare(request, env);
     if (path.startsWith("/api/crew/") && request.method === "GET") return crewInfo(request, env, path.slice("/api/crew/".length), url);
     if (path.startsWith("/api/auth/")) return auth(request, env, path.slice("/api/auth/".length), url);

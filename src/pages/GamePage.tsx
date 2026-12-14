@@ -18,6 +18,7 @@ import { milestonesFor } from "../../shared/milestones";
 import { useUnits } from "../game/units";
 import { AlertsCard } from "../components/Alerts";
 import { CrewEmailsCard } from "../components/CrewEmails";
+import { CrewCard } from "../components/CrewCard";
 import { TodayMission } from "../components/TodayMission";
 import { useDocumentTitle } from "./useDocumentTitle";
 import { DockLights } from "../components/ThrustFxViews";
@@ -251,6 +252,8 @@ export function GamePage() {
               {signal}
               {askPing}
               {vote}
+              {/* Phase G2: bring your crew (the share kit, your crew link and recruits), below the vote. */}
+              <CrewCard />
               {goal}
               {arrival}
               {clicks}
@@ -297,6 +300,7 @@ export function GamePage() {
               <div className="home__col home__col--side">
                 {threeCols && <ShopPanel {...shop} wide />}
                 {vote}
+                <CrewCard wide />
                 {destFile}
                 <CrewEmailsCard wide />
                 <AlertsCard wide />

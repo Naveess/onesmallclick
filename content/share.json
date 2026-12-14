@@ -75,6 +75,40 @@
       "message": "Our crew just hit today's goal on OneSmallClick: {target} km pushed together on the way to {dest}. Come and push with us:",
       "preview": "The crew reached today's goal on the way to {dest}. Join in and push one probe across the Solar System together.",
       "image": "goal"
+    },
+    "header": {
+      "message": "We're flying one probe to {dest} together, one click at a time. Join my crew:",
+      "preview": "{name} has pushed {km} km toward {dest}. Tap THRUST and help the crew get there.",
+      "image": "default"
+    },
+    "card": {
+      "message": "We're flying one probe to {dest} together, one click at a time. Join my crew:",
+      "preview": "{name} has pushed {km} km toward {dest}. Tap THRUST and help the crew get there.",
+      "image": "default"
+    },
+    "nudge": {
+      "message": "I'm hooked on this: the whole world pushing one probe to {dest}, one click at a time. Join my crew:",
+      "preview": "{name} has pushed {km} km toward {dest}. Tap THRUST and help the crew get there.",
+      "image": "default"
     }
+  },
+  "_home": "Phase G2 (prompts 220-221): sharing on the home. 'header', 'card' and 'nudge' above are the three new share moments (the header's Invite crew, the Bring your crew card, and the once-a-day toast after 200 taps). 'home' is the card's and the nudge's words. Fill-ins: {n} a count, {km} a distance in the player's KM | MI, {left} how many more recruits, {badge} the next Crew Recruiter badge, {taps} the recruit rule's taps. Draft until Nav approves (set 'homeApproved' to the date).",
+  "homeApproved": null,
+  "home": {
+    "invite": "Invite crew",
+    "inviteTitle": "Invite your crew",
+    "cardLabel": "BRING YOUR CREW",
+    "cardText": "The probe flies faster with every pair of hands. Send your crew link to a friend: they land straight in the game.",
+    "copy": "Copy",
+    "copied": "Copied your crew link.",
+    "more": "More",
+    "recruits": "Your recruits: {n} · they've pushed {km}",
+    "recruitsNone": "No recruits yet.",
+    "next": "{left} more for {badge}.",
+    "top": "You're a Crew Recruiter III. Thank you!",
+    "rule": "A friend counts as your recruit once they've made {taps} taps or a Ping.",
+    "nudgeTitle": "Enjoying it? Bring a friend aboard",
+    "nudgeBody": "Every friend who joins pushes the probe faster.",
+    "nudgeButton": "Share"
   }
 }

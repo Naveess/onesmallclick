@@ -4,7 +4,7 @@
 // Signing in or out reloads the page, which clears the cached code.
 
 import { useSyncExternalStore } from "react";
-import { CODE_PATTERN, isChannel, isMoment, type Channel, type Moment } from "../../shared/share";
+import { CODE_PATTERN, isChannel, isMoment, type Channel, type CrewCardInfo, type Moment } from "../../shared/share";
 
 // ---------- Your crew code ----------
 
@@ -22,6 +22,19 @@ export function crewCode(): Promise<string | null> {
       codeFetch = null; // try again next time if it failed
     });
   return codeFetch;
+}
+
+/** Phase G2: the home's Bring your crew card (your code, recruits and their km). Null if it can't be had. */
+export function crewCard(): Promise<CrewCardInfo | null> {
+  return fetch("/api/crew-card", { credentials: "same-origin", cache: "no-store" })
+    .then((r) => (r.ok ? (r.json() as Promise<CrewCardInfo>) : null))
+    .then((b) => {
+      if (!b) return null;
+      if (b.code && CODE_PATTERN.test(b.code)) code = b.code; // the share sheets use it too
+      else b.code = null;
+      return b;
+    })
+    .catch(() => null);
 }
 
 /** One share counted on the server (counters only). Fire and forget; survives the page going to another app. */

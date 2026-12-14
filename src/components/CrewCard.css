@@ -1,0 +1,32 @@
+/* Phase G2: the home's Bring your crew card (the card itself is an .alerts card). */
+.crew-card__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crew-card__url {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 18px;
+  color: var(--text-blue);
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crew-card__apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.crew-card__app {
+  justify-content: center;
+}

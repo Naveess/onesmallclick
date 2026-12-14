@@ -103,6 +103,8 @@ const bDev = B.jar.get("osc_device").split(".")[0];
 const top = sql(`SELECT COALESCE(MAX(s), 0) AS m FROM (SELECT SUM(km) AS s FROM daily_km WHERE day = '${day}' AND account_id IS NOT NULL GROUP BY account_id)`)[0].m;
 sql(`INSERT INTO daily_km (day, device_id, account_id, km, tap_km, taps) VALUES ('${day}', '${bDev}', '${bAcct}', ${top + 500}, ${top + 500}, 10)`);
 sql(`INSERT INTO daily_km (day, device_id, km, tap_km, taps) VALUES ('${day}', '${gDev}', ${top + 9000}, ${top + 9000}, 20)`);
+// Phase F1b: a guest's devices row comes with its first tap; written here as if it had played.
+sql(`INSERT OR IGNORE INTO devices (id, name, country, created_at, last_seen) VALUES ('${gDev}', 'nudge_guest', 'GB', ${Date.now()}, ${Date.now()})`);
 
 const players = await G.get("/api/leaderboard?board=players");
 check(players.signedIn === false && players.me && players.me.km > 0, `guest row: ${players.me?.km} km today`);

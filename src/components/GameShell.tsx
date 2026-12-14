@@ -9,6 +9,8 @@ import { AnnounceBanner, closedAnnouncements } from "./AnnounceBanner";
 import { bannerLive, bannerShows } from "../../shared/announce";
 import { BetaBanner } from "./BetaBanner";
 import { InboxButton } from "./Inbox";
+import { InviteButton } from "./CrewCard";
+import { HOME_SHARE, SHARE_NUDGE_PAUSE_MS, SHARE_NUDGE_TAPS } from "../../shared/share";
 import { MaintenanceBanner } from "./MaintenanceBanner";
 import { BanScreen, PausedBanner, WarningDialog } from "./Standing";
 import { Link } from "../router";
@@ -79,6 +81,19 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
       })
       .catch(() => {});
   }, [guest, progressed, quiet]);
+
+  // Phase G2: after 200 taps in a day, one toast offers to share (anyone; the day's one toast nudge, shared with G1's).
+  // Never during the landing burn either, and only once the tapping pauses (4 s), so it doesn't land over THRUST mid-tap.
+  const tapsEnough = player.tapsToday >= SHARE_NUDGE_TAPS;
+  useEffect(() => {
+    if (!tapsEnough || !quiet || view.burn || toastNudgeUsed() || dismissedToday("share")) return;
+    const t = window.setTimeout(() => {
+      if (toastNudgeUsed()) return;
+      spendToastNudge();
+      nudgeToast({ title: HOME_SHARE.nudgeTitle, body: HOME_SHARE.nudgeBody, share: HOME_SHARE.nudgeButton, nudge: "share" });
+    }, SHARE_NUDGE_PAUSE_MS);
+    return () => window.clearTimeout(t);
+  }, [tapsEnough, quiet, !!view.burn, player.tapsToday]);
 
   if (welcome) {
     return (
@@ -228,6 +243,8 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
                   How to play
                 </Link>
                 <ThemeLink className="game-nav__item" />
+                {/* Phase G2: invite crew, from any page. */}
+                <InviteButton />
                 <InboxButton unread={player.inbox} wide />
                 <Link href={player.account ? "/profile" : signInHref("chip")} className="pbtn pbtn--blue game-nav__signin">
                   {player.account ? player.name : guest ? NUDGES.chipWide : "Sign in"}
@@ -236,6 +253,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
             ) : (
               <div className="game-head__side">
                 {safe ? <SafeChip /> : <HereNow online={probe.online} idling={probe.idling} />}
+                {/* Phase G2: no Invite crew here: at 375px it pushed the guest chip onto two lines and THRUST down (the card has it). */}
                 {/* Phase A2b-1: messages from mission control. */}
                 <InboxButton unread={player.inbox} />
                 {/* Prompt 42: the profile, one tap away on phones (the name button does this on wide screens). */}

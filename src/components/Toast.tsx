@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BADGE_INFO, type BadgeId } from "../../shared/badges";
 import type { BadgeTier } from "../../shared/mission";
-import { shareMessage } from "../../shared/share";
+import { HOME_SHARE, shareMessage } from "../../shared/share";
 import { dismissForToday } from "../game/nudges";
 import { dismissToast, useGame, type Toast as ToastData } from "../game/store";
 import { Link } from "../router";
@@ -21,6 +21,7 @@ const BADGE: Record<BadgeTier, { src: string; alt: string }> = {
 export function Toast({ toast, wide }: { toast: ToastData | null; wide: boolean }) {
   // The share sheet for a badge outlives the toast (it fades after a few seconds), and sits outside the live region.
   const [sharing, setSharing] = useState<BadgeId | null>(null);
+  const [inviting, setInviting] = useState(false); // phase G2: the share nudge's sheet
   const { view } = useGame();
   return (
     <>
@@ -41,6 +42,20 @@ export function Toast({ toast, wide }: { toast: ToastData | null; wide: boolean 
                 <Link href={toast.action.href} className="toast__share toast__action" onClick={dismissToast}>
                   {toast.action.label}
                 </Link>
+              )}
+              {toast.share && (
+                <button
+                  type="button"
+                  className="toast__share"
+                  onClick={() => {
+                    setInviting(true);
+                    dismissToast();
+                  }}
+                  aria-haspopup="dialog"
+                >
+                  <PixelIcon name="share" size={18} tone="orange" />
+                  {toast.share}
+                </button>
               )}
               {toast.badge && (
                 <button type="button" className="toast__share" onClick={() => setSharing(toast.badge!)} aria-haspopup="dialog">
@@ -63,6 +78,9 @@ export function Toast({ toast, wide }: { toast: ToastData | null; wide: boolean 
           </Window>
         )}
       </div>
+      {inviting && (
+        <ShareSheet moment="nudge" text={shareMessage("nudge", { dest: view.destName })} title={HOME_SHARE.inviteTitle} onClose={() => setInviting(false)} />
+      )}
       {sharing && (
         <ShareSheet
           moment="badge"

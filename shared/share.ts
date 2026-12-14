@@ -22,6 +22,10 @@ export const MOMENTS = [
   "map",
   "burn",
   "goal",
+  // Phase G2: the header's Invite crew, the home's Bring your crew card, and the once-a-day share toast.
+  "header",
+  "card",
+  "nudge",
 ] as const;
 export type Moment = (typeof MOMENTS)[number];
 
@@ -188,3 +192,27 @@ export const RECRUIT_NEW_MS = 30 * 60_000;
 export const RECRUITS_PER_DAY = 10;
 /** Crew Recruiter I / II / III. */
 export const RECRUITER_LEVELS = [1, 5, 25] as const;
+
+// ---------- Phase G2: sharing on the home ----------
+
+/** The Bring your crew card's and the share toast's words (content/share.json "home"). */
+export const HOME_SHARE = content.home;
+export const HOME_SHARE_APPROVED: string | null = (content as { homeApproved: string | null }).homeApproved;
+
+/** The share toast comes after this many taps in a UTC day (once a day, shared with G1's sign-in toast). */
+export const SHARE_NUDGE_TAPS = 200;
+/** ... once the tapping has paused this long, so it doesn't cover THRUST mid-tap. */
+export const SHARE_NUDGE_PAUSE_MS = 4_000;
+
+/** GET /api/crew-card: your crew code, your recruits and the km they've pushed. */
+export interface CrewCardInfo {
+  code: string | null;
+  recruits: number;
+  recruitKm: number;
+}
+
+/** The next Crew Recruiter level: how many more recruits, and which badge level (1-based); null at the top. */
+export function nextRecruiter(recruits: number): { left: number; level: number } | null {
+  const i = RECRUITER_LEVELS.findIndex((n) => recruits < n);
+  return i < 0 ? null : { left: RECRUITER_LEVELS[i] - recruits, level: i + 1 };
+}

@@ -2,6 +2,7 @@
 // and content/share.json; tables in migrations/0012_sharing.sql.
 //
 //   GET  /api/crew-link     this player's crew code (made the first time they share)
+//   GET  /api/crew-card     phase G2: the code, your recruits and their km (the home's Bring your crew card)
 //   POST /api/share         { m, v } → one share counted (a share button pressed)
 //   GET  /api/crew/<code>   ?m&v → { name, own } for the invite banner; counts one visit (not for your own link)
 //   GET  /c/<code>          the game, with the link preview's title, description and image for that crew link
@@ -22,6 +23,7 @@ import {
   RECRUIT_NEW_MS,
   isChannel,
   isMoment,
+  type CrewCardInfo,
   previewImage,
   previewText,
   sentence,
@@ -65,15 +67,20 @@ export async function crewLink(request: Request, env: Env): Promise<Response> {
   if (!sameOrigin(request)) return json({ error: "Wrong origin" }, 403);
   const who = await playerKey(request, env);
   if (!who) return json({ error: "No device; call /api/session first" }, 401);
+  const code = await ensureCode(env, who);
+  return code ? json({ code }) : json({ error: "Couldn't make a code" }, 503);
+}
+
+async function ensureCode(env: Env, who: { key: string; deviceId: string; accountId: string | null }): Promise<string | null> {
   const db = env.DB;
   const found = await db.prepare(`SELECT code FROM share_links WHERE player_key = ?`).bind(who.key).first<{ code: string }>();
-  if (found) return json({ code: found.code });
+  if (found) return found.code;
   if (who.accountId) {
     const moved = await db
       .prepare(`UPDATE share_links SET player_key = ? WHERE player_key = ? RETURNING code`)
       .bind(who.key, who.deviceId)
       .first<{ code: string }>();
-    if (moved) return json({ code: moved.code });
+    if (moved) return moved.code;
   }
   for (let i = 0; i < 5; i++) {
     const code = randomCode();
@@ -81,12 +88,33 @@ export async function crewLink(request: Request, env: Env): Promise<Response> {
       .prepare(`INSERT INTO share_links (code, player_key, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`)
       .bind(code, who.key, Date.now())
       .run();
-    if (res.meta.changes) return json({ code });
+    if (res.meta.changes) return code;
     // A clash on the code (rare), or another tab made this player's code a moment ago.
     const again = await db.prepare(`SELECT code FROM share_links WHERE player_key = ?`).bind(who.key).first<{ code: string }>();
-    if (again) return json({ code: again.code });
+    if (again) return again.code;
   }
-  return json({ error: "Couldn't make a code" }, 503);
+  return null;
+}
+
+/** Phase G2: the home's Bring your crew card. Your crew code (made now if need be), your recruits and their km. */
+export async function crewCard(request: Request, env: Env): Promise<Response> {
+  if (!sameOrigin(request)) return json({ error: "Wrong origin" }, 403);
+  const who = await playerKey(request, env);
+  if (!who) return json({ error: "No device; call /api/session first" }, 401);
+  const db = env.DB;
+  const [code, [n, km]] = await Promise.all([
+    ensureCode(env, who),
+    db.batch<{ n?: number; km?: number }>([
+      db.prepare(`SELECT COUNT(*) AS n FROM recruits WHERE recruiter_key = ? AND status = 'recruit'`).bind(who.key),
+      db
+        .prepare(
+          `SELECT COALESCE(SUM(km), 0) AS km FROM daily_km
+           WHERE device_id IN (SELECT device_id FROM recruits WHERE recruiter_key = ? AND status = 'recruit')`,
+        )
+        .bind(who.key),
+    ]),
+  ]);
+  return json({ code, recruits: n.results[0]?.n ?? 0, recruitKm: Math.round(km.results[0]?.km ?? 0) } satisfies CrewCardInfo);
 }
 
 async function count(env: Env, column: "shares" | "visits", moment: Moment, channel: string) {

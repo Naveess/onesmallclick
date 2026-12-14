@@ -174,6 +174,8 @@ export interface Toast {
   action?: { label: string; href: string };
   /** Phase G1: the nudge this toast is; closing it puts that nudge away for the day. */
   nudge?: string;
+  /** Phase G2: the share nudge: a Share button that opens the share kit (its label). */
+  share?: string;
 }
 
 /** A milestone moment and the leg it belongs to. */
@@ -687,7 +689,7 @@ function showToast(t: Omit<Toast, "id">) {
 }
 
 /** Phase G1: a nudge toast, only when no other toast is showing. Returns whether it showed. */
-export function nudgeToast(t: { title: string; body: string; action: { label: string; href: string }; nudge: string }): boolean {
+export function nudgeToast(t: { title: string; body: string; action?: { label: string; href: string }; share?: string; nudge: string }): boolean {
   if (state.toast) return false;
   showToast({ tier: null, ...t });
   return true;
