@@ -1,6 +1,6 @@
 {
-  "_note": "Phase 8d-2 (prompts 217-218): the three crew emails (halfway, the landing burn, arrival) to accounts that opted in. Draft until Nav approves (set 'approved' to the date): until then nothing is sent in production, and /admin only shows previews. Fill-ins: {dest} the leg's stop, {probe} the probe's name, {km} a distance as 'km / mi' side by side, {crew} how many crew, {taps} a count of taps, {pings} and {votes} counts with their word ('3 pings', '1 vote'), {medal} and {target} a medal's name, {days} a number of days ('2 days'), {band} one of 'bands', {time} a UTC time, {day} the leg's day, {tech} the planet tech's name and {effect} what it does at the medal won, {n} and {name} a place and a crew name, {a} and {b} the vote's two stops, {next} the next stop. Numbers are in shared/crewEmails.ts.",
-  "approved": null,
+  "_note": "Phase 8d-2 (prompts 217-218): the three crew emails (halfway, the landing burn, arrival) to accounts that opted in. Wording approved by Nav on 2026-12-14 (prompt 219). Fill-ins: {dest} the leg's stop, {probe} the probe's name, {km} a distance as 'km / mi' side by side, {crew} how many crew, {taps} a count of taps, {pings} and {votes} counts with their word ('3 pings', '1 vote'), {medal} and {target} a medal's name, {days} a number of days ('2 days'), {band} one of 'bands', {time} a UTC time, {day} the leg's day, {tech} the planet tech's name and {effect} what it does at the medal won, {n} and {name} a place and a crew name, {a} and {b} the vote's two stops, {next} the next stop. Numbers are in shared/crewEmails.ts.",
+  "approved": "2026-12-14",
   "halfway": {
     "subject": "Halfway to {dest}: help us make the push",
     "title": "We're halfway to {dest}",
