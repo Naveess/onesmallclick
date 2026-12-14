@@ -27,7 +27,7 @@ Use mobile data for one run and Wi-Fi for another.
 
 - onesmallclick.io connected (done, prompt 146), Turnstile and Google sign-in updated for it (done, prompts 145–146), workers.dev and www redirecting to it (done, prompt 148), email sign-in working (live prompt 153; checked by Nav on a phone, prompt 154).
 - Workers Paid on.
-- AdSense in the slots with its consent message, and the privacy page updated for ads.
+- AdSense in the slots with its consent message, and the privacy page updated for ads. **Built with ads off (prompts 223-225); turned on once AdSense approves (docs/plan.md "Phase 9b as built").**
 - The live load test (docs/load-test.md), if Nav OKs it.
 
 ## Launch day (Saturday 30 Jan 2027, moved from 15 Dec in prompt 204; phase B2, prompts 83–85)

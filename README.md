@@ -14,9 +14,9 @@ index.html           the app's HTML shell (theme script, font preloads)
 src/                 the React + TypeScript app: pixel kit, game screens, store, WebSocket client
 worker/              the Worker (/api/*) and the Probe Durable Object (the shared game)
 shared/              rules both sides use: balance, mission, upgrades, votes, campaign, medals, tech, burn, badges, share, beta
-content/             game content as JSON: the Grand Tour (campaign.json), per-stop milestones, facts and detours, the vote pool, share texts, the early-access copy (beta.json)
+content/             game content as JSON: the Grand Tour (campaign.json), per-stop milestones, facts and detours, the vote pool, share texts, the early-access copy (beta.json), news, crew emails, nudges, ads (ads.json)
 migrations/          D1 schema, one file per change
-scripts/             build-pages.mjs (the content pages), make-previews.mjs (link-preview images), check-*.mjs (scripted checks), check-leg.mjs (is a leg ready), sim.mjs, load-test.mjs
+scripts/             build-pages.mjs (the content pages), landing.mjs (the landing page), ads.mjs (AdSense, off until approved), make-previews.mjs (link-preview images), check-*.mjs (scripted checks), check-leg.mjs (is a leg ready), backup-d1.mjs and drive.mjs (encrypted backups to Drive), sim.mjs, load-test.mjs
 public/              served as-is: sprites, icons, self-hosted fonts (+ the generated content pages)
 docs/brief.md        what we're building
 docs/plan.md         phase plan, with what was actually built and every decision
@@ -24,6 +24,7 @@ docs/changelog.md    one line per finished phase
 docs/todo.md         what's left: launch day, payday, phases, the PixelLab art still to make
 docs/expansion.md    the Grand Tour plan (route, rewards, facts)
 docs/launch-checklist.md  phone checks before launch, and where to look once it's live
+docs/runbook.md      what to do when something goes wrong
 docs/prompts/        every prompt given to Claude Code, numbered
 design/              Claude Design export and PixelLab sprites
 ```
