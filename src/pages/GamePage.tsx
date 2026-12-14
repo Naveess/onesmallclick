@@ -20,6 +20,7 @@ import { TodayMission } from "../components/TodayMission";
 import { useDocumentTitle } from "./useDocumentTitle";
 import { DockLights } from "../components/ThrustFxViews";
 import { FleetPanel, ShopDock, ShopPanel } from "../components/Shop";
+import { EngineHeat, useEngineHeatToast } from "../components/EngineHeat";
 import { useMediaQuery } from "../useMediaQuery";
 import "./GamePage.css";
 
@@ -30,7 +31,7 @@ const SIGNAL_ASK_S = 3600;
  * The shared probe is live from phase 4 (store.ts says what is still fake). */
 export function GamePage() {
   useDocumentTitle("OneSmallClick · push one probe to Mars together");
-  const { probe, player, view, connection } = useGame();
+  const { probe, player, view, connection, now } = useGame();
   const units = useUnits();
   // 3b's three columns start at 1440: the Shop heads the right column. Below that it follows Your fleet.
   const threeCols = useMediaQuery("(min-width: 1440px)");
@@ -42,6 +43,8 @@ export function GamePage() {
   const frozen = probe.maintenance !== null;
   // Phase A2a: this player is timed out (a ban shows the ban screen instead): THRUST and the vote grey out.
   const held = player.standing.hold !== null && (player.standing.hold.until === null || player.standing.hold.until > Date.now());
+  // Phase F1a: a toast each time today's taps step down for the crew.
+  useEngineHeatToast(player.tapsToday, now);
   const onThrust = () => {
     const km = thrust();
     flight.current?.boost(km);
@@ -223,8 +226,9 @@ export function GamePage() {
                 <ThrustButton frozen={frozen || held} onThrust={onThrust} size="home" />
               </section>
               {/* Phase H2: the shop dock (fixed above the tab bar on phones 700px tall or more). */}
-              <ShopDock {...shop} rates={rates} />
+              <ShopDock {...shop} rates={rates} heat={<EngineHeat tapsToday={player.tapsToday} now={now} short />} />
               {/* Prompt 185: the guest line and the banner come here on a phone, so THRUST stays above the fold. */}
+              <EngineHeat tapsToday={player.tapsToday} now={now} />
               {notices}
               {today}
               {signal}
@@ -253,6 +257,7 @@ export function GamePage() {
                   {hero}
                   <ThrustButton frozen={frozen || held} onThrust={onThrust} size="homeLg" hint="click to push" spaceKey />
                   <p className="home__hint">Click or press space</p>
+                  <EngineHeat tapsToday={player.tapsToday} now={now} />
                   {rates}
                   <DockLights />
                 </Window>

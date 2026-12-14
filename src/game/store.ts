@@ -1,4 +1,5 @@
 import type { CrewGoal } from "../../shared/goal";
+import { sharedTaps } from "../../shared/fairplay";
 import type { Announcement } from "../../shared/announce";
 import { burnKmAt, type BurnState } from "../../shared/burn";
 import { useSyncExternalStore } from "react";
@@ -358,6 +359,8 @@ function compose(base: GameState, connection = base.connection): GameState {
   const now = serverNow();
   const p = server;
   const optimisticKm = unconfirmedTaps() * (me?.tapKm ?? BASE_TAP_KM);
+  // Phase F1a: past the day's full-value taps, the crew's side counts less (credits stay in full).
+  const optimisticCrewKm = sharedTaps(serverToday.tapsToday, unconfirmedTaps()) * (me?.tapKm ?? BASE_TAP_KM);
   // Auto-thrust pays while connected and the thrusters are awake; the server settles it exactly.
   const awake = connection === "live" && p !== null && p.safeSince === null;
   const autoSince = me && awake ? (me.autoKmS * Math.max(0, now - meAt)) / 1000 : 0;
@@ -379,7 +382,7 @@ function compose(base: GameState, connection = base.connection): GameState {
         burn: p.burn ?? null,
         routeKm: p.routeKm,
         // During the landing burn taps fill the bar instead of moving the probe (E4b part 2b).
-        distanceKm: Math.min(p.routeKm, distanceAt(p, now) + (p.burn ? 0 : optimisticKm * (p.crewFactor ?? 1))),
+        distanceKm: Math.min(p.routeKm, distanceAt(p, now) + (p.burn ? 0 : optimisticCrewKm * (p.crewFactor ?? 1))),
         coastKmS: p.coastKmS,
         autoKmS: p.autoKmS ?? 0,
         crewKmS: p.crewKmS,
@@ -410,9 +413,9 @@ function compose(base: GameState, connection = base.connection): GameState {
         autoKmS: me.autoKmS,
         tapKm: me.tapKm,
       }),
-      kmToday: serverToday.kmToday + optimisticKm,
-      tapKmToday: serverToday.tapKmToday + optimisticKm,
-      tapMovedToday: serverToday.tapMovedToday + optimisticKm * (p?.crewFactor ?? 1),
+      kmToday: serverToday.kmToday + optimisticCrewKm,
+      tapKmToday: serverToday.tapKmToday + optimisticCrewKm,
+      tapMovedToday: serverToday.tapMovedToday + optimisticCrewKm * (p?.crewFactor ?? 1),
       tapsToday: serverToday.tapsToday + unconfirmedTaps(),
       tapsAll: serverToday.tapsAll + unconfirmedTaps(),
       badges: serverToday.badges,

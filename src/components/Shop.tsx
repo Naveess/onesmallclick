@@ -110,7 +110,7 @@ function DockChip({ u, ready, buying, onMore }: { u: Item; ready: boolean; buyin
 
 /** The phone's dock (3a): per tap, auto and credits on top, then the five upgrades as chips.
  * Fixed above the tab bar on screens 700px tall or more (prompt 201); in the page under THRUST on shorter ones. */
-export function ShopDock({ items, credits, ready, buying, onMore, rates }: ShopProps & { rates: ReactNode }) {
+export function ShopDock({ items, credits, ready, buying, onMore, rates, heat }: ShopProps & { rates: ReactNode; heat?: ReactNode }) {
   // The toast moves up over a fixed dock (Shop.css).
   useEffect(() => {
     document.documentElement.classList.add("has-dock");
@@ -120,6 +120,8 @@ export function ShopDock({ items, credits, ready, buying, onMore, rates }: ShopP
     <section className="dock" aria-label="Shop">
       {/* Prompt 191: the box's border is THRUST's streak meter. */}
       <DockLights />
+      {/* Phase F1a: the engine-heat strip, only once today's full-value taps are used. */}
+      {heat}
       <div className="dock__top">
         {rates}
         <button type="button" className="dock__credits" onClick={onMore} aria-haspopup="dialog" aria-label={`${int(credits)} credits: open all upgrades`}>

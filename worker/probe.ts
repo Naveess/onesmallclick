@@ -18,6 +18,7 @@ import { CAP_MINUTES_PER_HOUR, CAP_MINUTE_SHARE } from "../shared/flags";
 import type { PushKind } from "../shared/push";
 import type { Announcement, AnnounceLevel } from "../shared/announce";
 import { GOAL_BONUS_CAP, GOAL_DAYS, goalBonus, goalTarget, type CrewGoal } from "../shared/goal";
+import { sharedTaps } from "../shared/fairplay";
 import { DurableObject } from "cloudflare:workers";
 import {
   BATCH_MS,
@@ -2744,19 +2745,23 @@ export class Probe extends DurableObject<Env> {
     }
   }
 
-  /** Km this player pushed: 1 credit per km plus the crew's planet tech, prestige progress and today's km. Km in full (no balancing). */
-  private earn(w: Who, p: ProgressEntry, dev: DeviceEntry, km: number, fromTaps: boolean) {
+  /**
+   * Km this player pushed: 1 credit per km plus the crew's planet tech, prestige progress and today's km. Km in full (no balancing).
+   * `crewKm` (phase F1a) is what counts for the crew: today's km, the boards and the crew goal. Less than `km` only for taps
+   * past the day's full-value allowance (shared/fairplay.ts).
+   */
+  private earn(w: Who, p: ProgressEntry, dev: DeviceEntry, km: number, fromTaps: boolean, crewKm = km) {
     if (km <= 0) return;
     p.creditsMilli += Math.round(creditsFor(km, fromTaps, this.tech) * 1000);
     p.kmSinceShift += km;
-    dev.kmToday += km;
-    if (fromTaps) dev.tapKmToday += km;
-    this.addPending(dev.day, w, km, fromTaps ? km : 0);
+    dev.kmToday += crewKm;
+    if (fromTaps) dev.tapKmToday += crewKm;
+    this.addPending(dev.day, w, crewKm, fromTaps ? crewKm : 0);
     this.scheduleD1Flush();
     // The crew goal (phase Q1a) counts every player's km in full, as the leaderboard does.
     const g = this.goal;
     if (g && g.day === dev.day) {
-      g.km += km;
+      g.km += crewKm;
       if (g.reachedAt === null && g.km >= g.targetKm) this.goalReached(this.now());
     }
   }
@@ -3086,6 +3091,8 @@ export class Probe extends DurableObject<Env> {
     const taps = this.mission.safeSince === null && !this.maint ? Math.min(msg.n, Math.floor(dev.tokens)) : 0;
     dev.tokens -= taps;
     if (taps > 0) this.watchCap(w.key, taps, real);
+    // Phase F1a: today's credited taps before this batch, for the daily taper on the shared side.
+    const tapsBefore = dev.tapsToday;
 
     // "You've clicked": only the taps credited here count (not those over the cap, or in safe mode).
     if (taps > 0) {
@@ -3101,12 +3108,16 @@ export class Probe extends DurableObject<Env> {
       const night = hour !== null && hour >= NIGHT_SHIFT_FROM_HOUR && hour < NIGHT_SHIFT_TO_HOUR;
       await this.checkBadges(w, dev, p, now, night ? ["night-shift"] : []);
     }
-    const km = taps * tapKm(p.levels, p.patches);
+    const perTap = tapKm(p.levels, p.patches);
+    const km = taps * perTap;
     if (km > 0) {
-      this.earn(w, p, dev, km, true);
+      // Phase F1a (decisions 53-55): credits and prestige get every km; the crew's side (the probe, the
+      // balance, today's boards, the crew goal, the burn bar) gets the day's tapered share.
+      const shared = sharedTaps(tapsBefore, taps) * perTap;
+      this.earn(w, p, dev, km, true, shared);
       this.touch(w.key);
       // What these taps moved the shared probe: "your taps today got us there X sooner".
-      const moved = this.pushCrewKm(now, km, "taps");
+      const moved = this.pushCrewKm(now, shared, "taps");
       dev.tapMovedToday += moved;
       this.addPending(dev.day, w, 0, 0, moved);
     }
@@ -3501,6 +3512,14 @@ export class Probe extends DurableObject<Env> {
   }
 
   /** Gives this player km for testing: credits and prestige progress (not the probe). */
+  /** Phase F1a test control: this player's credited taps today, in memory (D1 keeps the real count; the next day reloads it). */
+  async adminTapsToday(deviceId: string, accountId: string | null, n: number): Promise<{ tapsToday: number }> {
+    const w = who(deviceId, accountId);
+    const dev = await this.device(w, this.now());
+    dev.tapsToday = n;
+    return { tapsToday: n };
+  }
+
   async adminGive(deviceId: string, accountId: string | null, km: number): Promise<AdminState> {
     const now = this.now();
     const key = who(deviceId, accountId).key;

@@ -266,11 +266,14 @@ ${list
 
 // ---------- How to play (1l) ----------
 
+const fairplay = JSON.parse(read("content/fairplay.json"));
 const steps = [
   ["up", false, "Tap THRUST", "Every tap from every player pushes the same probe toward Mars."],
   ["signal", true, "Keep the signal alive", "If the timer hits zero the probe goes quiet. Anyone can Ping once a day to reset it."],
   ["check", false, "Vote the route", "One crew vote a day: faster, safer, or a detour for a postcard."],
   ["bolt", false, "Upgrade your thrusters", "They keep pushing while you're away, for up to 8 hours."],
+  // Phase F1a: fresh engines each day (content/fairplay.json).
+  ["up", false, fairplay.howToTitle, fairplay.howToText],
 ];
 
 // The early-access note (prompts 82-83, content/beta.json), until launch. The pages are rebuilt on every deploy.

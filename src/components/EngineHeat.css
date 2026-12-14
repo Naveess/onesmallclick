@@ -1,0 +1,35 @@
+/* Phase F1a: the engine-heat line. Orange, as the signal's warnings are; text on a solid panel. */
+.heat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text-orange-soft);
+  background: var(--window-orange-bottom);
+  border: 2px solid var(--orange-shadow);
+}
+
+.heat__flame {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--orange);
+  box-shadow: 0 -2px 0 var(--orange-deep);
+  transform: translateY(-1px);
+}
+
+.heat--short {
+  padding: 2px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heat--short > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

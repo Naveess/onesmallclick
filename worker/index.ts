@@ -33,6 +33,7 @@
 //   POST /api/admin/signal      }
 //   POST /api/admin/clear-ping  }   (lets the admin's own device ping again today)
 //   POST /api/admin/give        }   (gives the admin's own device km: credits and prestige progress)
+//   POST /api/admin/taps-today  }   (phase F1a: sets the admin's own credited taps today { n }, to test the daily taper)
 //   POST /api/admin/close-vote  }   (closes today's vote now; its effect applies)
 //   POST /api/admin/clear-vote  }   (lets the admin's own device vote again)
 //   POST /api/admin/reset       }   (Reset mission (keep players): decision 6, the launch reset)
@@ -391,7 +392,7 @@ async function admin(request: Request, env: Env, action: string): Promise<Respon
   if (action === "feedback" && request.method === "GET") return json(await feedbackReport(env));
   if (request.method !== "POST") return json({ error: "Not found" }, 404);
 
-  const body = (await request.json().catch(() => ({}))) as { km?: unknown; hours?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { km?: unknown; hours?: unknown; n?: unknown };
   if (action === "distance") {
     const km = Number(body.km);
     if (!Number.isFinite(km) || km < 0) return json({ error: "km must be a number, 0 or more" }, 400);
@@ -453,6 +454,15 @@ async function admin(request: Request, env: Env, action: string): Promise<Respon
     const km = Number(body.km);
     if (!Number.isFinite(km) || km <= 0 || km > 1e12) return json({ error: "km must be between 0 and 1,000,000,000,000" }, 400);
     return json(await stub.adminGive(me.id, me.accountId, km));
+  }
+  // Phase F1a test control: set the admin's own credited taps today, to try each step of the daily taper
+  // without tapping thousands of times (scripts/check-fairplay.mjs). In memory only, until the next UTC day.
+  if (action === "taps-today") {
+    const me = await mine();
+    if (!me) return noDevice();
+    const n = Number(body.n);
+    if (!Number.isInteger(n) || n < 0 || n > 1_000_000) return json({ error: "n must be a whole number up to 1,000,000" }, 400);
+    return json(await stub.adminTapsToday(me.id, me.accountId, n));
   }
   if (action === "close-vote") return json(await stub.adminCloseVote());
   // Phase A1c-2: maintenance mode. Switching it on (or changing its message) or off; logged above, with a save state.

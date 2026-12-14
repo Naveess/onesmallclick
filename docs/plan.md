@@ -1364,12 +1364,30 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 
 **Order:** F1 next (before H3), so the rules are fair from day one of the real launch. It needs no wipe; the launch wipe resets everything anyway.
 
+**Split (Nav, prompt 206):** **F1a** the daily taper (points 1–5, 8) now; **F1b** the two flags (point 6) and guests from their first tap (point 7) after it, each deployed on its own.
+
+**F1a as built (14 Dec, prompts 205-206; not deployed yet):**
+- `shared/fairplay.ts`: `FULL_TAPS_PER_DAY` 3,000, `TAPER` (then 3,000 at half, 6,000 at a quarter, then a tenth for good), `tapWorth`, `sharedTaps` (a batch across a step splits), `tapsToNextStep`. Counted on the existing per-player credited taps today (the account when signed in, else the device), which reload at 00:00 UTC.
+- `worker/probe.ts`: a tap batch's km go in full to credits and prestige (`earn`), and its tapered share (`crewKm`) to today's km (so `daily_km.km`: today's board, the countries board, the profile's total), the crew goal, the probe, the hour's pace (so the self-balancing thrust) and the landing-burn bar. "You've clicked", the click badges and THRUST's effects count every tap. No migration.
+- `src/game/store.ts`: the optimistic probe and today's km use the same taper. `src/components/EngineHeat.tsx`: the honest line (on a phone a one-line strip at the top of the dock plus the full line after it; on desktop under "Click or press space"), and a toast at each step down (not on load). Wording in `content/fairplay.json`, **a draft until Nav approves it** (`approved: null`); How to play has a fifth step, "Fresh engines every day".
+- Test control `POST /api/admin/taps-today { n }` (the admin's own count, in memory). `scripts/check-fairplay.mjs` (local, 21 checks, all pass). `npm run sim` prints the fair-play table:
+
+| Players a day | No macro: days | Macro, no taper: days · share · worth | Macro + taper: days · share · worth |
+|---|---|---|---|
+| 3 | 98.2 | 50.7 · 70% · 88% | 61.8 · 57% · 93% |
+| 10 | 48.6 | 36.7 · 46% · 85% | 40.8 · 31% · 92% |
+| 35 | 27.4 | 24.8 · 26% · 87% | 26.0 · 14% · 94% |
+| 100 | 20.4 | 19.8 · 15% · 89% | 20.1 · 6% · 95% |
+| 1,000 | 16.2 | 16.2 · 3% · 97% | 16.2 · 1% · 99% |
+
+  Share = the macro player's part of the crew's push; worth = what a typical player's tap moves the probe, against the same crew with no macro. What's left of the macro's share is mostly auto-thrust bought with full credits (decision 55 keeps credits full); the F1b flags are the answer to the extreme cases.
+
 ### Decisions for F (added 2026-12-09; recommendations in brackets)
 
-53. **The daily allowance of full-value taps:** *(set from `npm run sim`; the starting point is about 2,000 taps, roughly what a keen human does in a long session. Count it in taps, so upgrades don't change it.)*
-54. **The falloff after it:** *(half for the next 2,000, a quarter for the 4,000 after that, then a tenth; never zero; resets 00:00 UTC.)*
-55. **What tapers:** *(only the shared side: the probe, today's leaderboard km and the countries board. Credits, "You've clicked", click badges and effects stay full.)*
-56. **Auto-thrust:** *(re-tune with the sim so a well-upgraded auto-thrust brings about what a casual macro's daily allowance would; no change to its price.)*
+53. **Decided (Nav, prompt 206): 3,000 taps** (the sim's keen player makes ~4,800 a day; 1,000 caught typical players too). **The daily allowance of full-value taps:** *(set from `npm run sim`; the starting point is about 2,000 taps, roughly what a keen human does in a long session. Count it in taps, so upgrades don't change it.)*
+54. **Decided (prompt 206): half for 3,000, a quarter for 6,000, then a tenth.** **The falloff after it:** *(half for the next 2,000, a quarter for the 4,000 after that, then a tenth; never zero; resets 00:00 UTC.)*
+55. **Decided (prompt 206): as recommended, plus the crew goal and the landing-burn bar.** **What tapers:** *(only the shared side: the probe, today's leaderboard km and the countries board. Credits, "You've clicked", click badges and effects stay full.)*
+56. **Decided (prompt 206): no re-tune**: a keen player's auto-thrust (~400,000 km a day by day 14) already matches a full allowance. **Auto-thrust:** *(re-tune with the sim so a well-upgraded auto-thrust brings about what a casual macro's daily allowance would; no change to its price.)*
 57. **The two new flags:** *(very high taps: over 10,000 credited taps in a UTC day; steady rhythm: 300 taps in a row whose intervals vary by under about 3%. Flags only.)*
 58. **Guests count from their first tap:** *(page loads alone don't create a device or count toward the network flag; the first THRUST, Ping or vote does.)*
 

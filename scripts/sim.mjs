@@ -24,6 +24,7 @@ import { readFileSync } from "node:fs";
 
 const B = await import("../shared/balance.ts");
 const U = await import("../shared/upgrades.ts");
+const F = await import("../shared/fairplay.ts");
 
 const MIN = 60;
 const DAY_MIN = 1440;
@@ -219,5 +220,88 @@ console.log(`Coasting alone: ${fmt(mission(0, PROFILES.typical, 1).days)} days (
   console.log(pad("Players a day", 14) + legs.map((l) => pad(`${byId[l.to].name}${l.km < 10_000_000 ? "*" : ""}`, 10)).join(""));
   for (const n of [10, 35, 200]) {
     console.log(pad(n, 14) + tour(n, 5000 + n).map((d) => pad(fmt(d), 10)).join(""));
+  }
+}
+
+// Phase F1a (prompts 205-206): fresh engines each day. One macro player (2 taps a second for about 4 hours
+// an evening, ~29,400 taps, like 8 Dec) in a crew of typical players, with and without the daily taper
+// (shared/fairplay.ts). Taps are spread minute by minute here, so a long session fills the hour's window as
+// it really does. "Share" is the macro's part of what the crew moved the probe; "worth" is what a typical
+// player's tap moved the probe in the first week, against the same crew with no macro.
+{
+  const TYP = PROFILES.typical;
+  const MACRO = { sessions: 1, minutes: 245, tapsPerS: 2 };
+  const fresh = (prof, macro) => ({ ...newPlayer(), prof, macro, tapsToday: 0 });
+  const run = (n, withMacro, taper, seed) => {
+    const rand = rng(seed);
+    const players = Array.from({ length: n }, () => fresh(TYP, false));
+    if (withMacro) players.push(fresh(MACRO, true));
+    const win = new Float64Array(B.CREW_WINDOW_MIN);
+    let winSum = 0, distance = 0, lastActive = 0;
+    const share = [], worth = [];
+    for (let day = 0; day < MAX_DAYS; day++) {
+      const sessions = [];
+      players.forEach((p, i) => {
+        p.tapsToday = 0;
+        for (let k = 0; k < p.prof.sessions; k++) sessions.push([p.macro ? 18 * 60 : Math.floor(rand() * DAY_MIN), i]);
+      });
+      sessions.sort((a, b) => a[0] - b[0]);
+      let next = 0, moved = 0, macroMoved = 0, typTaps = 0, typMoved = 0;
+      const live = [];
+      for (let m = 0; m < DAY_MIN; m++) {
+        const t = day * DAY_MIN + m;
+        while (next < sessions.length && sessions[next][0] === m) {
+          const p = players[sessions[next++][1]];
+          const auto = U.autoKmS(p.levels, p.patches);
+          const catchup = p.lastEnd === null ? 0 : auto * Math.min(CAP_MIN, Math.max(0, t - p.lastEnd)) * MIN;
+          p.credits += catchup;
+          live.push({ p, until: m + Math.ceil(p.prof.minutes), catchup });
+          p.lastEnd = t + p.prof.minutes;
+        }
+        let raw = 0;
+        const parts = [];
+        for (const s of live) {
+          if (m >= s.until) continue;
+          const p = s.p;
+          const taps = Math.round(p.prof.tapsPerS * 60 * Math.min(1, s.until - m));
+          const per = U.tapKm(p.levels, p.patches);
+          const auto = U.autoKmS(p.levels, p.patches) * MIN;
+          const crewTaps = taper ? F.sharedTaps(p.tapsToday, taps) : taps;
+          p.tapsToday += taps;
+          p.credits += taps * per + auto; // credits always in full
+          shop(p, p.prof);
+          const km = crewTaps * per + auto + s.catchup;
+          s.catchup = 0;
+          raw += km;
+          parts.push([p, km, taps, crewTaps * per]);
+          lastActive = t;
+        }
+        const slot = t % win.length;
+        winSum += raw - win[slot];
+        win[slot] = raw;
+        const factor = B.CREW_TOP_KM_S / (Math.max(0, winSum / (win.length * MIN)) + B.CREW_HALF_KM_S);
+        for (const [p, km, taps, tapPart] of parts) {
+          moved += km * factor;
+          if (p.macro) macroMoved += km * factor;
+          else { typTaps += taps; typMoved += tapPart * factor; }
+        }
+        distance += (t - lastActive > PAUSE_MIN ? 0 : B.COAST_KM_S * MIN) + raw * factor;
+        if (distance >= B.ROUTE_KM) return { days: day + m / DAY_MIN, share, worth };
+      }
+      share.push(moved ? macroMoved / moved : 0);
+      worth.push(typTaps ? typMoved / typTaps : 0);
+    }
+    return { days: Infinity, share, worth };
+  };
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  console.log(`
+Fair play (F1a): ${F.FULL_TAPS_PER_DAY.toLocaleString("en-GB")} full-value taps a day, then ${F.TAPER.slice(1).map((b) => b.worth).join(", ")}. One macro player (~29,400 taps an evening) in a crew of typical players.`);
+  console.log(pad("Players a day", 14) + pad("No macro: days", 16) + pad("Macro, no taper: days · share · worth", 40) + pad("Macro + taper: days · share · worth", 38));
+  for (const n of [3, 10, 35, 100, 1_000]) {
+    const a = run(n, false, false, 7 + n), b = run(n, true, false, 7 + n), c = run(n, true, true, 7 + n);
+    const base = avg(a.worth.slice(0, 7));
+    const cell = (r) => `${fmt(r.days)} · ${pct(avg(r.share))} · ${pct(avg(r.worth.slice(0, 7)) / base)}`;
+    console.log(pad(n.toLocaleString("en-GB"), 14) + pad(fmt(a.days), 16) + pad(cell(b), 40) + pad(cell(c), 38));
   }
 }

@@ -1,0 +1,20 @@
+{
+  "_note": "Phase F1a (prompts 205-206): the engine-heat line near THRUST, its toast and How to play's paragraph. DRAFT until Nav approves the wording ({worth} is half / a quarter / a tenth; {time} is 00:00 UTC in the player's own time). The numbers are in shared/fairplay.ts.",
+  "approved": null,
+  "worth": {
+    "0.5": "half",
+    "0.25": "a quarter",
+    "0.1": "a tenth"
+  },
+  "worthShort": {
+    "0.5": "½",
+    "0.25": "¼",
+    "0.1": "⅒"
+  },
+  "line": "Engines running hot: your taps count {worth} for the crew until {time}. Credits and clicks still count in full.",
+  "short": "Engines hot: taps count {short} for the crew",
+  "toastTitle": "Engines running hot",
+  "toastBody": "Your taps now count {worth} for the crew until {time}. You still earn every credit, so tap away.",
+  "howToTitle": "Fresh engines every day",
+  "howToText": "Your first 3,000 taps each day push the probe at full power. After that your engines run hot: taps count half for the crew, then a quarter, then a tenth, until midnight UTC. You still earn every credit and every click counts toward your badges, so tap as much as you like. It just means no one player can fly the probe alone."
+}
