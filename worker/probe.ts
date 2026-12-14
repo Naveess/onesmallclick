@@ -11,6 +11,18 @@ import {
   type DiscordRow,
 } from "./discord";
 import { pushBatch } from "./push";
+import { crewBatch, crewCanQueue, crewCuts, dropCrew, queueCrew } from "./crewSend";
+import { HIDDEN_ACCOUNTS } from "./moderation";
+import {
+  CREW_BATCH,
+  CREW_BATCH_GAP_MS,
+  CREW_BURN_BATCH,
+  CREW_BURN_GAP_MS,
+  CREW_LIMIT_WAIT_MS,
+  CREW_STALE_MS,
+  type CrewEmailKind,
+  type CrewMoment,
+} from "../shared/crewEmails";
 import type { DayRow, GameDump, ProgressState } from "../shared/admin";
 import { buildStates, saveGame, saveGroup } from "./savestates";
 import { flagTapCap, raiseFlag, registerDevice, type PendingDevice } from "./flags";
@@ -89,7 +101,7 @@ import {
   type WelcomeBack,
 } from "../shared/upgrades";
 import { milestonesFor, type ReachedMilestone } from "../shared/milestones";
-import { medalFor, type Medal } from "../shared/medals";
+import { medalFor, medalPace, type Medal } from "../shared/medals";
 import { NO_TECH, creditsFor, crewTech, offlineCapMs, type CrewTech } from "../shared/tech";
 import { CLICK_BADGES } from "../shared/clicks";
 import { RECRUIT_TAPS, RECRUITS_PER_DAY } from "../shared/share";
@@ -433,6 +445,8 @@ export class Probe extends DurableObject<Env> {
   private discordRetryAt = 0;
   /** Real ms before which the next push batch waits (batches are spaced out; phase Q1b-2). */
   private pushNextAt = 0;
+  /** Real ms before which the next crew email batch waits (phase 8d-2). */
+  private crewNextAt = 0;
   /** Sockets found silent (see DEAD_SOCKET_MS), being closed. */
   private dead = new WeakSet<WebSocket>();
   /** onlineDevices() and its auto-thrust total, kept for ONLINE_CACHE_MS; null when a socket opened, closed or changed. */
@@ -504,6 +518,14 @@ export class Probe extends DurableObject<Env> {
     // The daily crew goal (phase Q1a): one row a day; the crew's km today is counted live from D1 and the queue.
     this.sql.exec(`CREATE TABLE IF NOT EXISTS crew_goal (
       day TEXT PRIMARY KEY, target_km REAL NOT NULL, reached_at INTEGER, paid_at INTEGER)`);
+    // Crew emails waiting to go out (phase 8d-2): one job per moment (its CrewMoment as JSON), sent in batches by the
+    // alarm (worker/crewSend.ts); locally the emails that would have gone are kept in crew_outbox (the last 100).
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS crew_job (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, mission_id INTEGER NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL,
+      fails INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS crew_outbox (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, account_id TEXT NOT NULL, mission_id INTEGER NOT NULL, kind TEXT NOT NULL,
+      to_addr TEXT NOT NULL, subject TEXT NOT NULL, text TEXT NOT NULL)`);
     // Notifications waiting to go out (phase Q1b-2): one job per moment, sent in batches by the alarm (worker/push.ts).
     this.sql.exec(`CREATE TABLE IF NOT EXISTS push_job (
       id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, day TEXT NOT NULL, round TEXT, at INTEGER NOT NULL,
@@ -1117,6 +1139,202 @@ export class Probe extends DurableObject<Env> {
     });
   }
 
+  // ---------- Crew emails (phase 8d-2) ----------
+
+  /** Queues a moment's crew email: the email_sends rows in D1, and the moment here for the alarm's batches. */
+  private async queueCrew(moment: CrewMoment | null, skip: string[] = []) {
+    if (!moment || !crewCanQueue(this.env)) return; // production waits for the wording's approval
+    try {
+      const n = await queueCrew(this.env, moment.missionId, moment.kind, skip);
+      this.sql.exec(`INSERT INTO crew_job (kind, mission_id, data, at) VALUES (?, ?, ?, ?)`, moment.kind, moment.missionId, JSON.stringify(moment), Date.now());
+      console.log(JSON.stringify({ event: "crew-emails-queued", kind: moment.kind, mission: moment.missionId, queued: n, skipped: skip.length }));
+      await this.scheduleAlarm();
+    } catch (err) {
+      console.error("queueing crew emails failed", err);
+    }
+  }
+
+  /** Real ms when the next crew email batch can go, or null when nothing waits. */
+  private crewDueAt(): number | null {
+    if (this.sql.exec(`SELECT 1 FROM crew_job WHERE done = 0 LIMIT 1`).toArray().length === 0) return null;
+    return Math.max(Date.now(), this.crewNextAt);
+  }
+
+  /** From the alarm: one batch of the oldest moment's emails, then wait a few seconds (or 10 minutes if Cloudflare says so). */
+  private async flushCrew() {
+    if (Date.now() < this.crewNextAt) return;
+    this.sql.exec(`DELETE FROM crew_job WHERE done = 1 AND at < ?`, Date.now() - 7 * DAY_MS);
+    const job = this.sql
+      .exec<{ id: number; data: string; at: number; fails: number }>(`SELECT id, data, at, fails FROM crew_job WHERE done = 0 ORDER BY id LIMIT 1`)
+      .toArray()[0];
+    if (!job) return;
+    const m = JSON.parse(job.data) as CrewMoment;
+    const burn = m.kind === "burn";
+    try {
+      if (Date.now() - job.at > CREW_STALE_MS[m.kind]) {
+        await dropCrew(this.env, m.missionId, m.kind, "skipped"); // too late to be news
+        this.sql.exec(`UPDATE crew_job SET done = 1 WHERE id = ?`, job.id);
+        return;
+      }
+      const r = await crewBatch(this.env, m, burn ? CREW_BURN_BATCH : CREW_BATCH);
+      for (const p of r.previews) {
+        this.sql.exec(
+          `INSERT INTO crew_outbox (at, account_id, mission_id, kind, to_addr, subject, text) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          Date.now(),
+          p.accountId,
+          m.missionId,
+          m.kind,
+          p.to,
+          p.subject,
+          p.text,
+        );
+      }
+      this.sql.exec(`DELETE FROM crew_outbox WHERE id <= (SELECT MAX(id) FROM crew_outbox) - 100`);
+      if (r.limit) {
+        console.warn(JSON.stringify({ event: "crew-emails-limit", kind: m.kind, mission: m.missionId }));
+        this.crewNextAt = Date.now() + CREW_LIMIT_WAIT_MS;
+        return;
+      }
+      this.sql.exec(`UPDATE crew_job SET done = ?, fails = 0 WHERE id = ?`, r.more ? 0 : 1, job.id);
+      this.crewNextAt = r.more ? Date.now() + (burn ? CREW_BURN_GAP_MS : CREW_BATCH_GAP_MS) : 0;
+    } catch (err) {
+      console.error("crew email batch failed", err);
+      this.sql.exec(`UPDATE crew_job SET fails = ?, done = ? WHERE id = ?`, job.fails + 1, job.fails + 1 >= 5 ? 1 : 0, job.id);
+      this.crewNextAt = Date.now() + 30_000;
+    }
+  }
+
+  private probeNameOf(stop: string, fromStop: string): string {
+    return probeFor(stop, fromStop)?.name ?? "The probe";
+  }
+
+  /** The halfway moment: the leg so far, the medal pace, and the crew bands (from everyone's km on the leg). */
+  private async crewHalfway(now: number): Promise<CrewMoment | null> {
+    const m = this.mission;
+    let kms: number[] = [];
+    try {
+      await this.flushD1();
+      kms = (
+        await this.env.DB.prepare(
+          `SELECT SUM(km) AS km FROM daily_km WHERE day >= ?
+             GROUP BY CASE WHEN account_id IS NOT NULL THEN 'a:' || account_id ELSE device_id END HAVING SUM(taps) > 0`,
+        )
+          .bind(utcDay(m.startedAt))
+          .all<{ km: number }>()
+      ).results.map((r) => r.km);
+    } catch (err) {
+      console.error("halfway crew numbers failed", err);
+    }
+    const est = this.arrivalNow(now);
+    const pace = est === null ? null : medalPace(m.startedAt, est);
+    return {
+      kind: "halfway",
+      missionId: m.id,
+      stop: m.stop,
+      probe: this.probeNameOf(m.stop, m.fromStop),
+      km: distanceAt(this.moving(), now),
+      crew: kms.length,
+      pace: pace ? { medal: pace.medal, target: pace.target, gapDays: pace.gapDays } : null,
+      cuts: crewCuts(kms),
+      startDay: utcDay(m.startedAt),
+      startedAt: m.startedAt,
+      milestone: milestonesFor(m.stop).find((ms) => ms.halfway)?.slug ?? "halfway",
+    };
+  }
+
+  /** The burn moment (for a preview with no burn on: one starting now). */
+  private crewBurn(): CrewMoment {
+    const m = this.mission;
+    return {
+      kind: "burn",
+      missionId: m.id,
+      stop: m.stop,
+      probe: this.probeNameOf(m.stop, m.fromStop),
+      landAt: this.burn?.landAt ?? this.now() + BURN_MS,
+      target: this.burn?.target ?? BURN_TARGET_KM,
+    };
+  }
+
+  /**
+   * The arrival moment. `credited`: the leg's credits are saved (mission_crew); else (an /admin preview mid-leg) the
+   * leg so far from daily_km. The top 10 are signed-in crew by their names, hidden and banned players left out.
+   */
+  private async crewArrival(
+    missionId: number,
+    stop: string,
+    fromStop: string,
+    day: number,
+    crew: number,
+    taps: number,
+    medal: Medal,
+    vote: [string, string] | null,
+    next: string | null,
+    credited: boolean,
+  ): Promise<CrewMoment | null> {
+    let top: { name: string; km: number }[] = [];
+    try {
+      const real = Date.now();
+      top = (
+        credited
+          ? await this.env.DB.prepare(
+              `SELECT COALESCE(name, 'crew') AS name, km FROM mission_crew WHERE mission_id = ? AND account_id IS NOT NULL
+                 AND account_id NOT IN (${HIDDEN_ACCOUNTS}) ORDER BY km DESC, name LIMIT 10`,
+            )
+              .bind(missionId, real)
+              .all<{ name: string; km: number }>()
+          : await this.env.DB.prepare(
+              `SELECT COALESCE(a.name, 'crew') AS name, SUM(d.km) AS km FROM daily_km d JOIN accounts a ON a.id = d.account_id
+                 WHERE d.day >= ? AND a.id NOT IN (${HIDDEN_ACCOUNTS}) GROUP BY a.id HAVING SUM(d.taps) > 0 ORDER BY km DESC, a.name LIMIT 10`,
+            )
+              .bind(utcDay(this.mission.startedAt), real)
+              .all<{ name: string; km: number }>()
+      ).results;
+    } catch (err) {
+      console.error("arrival top crew failed", err);
+    }
+    return { kind: "arrival", missionId, stop, probe: this.probeNameOf(stop, fromStop), day, crew, taps, medal, top, vote, next };
+  }
+
+  /** /admin's previews (phase 8d-2): each moment as if it happened now (arrival: the last one, or this leg so far). */
+  async adminCrewMoment(kind: CrewEmailKind): Promise<CrewMoment | null> {
+    const now = this.now();
+    if (kind === "halfway") return this.crewHalfway(now);
+    if (kind === "burn") return this.crewBurn();
+    const last = this.lastArrival;
+    if (last) {
+      const r = await this.env.DB.prepare(`SELECT started_at, crew_count, taps, medal FROM missions WHERE id = ?`)
+        .bind(last.missionId)
+        .first<{ started_at: number; crew_count: number | null; taps: number | null; medal: string | null }>();
+      if (r) {
+        const here = campaignStop(last.stop);
+        const vote = here?.branchVote?.length === 2 ? ([here.branchVote[0], here.branchVote[1]] as [string, string]) : null;
+        const day = Math.max(1, Math.ceil((last.at - r.started_at) / DAY_MS));
+        return this.crewArrival(last.missionId, last.stop, last.fromStop ?? START_STOP, day, r.crew_count ?? 0, r.taps ?? 0, (r.medal ?? "bronze") as Medal, vote, vote ? null : (nextStop(last.stop)?.id ?? null), true);
+      }
+    }
+    const m = this.mission;
+    await this.flushD1();
+    const sums = await this.env.DB.prepare(
+      `SELECT COUNT(*) AS n, COALESCE(SUM(t), 0) AS taps FROM (SELECT SUM(taps) AS t FROM daily_km WHERE day >= ?
+         GROUP BY CASE WHEN account_id IS NOT NULL THEN 'a:' || account_id ELSE device_id END HAVING SUM(taps) > 0)`,
+    )
+      .bind(utcDay(m.startedAt))
+      .first<{ n: number; taps: number }>();
+    const here = campaignStop(m.stop);
+    const vote = here?.branchVote?.length === 2 ? ([here.branchVote[0], here.branchVote[1]] as [string, string]) : null;
+    const day = Math.max(1, Math.ceil((now - m.startedAt) / DAY_MS));
+    return this.crewArrival(m.id, m.stop, m.fromStop, day, sums?.n ?? 0, sums?.taps ?? 0, medalFor((now - m.startedAt) / DAY_MS), vote, vote ? null : (nextStop(m.stop)?.id ?? null), false);
+  }
+
+  /** Locally: the crew emails that would have gone (newest first). */
+  async adminCrewOutbox(): Promise<{ at: number; accountId: string; missionId: number; kind: string; to: string; subject: string; text: string }[]> {
+    return this.sql
+      .exec<{ at: number; accountId: string; missionId: number; kind: string; to: string; subject: string; text: string }>(
+        `SELECT at, account_id AS accountId, mission_id AS missionId, kind, to_addr AS "to", subject, text FROM crew_outbox ORDER BY id DESC LIMIT 50`,
+      )
+      .toArray();
+  }
+
   // ---------- The probe ----------
 
   private now() {
@@ -1629,7 +1847,8 @@ export class Probe extends DurableObject<Env> {
       }
     }
     // The Discord bot's next post (real time, so no clock offset).
-    const discordAt = Math.min(this.discordDueAt() ?? Infinity, this.pushDueAt() ?? Infinity); // and the next push batch (phase Q1b-2)
+    // ... and the next push batch (phase Q1b-2), and the next crew email batch (phase 8d-2).
+    const discordAt = Math.min(this.discordDueAt() ?? Infinity, this.pushDueAt() ?? Infinity, this.crewDueAt() ?? Infinity);
     const real = Math.max(Date.now(), Math.min(at - this.clockOffsetMs, discordAt));
     if (real === this.alarmAt) return;
     this.alarmAt = real;
@@ -1645,6 +1864,7 @@ export class Probe extends DurableObject<Env> {
     await this.checkMilestones();
     await this.flushDiscord();
     await this.flushPush();
+    await this.flushCrew();
     await this.scheduleAlarm();
   }
 
@@ -1864,7 +2084,10 @@ export class Probe extends DurableObject<Env> {
         postcard: ms.n,
       });
     }
-    if (fresh.some((ms) => ms.halfway)) await this.awardHalfway(now);
+    if (fresh.some((ms) => ms.halfway)) {
+      await this.awardHalfway(now);
+      if (crewCanQueue(this.env)) await this.queueCrew(await this.crewHalfway(now)); // phase 8d-2: the halfway email
+    }
   }
 
   // ---------- Badges (phase 8b) ----------
@@ -2053,12 +2276,10 @@ export class Probe extends DurableObject<Env> {
     this.onBurnStart();
   }
 
-  /**
-   * Phase 8d's hook: when crew emails exist (after the payday setup), the "final burn, join the push" email to
-   * opted-in accounts goes out from here (docs/plan.md, "8d: Crew emails").
-   */
+  /** Phase 8d-2: the "final burn, join the push" email, to everyone opted in who doesn't have the game open now. */
   private onBurnStart() {
-    // Nothing yet: email sending waits for the domain, Email Service and Workers Paid.
+    const open = [...this.onlinePlayers().values()].map((w) => w.accountId).filter((id): id is string => !!id);
+    this.ctx.waitUntil(this.queueCrew(this.crewBurn(), open));
   }
 
   /** Adds the connected auto-thrust up to `now` to the bar, then counts `raw` (everyone connected's) from here. */
@@ -2203,12 +2424,16 @@ export class Probe extends DurableObject<Env> {
     );
     const here = campaignStop(m.stop);
     const now = this.now();
+    // Phase 8d-2: the arrival round-up (read before the next leg replaces this one).
+    const vote = here?.branchVote?.length === 2 ? ([here.branchVote[0], here.branchVote[1]] as [string, string]) : null;
+    const roundUp = !crewCanQueue(this.env) ? null : await this.crewArrival(m.id, m.stop, m.fromStop, day, crew.count, crew.taps, medal, vote, vote ? null : (nextStop(m.stop)?.id ?? null), true);
     if (here?.branchVote?.length === 2) {
       await this.abandonVote(now); // today's daily vote gives way to the branch vote
       await this.openBranchVote(now, here.branchVote);
     } else {
       await this.launchNext(nextStop(m.stop)?.id ?? null, now);
     }
+    await this.queueCrew(roundUp);
     await this.scheduleAlarm();
     this.broadcast();
   }
@@ -3811,7 +4036,9 @@ export class Probe extends DurableObject<Env> {
     this.clockOffsetMs = 0;
     this.dirty = false;
     // 3. This object's own storage.
-    for (const table of ["progress", "d1_queue", "pace", "track", "milestone_reached", "vote_round", "mission", "crew_goal"]) this.sql.exec(`DELETE FROM ${table}`);
+    for (const table of ["progress", "d1_queue", "pace", "track", "milestone_reached", "vote_round", "mission", "crew_goal", "crew_job", "crew_outbox"]) {
+      this.sql.exec(`DELETE FROM ${table}`);
+    }
     this.goal = null;
     this.sql.exec(`DELETE FROM meta WHERE key IN ('crew_base_kms', 'last_arrival_mission', 'clock_offset_ms')`);
     this.savedOffset = null;
@@ -3826,6 +4053,7 @@ export class Probe extends DurableObject<Env> {
       db.prepare(`DELETE FROM milestones`),
       db.prepare(`DELETE FROM mission_crew`),
       db.prepare(`DELETE FROM missions`),
+      db.prepare(`DELETE FROM email_sends`), // phase 8d-2: mission numbers start again, so old sends would block the new ones
       db.prepare(`DELETE FROM progress`),
       db.prepare(`DELETE FROM badges WHERE badge <> 'early-beta'`),
       db.prepare(`DELETE FROM recruits`),

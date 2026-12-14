@@ -113,6 +113,8 @@ st = await admin("clock", { hours: 0.1 }); // lands: an arrival with medal, stam
 check(st.probe.lastArrival !== null && Object.values(st.probe.tech).some((v) => v > 0), "before: an arrival, with planet tech");
 await wait(400);
 await admin("close-vote", {}); // on to the next leg
+// Phase 8d-2: a crew email record, which the wipe must clear (mission numbers start again after it).
+sql(`INSERT OR IGNORE INTO email_sends (account_id, mission_id, kind, status, queued_at) VALUES ('wipe-check', 1, 'halfway', 'sent', 1)`);
 const before = {
   accounts: count("accounts"),
   sessions: count("sessions"),
@@ -141,6 +143,7 @@ check(g.closed() === 4002 && b.closed() === 4002, "open games were closed so the
 check(count("daily_km") === 0 && count("pings") === 0 && count("votes") === 0, "D1: no km, pings or votes");
 check(count("mission_crew") === 0 && count("milestones") === 0 && count("recruits") === 0 && count("share_counts") === 0 && count("progress") === 0, "D1: no crew, milestones, recruits, share counts or progress");
 check(count("missions") === 1 && count("vote_days") === 1, "D1: just the new mission and today's vote");
+check(count("email_sends") === 0, "D1: no crew email records (phase 8d-2)");
 const logRows = sql(`SELECT kind FROM log_entries`);
 check(logRows.length === 1 && logRows[0].kind === "launch", "D1: the log has only Launch day");
 check(count("badges", "WHERE badge <> 'early-beta'") === 0 && count("badges", "WHERE badge = 'early-beta'") === before.beta, `D1: only Early Beta badges left (${before.beta})`);

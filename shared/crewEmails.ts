@@ -45,3 +45,69 @@ export interface CrewEmailsReport {
 export type CrewTestResult =
   | { ok: true; to: string; preview?: { subject: string; text: string; unsubscribe: string } }
   | { ok: false; error: string };
+
+// ---------- Phase 8d-2: the three emails ----------
+
+/** Sending: a batch every few seconds from the Probe's alarm (the burn's faster: it only lasts an hour). */
+export const CREW_BATCH = 20;
+export const CREW_BATCH_GAP_MS = 10_000;
+export const CREW_BURN_BATCH = 50;
+export const CREW_BURN_GAP_MS = 2_000;
+/** Cloudflare said slow down (or the day's limit): wait this long, then carry on. */
+export const CREW_LIMIT_WAIT_MS = 10 * 60_000;
+/** An email still unsent this long after its moment is dropped (the burn's is over within the hour). */
+export const CREW_STALE_MS: Record<CrewEmailKind, number> = { halfway: 24 * 3_600_000, burn: 45 * 60_000, arrival: 24 * 3_600_000 };
+/** The crew bands for "That puts you in the top 10% of the crew" (fractions of the crew, best first). */
+export const CREW_BANDS = [0.01, 0.05, 0.1, 0.25, 0.5];
+
+/** What the Probe knew at the moment (saved with the job, so every email in it tells the same story). */
+export type CrewMoment =
+  | {
+      kind: "halfway";
+      missionId: number;
+      stop: string;
+      probe: string;
+      /** The leg's km flown, and the crew who've pushed on it so far. */
+      km: number;
+      crew: number;
+      /** The medal pace at the moment, or null without an estimate (paused). */
+      pace: { medal: string; target: string; gapDays: number } | null;
+      /** The km at each of CREW_BANDS (the least km still in that band), for "top 10%". */
+      cuts: number[];
+      /** The leg's first UTC day, and its start (mission clock), for each player's own numbers. */
+      startDay: string;
+      startedAt: number;
+      milestone: string;
+    }
+  | { kind: "burn"; missionId: number; stop: string; probe: string; landAt: number; target: number }
+  | {
+      kind: "arrival";
+      missionId: number;
+      stop: string;
+      probe: string;
+      day: number;
+      crew: number;
+      taps: number;
+      medal: string;
+      top: { name: string; km: number }[];
+      /** The destination vote's two stops (ids), or null when the next leg launched straight away. */
+      vote: [string, string] | null;
+      next: string | null;
+    };
+
+/** One email, as sent or previewed. */
+export interface CrewEmailOut {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/** GET /api/admin/crew-email-sends: each moment's numbers (latest first). */
+export interface CrewSendsReport {
+  approved: string | null;
+  rows: { missionId: number; kind: CrewEmailKind; queued: number; sent: number; failed: number; skipped: number; firstAt: number; lastSentAt: number | null }[];
+}
+
+/** POST /api/admin/crew-email-preview { kind, account?, send? }. */
+export type CrewPreviewResult = { ok: true; email: CrewEmailOut; sent?: boolean } | { ok: false; error: string };

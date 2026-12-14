@@ -1,0 +1,36 @@
+{
+  "_note": "Phase 8d-2 (prompts 217-218): the three crew emails (halfway, the landing burn, arrival) to accounts that opted in. Draft until Nav approves (set 'approved' to the date): until then nothing is sent in production, and /admin only shows previews. Fill-ins: {dest} the leg's stop, {probe} the probe's name, {km} a distance as 'km / mi' side by side, {crew} how many crew, {taps} a count of taps, {pings} and {votes} counts with their word ('3 pings', '1 vote'), {medal} and {target} a medal's name, {days} a number of days ('2 days'), {band} one of 'bands', {time} a UTC time, {day} the leg's day, {tech} the planet tech's name and {effect} what it does at the medal won, {n} and {name} a place and a crew name, {a} and {b} the vote's two stops, {next} the next stop. Numbers are in shared/crewEmails.ts.",
+  "approved": null,
+  "halfway": {
+    "subject": "Halfway to {dest}: help us make the push",
+    "title": "We're halfway to {dest}",
+    "crew": "{probe} has flown {km} on this leg, and {crew} crew have pushed so far.",
+    "paceGold": "We're on pace for Gold. Keep the taps coming and we arrive in time for it.",
+    "pace": "We're on pace for {medal}. {days} faster and we get {target}.",
+    "you": "Your push this leg: {km}, {taps} taps, {pings} and {votes}.",
+    "rank": "That puts you in the {band} of the crew.",
+    "notYet": "You haven't pushed on this leg yet. It's not too late: every tap from here counts.",
+    "button": "Make the push"
+  },
+  "burn": {
+    "subject": "The final burn has started: {probe} lands on {dest} within the hour",
+    "title": "The landing burn has started",
+    "body": "{probe} lands on {dest} at {time} UTC. The crew needs {km} of thrust to stick the landing, and every tap counts double until then.",
+    "button": "Join the burn"
+  },
+  "arrival": {
+    "subject": "We made it to {dest}",
+    "title": "Arrived at {dest}",
+    "crew": "Day {day}: {crew} crew pushed {probe} all the way with {taps} taps. We earned {medal}.",
+    "tech": "New planet tech for the whole crew: {tech} ({effect}).",
+    "you": "Your part: {km} and {taps} taps. Thank you for pushing.",
+    "missed": "If you missed out, don't worry, help us on the next journey!",
+    "topTitle": "Top crew this leg",
+    "topLine": "{n}. {name}: {km}",
+    "vote": "Where next? The crew is voting now.",
+    "voteButton": "Vote now: {a} or {b}?",
+    "next": "The next leg, to {next}, has already launched.",
+    "nextButton": "See the next leg"
+  },
+  "bands": ["top 1%", "top 5%", "top 10%", "top 25%", "top half"]
+}

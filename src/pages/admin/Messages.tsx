@@ -12,7 +12,7 @@ import {
   type Gift,
   type GiftCollector,
 } from "../../../shared/messages";
-import type { CrewEmailsReport, CrewTestResult } from "../../../shared/crewEmails";
+import type { CrewEmailKind, CrewEmailsReport, CrewPreviewResult, CrewSendsReport, CrewTestResult } from "../../../shared/crewEmails";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
 import { AnnounceCard } from "./Announce";
@@ -51,6 +51,7 @@ export function MessagesTab() {
       <AnnounceCard />
       <MessagesCard player={null} />
       <CrewEmailsCard />
+      <CrewSendsCard />
     </>
   );
 }
@@ -82,7 +83,7 @@ function CrewEmailsCard() {
       </h2>
       <p className="admin__note">
         Mission updates by email (halfway, the landing burn, arrival), for accounts that opted in. Sent from {r?.from ?? "crew@onesmallclick.io (not set up)"}.
-        The three emails themselves come in 8d-2.
+        The three emails and their numbers are in the next card.
       </p>
       {r && (
         <dl className="admin__stats">
@@ -115,6 +116,105 @@ function CrewEmailsCard() {
         </p>
       )}
       {sent?.ok && sent.preview && <pre className="admin__pre">{sent.preview.text}</pre>}
+      {error && (
+        <p className="admin__error" role="alert">
+          {error}
+        </p>
+      )}
+    </Window>
+  );
+}
+
+const KIND_NAMES: Record<CrewEmailKind, string> = { halfway: "Halfway", burn: "Landing burn", arrival: "Arrival" };
+
+/** Phase 8d-2: each moment's sends, and a preview of any of the three emails for any account (or a send to you). */
+function CrewSendsCard() {
+  const [r, setR] = useState<CrewSendsReport | null>(null);
+  const [kind, setKind] = useState<CrewEmailKind>("halfway");
+  const [account, setAccount] = useState("");
+  const [out, setOut] = useState<CrewPreviewResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    call<CrewSendsReport>("/api/admin/crew-email-sends").then(setR, (e: Error) => setError(e.message));
+  }, []);
+  const go = async (send: boolean) => {
+    setBusy(true);
+    setError("");
+    setOut(null);
+    try {
+      setOut(await call<CrewPreviewResult>("/api/admin/crew-email-preview", { kind, account: account.trim() || undefined, send }));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
+  return (
+    <Window as="section" className="admin__card" aria-labelledby="admin-crew-sends">
+      <h2 id="admin-crew-sends" className="admin__h2">
+        The three crew emails
+      </h2>
+      <p className="admin__note">
+        {r?.approved
+          ? `Wording approved ${r.approved}: they go out by themselves when the probe passes halfway, when the landing burn starts (not to anyone with the game open) and at arrival.`
+          : "The wording (content/crew-emails.json) is a draft: nothing is sent until you approve it. Previews work now."}
+      </p>
+      {r && r.rows.length > 0 && (
+        <ul className="admin__msgs">
+          {r.rows.map((s) => (
+            <li key={`${s.missionId}-${s.kind}`} className="admin__msg">
+              <span className="admin__msg-to">
+                {KIND_NAMES[s.kind]} · leg {s.missionId} · {when(s.firstAt)}
+              </span>
+              <span>
+                <strong>{n(s.sent)} sent</strong>, {n(s.queued)} waiting, {n(s.failed)} failed, {n(s.skipped)} skipped
+                {s.lastSentAt ? ` · last ${when(s.lastSentAt)}` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {r && r.rows.length === 0 && <p className="admin__note">None sent yet.</p>}
+      <label className="admin__field">
+        <span className="label">Email</span>
+        <select value={kind} onChange={(e) => setKind(e.target.value as CrewEmailKind)}>
+          {(Object.keys(KIND_NAMES) as CrewEmailKind[]).map((k) => (
+            <option key={k} value={k}>
+              {KIND_NAMES[k]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="admin__field">
+        <span className="label">For account (email, name or id; empty: yours)</span>
+        <input value={account} maxLength={200} onChange={(e) => setAccount(e.target.value)} />
+      </label>
+      <div className="admin__row">
+        <PixelButton variant="outline" disabled={busy} onClick={() => void go(false)}>
+          Preview
+        </PixelButton>
+        <PixelButton variant="outline" disabled={busy} onClick={() => void go(true)}>
+          Send it to me
+        </PixelButton>
+      </div>
+      <p className="admin__note">
+        A preview is the email as if the moment happened now (arrival: the last one, or this leg so far). Its unsubscribe link is only an example. "Send it
+        to me" (owner) sends it to your own address.
+      </p>
+      {out?.ok && (
+        <>
+          <p className="admin__note" role="status">
+            {out.sent === true ? `Sent to ${out.email.to}. ` : out.sent === false ? "Local: nothing sent. " : ""}Subject: {out.email.subject}
+          </p>
+          <iframe className="admin__mail" title="The email as it looks" sandbox="" srcDoc={out.email.html} />
+          <pre className="admin__pre">{out.email.text}</pre>
+        </>
+      )}
+      {out && !out.ok && (
+        <p className="admin__error" role="alert">
+          {out.error}
+        </p>
+      )}
       {error && (
         <p className="admin__error" role="alert">
           {error}

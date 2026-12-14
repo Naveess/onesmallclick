@@ -417,3 +417,11 @@ fieldset.admin__fix {
   padding: 0;
   border: 0;
 }
+
+/* Phase 8d-2: a crew email's preview, as it looks. */
+.admin__mail {
+  width: 100%;
+  height: 520px;
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+}

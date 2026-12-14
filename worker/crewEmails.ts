@@ -5,13 +5,25 @@
 //   GET  /api/admin/crew-emails        who has opted in (counts only)
 //   POST /api/admin/crew-email-test    the owner sends a sample crew email to their own address
 //
-// 8d-2 adds the halfway, landing burn and arrival emails, which use crewLayout() and unsubscribeLinks() from here and
-// send through worker/email.ts.
+// 8d-2 (worker/crewSend.ts) sends the halfway, landing burn and arrival emails with crewLayout() and unsubscribeLinks()
+// from here. Its /admin routes are here too:
+//   GET  /api/admin/crew-email-sends    each moment's numbers (queued, sent, failed, skipped)
+//   POST /api/admin/crew-email-preview  { kind, account?, send? }: one email for an account (send: to the owner)
+//   GET  /api/admin/crew-email-outbox   locally, the emails that would have gone
 
 import type { AdminWho } from "../shared/admin";
-import type { CrewEmailsReport, CrewTestResult, UnsubscribeResult } from "../shared/crewEmails";
+import type {
+  CrewEmailKind,
+  CrewEmailsReport,
+  CrewMoment,
+  CrewPreviewResult,
+  CrewSendsReport,
+  CrewTestResult,
+  UnsubscribeResult,
+} from "../shared/crewEmails";
 import { adminLog } from "./admin";
 import { setEmailUpdates } from "./auth";
+import { buildCrewEmail, crewApproved, crewDev } from "./crewSend";
 import { crewFrom, sendCrewEmail } from "./email";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -90,6 +102,9 @@ export interface CrewContent {
   /** Plain paragraphs (escaped; no HTML). */
   paragraphs: string[];
   button?: { label: string; href: string };
+  /** A short list after the paragraphs (8d-2: the arrival's top crew), then more paragraphs. */
+  list?: { title: string; items: string[] };
+  after?: string[];
   /** The pixel header image, a path on the site (default: the game's link-preview image). */
   image?: string;
 }
@@ -101,6 +116,8 @@ export function crewLayout(env: Env, c: CrewContent, unsubscribePage: string): {
     c.title,
     "",
     ...c.paragraphs.flatMap((p) => [p, ""]),
+    ...(c.list ? [c.list.title, ...c.list.items, ""] : []),
+    ...(c.after ?? []).flatMap((p) => [p, ""]),
     ...(c.button ? [`${c.button.label}: ${c.button.href}`, ""] : []),
     "--",
     foot,
@@ -112,6 +129,13 @@ export function crewLayout(env: Env, c: CrewContent, unsubscribePage: string): {
 <img src="${esc(img)}" width="560" alt="OneSmallClick" style="display:block;width:100%;height:auto;image-rendering:pixelated;border:2px solid #8ccfff">
 <h1 style="font-size:22px;margin:20px 0 12px;color:#ffc27a">${esc(c.title)}</h1>
 ${c.paragraphs.map((p) => `<p style="margin:0 0 14px">${esc(p)}</p>`).join("\n")}
+${
+  c.list
+    ? `<h2 style="font-size:16px;margin:18px 0 8px;color:#ffc27a">${esc(c.list.title)}</h2>
+<ol style="margin:0 0 14px;padding:0;list-style:none">${c.list.items.map((i) => `<li style="margin:0 0 4px">${esc(i)}</li>`).join("")}</ol>`
+    : ""
+}
+${(c.after ?? []).map((p) => `<p style="margin:0 0 14px">${esc(p)}</p>`).join("\n")}
 ${
   c.button
     ? `<p style="margin:20px 0"><a href="${esc(c.button.href)}" style="display:inline-block;padding:12px 18px;background:#0a1636;color:#8ccfff;border:2px solid #8ccfff;text-decoration:none;font-weight:600">${esc(c.button.label)}</a></p>`
@@ -179,5 +203,55 @@ export async function crewEmailsPanel(request: Request, env: Env, action: string
     if (who.role !== "owner") return json({ ok: false, error: "Only the owner can do that." } satisfies CrewTestResult, 403);
     return sendTest(env, who);
   }
+  if (action === "crew-email-sends" && request.method === "GET") return json(await sendsReport(env));
+  if (action === "crew-email-preview" && request.method === "POST") return preview(request, env, who);
+  if (action === "crew-email-outbox" && request.method === "GET") {
+    return json(await env.PROBE.get(env.PROBE.idFromName("mission")).adminCrewOutbox());
+  }
   return null;
+}
+
+// ---------- 8d-2: each moment's numbers, and previews ----------
+
+async function sendsReport(env: Env): Promise<CrewSendsReport> {
+  const rows = (
+    await env.DB.prepare(
+      `SELECT mission_id AS missionId, kind, SUM(status = 'queued') AS queued, SUM(status = 'sent') AS sent,
+              SUM(status = 'failed') AS failed, SUM(status = 'skipped') AS skipped, MIN(queued_at) AS firstAt, MAX(sent_at) AS lastSentAt
+         FROM email_sends GROUP BY mission_id, kind ORDER BY firstAt DESC LIMIT 12`,
+    ).all<CrewSendsReport["rows"][number]>()
+  ).results;
+  return { approved: crewApproved(), rows };
+}
+
+const KINDS: CrewEmailKind[] = ["halfway", "burn", "arrival"];
+
+/**
+ * One email as an account would get it now (the moment as if it happened now: the current leg, or the last arrival).
+ * `send` (owner only) sends it to the owner's own address, with the owner's own unsubscribe link.
+ */
+async function preview(request: Request, env: Env, who: AdminWho): Promise<Response> {
+  const body = (await request.json().catch(() => ({}))) as { kind?: unknown; account?: unknown; send?: unknown };
+  const kind = KINDS.find((k) => k === body.kind);
+  if (!kind) return json({ ok: false, error: "Pick halfway, burn or arrival." } satisfies CrewPreviewResult, 400);
+  const send = body.send === true;
+  if (send && who.role !== "owner") return json({ ok: false, error: "Only the owner can do that." } satisfies CrewPreviewResult, 403);
+  const db = env.DB;
+  const own = await db.prepare(`SELECT id FROM accounts WHERE email = ?`).bind(who.email.toLowerCase()).first<{ id: string }>();
+  const q = typeof body.account === "string" ? body.account.trim().replace(/^a:/, "").slice(0, 200) : "";
+  const acc = q
+    ? await db.prepare(`SELECT id FROM accounts WHERE id = ? OR email = lower(?) OR name = ? LIMIT 1`).bind(q, q, q).first<{ id: string }>()
+    : own;
+  if (!acc) return json({ ok: false, error: q ? "No account matches that." : "You don't have a game account: type an account to preview." } satisfies CrewPreviewResult, 404);
+  const moment = (await env.PROBE.get(env.PROBE.idFromName("mission")).adminCrewMoment(kind)) as CrewMoment;
+  // A preview's unsubscribe link is only an example (pressing it changes nothing); a send carries the owner's own.
+  const mail = await buildCrewEmail(env, moment, acc.id, { email: send ? who.email : null, unsubFor: send ? (own?.id ?? null) : null });
+  if (!mail) return json({ ok: false, error: "That account has no email address." } satisfies CrewPreviewResult, 404);
+  const email = { to: mail.to, subject: mail.subject, text: mail.text, html: mail.html };
+  if (!send) return json({ ok: true, email } satisfies CrewPreviewResult);
+  if (crewDev(env)) return json({ ok: true, email, sent: false } satisfies CrewPreviewResult); // locally nothing is sent
+  const r = await sendCrewEmail(env, mail);
+  await adminLog(env, who.email, "crew-email-preview-send", null, null, { kind, ok: r.ok, why: r.ok ? null : r.why });
+  if (!r.ok) return json({ ok: false, error: r.why === "limit" ? "Cloudflare's sending limit was reached. Try again later." : `It didn't send (${r.why}).` } satisfies CrewPreviewResult, 502);
+  return json({ ok: true, email, sent: true } satisfies CrewPreviewResult);
 }
