@@ -1366,10 +1366,10 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 
 **Split (Nav, prompt 206):** **F1a** the daily taper (points 1–5, 8) now; **F1b** the two flags (point 6) and guests from their first tap (point 7) after it, each deployed on its own.
 
-**F1a as built (14 Dec, prompts 205-206; not deployed yet):**
+**F1a as built (14 Dec, prompts 205-206; LIVE 14 Dec, prompt 207, version 24ad85c1, tag `f1a-live`; wording approved by Nav):**
 - `shared/fairplay.ts`: `FULL_TAPS_PER_DAY` 3,000, `TAPER` (then 3,000 at half, 6,000 at a quarter, then a tenth for good), `tapWorth`, `sharedTaps` (a batch across a step splits), `tapsToNextStep`. Counted on the existing per-player credited taps today (the account when signed in, else the device), which reload at 00:00 UTC.
 - `worker/probe.ts`: a tap batch's km go in full to credits and prestige (`earn`), and its tapered share (`crewKm`) to today's km (so `daily_km.km`: today's board, the countries board, the profile's total), the crew goal, the probe, the hour's pace (so the self-balancing thrust) and the landing-burn bar. "You've clicked", the click badges and THRUST's effects count every tap. No migration.
-- `src/game/store.ts`: the optimistic probe and today's km use the same taper. `src/components/EngineHeat.tsx`: the honest line (on a phone a one-line strip at the top of the dock plus the full line after it; on desktop under "Click or press space"), and a toast at each step down (not on load). Wording in `content/fairplay.json`, **a draft until Nav approves it** (`approved: null`); How to play has a fifth step, "Fresh engines every day".
+- `src/game/store.ts`: the optimistic probe and today's km use the same taper. `src/components/EngineHeat.tsx`: the honest line (on a phone a one-line strip at the top of the dock plus the full line after it; on desktop under "Click or press space"), and a toast at each step down (not on load). Wording in `content/fairplay.json` (approved by Nav 2026-12-14, prompt 207); How to play has a fifth step, "Fresh engines every day".
 - Test control `POST /api/admin/taps-today { n }` (the admin's own count, in memory). `scripts/check-fairplay.mjs` (local, 21 checks, all pass). `npm run sim` prints the fair-play table:
 
 | Players a day | No macro: days | Macro, no taper: days · share · worth | Macro + taper: days · share · worth |

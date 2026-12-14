@@ -1,6 +1,6 @@
 {
-  "_note": "Phase F1a (prompts 205-206): the engine-heat line near THRUST, its toast and How to play's paragraph. DRAFT until Nav approves the wording ({worth} is half / a quarter / a tenth; {time} is 00:00 UTC in the player's own time). The numbers are in shared/fairplay.ts.",
-  "approved": null,
+  "_note": "Phase F1a (prompts 205-206): the engine-heat line near THRUST, its toast and How to play's paragraph. Approved by Nav 2026-12-14 (prompt 207) ({worth} is half / a quarter / a tenth; {time} is 00:00 UTC in the player's own time). The numbers are in shared/fairplay.ts.",
+  "approved": "2026-12-14",
   "worth": {
     "0.5": "half",
     "0.25": "a quarter",
