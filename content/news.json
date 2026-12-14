@@ -1,6 +1,6 @@
 {
-  "_note": "Phase H3 (prompts 213-214): the mission news ticker's lines and the lucky comet's words. Draft until Nav approves (set 'approved' to the date). Fill-ins: {name} a player (only signed-in players in today's top 10; else the 'unnamed' words), {left} time left on the signal, {km} a distance in the player's KM | MI, {country} a country's name, {n} a count, {dest} where the probe is heading, {fact} one of that stop's checked facts. Log lines use the mission log's own titles. The numbers are in shared/news.ts and shared/comet.ts.",
-  "approved": null,
+  "_note": "Phase H3 (prompts 213-214): the mission news ticker's lines and the lucky comet's words. Wording approved by Nav on 2026-12-14 (prompt 216). Fill-ins: {name} a player (only signed-in players in today's top 10; else the 'unnamed' words), {left} time left on the signal, {km} a distance in the player's KM | MI, {country} a country's name, {n} a count, {dest} where the probe is heading, {fact} one of that stop's checked facts. Log lines use the mission log's own titles. The numbers are in shared/news.ts and shared/comet.ts.",
+  "approved": "2026-12-14",
   "tag": "News",
   "label": "Mission news",
   "unnamed": "a crew member",
