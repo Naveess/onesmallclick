@@ -46,3 +46,40 @@
     transform: translateY(-2px);
   }
 }
+
+/* Prompt 228: a new probe's blue engine flame (ProbeArt), behind the still and reaching past its left edge. */
+.sprite--flame {
+  overflow: visible;
+}
+
+.sprite--flame .sprite__still {
+  position: relative;
+}
+
+.probe-flame {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.probe-flame img {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  animation: probe-flame 0.32s steps(4) infinite;
+}
+
+@keyframes probe-flame {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .probe-flame img {
+    animation: none;
+  }
+}

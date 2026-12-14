@@ -307,7 +307,7 @@ export function FlightView({
           </div>
         )}
 
-        {engineOn && (
+        {engineOn && probeId === "pathfinder" && (
           <div
             className="flight__flame"
             style={at(px - 18 - FLAME.frameWidth * fl + shift, cy - 1 - (FLAME.frameHeight / 2) * fl, { width: FLAME.frameWidth * fl, height: FLAME.frameHeight * fl })}
@@ -331,7 +331,7 @@ export function FlightView({
           className={safe ? "flight__probe flight__probe--off" : "flight__probe"}
           style={at(px - 32 + shift, cy - probeHeight(probeId) / 2)}
         >
-          <ProbeArt id={probeId} engine={!(safe || paused)} bob={!(safe || paused)} />
+          <ProbeArt id={probeId} engine={!(safe || paused)} boost={boosting} bob={!(safe || paused)} />
         </div>
         {boosting && !reduceMotion && (
           <span key={boost.n} className="flight__pop" style={at(px + 12, cy - 44)}>
