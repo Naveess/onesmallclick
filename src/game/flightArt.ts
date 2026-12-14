@@ -302,33 +302,6 @@ export function streaksArt(): string {
   });
 }
 
-/** The horizontal exhaust flame: 3 frames of 12×6 in one 36×6 sheet. */
-export const FLAME = { frameWidth: 12, frameHeight: 6, frames: 3 };
-export function flameArt(): string {
-  return once("flame", () => {
-    const F = [
-      [".......rrooo", "...rrrooyyww", ".rrrooyywwww", "..rrrooyywww", "....rrrooyyy", "........rroo"],
-      ["........rroo", ".....rrooyyw", "...rrooyywww", "....rrooyyww", "......rrooyy", ".........rro"],
-      ["......rrrooo", "..rrrrooyyww", "rrrrooyywwww", ".rrrooyyywww", "...rrrooyyyy", ".......rrroo"],
-    ];
-    return grid(
-      F[0].map((_, i) => F[0][i] + F[1][i] + F[2][i]),
-      { r: "#e8894a", o: "#ffb37a", y: "#ffd9a8", w: "#fff4ea" },
-    );
-  });
-}
-
-/** The comet that crosses now and then, 18×5 (shown at 2×). */
-export function cometArt(): string {
-  return once("comet", () =>
-    grid(["..............bb..", ".........bbBBBwww.", "...bbBBBBBBwwwwwww", ".........bbBBBwww.", "..............bb.."], {
-      b: "#2b5a8f",
-      B: "#8ccfff",
-      w: "#eef3ff",
-    }),
-  );
-}
-
 /** The tiny probe on the route strip, 12×5 (shown at 2×). */
 export function miniProbeArt(): string {
   return once("mini", () =>

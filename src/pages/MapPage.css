@@ -125,7 +125,6 @@
   position: absolute;
   background-repeat: repeat-x;
   background-position: center;
-  background-size: 256px 26px;
   image-rendering: pixelated;
   opacity: 0.8;
   pointer-events: none;
@@ -133,7 +132,6 @@
 
 .map--wide .map__belt {
   background-repeat: repeat-y;
-  background-size: 26px 256px;
 }
 
 .map__helio {
@@ -361,8 +359,8 @@
 
 .map__ring {
   position: absolute;
-  left: -36px;
-  top: -36px;
+  left: -27px;
+  top: -27px;
   max-width: none;
   animation: map-ring 1.4s steps(4) infinite;
 }

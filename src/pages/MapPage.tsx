@@ -10,9 +10,9 @@ import { PixelIcon } from "../components/PixelIcon";
 import { ShareNudge } from "../components/ShareNudge";
 import { Sprite } from "../components/Sprite";
 import { factCount, firstFact } from "../game/facts";
-import { beltArt, kuiperArt, probeRingArt, stopArt } from "../game/mapArt";
+import { beltArt, stopArt } from "../game/mapArt";
 import { layout, mapModel, phoneGeometry, rowOf, wideGeometry, type StopState, type StopView } from "../game/mapLayout";
-import { medalArt } from "../game/rewardArt";
+import { MEDAL_H, MEDAL_W, medalArt } from "../game/rewardArt";
 import { castVote, useGame } from "../game/store";
 import { Link } from "../router";
 import { probeStill } from "../sprites";
@@ -283,8 +283,8 @@ function Chart({ wide, model, selected, onPick, probeSrc, probeLabel, dayChip, v
         aria-label="The star chart: scroll to see the whole route"
       >
         <div className="map__chart" style={{ width: g.w, height: g.h }}>
-          <div className="map__belt" style={{ ...belt, backgroundImage: `url(${beltArt(!g.vertical)})` }} />
-          <div className="map__belt" style={{ ...kuiper, backgroundImage: `url(${kuiperArt(!g.vertical)})` }} />
+          <div className="map__belt" style={{ ...belt, ...beltArt("asteroid", g.vertical) }} />
+          <div className="map__belt" style={{ ...kuiper, ...beltArt("kuiper", g.vertical) }} />
           <div className={g.vertical ? "map__helio" : "map__helio map__helio--wide"} style={helio} />
           <div className={g.vertical ? "map__beyond" : "map__beyond map__beyond--wide"}>
             <p className="map__beyond-title">INTERSTELLAR SPACE</p>
@@ -309,7 +309,7 @@ function Chart({ wide, model, selected, onPick, probeSrc, probeLabel, dayChip, v
             );
           })}
           <div className="map__probe" style={{ left: L.probe.x, top: L.probe.y }} role="img" aria-label={probeLabel}>
-            <img className="map__ring" src={probeRingArt()} alt="" width={72} height={72} />
+            <img className="map__ring" src="/sprites/probe-ring.png" alt="" width={54} height={54} />
             <img
               className="map__probe-art"
               src={probeSrc.src}
@@ -365,7 +365,7 @@ function StopNode({ v, x, y, on, pct, onPick }: { v: StopView; x: number; y: num
         {v.state === "visited" && v.leg && (
           <span className="map__date num">
             {dateOf(v.leg.arrivedAt)}
-            {v.medal && <img src={medalArt(v.medal)} alt={`${MEDAL_NAMES[v.medal]} medal`} width={10} height={15} />}
+            {v.medal && <img src={medalArt(v.medal)} alt={`${MEDAL_NAMES[v.medal]} medal`} width={MEDAL_W} height={MEDAL_H} />}
           </span>
         )}
         {line && <span className="map__line">{line}</span>}
@@ -442,7 +442,7 @@ function StopCard({ wide, v, legDay, fact, vote, onClose }: CardProps) {
       </div>
       {medal && v.day !== null && (
         <p className={`map__card-medal map__card-medal--${medal} num`}>
-          <img src={medalArt(medal)} alt="" width={10} height={15} />
+          <img src={medalArt(medal)} alt="" width={MEDAL_W} height={MEDAL_H} />
           {MEDAL_NAMES[medal].toUpperCase()} · arrived on day {v.day} of {SILVER_DAYS}
         </p>
       )}
@@ -507,7 +507,7 @@ function CrewTech({ wide, tech, onClose }: { wide: boolean; tech: StopView[]; on
       {tech.length === 0 && <p className="map__card-note">Nothing yet. The first arrives with the crew at Mars.</p>}
       {tech.map((t) => (
         <div key={t.stop.id} className="map__tech-row">
-          <img src={medalArt(t.medal!)} alt={`${MEDAL_NAMES[t.medal!]} medal`} width={20} height={30} />
+          <img src={medalArt(t.medal!)} alt={`${MEDAL_NAMES[t.medal!]} medal`} width={MEDAL_W * 2} height={MEDAL_H * 2} />
           <div>
             <p className="map__tech-row-name">{t.stop.tech!.name}</p>
             <p className="map__card-note">

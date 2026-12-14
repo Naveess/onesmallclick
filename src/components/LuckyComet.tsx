@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import COPY from "../../content/news.json";
 import { catchComet } from "../game/store";
 import "./LuckyComet.css";
@@ -7,30 +6,10 @@ import "./LuckyComet.css";
 // view in pixel steps and is a real button: catch it for 30 seconds of double tap power. With reduced motion it stays
 // still in the middle of the view for the same time. The server checks the catch.
 
-/** The design's gold comet, 18 × 5 pixels (shown at 2×). */
-const GRID = ["..............bb..", ".........bbBBBwww.", "...bbBBBBBBwwwwwww", ".........bbBBBwww.", "..............bb.."];
-const INK: Record<string, string> = { b: "#9a6418", B: "#ffd27a", w: "#fff1b0" }; // --medal-gold-4, -2, -1
-
-let sprite: string | null = null;
-function cometSprite(): string {
-  if (sprite) return sprite;
-  const c = document.createElement("canvas");
-  c.width = GRID[0].length;
-  c.height = GRID.length;
-  const g = c.getContext("2d")!;
-  GRID.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      if (!INK[ch]) return;
-      g.fillStyle = INK[ch];
-      g.fillRect(x, y, 1, 1);
-    }),
-  );
-  sprite = c.toDataURL();
-  return sprite;
-}
+/** PixelLab's gold comet (6 Dec round, prompt 227): 24 × 23, head down-left as it crosses, shown at 2×. */
+const COMET_SRC = "/sprites/fleet/comet-lucky.png";
 
 export function LuckyComet({ comet, now }: { comet: { id: string; until: number } | null; now: number }) {
-  const src = useMemo(() => (comet ? cometSprite() : ""), [comet]);
   if (!comet) return null;
   const leftMs = Math.max(0, comet.until - now);
   return (
@@ -43,7 +22,7 @@ export function LuckyComet({ comet, now }: { comet: { id: string; until: number 
         style={{ "--comet-ms": `${leftMs}ms` } as React.CSSProperties}
         onClick={catchComet}
       >
-        <img src={src} alt="" width={36} height={10} />
+        <img src={COMET_SRC} alt="" width={48} height={46} />
       </button>
       <p className="visually-hidden" role="status">
         {COPY.comet.appeared}

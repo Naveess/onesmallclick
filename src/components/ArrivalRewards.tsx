@@ -3,7 +3,7 @@ import { nextStop, stop as campaignStop, stopName } from "../../shared/campaign"
 import type { CreditsInfo, TourInfo, TourLeg } from "../../shared/boards";
 import { GOLD_DAYS, MEDAL_NAMES, SILVER_DAYS, type Medal } from "../../shared/medals";
 import { int } from "../game/format";
-import { medalArt, stampIcon } from "../game/rewardArt";
+import { MEDAL_H, MEDAL_W, medalArt, stampIcon } from "../game/rewardArt";
 import { PassportStamp } from "./PassportStamp";
 import { PixelIcon } from "./PixelIcon";
 import { Window } from "./Window";
@@ -84,7 +84,7 @@ export function ArrivalRewards({ credits, current }: ArrivalRewardsProps) {
       </h2>
 
       <div className="rewards__medal">
-        <img className={`rewards__medal-art rewards__medal-art--${medal}`} src={medalArt(medal)} alt={`${MEDAL_NAMES[medal]} medal`} width={50} height={75} />
+        <img className={`rewards__medal-art rewards__medal-art--${medal}`} src={medalArt(medal)} alt={`${MEDAL_NAMES[medal]} medal`} width={MEDAL_W * 3} height={MEDAL_H * 3} />
         <div className="rewards__medal-text">
           <p className="rewards__label">THE CREW EARNED</p>
           <p className={`rewards__medal-name rewards__medal-name--${medal}`}>{MEDAL_NAMES[medal].toUpperCase()}</p>
@@ -106,7 +106,7 @@ export function ArrivalRewards({ credits, current }: ArrivalRewardsProps) {
           <ul className="rewards__tiers">
             {MEDALS.map((m) => (
               <li key={m} className={m === medal ? `rewards__tier rewards__tier--on rewards__tier--${m}` : "rewards__tier"}>
-                <img src={medalArt(m)} alt="" width={10} height={15} />
+                <img src={medalArt(m)} alt="" width={MEDAL_W} height={MEDAL_H} />
                 <span className="rewards__tier-name">{MEDAL_NAMES[m]}</span>
                 <span className="rewards__tier-fx num">{tech[m]}</span>
                 {m === medal && <span className="rewards__tier-earned">EARNED</span>}

@@ -5,17 +5,18 @@ import { useUnits } from "../game/units";
 import { UnitToggle } from "./UnitToggle";
 import {
   EARTH_RADII,
-  FLAME,
   MARS_RADII,
-  cometArt,
   destinationArt,
-  flameArt,
   miniProbeArt,
   phobosArt,
   stepDown,
   stepUp,
 } from "../game/flightArt";
 import { nextStop, stop as campaignStop, stopName } from "../../shared/campaign";
+import { fitStop, smallStop } from "../game/stopSprites";
+
+/** The blue engine flame (PixelLab, 6 Dec; Nav picked blue, prompt 227): 4 frames of 27×14, nozzle at the right edge. */
+const FLAME = { src: "/sprites/flight/flame-sheet.png", frameWidth: 27, frameHeight: 14, frames: 4 };
 import type { Milestone } from "../game/rules";
 import { usePrefersReducedMotion } from "../theme";
 import { ProbeArt, probeHeight } from "./ProbeArt";
@@ -156,6 +157,9 @@ export function FlightView({
   const eR = stepDown(EARTH_RADII[size], Math.max(3, (wide ? 40 : 24) - (wide ? 34 : 20) * Math.pow(f, 0.6)));
   const mS = mR * 2 + 2;
   const eS = eR * 2 + 2;
+  // PixelLab stills (prompt 227) once they fit the drawn size at 1× or more; until then the drawn ball.
+  const destSprite = fitStop(stop, mS);
+  const fromSprite = fitStop(fromStop, eS);
   const cy = Math.round(H * (wide ? 0.48 : 0.5));
   const mx = Math.round(W - (wide ? 120 : 40) - mR * 0.2);
   const px = Math.round(W * ((wide ? 0.14 : 0.16) + (wide ? 0.46 : 0.42) * f));
@@ -190,7 +194,10 @@ export function FlightView({
     ...(beyond[0] ? [{ id: beyond[0], x: W - 64, y: wide ? 50 : 44, label: fork ? `${stopName(beyond[0])}?` : stopName(beyond[0]) }] : []),
     ...(fork ? [{ id: beyond[1], x: W - (wide ? 30 : 26), y: wide ? 96 : 74, label: `${stopName(beyond[1])}?` }] : []),
     ...(wide && further ? [{ id: further.id, x: W - 190, y: 44, label: further.name }] : []),
-  ].map((b) => ({ ...b, img: small(b.id), w: 16, h: 16 }));
+  ].map((b) => {
+    const s = smallStop(b.id);
+    return { ...b, img: s ? s.src : small(b.id), w: s ? s.w : 16, h: s ? s.h : 16 };
+  });
 
   // The route strip along the bottom: Earth, the probe, Mars, then the fork to Ceres or Vesta.
   const SW = W - 24;
@@ -202,7 +209,7 @@ export function FlightView({
   const pct = `${(f * 100).toFixed(2)}%`;
   const units = useUnits();
   const speed = units.probeSpeed(speedKmS, moonLeg);
-  const fl = boosting ? 4 : 2; // the flame at 2×, or 4× while boosting
+  const fl = boosting ? 2 : 1; // the flame at 1×, or 2× while boosting
 
   // The live sky (prompts 187-188, FlightFx.tsx): a canvas over the sky above the route strip. It replaces the
   // old CSS star layers, streaks and crew sparks.
@@ -239,10 +246,10 @@ export function FlightView({
         {!reduceMotion && (
           <img
             className="flight__comet"
-            src={cometArt()}
+            src="/sprites/flight/comet.png"
             alt=""
-            width={36}
-            height={10}
+            width={42}
+            height={12}
             style={
               {
                 left: W,
@@ -264,18 +271,33 @@ export function FlightView({
         ))}
 
         <span className="flight__mars-glow" style={at(mx - mR - 12, cy - mR - 12, { width: mS + 22, height: mS + 22 })} />
-        <img className="flight__planet" src={destinationArt(stop, mR)} alt="" width={mS} height={mS} style={at(mx - mR - 1, cy - mR - 1)} />
+        {destSprite ? (
+          <img className="flight__planet" src={destSprite.src} alt="" width={destSprite.w} height={destSprite.h} style={at(mx - Math.round(destSprite.w / 2), cy - Math.round(destSprite.h / 2))} />
+        ) : (
+          <img className="flight__planet" src={destinationArt(stop, mR)} alt="" width={mS} height={mS} style={at(mx - mR - 1, cy - mR - 1)} />
+        )}
         {stop === "mars" && f > 0.85 && (
           <img className="flight__phobos" src={phobosArt()} alt="" width={6} height={4} style={at(mx - mR - 14, cy - Math.round(mR * 0.7))} />
         )}
-        <img
-          className="flight__planet flight__earth"
-          src={destinationArt(fromStop, eR)}
-          alt=""
-          width={eS}
-          height={eS}
-          style={at(-Math.round(eR * 0.9), cy + 26 - eR - 1)}
-        />
+        {fromSprite ? (
+          <img
+            className="flight__planet flight__earth"
+            src={fromSprite.src}
+            alt=""
+            width={fromSprite.w}
+            height={fromSprite.h}
+            style={at(-Math.round(eR * 0.9) + eR + 1 - Math.round(fromSprite.w / 2), cy + 26 - Math.round(fromSprite.h / 2))}
+          />
+        ) : (
+          <img
+            className="flight__planet flight__earth"
+            src={destinationArt(fromStop, eR)}
+            alt=""
+            width={eS}
+            height={eS}
+            style={at(-Math.round(eR * 0.9), cy + 26 - eR - 1)}
+          />
+        )}
 
         {next && (
           <div className="flight__beacon" style={at(bx, cy + 24)}>
@@ -288,9 +310,9 @@ export function FlightView({
         {engineOn && (
           <div
             className="flight__flame"
-            style={at(px - 32 + 14 - 12 * fl + shift, cy - 1 - 3 * fl, { width: 12 * fl, height: 6 * fl })}
+            style={at(px - 18 - FLAME.frameWidth * fl + shift, cy - 1 - (FLAME.frameHeight / 2) * fl, { width: FLAME.frameWidth * fl, height: FLAME.frameHeight * fl })}
           >
-            <img src={flameArt()} alt="" width={FLAME.frameWidth * FLAME.frames * fl} height={FLAME.frameHeight * fl} />
+            <img src={FLAME.src} alt="" width={FLAME.frameWidth * FLAME.frames * fl} height={FLAME.frameHeight * fl} />
           </div>
         )}
 

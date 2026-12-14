@@ -4,7 +4,7 @@ import { GOAL_BONUS_CAP, type CrewGoal } from "../../shared/goal";
 import { LocalTime } from "./LocalTime";
 import { KEEPER_DAYS, ROMAN, keeperLevel } from "../../shared/badges";
 import { MEDAL_NAMES, type MedalPace } from "../../shared/medals";
-import { medalArt } from "../game/rewardArt";
+import { MEDAL_H, MEDAL_W, medalArt } from "../game/rewardArt";
 import { hms, int, longDate, minSec } from "../game/format";
 import type { VoteOption } from "../game/store";
 import { PixelButton } from "./PixelButton";
@@ -149,7 +149,7 @@ function MedalPaceLine({ pace }: { pace: MedalPace }) {
   return (
     <div className="pace">
       <p className="pace__line">
-        <img className="pace__medal" src={medalArt(medal)} alt="" width={20} height={30} />
+        <img className="pace__medal" src={medalArt(medal)} alt="" width={MEDAL_W} height={MEDAL_H} />
         <span>
           <span className={`pace__name pace__name--${medal}`}>On pace for {MEDAL_NAMES[medal]}</span>
           {medal !== "gold" && <> · {MEDAL_NAMES[target]} if we arrive by {dayMonth.format(new Date(pace.targetBy))}</>}

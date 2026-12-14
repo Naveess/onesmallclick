@@ -761,6 +761,17 @@ Done in prompt 57 (2026-11-21): **the automated checks** (docs/launch-checklist.
   3. Privacy & messaging › European regulations: create the consent message for onesmallclick.io (3 choices: Consent, Do not consent, Manage options) and publish it. US state regulations: optional.
   4. Approve the Ads wording in content/ads.json. Then Claude sets `slot` and `privacyApproved`, runs check-ads, and deploys when Nav says "deploy". Check from a UK connection: the consent message shows on the landing page.
 
+**ART1 as built (prompts 226-227; BUILT 14 Dec, not deployed, no migration): the 6 Dec PixelLab art wired in.**
+- **Map and reveal** (`src/game/mapArt.ts`, `src/game/stopSprites.ts`): every stop is its PixelLab still at 1× (Ceres, Vesta, Ganymede, Titan, Enceladus, Uranus, Miranda, Titania, Neptune, Pluto, Arrokoth and the heliopause crescent, plus E2's Jupiter, Saturn and Europa); the drawn balls stay only as a fallback. The probe's ring is `probe-ring.png` (54×54); the asteroid and Kuiper belts repeat PixelLab's rock clusters (`flight/belt-*.png`, and `-v` turned a quarter for the desktop's vertical strips).
+- **Big screens** (`src/components/StopImage.tsx`): the arrival screen (256), the landing burn (256, 512 wide) and its result (128) show the stop's still at the largest whole-number scale that fits, centred (Ceres 6×, Vesta 4×). Mars and Earth unchanged.
+- **Flight view:** the engine flame is PixelLab's blue one (Nav, prompt 227): `flight/flame-sheet.png`, 4 frames of 27×14 made from flame-1..4 (right edges at the nozzle), 1×, 2× while boosting, `steps(4)` 0.32 s; the crossing comet is `flight/comet.png` at 2×; Vesta ahead is `flight/vesta-small.png`; the destination and the stop behind switch to their stills once those fit the drawn size. The drawn flame and comet are gone from flightArt.ts.
+- **Lucky comet:** `fleet/comet-lucky.png` at 2× (48×46); its path already ran down and left, as the tail points.
+- **Medals** (`src/game/rewardArt.ts`): `medals/<medal>.png`, 14×24: 1× in lists, the map and the home's pace line; 2× on the map's stop card; 3× (4× wide) in the arrival rewards.
+- **Stamps:** `stamps/<stop>.png` at 32×32 for every stop but Mars (its 32px sprite) and Earth. The route-choice icon `stamps/branch.png` heads the branch vote ("WHERE NEXT? THE ROUTE SPLITS").
+- **Engine loops (not done):** PixelLab's `animate_image` was tried on OSC-2 Ceres Hopper twice (2 generations): the first wobbled the legs with no flame, the second turned the solar panels into glows. It doesn't add a flame to a finished sprite, so the other 9 weren't spent. The flight view's blue flame already shows behind every probe; the new probes are stills elsewhere (arrival, burn, reveal, welcome back, sign-in). Options: composite the blue flame onto each still at its nozzle (free), or have PixelLab draw a flame frame first (edit) and then animate.
+- **Not in ART1:** the five trails (2c's cosmetics), the Sun (no place yet), the other legs' link previews.
+- **Checks:** tsc and the build pass; check-leg ceres finds the map art and stamp. Screenshots with the local game driven through a Mars landing, the next leg, its burn and arrival (390 dark, 375 light, 1440 dark): no broken images, THRUST where it was (520 at 390×844, 549 at 375×667), no sideways scroll except /map at 1440, which did that before ART1 too.
+
 ---
 
 ### Domain move status (prompts 143–148, 2026-12-06)

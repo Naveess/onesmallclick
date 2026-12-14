@@ -9,15 +9,23 @@
 .branch__head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   padding: 4px 2px 0;
 }
 
 .branch__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   font-weight: 400;
   color: var(--text-muted);
+}
+
+.branch__icon {
+  flex: none;
+  image-rendering: pixelated;
 }
 
 .branch__left {

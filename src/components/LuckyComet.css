@@ -11,7 +11,7 @@
   display: grid;
   place-items: center;
   width: 48px;
-  height: 44px;
+  height: 46px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -20,8 +20,8 @@
   animation: lucky-cross var(--comet-ms) steps(60) forwards;
 }
 .lucky-comet img {
-  width: 36px;
-  height: 10px;
+  width: 48px;
+  height: 46px;
   image-rendering: pixelated;
   /* The design's warm halo: the comet is a light in the sky. */
   filter: drop-shadow(0 0 6px rgba(255, 210, 122, 0.95));

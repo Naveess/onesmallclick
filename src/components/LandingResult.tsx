@@ -3,7 +3,7 @@ import { landingPostcardOf } from "../../shared/postcards";
 import { PostcardPhoto } from "./PostcardPhoto";
 import { spareText, type BurnResult } from "../../shared/burn";
 import { probeFor, probeTag, stopName } from "../../shared/campaign";
-import { destinationArt } from "../game/flightArt";
+import { StopImage } from "./StopImage";
 import { int } from "../game/format";
 import { SPRITES } from "../sprites";
 import { usePrefersReducedMotion } from "../theme";
@@ -37,7 +37,7 @@ export function LandingResult({ stop, fromStop, burn, wide, onContinue }: Landin
       ) : stop === "mars" ? (
         <Sprite sprite={SPRITES.mars} scale={1} />
       ) : (
-        <img src={destinationArt(stop, 31)} alt="" width={128} height={128} />
+        <StopImage stop={stop} box={128} />
       )}
     </div>
   );

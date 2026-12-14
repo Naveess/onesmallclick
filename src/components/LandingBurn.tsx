@@ -2,7 +2,7 @@ import { LocalTime } from "./LocalTime";
 import { withMiles } from "../../shared/units";
 import { useUnits } from "../game/units";
 import { stopName } from "../../shared/campaign";
-import { destinationArt } from "../game/flightArt";
+import { StopImage } from "./StopImage";
 import { hms, int } from "../game/format";
 import { SPRITES } from "../sprites";
 import { PixelButton } from "./PixelButton";
@@ -100,7 +100,7 @@ export function BurnScreen({ burn, wide, online, stop, probeId, probeTag, onThru
           {stop === "mars" ? (
             <Sprite sprite={SPRITES.mars} scale={wide ? 4 : 2} />
           ) : (
-            <img src={destinationArt(stop, 31)} alt="" width={wide ? 512 : 256} height={wide ? 512 : 256} />
+            <StopImage stop={stop} box={wide ? 512 : 256} />
           )}
         </div>
         <div className="burn__probe">

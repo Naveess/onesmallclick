@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { probeFor, stop as campaignStop, stopName } from "../../shared/campaign";
 import type { CreditsInfo } from "../../shared/boards";
 import type { ArrivalInfo } from "../../shared/mission";
-import { destinationArt } from "../game/flightArt";
+import { StopImage } from "./StopImage";
 import { int } from "../game/format";
 import { castVote, useGame } from "../game/store";
 import { SPRITES } from "../sprites";
@@ -95,7 +95,7 @@ export function ArrivalScreen({ arrival, wide, onClose }: ArrivalScreenProps) {
           {arrival.stop === "mars" ? (
             <Sprite sprite={SPRITES.mars} scale={2} />
           ) : (
-            <img className="arrival-screen__planet" src={destinationArt(arrival.stop, 31)} alt="" width={256} height={256} />
+            <StopImage className="arrival-screen__planet" stop={arrival.stop} box={256} />
           )}
           <div className="arrival-screen__probe">
             <ProbeArt id={view.probeId} />

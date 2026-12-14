@@ -38,6 +38,8 @@ export function BranchVote({ at, options, total, mine, leftS, closesAt, onVote, 
     <section className="branch" aria-labelledby="branch-label">
       <div className="branch__head">
         <h2 id="branch-label" className="branch__label">
+          {/* PixelLab's route-choice icon (6 Dec round, prompt 227). */}
+          <img className="branch__icon" src="/sprites/stamps/branch.png" alt="" width={32} height={32} />
           WHERE NEXT? THE ROUTE SPLITS
         </h2>
         <span className="branch__left num" aria-label={`Closes in ${hms(leftS)}`}>
