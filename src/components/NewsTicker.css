@@ -1,0 +1,68 @@
+/* Phase H3: the mission news ticker (design 3a/3b): one line on a solid panel under the header. */
+.news {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  overflow: hidden;
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+  color: var(--text);
+  font: 14px/1.2 "Pixelify Sans", monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.news:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.news__tag {
+  flex: none;
+  padding: 1px 6px;
+  background: var(--orange);
+  color: var(--text-on-blue);
+  font-weight: 600;
+  font-size: 13px;
+}
+.news--paused .news__tag {
+  background: var(--line-blue);
+  color: var(--text);
+}
+.news__box {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.news__line {
+  display: inline-block;
+  animation: news-in 0.6s steps(6);
+}
+.news__line--fit {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.news__line--slide {
+  animation:
+    news-in 0.6s steps(6),
+    news-slide var(--slide-ms) steps(var(--slide-steps)) 1.2s forwards;
+}
+@keyframes news-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes news-slide {
+  to {
+    transform: translateX(var(--slide));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news__line,
+  .news__line--slide {
+    animation: none;
+  }
+}

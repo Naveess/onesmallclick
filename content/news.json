@@ -1,0 +1,23 @@
+{
+  "_note": "Phase H3 (prompts 213-214): the mission news ticker's lines and the lucky comet's words. Draft until Nav approves (set 'approved' to the date). Fill-ins: {name} a player (only signed-in players in today's top 10; else the 'unnamed' words), {left} time left on the signal, {km} a distance in the player's KM | MI, {country} a country's name, {n} a count, {dest} where the probe is heading, {fact} one of that stop's checked facts. Log lines use the mission log's own titles. The numbers are in shared/news.ts and shared/comet.ts.",
+  "approved": null,
+  "tag": "News",
+  "label": "Mission news",
+  "unnamed": "a crew member",
+  "save": "{name} saved the signal with {left} to spare",
+  "saveUnnamed": "Signal saved with {left} to spare",
+  "today": "The crew has pushed {km} so far today",
+  "record": "New record: the crew pushed {km} today, the best day of this leg",
+  "country": "First crew from {country} today. Welcome aboard",
+  "comets": "A lucky comet was caught {n} times today",
+  "comet1": "A lucky comet was caught today",
+  "fact": "{dest} fact: {fact}",
+  "empty": "Tap THRUST to push the probe to {dest}",
+  "comet": {
+    "label": "Catch the lucky comet for double thrust",
+    "appeared": "A lucky comet is crossing the flight view. Catch it for double thrust.",
+    "bar": "Lucky comet · double thrust",
+    "missedTitle": "The comet got away",
+    "missedBody": "Too late this time. Keep pushing: another one will come along."
+  }
+}

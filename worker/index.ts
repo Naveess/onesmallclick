@@ -9,6 +9,7 @@
 //   POST /api/ping            { token } (Turnstile) → today's Ping for this device (or account, signed in)
 //   POST /api/vote            { token, round, option } (Turnstile) → this device's (or account's) vote in today's round
 //   GET  /api/log             ?before=<id> → the current mission's log, newest first (30 at a time)
+//   GET  /api/news            phase H3: the news ticker's real events from the last 24 hours (edge-cached 60 s)
 //   GET  /api/leaderboard     ?board=players|countries → today's top km and your row (worker/boards.ts)
 //   GET  /api/credits         ?mission=<id> → the mission credits for an arrived leg (phase 8c)
 //   GET  /api/tour            the legs flown so far and which you helped on (E1, the campaign map)
@@ -34,6 +35,8 @@
 //   POST /api/admin/clear-ping  }   (lets the admin's own device ping again today)
 //   POST /api/admin/give        }   (gives the admin's own device km: credits and prestige progress)
 //   POST /api/admin/taps-today  }   (phase F1a: sets the admin's own credited taps today { n }, to test the daily taper)
+//   POST /api/admin/comet-now   }   (phase H3: a lucky comet for the admin's own open tab now)
+//   GET  /api/admin/news        }   (phase H3: the ticker's items, uncached)
 //   POST /api/admin/close-vote  }   (closes today's vote now; its effect applies)
 //   POST /api/admin/clear-vote  }   (lets the admin's own device vote again)
 //   POST /api/admin/reset       }   (Reset mission (keep players): decision 6, the launch reset)
@@ -67,6 +70,7 @@ import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
 import { sendDigest } from "./digest";
 import { home as landingHome, landingApi } from "./landing";
+import { buildNews, newsRoute } from "./news";
 import { checkFastClimbers, ensureDevice, guestName, noteTurnstileFail, pendingDevice, pruneFlags, reportName } from "./flags";
 
 export { Probe } from "./probe";
@@ -84,7 +88,7 @@ function probe(env: Env) {
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -114,6 +118,7 @@ export default {
     if (path === "/api/ping" && request.method === "POST") return ping(request, env);
     if (path === "/api/vote" && request.method === "POST") return vote(request, env);
     if (path === "/api/log" && request.method === "GET") return missionLog(env, url);
+    if (path === "/api/news" && request.method === "GET") return newsRoute(request, env, ctx); // phase H3: the ticker
     if (path === "/api/leaderboard" && request.method === "GET") return leaderboard(request, env, url, await probe(env).boardDay());
     if (path === "/api/credits" && request.method === "GET") return credits(env, url);
     if (path === "/api/tour" && request.method === "GET") return tour(request, env);
@@ -393,6 +398,8 @@ async function admin(request: Request, env: Env, action: string): Promise<Respon
   if (action === "beta" && request.method === "GET") return json(await betaReport(env));
   if (action === "players" && request.method === "GET") return json(await playersReport(env));
   if (action === "feedback" && request.method === "GET") return json(await feedbackReport(env));
+  // Phase H3: the news ticker's items, built now (not the edge's cached copy), for checks.
+  if (action === "news" && request.method === "GET") return json(await buildNews(env));
   if (request.method !== "POST") return json({ error: "Not found" }, 404);
 
   const body = (await request.json().catch(() => ({}))) as { km?: unknown; hours?: unknown; n?: unknown };
@@ -466,6 +473,12 @@ async function admin(request: Request, env: Env, action: string): Promise<Respon
     const n = Number(body.n);
     if (!Number.isInteger(n) || n < 0 || n > 1_000_000) return json({ error: "n must be a whole number up to 1,000,000" }, 400);
     return json(await stub.adminTapsToday(me.id, me.accountId, n));
+  }
+  // Phase H3: a lucky comet for the admin's own open tab now (unless safe mode, the burn... block it).
+  if (action === "comet-now") {
+    const me = await mine();
+    if (!me) return noDevice();
+    return json(await stub.adminCometNow(me.id, me.accountId));
   }
   if (action === "close-vote") return json(await stub.adminCloseVote());
   // Phase A1c-2: maintenance mode. Switching it on (or changing its message) or off; logged above, with a save state.

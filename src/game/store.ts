@@ -35,6 +35,8 @@ import { factOfDay } from "./facts";
 import type { LiveVote, VoteResult } from "../../shared/votes";
 import { PRESTIGE_AT_KM, type Progress, type WelcomeBack } from "../../shared/upgrades";
 import { reconnect, request, startProbe, type Connection } from "./probeClient";
+import { COMET_BOOST } from "../../shared/comet";
+import NEWS_COPY from "../../content/news.json";
 import type { Hold, Standing } from "../../shared/moderation";
 
 /** Phase A2a: nothing to show. */
@@ -154,6 +156,10 @@ export interface PlayerState {
   /** True while a vote is on its way (bot check, then the server). */
   voting: boolean;
   pingStreakDays: number;
+  /** Phase H3: a lucky comet crossing the flight view for you (its id, and when it's gone, server ms), or null. */
+  comet: { id: string; until: number } | null;
+  /** Phase H3: your tap power is doubled until then (server ms; 0 = no boost). `tapKm` already includes it. */
+  luckyUntil: number;
 }
 
 /** A short message after a ping. */
@@ -239,6 +245,9 @@ let serverToday: DeviceToday = {
   vote: null,
 };
 let pendingTaps = 0;
+// Phase H3: the lucky comet on screen for this player, and the boost from catching one (server ms).
+let comet: { id: string; until: number } | null = null;
+let luckyUntil = 0;
 // Phase F1b (decision 57): the rhythm of the taps waiting to be sent: gaps between taps (ms), their sum and sum of
 // squares, and pauses too long to count. Only a summary goes to the server (see ClientMessage).
 let lastTapAt = 0;
@@ -330,6 +339,8 @@ function initialState(): GameState {
       kmSinceShift: 0,
       autoKmS: 0,
       tapKm: BASE_TAP_KM,
+      comet: null,
+      luckyUntil: 0,
       buying: null,
       kmToday: 0,
       tapKmToday: 0,
@@ -363,9 +374,12 @@ function set(next: GameState) {
 function compose(base: GameState, connection = base.connection): GameState {
   const now = serverNow();
   const p = server;
-  const optimisticKm = unconfirmedTaps() * (me?.tapKm ?? BASE_TAP_KM);
+  // Phase H3: a caught lucky comet doubles tap power for a while (the server does the same).
+  const boost = luckyUntil > now ? COMET_BOOST : 1;
+  const tapKmNow = (me?.tapKm ?? BASE_TAP_KM) * boost;
+  const optimisticKm = unconfirmedTaps() * tapKmNow;
   // Phase F1a: past the day's full-value taps, the crew's side counts less (credits stay in full).
-  const optimisticCrewKm = sharedTaps(serverToday.tapsToday, unconfirmedTaps()) * (me?.tapKm ?? BASE_TAP_KM);
+  const optimisticCrewKm = sharedTaps(serverToday.tapsToday, unconfirmedTaps()) * tapKmNow;
   // Auto-thrust pays while connected and the thrusters are awake; the server settles it exactly.
   const awake = connection === "live" && p !== null && p.safeSince === null;
   const autoSince = me && awake ? (me.autoKmS * Math.max(0, now - meAt)) / 1000 : 0;
@@ -416,8 +430,10 @@ function compose(base: GameState, connection = base.connection): GameState {
         patches: me.patches,
         kmSinceShift: me.kmSinceShift + autoSince + optimisticKm,
         autoKmS: me.autoKmS,
-        tapKm: me.tapKm,
+        tapKm: me.tapKm * boost,
       }),
+      comet: comet && comet.until > now ? comet : null,
+      luckyUntil: luckyUntil > now ? luckyUntil : 0,
       kmToday: serverToday.kmToday + optimisticCrewKm,
       tapKmToday: serverToday.tapKmToday + optimisticCrewKm,
       tapMovedToday: serverToday.tapMovedToday + optimisticCrewKm * (p?.crewFactor ?? 1),
@@ -456,6 +472,19 @@ function onMessage(msg: ServerMessage) {
     if (names.length === 1)
       showToast({ tier: null, title: `Badge earned: ${names[0]}`, body: BADGE_INFO[msg.earned[0]].how + ". See it on your profile.", badge: msg.earned[0] });
     else if (names.length > 1) showToast({ tier: null, title: `${names.length} badges earned`, body: `${names.join(", ")}. See them on your profile.` });
+    return;
+  }
+  // Phase H3: a lucky comet for this player, and the boost after a catch.
+  if (msg.t === "comet") {
+    comet = { id: msg.id, until: msg.until };
+    set(compose(state));
+    return;
+  }
+  if (msg.t === "lucky") {
+    if (msg.ok) luckyUntil = msg.until;
+    // A catch shows the bar (no toast: it would sit over THRUST just when you want to tap); a miss says so.
+    if (msg.seq !== 0 && !msg.ok) showToast({ tier: null, title: NEWS_COPY.comet.missedTitle, body: NEWS_COPY.comet.missedBody });
+    set(compose(state));
     return;
   }
   let next = state;
@@ -684,6 +713,15 @@ function timeLeftText(s: number): string {
 }
 
 // --- Actions ---
+
+/** Phase H3: catch the lucky comet on screen (the server checks it was yours and in time). */
+export function catchComet() {
+  const c = comet;
+  if (!c) return;
+  comet = null; // gone from the sky either way
+  set(compose(state));
+  request((seq) => ({ t: "catch", id: c.id, seq }));
+}
 
 /** Phase F1b: adds this tap's gap to the batch's rhythm. */
 function noteRhythm(at: number) {

@@ -6,6 +6,8 @@ import { Window } from "../components/Window";
 import { GameShell } from "../components/GameShell";
 import { SafeMode } from "../components/SafeMode";
 import { ThrustButton } from "../components/ThrustButton";
+import { LuckyBar, LuckyComet } from "../components/LuckyComet";
+import { NewsTicker } from "../components/NewsTicker";
 import { castVote, openArrival, ping, switches, thrust, useGame } from "../game/store";
 import { BranchVote } from "../components/BranchVote";
 import { DestinationFile } from "../components/DestinationFile";
@@ -81,6 +83,18 @@ export function GamePage() {
           burn: view.burn,
         };
         const track = <FlightView handle={flight} wide={wide} foot={false} {...flightProps} />;
+        // Phase H3: the lucky comet crosses the flight view (the server sends it); its bar shows while the boost lasts.
+        const flightBox = (
+          <div className="home__flight">
+            {track}
+            {!frozen && !held && <LuckyComet comet={player.comet} now={now} />}
+            {/* On a phone the boost's bar sits over the view's foot, so THRUST doesn't move while you tap. */}
+            {!wide && <LuckyBar until={player.luckyUntil} now={now} over />}
+          </div>
+        );
+        const luckyBar = wide && <LuckyBar until={player.luckyUntil} now={now} />;
+        // Phase H3: the mission news ticker: under the banners on desktop, at the top of the scroll on a phone.
+        const news = <NewsTicker stop={probe.stop} destName={view.destName} />;
         const invite = <InviteBanner known={player.known} destName={view.destName} />;
         // The landing burn (E4b part 2b): the final hour before arrival.
         if (view.burn && burnOpen) {
@@ -221,12 +235,15 @@ export function GamePage() {
               {invite}
               {burnCard}
               {hero}
-              {track}
+              {flightBox}
+              {luckyBar}
               <section id="thrust" tabIndex={-1} className="home__thrust" aria-label="Thrust">
                 <ThrustButton frozen={frozen || held} onThrust={onThrust} size="home" />
               </section>
               {/* Phase H2: the shop dock (fixed above the tab bar on phones 700px tall or more). */}
               <ShopDock {...shop} rates={rates} heat={<EngineHeat tapsToday={player.tapsToday} now={now} short />} />
+              {/* Phase H3: on a phone the ticker starts the scroll, so THRUST stays clear of the dock (Nav, prompt 214). */}
+              {news}
               {/* Prompt 185: the guest line and the banner come here on a phone, so THRUST stays above the fold. */}
               <EngineHeat tapsToday={player.tapsToday} now={now} />
               {notices}
@@ -251,6 +268,7 @@ export function GamePage() {
             <h1 className="visually-hidden">OneSmallClick mission control</h1>
             {invite}
             {burnCard}
+            {news}
             <div className="home__grid">
               <div className="home__col home__col--mission">
                 <Window as="section" id="thrust" tabIndex={-1} className="home__mission" aria-label="Thrust">
@@ -267,7 +285,8 @@ export function GamePage() {
                 {arrival}
               </div>
               <div className="home__col home__col--middle">
-                {track}
+                {flightBox}
+                {luckyBar}
                 {/* Phase H2: Your fleet; on two columns the Shop follows it. */}
                 <FleetPanel items={view.upgrades} />
                 {!threeCols && <ShopPanel {...shop} wide />}

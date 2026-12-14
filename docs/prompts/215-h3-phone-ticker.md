@@ -1,0 +1,1 @@
+Answer to "Phone fold" (the ticker pushed THRUST 31px under the dock on 390x844): Ticker under THRUST (Recommended). On phones the ticker moves to the top of the scroll, just under the dock; desktop keeps it under the header.

@@ -192,7 +192,9 @@ export type ClientMessage =
    */
   | { t: "taps"; n: number; seq: number; g?: [number, number, number, number] }
   | { t: "buy"; key: UpgradeKey; seq: number }
-  | { t: "prestige"; seq: number };
+  | { t: "prestige"; seq: number }
+  /** Phase H3 (decision 43): this player caught the lucky comet `id`. */
+  | { t: "catch"; id: string; seq: number };
 
 /** Server → browser. `me` is this device's idle game at `now`. */
 export type ServerMessage =
@@ -204,7 +206,14 @@ export type ServerMessage =
   /** The answer to a buy or a handover: refused when it isn't affordable (or unlocked). */
   | { t: "me"; seq: number; ok: boolean; now: number; me: Progress }
   /** The crew goal's bonus for a day it was reached (phase Q1a), paid at the next 00:00 UTC. */
-  | { t: "bonus"; now: number; day: string; credits: number };
+  | { t: "bonus"; now: number; day: string; credits: number }
+  /** Phase H3: a lucky comet for this player, crossing the flight view until `until` (server ms). */
+  | { t: "comet"; now: number; id: string; until: number }
+  /**
+   * Phase H3: this player's tap power is boosted until `until` (server ms; 0 = no boost). The answer to a catch (with
+   * its `seq`; `ok` false when it was too late or not theirs), and sent to their other tabs and on connecting.
+   */
+  | { t: "lucky"; now: number; until: number; seq: number; ok: boolean };
 
 /** The /admin page's view of the probe. */
 export interface AdminState {

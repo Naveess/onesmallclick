@@ -52,6 +52,15 @@ import {
   MAINTENANCE_MESSAGE_MAX,
   type MaintenanceInfo,
 } from "../shared/mission";
+import {
+  COMET_ACTIVE_GAP_MS,
+  COMET_BOOST,
+  COMET_BOOST_MS,
+  COMET_GRACE_MS,
+  COMET_NOT_IN_FINAL_S,
+  COMET_VISIBLE_MS,
+  nextCometAfter,
+} from "../shared/comet";
 import { CREW_HALF_KM_S, CREW_TOP_KM_S, TODAY_PACE_MIN_MS, TODAY_PACE_MS } from "../shared/balance";
 import {
   BRANCH_PREFIX,
@@ -376,6 +385,13 @@ export class Probe extends DurableObject<Env> {
    * hour, and today's hours at the cap (UTC). In memory only: a player tapping keeps the object awake.
    */
   /** Phase F1b: each player's run of machine-steady tap batches (gaps, and their mean in ms); in memory only. */
+  /**
+   * Phase H3 (decision 43): each player's lucky comet: active play so far and how much is needed for the next one, the
+   * comet on screen (id, until; real ms) and the boost from a catch (real ms). In memory: a restart loses a boost.
+   */
+  private comets = new Map<string, { active: number; need: number; lastAt: number; id: string | null; until: number; boostUntil: number }>();
+  /** Phase H3: comets caught today (UTC), for the news ticker. */
+  private cometsCaught: { day: string; n: number } | null = null;
   private steady = new Map<string, { day: string; gaps: number; mean: number; spread: number; flagged: boolean }>();
   private capWatch = new Map<string, { day: string; hour: number; minute: number; minuteTaps: number; minutes: number; hours: number[] }>();
   private loadingDevices = new Map<string, Promise<DeviceEntry>>();
@@ -1707,6 +1723,7 @@ export class Probe extends DurableObject<Env> {
     const name = await this.deviceName(deviceId);
     await this.log("probe_woken", `Probe woken by ${name}`, `The probe was idle for ${span(pausedMs)}. It's moving again.`, {
       by: name,
+      device: deviceId, // phase H3: for the ticker's name rule
       pausedMs: Math.round(pausedMs),
     });
   }
@@ -1796,6 +1813,7 @@ export class Probe extends DurableObject<Env> {
       const later = setback > 0 ? `Arrival moved about ${span(setback)} later.` : "The arrival date held.";
       void this.log("signal_restored", `Signal restored by ${name}`, `The probe woke up. ${later}`, {
         by: name,
+        account: accountId, // phase H3: the ticker names only signed-in players in today's top 10
         setbackMs: Math.round(setback),
       });
     } else if (secondsLeft <= SIGNAL_URGENT_S) {
@@ -2965,6 +2983,102 @@ export class Probe extends DurableObject<Env> {
     if (this.steady.size > 5_000) for (const [k, v] of this.steady) if (v.day !== day) this.steady.delete(k);
   }
 
+  // ---------- The lucky comet (phase H3, decision 43) ----------
+
+  /** A real-clock ms as the game's server time (what the browser's clock offset is measured against). */
+  private serverMs(real: number): number {
+    return real + this.clockOffsetMs;
+  }
+
+  /** Why no comet can appear or be caught right now (safe mode, the idle pause, the final minute, the burn...). */
+  private cometBlocked(key: string): boolean {
+    const m = this.mission;
+    if (this.maint || this.burn || this.isHeld(key)) return true;
+    if (m.safeSince !== null || m.pausedSince !== null || m.arrivedAt !== null) return true;
+    const now = this.now();
+    return (m.signalDeadline - probeClock(m, now)) / 1000 <= COMET_NOT_IN_FINAL_S;
+  }
+
+  /** This player's tap power multiplier right now (2 during a comet's boost). */
+  private boostOf(key: string, real: number): number {
+    const c = this.comets.get(key);
+    return c && c.boostUntil > real ? COMET_BOOST : 1;
+  }
+
+  /** After a credited tap batch: counts active play, and sends a comet when enough has built up. */
+  private watchComet(ws: WebSocket, w: Who, real: number) {
+    let c = this.comets.get(w.key);
+    if (!c) {
+      c = { active: 0, need: nextCometAfter(), lastAt: real, id: null, until: 0, boostUntil: 0 };
+      this.comets.set(w.key, c);
+      return;
+    }
+    const gap = real - c.lastAt;
+    if (gap > 0 && gap <= COMET_ACTIVE_GAP_MS) c.active += gap;
+    c.lastAt = real;
+    if (c.active < c.need || c.until > real || c.boostUntil > real || this.cometBlocked(w.key)) return;
+    this.sendComet(ws, c, real);
+    if (this.comets.size > 5_000) for (const [k, v] of this.comets) if (real - v.lastAt > 3_600_000 && v.boostUntil < real) this.comets.delete(k);
+  }
+
+  private sendComet(to: WebSocket | WebSocket[], c: { active: number; need: number; id: string | null; until: number }, real: number) {
+    c.active = 0;
+    c.need = nextCometAfter();
+    c.id = crypto.randomUUID().slice(0, 8);
+    c.until = real + COMET_VISIBLE_MS;
+    const msg: ServerMessage = { t: "comet", now: this.now(), id: c.id, until: this.serverMs(c.until) };
+    for (const ws of Array.isArray(to) ? to : [to]) this.send(ws, msg);
+  }
+
+  /** A catch: the right comet, in time, and nothing blocking it. Returns when the boost ends (real ms), or null. */
+  private catchComet(w: Who, id: string, real: number): number | null {
+    const c = this.comets.get(w.key);
+    if (!c || !c.id || c.id !== id || real > c.until + COMET_GRACE_MS || this.cometBlocked(w.key)) return null;
+    c.id = null;
+    c.until = 0;
+    c.boostUntil = real + COMET_BOOST_MS;
+    const day = utcDay(real);
+    this.cometsCaught = this.cometsCaught?.day === day ? { day, n: this.cometsCaught.n + 1 } : { day, n: 1 };
+    this.ctx.waitUntil(this.ctx.storage.put("comets-caught", this.cometsCaught));
+    return c.boostUntil;
+  }
+
+  /** The player's other tabs and devices hear about the boost too. */
+  private tellLucky(key: string, until: number, except?: WebSocket) {
+    const msg: ServerMessage = { t: "lucky", now: this.now(), until: this.serverMs(until), seq: 0, ok: true };
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws === except || ws.readyState !== WebSocket.OPEN) continue;
+      const a = ws.deserializeAttachment() as Attachment | null;
+      if (a && whoOf(a).key === key) this.send(ws, msg);
+    }
+  }
+
+  /** Phase H3: comets caught today, for the news ticker. */
+  async cometsToday(): Promise<number> {
+    const day = utcDay(Date.now());
+    if (!this.cometsCaught) this.cometsCaught = (await this.ctx.storage.get<{ day: string; n: number }>("comets-caught")) ?? { day, n: 0 };
+    return this.cometsCaught.day === day ? this.cometsCaught.n : 0;
+  }
+
+  /** Phase H3 test control: a comet on every open tab of this player now (unless something blocks it). */
+  async adminCometNow(deviceId: string, accountId: string | null): Promise<{ sent: boolean; blocked: boolean }> {
+    const w = who(deviceId, accountId);
+    if (this.cometBlocked(w.key)) return { sent: false, blocked: true };
+    const real = Date.now();
+    let c = this.comets.get(w.key);
+    if (!c) {
+      c = { active: 0, need: 0, lastAt: real, id: null, until: 0, boostUntil: 0 };
+      this.comets.set(w.key, c);
+    }
+    const tabs = this.ctx.getWebSockets().filter((x) => {
+      const a = x.deserializeAttachment() as Attachment | null;
+      return x.readyState === WebSocket.OPEN && !!a && whoOf(a).key === w.key;
+    });
+    if (!tabs.length) return { sent: false, blocked: false };
+    this.sendComet(tabs, c, real);
+    return { sent: true, blocked: false };
+  }
+
   /** Phase A2a: timed out or banned right now. */
   private isHeld(key: string): boolean {
     const until = this.holds.get(key);
@@ -3102,6 +3216,9 @@ export class Probe extends DurableObject<Env> {
 
     this.send(server, { t: "hello", now, probe: this.snapshot(now), me: this.me(p), welcome, ...this.today(dev) });
     if (!held) await this.checkBadges(w, dev, p, now); // anything earned before badges existed, or while away
+    // Phase H3: a boost from a comet caught in another tab (or before a reconnect) carries on here.
+    const boost = this.comets.get(w.key)?.boostUntil ?? 0;
+    if (boost > Date.now()) this.send(server, { t: "lucky", now, until: this.serverMs(boost), seq: 0, ok: true });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -3137,6 +3254,13 @@ export class Probe extends DurableObject<Env> {
       if (ok) this.sendMe(w.key, p, ws); // the player's other tabs and devices
       if (ok && msg.t === "prestige") await this.checkBadges(w, dev, p, now); // Mission Patch
       if (ok && autoKmS(p.levels, p.patches) > 0) await this.wake(deviceId, now); // connected auto-thrust
+      return;
+    }
+
+    if (msg.t === "catch") {
+      const until = this.catchComet(w, typeof msg.id === "string" ? msg.id : "", Date.now());
+      this.send(ws, { t: "lucky", now, until: until ? this.serverMs(until) : 0, seq: msg.seq, ok: until !== null });
+      if (until) this.tellLucky(w.key, until, ws);
       return;
     }
 
@@ -3183,7 +3307,8 @@ export class Probe extends DurableObject<Env> {
       const night = hour !== null && hour >= NIGHT_SHIFT_FROM_HOUR && hour < NIGHT_SHIFT_TO_HOUR;
       await this.checkBadges(w, dev, p, now, night ? ["night-shift"] : []);
     }
-    const perTap = tapKm(p.levels, p.patches);
+    // Phase H3: a caught lucky comet doubles tap power (not auto-thrust; the cap above still counted taps).
+    const perTap = tapKm(p.levels, p.patches) * this.boostOf(w.key, real);
     const km = taps * perTap;
     if (km > 0) {
       // Phase F1a (decisions 53-55): credits and prestige get every km; the crew's side (the probe, the
@@ -3208,6 +3333,7 @@ export class Probe extends DurableObject<Env> {
       ...this.today(dev),
     });
     if (km > 0) await this.checkMilestones(); // taps may have carried the probe past one
+    if (taps > 0) this.watchComet(ws, w, real);
   }
 
   async webSocketClose(ws: WebSocket, code: number, reason: string) {

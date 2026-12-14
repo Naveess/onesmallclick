@@ -1,0 +1,70 @@
+/* Phase H3: the lucky comet over the flight view, and the "double thrust" bar (design 3a/3b). */
+.home__flight {
+  position: relative;
+  overflow: hidden; /* the comet enters and leaves at the view's edges */
+}
+.lucky-comet {
+  position: absolute;
+  z-index: 6;
+  top: 22%;
+  left: 100%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  /* Right to left across the view, dipping a little, in pixel steps; gone when the server's time is up. */
+  animation: lucky-cross var(--comet-ms) steps(60) forwards;
+}
+.lucky-comet img {
+  width: 36px;
+  height: 10px;
+  image-rendering: pixelated;
+  /* The design's warm halo: the comet is a light in the sky. */
+  filter: drop-shadow(0 0 6px rgba(255, 210, 122, 0.95));
+}
+.lucky-comet:focus-visible {
+  outline: 2px solid var(--medal-gold-2);
+}
+@keyframes lucky-cross {
+  from {
+    left: 100%;
+    top: 22%;
+  }
+  to {
+    left: -14%;
+    top: 46%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lucky-comet {
+    animation: none;
+    left: calc(50% - 24px);
+    top: 30%;
+  }
+}
+
+.lucky-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--window-orange-top);
+  border: 2px solid var(--medal-gold-2);
+  color: var(--medal-gold-text);
+  font: 600 16px "Pixelify Sans", monospace;
+}
+/* A phone: over the bottom of the flight view (its route strip) for the 30 seconds. */
+.lucky-bar--over {
+  position: absolute;
+  z-index: 5;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+}
+.lucky-bar__s {
+  font: 24px/1 VT323, monospace;
+}
