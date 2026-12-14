@@ -38,7 +38,21 @@ function browser() {
     }
     return { status: res.status, ...(await res.json().catch(() => ({}))) };
   };
-  return { req };
+  return { req, cookie };
+}
+/** Opens the game's line with this browser's cookie, sends one tap and waits for it to be credited. */
+async function tapOnce(cookie) {
+  const ws = new WebSocket(`${base.replace(/^http/, "ws")}/api/probe`, { headers: { Cookie: cookie, Origin: base } });
+  await new Promise((res) => (ws.onopen = res));
+  await new Promise((res) => {
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.t === "hello") ws.send(JSON.stringify({ t: "taps", n: 1, seq: 1 }));
+      if (m.t === "credited") res();
+    };
+    setTimeout(res, 5000);
+  });
+  ws.close();
 }
 const admin = async (action, body) => {
   const res = await fetch(`${base}/api/admin/${action}`, {
@@ -137,7 +151,14 @@ check(!r.blocklist?.some((b) => b.word === animal), "removed from the blocklist"
 
 // ---------- New players on one network (locally every request is the same network) ----------
 sql("DELETE FROM flags WHERE kind = 'network'"); // a dismissed one stays quiet for a day: start clean (local only)
-for (let i = 0; i < 8; i++) await browser().req("/api/session");
+// Phase F1b (decision 58): a page load alone doesn't count; the first THRUST does.
+await admin("signal", { seconds: 40 * 3600 });
+for (let i = 0; i < 8; i++) {
+  const b = browser();
+  await b.req("/api/session");
+  await tapOnce(b.cookie());
+}
+await new Promise((r) => setTimeout(r, 800));
 v = await admin("flags");
 const net = v.open.find((f) => f.kind === "network");
 check(!!net && net.evidence.players.length >= 8 && net.playerKey === null, `8 new devices on one network today raise a network flag (${net?.evidence.players.length ?? 0} players)`);

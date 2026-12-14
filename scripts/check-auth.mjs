@@ -93,7 +93,8 @@ const TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
 // --- Device A: a guest with progress ---
 const A = browser();
 let s = await A.get("/api/session");
-check(s.account === null && s.crew > 0 && !!s.name, `A is a guest: ${s.name}, crew #${s.crew}`);
+// Phase F1b: a new guest has no crew number until its first THRUST, Ping, vote or sign-in.
+check(s.account === null && s.crew === 0 && !!s.name, `A is a guest: ${s.name}, crew #${s.crew}`);
 const aGuestName = s.name;
 await admin("give", { km: 5000 }, A);
 let a = await A.connect();
@@ -101,7 +102,8 @@ let me = await a.buy("hands"); // 300 cr
 check(me.ok && me.me.levels.hands === 1, "A bought Steady hands 1");
 await a.taps(10);
 const aCredits = (await a.taps(1)).me.credits;
-check(Math.abs((await A.post("/api/ping", { token: TOKEN })).ok ? 0 : 1) === 0, "A pinged as a guest");
+const aPing = await A.post("/api/ping", { token: TOKEN });
+check(aPing.ok === true, `A pinged as a guest${aPing.ok ? "" : ` (${aPing.reason})`}`);
 
 // --- A signs in by email ---
 let r = await A.post("/api/auth/email", { email, token: TOKEN });

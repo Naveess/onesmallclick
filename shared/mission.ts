@@ -32,6 +32,8 @@ export const MAX_TAPS_PER_S = 15;
 
 /** How often the browser sends its tap count. */
 export const BATCH_MS = 2_000;
+/** Phase F1b: a pause between taps longer than this breaks a rhythm (it isn't counted as a gap). */
+export const RHYTHM_BREAK_MS = 2_000;
 
 /** The browser says "ping" this often; Cloudflare answers "pong" without waking the probe. */
 export const HEARTBEAT_MS = 30_000;
@@ -184,7 +186,11 @@ export type PingResult =
 
 /** Browser → server. */
 export type ClientMessage =
-  | { t: "taps"; n: number; seq: number }
+  /**
+   * `g` (phase F1b, decision 57): this batch's tap rhythm, [gaps, mean gap ms, spread (sd) ms, breaks], where a break is
+   * a pause over RHYTHM_BREAK_MS (not counted as a gap). A summary, not every timing: messages over 200 characters are dropped.
+   */
+  | { t: "taps"; n: number; seq: number; g?: [number, number, number, number] }
   | { t: "buy"; key: UpgradeKey; seq: number }
   | { t: "prestige"; seq: number };
 

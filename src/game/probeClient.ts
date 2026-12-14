@@ -18,6 +18,8 @@ interface Handlers {
   onDropped: () => void;
   /** How many taps are waiting to be sent; the client sends them and calls `sent`. */
   takeTaps: () => number;
+  /** Phase F1b: the rhythm of the taps just taken (see ClientMessage), or undefined when there's none to tell. */
+  takeRhythm: () => [number, number, number, number] | undefined;
   sent: (seq: number, n: number) => void;
 }
 
@@ -73,7 +75,8 @@ export function flush() {
   const n = handlers.takeTaps();
   if (n <= 0) return;
   seq += 1;
-  ws.send(JSON.stringify({ t: "taps", n, seq } satisfies ClientMessage));
+  const g = handlers.takeRhythm();
+  ws.send(JSON.stringify((g ? { t: "taps", n, seq, g } : { t: "taps", n, seq }) satisfies ClientMessage));
   handlers.sent(seq, n);
 }
 

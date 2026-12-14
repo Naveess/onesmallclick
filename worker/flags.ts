@@ -132,7 +132,16 @@ export async function flagTapCap(env: Env, playerKey: string, day: string, hours
 export async function noteSignup(request: Request, env: Env, playerKey: string): Promise<void> {
   if (!env.DEVICE_SECRET) return;
   try {
-    const { day, hash } = await todayNetHash(request, env.DEVICE_SECRET);
+    await noteSignupOn(env, await todayNetHash(request, env.DEVICE_SECRET), playerKey);
+  } catch (err) {
+    console.error(JSON.stringify({ event: "signup-count-failed", error: String(err) }));
+  }
+}
+
+/** The same, for a network the Worker hashed earlier (phase F1b: the Probe counts a guest at their first tap). */
+export async function noteSignupOn(env: Env, net: { day: number; hash: string }, playerKey: string): Promise<void> {
+  try {
+    const { day, hash } = net;
     const now = Date.now();
     await env.DB.prepare(`INSERT OR IGNORE INTO net_signups (day, net_hash, player_key, at) VALUES (?, ?, ?, ?)`).bind(day, hash, playerKey, now).run();
     const rows = await env.DB.prepare(`SELECT player_key, at FROM net_signups WHERE day = ? AND net_hash = ? ORDER BY at LIMIT 50`)
@@ -151,6 +160,65 @@ export async function noteSignup(request: Request, env: Env, playerKey: string):
   } catch (err) {
     console.error(JSON.stringify({ event: "signup-count-failed", error: String(err) }));
   }
+}
+
+// ---------- Phase F1b: guests count from their first tap (decision 58) ----------
+
+/**
+ * A guest's generated name, picked from its device id, so the name shown before the first tap is the one saved at it.
+ * Skips names with a blocked word, like safeGeneratedName.
+ */
+export async function guestName(env: Env, deviceId: string): Promise<string> {
+  const list = await blockedWords(env);
+  for (let i = 0; i < 50; i++) {
+    const b = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${deviceId}:${i}`)));
+    const n = `${ADJECTIVES[(b[0] * 256 + b[1]) % ADJECTIVES.length]}_${ANIMALS[(b[2] * 256 + b[3]) % ANIMALS.length]}`;
+    if (!nameBlocked(n, list)) return n;
+  }
+  return generateName();
+}
+
+/** What the Worker hands the Probe at connect for a guest with no row yet, so its first tap can write it. */
+export interface PendingDevice {
+  name: string;
+  country: string | null;
+  net: { day: number; hash: string } | null;
+}
+
+/** Everything needed to write this guest's row later (null when the row is already there). */
+export async function pendingDevice(request: Request, env: Env, deviceId: string): Promise<PendingDevice | null> {
+  const row = await env.DB.prepare(`SELECT 1 FROM devices WHERE id = ?`).bind(deviceId).first();
+  if (row) return null;
+  return {
+    name: await guestName(env, deviceId),
+    country: (request.cf as IncomingRequestCfProperties | undefined)?.country ?? null,
+    net: env.DEVICE_SECRET ? await todayNetHash(request, env.DEVICE_SECRET) : null,
+  };
+}
+
+/**
+ * Writes a guest's devices row if it isn't there yet, and (when `count`) counts it toward its network's new players.
+ * Returns true when this call wrote it. Never throws.
+ */
+export async function registerDevice(env: Env, deviceId: string, p: PendingDevice, count = true): Promise<boolean> {
+  try {
+    const now = Date.now();
+    const res = await env.DB.prepare(`INSERT OR IGNORE INTO devices (id, name, country, created_at, last_seen) VALUES (?, ?, ?, ?, ?)`)
+      .bind(deviceId, p.name, p.country, now, now)
+      .run();
+    const wrote = (res.meta.changes ?? 0) > 0;
+    if (wrote && count && p.net) await noteSignupOn(env, p.net, deviceId);
+    return wrote;
+  } catch (err) {
+    console.error(JSON.stringify({ event: "register-device-failed", error: String(err) }));
+    return false;
+  }
+}
+
+/** The Worker's side: this browser's first Ping, vote or sign-in writes its row (if its first tap hasn't). */
+export async function ensureDevice(request: Request, env: Env, deviceId: string, count = true): Promise<void> {
+  const p = await pendingDevice(request, env, deviceId);
+  if (p) await registerDevice(env, deviceId, p, count);
 }
 
 /** A failed bot check from this browser: counted per device per day; 5+ flags it. Never throws. */

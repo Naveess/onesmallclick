@@ -25,7 +25,7 @@ import {
   type NameOffers,
 } from "../shared/account";
 import { isGeneratedName } from "../shared/names";
-import { isBlockedName, noteSignup, noteTurnstileFail, safeGeneratedName } from "./flags";
+import { ensureDevice, isBlockedName, noteSignup, noteTurnstileFail, safeGeneratedName } from "./flags";
 import { SIGNUP_COOKIE, isNudgeSource } from "../shared/nudges";
 import { deviceCookie, readDevice } from "./device";
 import { emailReady, sendSignInLink } from "./email";
@@ -207,6 +207,7 @@ async function findOrCreate(
   deviceId: string,
   who: { email: string | null; googleSub?: string },
 ): Promise<AccountRow> {
+  await ensureDevice(request, env, deviceId, false); // phase F1b: signing in makes a guest a player (the account is what counts)
   if (who.googleSub) {
     const bySub = await env.DB.prepare(`SELECT * FROM accounts WHERE google_sub = ?`).bind(who.googleSub).first<AccountRow>();
     if (bySub) {
@@ -289,16 +290,12 @@ async function mergeSaveStates(env: Env, deviceId: string, accountId: string) {
   }
 }
 
-/** A brand-new guest device for this browser (after signing out or deleting the account). */
-async function freshDevice(request: Request, env: Env): Promise<string> {
-  const id = crypto.randomUUID();
-  const now = Date.now();
-  const country = (request.cf as IncomingRequestCfProperties | undefined)?.country ?? null;
-  await env.DB.prepare(`INSERT INTO devices (id, name, country, created_at, last_seen) VALUES (?, ?, ?, ?, ?)`)
-    .bind(id, await safeGeneratedName(env), country, now, now)
-    .run();
-  await noteSignup(request, env, id); // phase A2c
-  return deviceCookie(id, env.DEVICE_SECRET);
+/**
+ * A brand-new guest device for this browser (after signing out or deleting the account). Phase F1b: its devices row
+ * waits for its first THRUST, Ping, vote or sign-in, like any new guest's (decision 58).
+ */
+async function freshDevice(env: Env): Promise<string> {
+  return deviceCookie(crypto.randomUUID(), env.DEVICE_SECRET);
 }
 
 // ---------- Routes ----------
@@ -587,7 +584,7 @@ async function signOut(request: Request, env: Env): Promise<Response> {
   // Decision (prompt 30): this browser carries on as a brand-new guest; the progress stays with the account.
   const headers = new Headers();
   headers.append("Set-Cookie", CLEAR_SESSION);
-  headers.append("Set-Cookie", await freshDevice(request, env));
+  headers.append("Set-Cookie", await freshDevice(env));
   return json({ ok: true }, 200, headers);
 }
 
@@ -629,6 +626,6 @@ async function deleteAccount(request: Request, env: Env): Promise<Response> {
   await removeAccount(env, s.account.id, s.account.email);
   const headers = new Headers();
   headers.append("Set-Cookie", CLEAR_SESSION);
-  headers.append("Set-Cookie", await freshDevice(request, env));
+  headers.append("Set-Cookie", await freshDevice(env));
   return json({ ok: true }, 200, headers);
 }

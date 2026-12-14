@@ -67,7 +67,7 @@ import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
 import { sendDigest } from "./digest";
 import { home as landingHome, landingApi } from "./landing";
-import { checkFastClimbers, noteSignup, noteTurnstileFail, pruneFlags, reportName, safeGeneratedName } from "./flags";
+import { checkFastClimbers, ensureDevice, guestName, noteTurnstileFail, pendingDevice, pruneFlags, reportName } from "./flags";
 
 export { Probe } from "./probe";
 
@@ -161,13 +161,14 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 /**
- * Makes sure this browser has a device id (and a row in D1), and says who it is: the device's
- * name and crew number, and the signed-in account (renewing an old session as it goes).
+ * Makes sure this browser has a device id, and says who it is: the device's name and crew number, and the signed-in
+ * account (renewing an old session as it goes). Phase F1b (decision 58): a page load alone doesn't make a player, so a
+ * new browser gets its cookie and a name here, but its devices row (and its crew number) only at its first THRUST,
+ * Ping, vote or sign-in. Until then the name comes from the device id (guestName), so it doesn't change, and crew is 0.
  */
 async function session(request: Request, env: Env): Promise<Response> {
   if (!env.DEVICE_SECRET) return json({ error: "DEVICE_SECRET is not set" }, 503);
   const now = Date.now();
-  const country = (request.cf as IncomingRequestCfProperties | undefined)?.country ?? null;
   const cookies: string[] = [];
 
   let id = await readDevice(request, env.DEVICE_SECRET);
@@ -178,16 +179,12 @@ async function session(request: Request, env: Env): Promise<Response> {
     // At most hourly: an unchanged row isn't a row written (storage is billed by those).
     await env.DB.prepare(`UPDATE devices SET last_seen = ? WHERE id = ? AND last_seen < ?`).bind(now, id, now - LAST_SEEN_EVERY_MS).run();
   } else {
-    // A new browser, or a valid cookie whose row was wiped (test data cleared).
-    const fresh = !id;
-    id ??= crypto.randomUUID();
-    const name = await safeGeneratedName(env); // phase A2c: no blocked word
-    const res = await env.DB.prepare(`INSERT INTO devices (id, name, country, created_at, last_seen) VALUES (?, ?, ?, ?, ?)`)
-      .bind(id, name, country, now, now)
-      .run();
-    if (fresh) await noteSignup(request, env, id); // phase A2c: new players per network
-    row = { crew: res.meta.last_row_id ?? 0, name };
-    if (fresh) cookies.push(await deviceCookie(id, env.DEVICE_SECRET));
+    // A new browser (or a valid cookie whose row was wiped, or that never tapped): no row until it plays.
+    if (!id) {
+      id = crypto.randomUUID();
+      cookies.push(await deviceCookie(id, env.DEVICE_SECRET));
+    }
+    row = { crew: 0, name: await guestName(env, id) };
   }
 
   const signedIn = await readSession(request, env);
@@ -233,6 +230,10 @@ async function connect(request: Request, env: Env, url: URL): Promise<Response> 
   headers.delete("X-Timezone");
   const tz = (request.cf as IncomingRequestCfProperties | undefined)?.timezone;
   if (tz) headers.set("X-Timezone", tz);
+  // Phase F1b: a guest with no row yet; the Probe writes it at the first credited tap (decision 58).
+  headers.delete("X-Pending-Device");
+  const pending = signedIn ? null : await pendingDevice(request, env, id);
+  if (pending) headers.set("X-Pending-Device", JSON.stringify(pending));
   return probe(env).fetch(new Request(request.url, { headers }));
 }
 
@@ -275,6 +276,7 @@ async function ping(request: Request, env: Env): Promise<Response> {
   if (typeof body.token !== "string" || body.token.length > 4096 || !(await turnstileOk(body.token, request, env, "ping"))) {
     return fail("bot-check", 403);
   }
+  if (!signedIn) await ensureDevice(request, env, id); // phase F1b: a first Ping makes a guest a player
   const row = signedIn ? null : await env.DB.prepare(`SELECT name FROM devices WHERE id = ?`).bind(id).first<{ name: string }>();
   const name = signedIn?.account.name ?? row?.name ?? "a crew member";
   const result = await probe(env).ping(id, signedIn?.account.id ?? null, name);
@@ -302,6 +304,7 @@ async function vote(request: Request, env: Env): Promise<Response> {
   if (typeof body.token !== "string" || body.token.length > 4096 || !(await turnstileOk(body.token, request, env, "vote"))) {
     return fail("bot-check", 403);
   }
+  if (!signedIn) await ensureDevice(request, env, id); // phase F1b: a first vote makes a guest a player
   const result = await probe(env).castVote(id, signedIn?.account.id ?? null, body.round, body.option as number);
   if (result.ok) await capCount(env, ticket);
   return json(result);

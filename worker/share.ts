@@ -30,6 +30,7 @@ import {
 import { LEG_FACTS } from "../shared/content";
 import { readSession } from "./auth";
 import { readDevice } from "./device";
+import { guestName } from "./flags";
 import { heldNow } from "./moderation";
 
 const FACTS = LEG_FACTS;
@@ -124,8 +125,9 @@ async function owner(env: Env, code: string): Promise<{ key: string; name: strin
       ? env.DB.prepare(`SELECT COALESCE(SUM(km), 0) AS km FROM daily_km WHERE account_id = ?`).bind(id)
       : env.DB.prepare(`SELECT COALESCE(SUM(km), 0) AS km FROM daily_km WHERE device_id = ?`).bind(id),
   ]);
-  const n = name.results[0]?.name;
-  if (!n) return null; // a deleted account or a wiped device
+  // Phase F1b: a guest who shared before their first tap has no row yet: the name they see (guestName) is theirs.
+  const n = name.results[0]?.name ?? (isAccount ? undefined : await guestName(env, id));
+  if (!n) return null; // a deleted account
   return { key, name: n, km: Math.round(km.results[0]?.km ?? 0) };
 }
 
@@ -159,7 +161,8 @@ async function noteArrival(env: Env, deviceId: string, recruiterKey: string, mom
       env.DB.prepare(`SELECT COALESCE(SUM(taps), 0) AS n FROM daily_km WHERE device_id = ?`).bind(deviceId),
     ]);
     const created = dev.results[0]?.created_at;
-    if (created === undefined || now - created > RECRUIT_NEW_MS || (taps.results[0]?.n ?? 0) > 0) return;
+    // Phase F1b: no row yet means a guest who hasn't played (rows come with the first THRUST, Ping or vote): new.
+    if ((created !== undefined && now - created > RECRUIT_NEW_MS) || (taps.results[0]?.n ?? 0) > 0) return;
     // A link made as a guest whose owner has since signed in: the recruit counts for their account.
     if (!recruiterKey.startsWith("a:")) {
       const owner = await env.DB.prepare(`SELECT account_id FROM devices WHERE id = ?`).bind(recruiterKey).first<{ account_id: string | null }>();

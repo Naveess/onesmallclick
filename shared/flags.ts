@@ -4,7 +4,7 @@
 
 import type { ModKind } from "./moderation";
 
-export const FLAG_KINDS = ["name-report", "tap-cap", "network", "fast-climb", "turnstile"] as const;
+export const FLAG_KINDS = ["name-report", "tap-cap", "network", "fast-climb", "turnstile", "high-taps", "steady-rhythm"] as const;
 export type FlagKind = (typeof FLAG_KINDS)[number];
 
 /** Hours in one UTC day a player spends at (or near) the tap cap before they're flagged. */
@@ -20,6 +20,15 @@ export const FAST_CLIMB_MAX_AGE_DAYS = 3;
 export const FAST_CLIMB_TOP = 10;
 /** Failed bot checks (Turnstile) from one device in one UTC day before it's flagged. */
 export const TURNSTILE_FAILS_TO_FLAG = 5;
+/** Phase F1b (decision 57): credited taps in one UTC day past which a player is flagged. */
+export const HIGH_TAPS_TO_FLAG = 10_000;
+/** Phase F1b: tap gaps in a row, each batch's gaps varying by under `STEADY_SPREAD`, before a player is flagged. */
+export const STEADY_GAPS_TO_FLAG = 300;
+/** How much a batch's gaps may vary (standard deviation over mean), and how far its mean may drift from the streak's. */
+export const STEADY_SPREAD = 0.03;
+/** Batches with fewer gaps than this say too little about a rhythm: they neither add to a streak nor break it. */
+export const STEADY_MIN_BATCH = 5;
+
 /** Name reports one signed-in player can send in a day. */
 export const NAME_REPORTS_PER_DAY = 10;
 /** Flags (and name reports) are kept a year, like moderation records (decision 40); the counting tables 7 days. */
@@ -32,6 +41,8 @@ export const FLAG_LABEL: Record<FlagKind, string> = {
   network: "Many new players on one network",
   "fast-climb": "New account climbing fast",
   turnstile: "Failed bot checks",
+  "high-taps": "Very high taps in a day",
+  "steady-rhythm": "Machine-steady tapping",
 };
 
 /** What each kind of flag carries as evidence. */
@@ -40,7 +51,9 @@ export type FlagEvidence =
   | { kind: "tap-cap"; day: string; hours: number[] }
   | { kind: "network"; day: string; players: { key: string; name: string | null; at: number }[] }
   | { kind: "fast-climb"; day: string; rank: number; km: number; ageHours: number }
-  | { kind: "turnstile"; day: string; fails: number };
+  | { kind: "turnstile"; day: string; fails: number }
+  | { kind: "high-taps"; day: string; taps: number }
+  | { kind: "steady-rhythm"; day: string; gaps: number; meanMs: number; spread: number };
 
 export type FlagStatus = "open" | "dismissed" | "acted";
 /** What closed a flag: dismissed, or one of the moderation actions. */

@@ -13,8 +13,8 @@ import {
 import { pushBatch } from "./push";
 import type { DayRow, GameDump, ProgressState } from "../shared/admin";
 import { buildStates, saveGame, saveGroup } from "./savestates";
-import { flagTapCap } from "./flags";
-import { CAP_MINUTES_PER_HOUR, CAP_MINUTE_SHARE } from "../shared/flags";
+import { flagTapCap, raiseFlag, registerDevice, type PendingDevice } from "./flags";
+import { CAP_MINUTES_PER_HOUR, CAP_MINUTE_SHARE, HIGH_TAPS_TO_FLAG, STEADY_GAPS_TO_FLAG, STEADY_MIN_BATCH, STEADY_SPREAD } from "../shared/flags";
 import type { PushKind } from "../shared/push";
 import type { Announcement, AnnounceLevel } from "../shared/announce";
 import { GOAL_BONUS_CAP, GOAL_DAYS, goalBonus, goalTarget, type CrewGoal } from "../shared/goal";
@@ -236,6 +236,8 @@ interface Attachment {
   tz?: string | null;
   /** Phase A2a: timed out or banned until (real ms; MAX_SAFE_INTEGER for a ban), from the Worker at connect. */
   held?: number;
+  /** Phase F1b: a guest with no devices row yet; its first credited tap writes it (decision 58). */
+  pending?: PendingDevice;
 }
 
 /**
@@ -373,6 +375,8 @@ export class Probe extends DurableObject<Env> {
    * Phase A2c: each player's taps at (or near) the cap, by real time: credited taps this minute, minutes at the cap this
    * hour, and today's hours at the cap (UTC). In memory only: a player tapping keeps the object awake.
    */
+  /** Phase F1b: each player's run of machine-steady tap batches (gaps, and their mean in ms); in memory only. */
+  private steady = new Map<string, { day: string; gaps: number; mean: number; spread: number; flagged: boolean }>();
   private capWatch = new Map<string, { day: string; hour: number; minute: number; minuteTaps: number; minutes: number; hours: number[] }>();
   private loadingDevices = new Map<string, Promise<DeviceEntry>>();
   private progress = new Map<string, ProgressEntry>();
@@ -2901,6 +2905,66 @@ export class Probe extends DurableObject<Env> {
     if (this.capWatch.size > 5_000) for (const [k, v] of this.capWatch) if (minute - v.minute > 120) this.capWatch.delete(k);
   }
 
+  /**
+   * Phase F1b: writes a guest's devices row at its first credited tap (and counts it toward its network), then forgets
+   * it on every socket of that device, so it's written once.
+   */
+  private register(deviceId: string, pending: PendingDevice) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() as Attachment | null;
+      if (a && a.deviceId === deviceId && a.pending) {
+        const { pending: _, ...rest } = a;
+        ws.serializeAttachment(rest satisfies Attachment);
+      }
+    }
+    this.ctx.waitUntil(registerDevice(this.env, deviceId, pending));
+  }
+
+  /**
+   * Phase F1b (decision 57): a batch whose gaps vary by under 3%, at about the streak's pace, adds to the player's
+   * streak; anything else starts it again. 300 gaps in a row raise a flag (once a day). The timings come from the
+   * browser, so this catches simple autoclickers and macros, nothing cleverer.
+   */
+  private watchRhythm(key: string, g: [number, number, number, number] | undefined, real: number) {
+    const day = utcDay(real);
+    let s = this.steady.get(key);
+    if (s && s.day !== day) s = undefined;
+    const valid =
+      Array.isArray(g) && g.length === 4 && g.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0) && g[0] <= 1000;
+    if (!valid || g[3] > 0) {
+      if (s && !s.flagged) this.steady.delete(key); // no rhythm, or a pause: start again
+      return;
+    }
+    const [gaps, mean, sd] = g;
+    if (gaps < STEADY_MIN_BATCH || mean <= 0) return; // too few to tell either way
+    const spread = sd / mean;
+    const steady = spread < STEADY_SPREAD && (!s || s.gaps === 0 || Math.abs(mean - s.mean) / s.mean < STEADY_SPREAD);
+    if (!steady) {
+      if (s && !s.flagged) this.steady.delete(key);
+      return;
+    }
+    if (!s) {
+      s = { day, gaps: 0, mean, spread: 0, flagged: false };
+      this.steady.set(key, s);
+    }
+    if (s.flagged) return;
+    s.mean = (s.mean * s.gaps + mean * gaps) / (s.gaps + gaps);
+    s.spread = Math.max(s.spread, spread);
+    s.gaps += gaps;
+    if (s.gaps >= STEADY_GAPS_TO_FLAG) {
+      s.flagged = true;
+      this.ctx.waitUntil(
+        raiseFlag(this.env, {
+          kind: "steady-rhythm",
+          subject: `${key}|${day}`,
+          playerKey: key,
+          evidence: { kind: "steady-rhythm", day, gaps: s.gaps, meanMs: Math.round(s.mean), spread: Math.round(s.spread * 1000) / 1000 },
+        }),
+      );
+    }
+    if (this.steady.size > 5_000) for (const [k, v] of this.steady) if (v.day !== day) this.steady.delete(k);
+  }
+
   /** Phase A2a: timed out or banned right now. */
   private isHeld(key: string): boolean {
     const until = this.holds.get(key);
@@ -3031,6 +3095,7 @@ export class Probe extends DurableObject<Env> {
       since: Date.now(),
       tz: request.headers.get("X-Timezone"),
       ...(held ? { held } : {}),
+      ...(pendingFrom(request) ? { pending: pendingFrom(request)! } : {}),
     } satisfies Attachment);
     this.retune(now); // people here and auto-thrust changed
     const welcome = away ? await this.welcomeFor(p, away, now) : null;
@@ -3091,6 +3156,9 @@ export class Probe extends DurableObject<Env> {
     const taps = this.mission.safeSince === null && !this.maint ? Math.min(msg.n, Math.floor(dev.tokens)) : 0;
     dev.tokens -= taps;
     if (taps > 0) this.watchCap(w.key, taps, real);
+    // Phase F1b: the first credited tap makes a guest a player (decision 58), and the rhythm flag (decision 57).
+    if (taps > 0 && att.pending) this.register(deviceId, att.pending);
+    if (taps > 0) this.watchRhythm(w.key, msg.g, real);
     // Phase F1a: today's credited taps before this batch, for the daily taper on the shared side.
     const tapsBefore = dev.tapsToday;
 
@@ -3099,6 +3167,13 @@ export class Probe extends DurableObject<Env> {
       const before = dev.tapsAll;
       dev.tapsToday += taps;
       dev.tapsAll += taps;
+      // Phase F1b (decision 57): past 10,000 credited taps in a UTC day, a flag (once a day; nothing else happens).
+      if (tapsBefore < HIGH_TAPS_TO_FLAG && dev.tapsToday >= HIGH_TAPS_TO_FLAG) {
+        const day = utcDay(real);
+        this.ctx.waitUntil(
+          raiseFlag(this.env, { kind: "high-taps", subject: `${w.key}|${day}`, playerKey: w.key, evidence: { kind: "high-taps", day, taps: dev.tapsToday } }),
+        );
+      }
       // 50 credited taps make a newcomer who came through a crew link a recruit (checked once).
       if (before < RECRUIT_TAPS && dev.tapsAll >= RECRUIT_TAPS) await this.convertRecruit(w, now);
       this.addPending(dev.day, w, 0, 0, 0, taps);
@@ -4207,4 +4282,16 @@ function streak(days: string[], now: number): number {
     n += 1;
   }
   return n;
+}
+
+/** Phase F1b: the guest's row-to-be, which the Worker sends at connect when the device has no row yet. */
+function pendingFrom(request: Request): PendingDevice | null {
+  const raw = request.headers.get("X-Pending-Device");
+  if (!raw) return null;
+  try {
+    const p = JSON.parse(raw) as PendingDevice;
+    return typeof p?.name === "string" ? p : null;
+  } catch {
+    return null;
+  }
 }

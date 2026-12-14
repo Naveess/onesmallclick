@@ -37,8 +37,13 @@ function browser() {
     }
     return { status: res.status, body: await res.json().catch(() => ({})) };
   };
-  return { req };
+  return { req, cookie };
 }
+/** Phase F1b: a guest's devices row comes with its first tap; write it directly, as if this browser had played. */
+const played = (b, name) => {
+  const id = /osc_device=([0-9a-f-]{36})/.exec(b.cookie())[1];
+  sqlJson(`INSERT OR IGNORE INTO devices (id, name, country, created_at, last_seen) VALUES ('${id}', '${name}', NULL, ${Date.now()}, ${Date.now()})`);
+};
 const TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
 async function signInGame(b, email) {
   await b.req("/api/session");
@@ -109,6 +114,7 @@ check(sqlJson(`SELECT COUNT(DISTINCT file) AS n FROM snapshots WHERE reason = 'd
 // ---------- Save states when a guest signs in (the merge) ----------
 const g2 = browser();
 const g2s = (await g2.req("/api/session")).body;
+played(g2, g2s.name);
 const g2Key = await guestKeyOf(g2s.name);
 await fix(g2Key, { kind: "set", credits: 200 });
 await signInGame(g2, `restore-c-${stamp}@example.com`);
@@ -121,6 +127,7 @@ check(sqlJson(`SELECT COUNT(*) AS n FROM snapshots WHERE player_key = '${g2Key}'
 // ---------- Merge a guest into an account ----------
 const g = browser();
 const gs = (await g.req("/api/session")).body;
+played(g, gs.name);
 const gKey = await guestKeyOf(gs.name);
 await fix(gKey, { kind: "set", credits: 300, levels: { sail: 2 } });
 await fix(gKey, { kind: "badge", badge: "night-shift", on: true });

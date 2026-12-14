@@ -8,6 +8,7 @@ import {
   BATCH_MS,
   COAST_KM_S,
   MAX_TAPS_PER_S,
+  RHYTHM_BREAK_MS,
   ROUTE_KM,
   SIGNAL_URGENT_S,
   SIGNAL_WINDOW_MS,
@@ -238,6 +239,10 @@ let serverToday: DeviceToday = {
   vote: null,
 };
 let pendingTaps = 0;
+// Phase F1b (decision 57): the rhythm of the taps waiting to be sent: gaps between taps (ms), their sum and sum of
+// squares, and pauses too long to count. Only a summary goes to the server (see ClientMessage).
+let lastTapAt = 0;
+let rhythm = { gaps: 0, sum: 0, sq: 0, breaks: 0 };
 const inFlight = new Map<number, number>(); // seq → taps sent, not yet credited
 let me: Progress | null = null;
 let meAt = 0; // server time of `me`
@@ -607,6 +612,14 @@ function startServer() {
       pendingTaps = 0;
       return n;
     },
+    takeRhythm: () => {
+      const r = rhythm;
+      rhythm = { gaps: 0, sum: 0, sq: 0, breaks: 0 };
+      if (r.gaps === 0 && r.breaks === 0) return undefined;
+      const mean = r.gaps ? r.sum / r.gaps : 0;
+      const sd = r.gaps ? Math.sqrt(Math.max(0, r.sq / r.gaps - mean * mean)) : 0;
+      return [r.gaps, Math.round(mean * 10) / 10, Math.round(sd * 10) / 10, r.breaks];
+    },
     sent: (seq, n) => inFlight.set(seq, n),
   });
 }
@@ -672,13 +685,30 @@ function timeLeftText(s: number): string {
 
 // --- Actions ---
 
+/** Phase F1b: adds this tap's gap to the batch's rhythm. */
+function noteRhythm(at: number) {
+  const gap = at - lastTapAt;
+  if (lastTapAt > 0) {
+    if (gap > RHYTHM_BREAK_MS) rhythm.breaks += 1;
+    else {
+      rhythm.gaps += 1;
+      rhythm.sum += gap;
+      rhythm.sq += gap * gap;
+    }
+  }
+  lastTapAt = at;
+}
+
 /** One tap of THRUST: shown straight away, sent in the next batch. Returns the km for the "+km" popup. */
 export function thrust(): number {
   if (state.probe.safeSince !== null) return 0; // thrusters asleep
   if (state.probe.maintenance) return 0; // the game is frozen (phase A1c-2)
   if (isHeld()) return 0; // timed out or banned (phase A2a)
   const km = state.player.tapKm;
-  if (unconfirmedTaps() < MAX_PENDING_TAPS || state.connection === "live") pendingTaps += 1;
+  if (unconfirmedTaps() < MAX_PENDING_TAPS || state.connection === "live") {
+    pendingTaps += 1;
+    noteRhythm(performance.now());
+  }
   set(compose(state));
   return km;
 }

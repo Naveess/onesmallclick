@@ -20,6 +20,12 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const sqlJson = (q) => JSON.parse(execSync(`npx wrangler d1 execute onesmallclick --local --json --command "${q}"`, { cwd: ROOT, encoding: "utf-8" }))[0].results;
 const sql = (q) => execSync(`npx wrangler d1 execute onesmallclick --local --command "${q}"`, { cwd: ROOT, stdio: "ignore" });
 
+/** Phase F1b: a guest's devices row comes with its first tap; these checks write it directly, as if it had played. */
+const played = (cookie, name) => {
+  const id = /osc_device=([0-9a-f-]{36})/.exec(cookie)[1];
+  sqlJson(`INSERT OR IGNORE INTO devices (id, name, country, created_at, last_seen) VALUES ('${id}', '${name}', NULL, ${Date.now()}, ${Date.now()})`);
+  return sqlJson(`SELECT rowid AS crew FROM devices WHERE id = '${id}'`)[0].crew;
+};
 function browser() {
   const jar = new Map();
   const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
@@ -66,7 +72,7 @@ function browser() {
       close: () => ws.close(),
     };
   };
-  return { req, connect };
+  return { req, connect, cookie };
 }
 const admin = async (action, body) => {
   const res = await fetch(`${base}/api/admin/${action}`, {
@@ -238,7 +244,8 @@ check(r.status === 409, "…an undo only once");
 
 // ---------- A guest ----------
 const G = browser();
-const gcrew = (await G.req("/api/session")).crew;
+const gsess = await G.req("/api/session");
+const gcrew = played(G.cookie(), gsess.name);
 const gk = sqlJson(`SELECT id FROM devices WHERE rowid = ${gcrew}`)[0]?.id;
 check(!!gk, "a guest to time out");
 r = await admin("moderate", { key: gk, kind: "timeout", days: 3, reason: "check guest" });

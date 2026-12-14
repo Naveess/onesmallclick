@@ -129,7 +129,8 @@ check(sql(`SELECT COUNT(*) AS n FROM recruits WHERE device_id = '${N.device()}'`
 // --- An old device (first seen an hour ago) doesn't count as new ---
 const O = browser();
 await O.get("/api/session");
-sql(`UPDATE devices SET created_at = created_at - 3600000 WHERE id = '${O.device()}'`);
+// Phase F1b: rows come with the first THRUST, Ping or vote; this one played (say, pinged) an hour ago.
+sql(`INSERT INTO devices (id, name, country, created_at, last_seen) VALUES ('${O.device()}', 'old_guest', NULL, ${Date.now() - 3_600_000}, ${Date.now()})`);
 await O.get(`/api/crew/${code}?m=invite&v=copy`);
 check(status(O.device()) === "none", "a device first seen an hour ago: no arrival");
 
