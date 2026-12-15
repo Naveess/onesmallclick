@@ -202,16 +202,23 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
                 <Link href="/play">OneSmallClick</Link>
               </p>
               <p className="game-head__sub">
-                <span className="nowrap">Probe {view.probeTag}</span> · {/* V1 (prompt 240): at 14px "Mission day 20 · About" no longer fits beside "here now" on a phone, so it's "Day 20" there. */}
-                <span className="nowrap">{wide ? "Mission day" : "Day"} {view.missionDay}</span>
-                {/* Phase L1: back to the landing page, which says what the game is (a plain link: it isn't part of the app).
-                    On wide screens the header is full, so it's in the footer there. */}
-                {!wide && (
+                {/* Phase L1: "About", back to the landing page, which says what the game is (a plain link: it isn't part of
+                    the app). On wide screens the header is full, so it's in the footer there.
+                    V1 (prompts 240-241): at 14px "Mission day 20 · About" no longer fits beside "here now" on a phone, so
+                    there it's "Day 20 · About", kept together on the second line so About never takes a line of its own. */}
+                {wide ? (
                   <>
-                    {" · "}
-                    <a href="/?about" className="game-head__about">
-                      About
-                    </a>
+                    <span className="nowrap">Probe {view.probeTag}</span> · <span className="nowrap">Mission day {view.missionDay}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="nowrap">Probe {view.probeTag} ·</span>{" "}
+                    <span className="nowrap">
+                      Day {view.missionDay} ·{" "}
+                      <a href="/?about" className="game-head__about">
+                        About
+                      </a>
+                    </span>
                   </>
                 )}
               </p>
