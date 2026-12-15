@@ -1,0 +1,20 @@
+{
+  "_about": "Phase S3 (prompts 253-254): crew rewards' wording. Fill-ins: {name} the new crewmate's name, {credits} whole credits, {n} rewarded crewmates, {next} the next reward's name, {left} how many more, {cosmetic} a cosmetic's name, {days} the play days, {window} the days allowed. Draft until Nav approves (set 'approved' to the date).",
+  "approved": null,
+  "recruiter": {
+    "title": "{name} joined your crew",
+    "body": "{name} came aboard through your crew link and has played on {days} days. Here's an hour of your auto-thrust as thanks: {credits} credits."
+  },
+  "welcome": {
+    "title": "Welcome aboard",
+    "body": "You came aboard through a crewmate's link. Here are {credits} credits to get your engines going."
+  },
+  "milestone": {
+    "title": "Unlocked: {cosmetic}",
+    "body": "You've brought {n} crewmates aboard. The {cosmetic} is yours: switch to it on your profile."
+  },
+  "mission": "Bring a crewmate · {n} of {target} · next: {next}",
+  "missionDone": "Bring a crewmate · {n} brought aboard · every crew reward unlocked",
+  "rule": "A crewmate counts when they sign in and play on {days} days within {window} days of joining. Each one earns you an hour of your auto-thrust in credits.",
+  "howToPlay": "Bring your crew: when someone joins through your crew link, signs in and plays on 2 days within 14 days, you get an hour of your auto-thrust in credits and they get a welcome boost. At 3, 10 and 25 crewmates you unlock a trail, a probe paint and a sky you can't get any other way. Up to 5 a week."
+}

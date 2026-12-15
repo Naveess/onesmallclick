@@ -7,6 +7,7 @@
 // The top of each board is worked out at most once a minute per Worker instance and reused;
 // your own row is looked up for each request.
 
+import { rewardedCount } from "./crewRewards";
 import { BURN_TARGET_KM } from "../shared/burn";
 import type { PlayersReport } from "../shared/nudges";
 import { BOARD_TOP, type Board, type BoardResult, type BoardRow, type CreditsInfo, type ProfileInfo, type TourInfo } from "../shared/boards";
@@ -178,6 +179,7 @@ export async function profile(request: Request, env: Env, day: string): Promise<
     signedIn: acct !== null,
     recruits: recruitCount.results[0]?.n ?? 0,
     recruitKm: Math.round(recruitKm.results[0]?.km ?? 0),
+    crewRewarded: await rewardedCount(env, key),
   };
   return json(body);
 }

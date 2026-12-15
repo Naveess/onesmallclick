@@ -526,6 +526,16 @@
   background: var(--space-mars);
 }
 
+/* S3: the Crew Leader trail, gold sparks (the medal golds). */
+.flight__trail--crew-leader {
+  background: var(--medal-gold-2);
+  box-shadow: 0 0 4px var(--medal-gold-3);
+}
+
+.flight__trail--crew-leader.flight__trail--alt {
+  background: var(--medal-gold-1);
+}
+
 .flight__trail-art {
   position: absolute;
   z-index: 1;

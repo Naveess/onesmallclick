@@ -34,6 +34,7 @@ const jsonDir = (dir) =>
     .map((f) => milesInContent(JSON.parse(read(`${dir}/${f}`))));
 const { stops, probes } = milesInContent(JSON.parse(read("content/campaign.json")));
 const community = JSON.parse(read("content/community.json")); // the Discord invite (phase Q1b-1)
+const crewRewards = JSON.parse(read("content/crew-rewards.json")); // phase S3
 // Phase O1: every account as a text link in a new tab (Discord first), for the page footers.
 const socialLinks = community.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(" ");
 // Every leg's milestones (E3), Mars first. `milestones` is the Mars leg's, for How to play.
@@ -313,6 +314,7 @@ ${steps
 ${betaNote()}
       <p class="page__note">The big date on the home screen moves with all of us. More play, sooner arrival.</p>
       <p class="page__note">Every day the crew has a goal, set at 00:00 UTC from the last week's pace. Reach it together and everyone who pushed that day gets 10% of their km as credits.</p>
+      <p class="page__note">${esc(crewRewards.howToPlay)}</p>
       <p class="page__note">Text too small? Your profile has a Text size setting: Normal, Large or Larger. It's kept on each device.</p>
       <p class="page__note">Chat with the rest of the crew, and follow the big moments (milestones, arrivals, the vote), on <a href="${community.discordInvite}" rel="noopener noreferrer">${community.discordName}</a>.</p>
       <p class="page__note">Find us on ${community.links.filter((l) => l.id !== "discord").map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(", ")}.</p>
@@ -484,7 +486,7 @@ const termsSections = [
   [
     "If the rules are broken",
     [
-      "The game flags some things for mission control to look at: a name players have reported, taps at the cap for hours on end (an autoclicker), lots of new players from one network in a day, a brand-new account shooting up the board, and repeated failed bot checks. A flag on its own does nothing to you.",
+      "The game flags some things for mission control to look at: a name players have reported, taps at the cap for hours on end (an autoclicker), lots of new players from one network in a day, a brand-new account shooting up the board, repeated failed bot checks, and a crew reward where both players were on one network. A flag on its own does nothing to you.",
       "Mission control looks at what happened (nothing happens automatically) and may, depending on how serious it is:",
       "<strong>Warn you:</strong> a message you tap OK on next time you play. It stays on your record. <strong>Pause your account</strong> for 1, 3, 7 or 14 days: you can look around, but taps, auto-thrust, pings, votes, upgrades and shares don't count, and it ends by itself. <strong>Hide you from the leaderboards:</strong> you still play and help the probe, but your name is off the boards. <strong>Ban the account</strong> and its devices, until we lift it; for a short time (at most 7 days) the network it plays from too. <strong>Remove km</strong> earned by cheating from the leaderboards, and if needed from the probe.",
       "You're always told: the game shows what was done and why. There are no secret bans.",
@@ -608,6 +610,7 @@ const privacySections = [
       "The first time you share, you get a crew link (like /c/k7p2qx). Its code is random: it isn't your name or your email. Anyone who opens it sees your crew name, and the link preview shows the km you've pushed.",
       "We count shares and crew-link visits per day, by what was shared and where (WhatsApp, X and so on), as plain totals with nothing about who shared or who visited.",
       "When someone new starts playing through your crew link, we note that their device came through your link, so we can count your recruits. You see how many recruits you have and the km they've pushed, never who they are.",
+      "Crew rewards: while a recruit is being checked for a crew reward (up to 14 days after they arrive), we keep, for them and for the player who brought them, a one-way code made from their network each day they play (the same kind as the daily ping and vote limits, changing every day; it can't be turned back into the address), for 21 days. If both played from the same network on the same day, there's no reward and mission control sees a flag. The rewards themselves are inbox gifts and cosmetics, kept with your game.",
       "The share buttons are plain links: no WhatsApp, X, Facebook, Reddit or Telegram scripts run on our pages. Those apps only see what you choose to send.",
     ],
   ],

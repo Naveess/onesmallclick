@@ -4,7 +4,7 @@
 
 import type { ModKind } from "./moderation";
 
-export const FLAG_KINDS = ["name-report", "tap-cap", "network", "fast-climb", "turnstile", "high-taps", "steady-rhythm"] as const;
+export const FLAG_KINDS = ["name-report", "tap-cap", "network", "fast-climb", "turnstile", "high-taps", "steady-rhythm", "crew-network"] as const;
 export type FlagKind = (typeof FLAG_KINDS)[number];
 
 /** Hours in one UTC day a player spends at (or near) the tap cap before they're flagged. */
@@ -43,6 +43,7 @@ export const FLAG_LABEL: Record<FlagKind, string> = {
   turnstile: "Failed bot checks",
   "high-taps": "Very high taps in a day",
   "steady-rhythm": "Machine-steady tapping",
+  "crew-network": "Crew reward from the same network",
 };
 
 /** What each kind of flag carries as evidence. */
@@ -53,7 +54,9 @@ export type FlagEvidence =
   | { kind: "fast-climb"; day: string; rank: number; km: number; ageHours: number }
   | { kind: "turnstile"; day: string; fails: number }
   | { kind: "high-taps"; day: string; taps: number }
-  | { kind: "steady-rhythm"; day: string; gaps: number; meanMs: number; spread: number };
+  | { kind: "steady-rhythm"; day: string; gaps: number; meanMs: number; spread: number }
+  /** Phase S3: a recruit who played from the recruiter's network on `day`, so no crew reward. */
+  | { kind: "crew-network"; day: string; recruitKey: string; recruitName: string };
 
 export type FlagStatus = "open" | "dismissed" | "acted";
 /** What closed a flag: dismissed, or one of the moderation actions. */

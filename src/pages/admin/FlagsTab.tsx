@@ -38,6 +38,8 @@ function evidenceText(f: FlagItem): string {
       return `${e.day}: ${e.fails} failed bot checks from one device.`;
     case "high-taps":
       return `${e.day}: ${n(e.taps)} credited taps in one UTC day. Their shared push was already tapered; an autoclicker, or a very long session.`;
+    case "crew-network":
+      return `${e.day}: their crewmate ${e.recruitName} played from the same network, so no crew reward was given. A household or a school can do this too; it can also be one person with two accounts.`;
     case "steady-rhythm":
       return `${e.day}: ${n(e.gaps)} taps in a row about ${e.meanMs} ms apart, varying by ${(e.spread * 100).toFixed(1)}%. People drift more than that; a macro doesn't. The timings come from the browser, so treat it as a hint.`;
   }

@@ -1509,6 +1509,22 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 5. **Shown as a mission:** "Bring a crewmate: 1 of 3" with the next reward, on the Bring your crew card and the profile. Plus an inbox message (A2b) when a recruit qualifies (decision 71).
 6. **Checks:** a check script covering the rules, the network rule, the caps and the rewards. The flags tab shows any recruit that fails the network rule.
 
+**S3 status (built 2026-12-15, prompts 253-254; migration 0029; NOT deployed).** Decisions 67-71 confirmed by Nav as recommended (prompt 254), with the names and the hour of auto-thrust.
+- **Deciding a recruit** (`worker/crewRewards.ts` `crewRewardsTick`, the hourly cron): an S2 recruit whose device is signed in, with play (taps or km in `daily_km`) on 2 UTC days from its arrival to 14 days after. Then: **same network** (`player_nets`: both played from one network on one day) → `reward = 'same-network'` and a "Crew reward from the same network" flag; **5 rewarded in the last 7 days** → `'over-week'`; else `'rewarded'`. Each recruit is decided once (`reward IS NULL`).
+- **The recruiter's gift:** an inbox message (A2b's messages, admin "crew rewards") with credits = an hour of their auto-thrust from their upgrades (`recruiterCredits`, at least 3,000). Collected like any gift.
+- **The welcome boost:** 2,000 credits, an inbox gift, when a device that came through a link signs in to a new account (made after the arrival, not the recruiter's), once per account (`welcomeRecruit`, from `worker/auth.ts`).
+- **Milestones:** at 3, 10 and 25 rewarded, the Crew Leader trail, the Mission Control paint and the Signal Orange sky go into `cosmetics_extra` (2c) with a message. Locked in the picker as "BRING 3 CREW" and so on.
+  - **Crew Leader trail:** `public/sprites/trails/crew-leader.png` (28 × 13, drawn by Claude in the medal golds) and gold trail dots.
+  - **Mission Control paint:** palette blues and white (#1b2a55, #3c5a8e, #7fb0e6, #c9d4ee, #eef3ff) through 2c part 2's recolour.
+  - **Signal Orange sky:** night at the top, warming through plum to orange at the horizon (`--sky-signal-*`: kf-141436, kf-2a1420, kf-3a1e10, kf-5a2c12 and their light values).
+- **Networks** (`player_nets`, migration 0029): the caps' per-day keyed hash, noted at /api/session and at a crew-link arrival only for players with a recruit still being decided (a recruit device, or a recruiter), kept 21 days (daily prune), gone with a deleted account and the launch wipe.
+- **Shown:** "Bring a crewmate · 1 of 3 · next: Crew Leader trail" and the rule on the Bring your crew card and the profile (under Cosmetics); a line in How to play; /admin's player page counts rewarded, same network and over the weekly 5.
+- **Privacy page** (needs Nav's OK): a Sharing paragraph on the 21-day network codes for crew rewards, and the flag in the flags list.
+- **Wording** in `content/crew-rewards.json` (`approved` null until Nav OKs it): the three inbox messages, the mission line, the rule, the How to play line, and the three blurbs in `shared/cosmetics.ts` `BLURBS`.
+- **Test controls (local):** `POST /api/admin/crew-rewards-now` (the hourly decision now), `POST /api/admin/crew-age {device, days}` (local only: moves a recruit's arrival and play days back).
+- **Checked locally:** `node scripts/check-crew-rewards.mjs` ALL PASS (22: the welcome boost once, one day isn't enough, two days rewarded with the gift collected, the 3rd unlocks the Crew Leader trail and it can be worn, the crew card and profile counts, no double pay, a guest gets nothing, same network flagged and unpaid, the 6th in a week not rewarded, the 10th unlocks the paint); check-cosmetics, check-recruits and check-visibility (now with the Signal Orange sky) ALL PASS; tsc and the build clean. The hourly decision first flushes the Probe's queued numbers to D1 (`flushNow`), so today's play counts.
+- **To deploy:** `npm run backup -- pre-s3`, migration 0029 `--remote`, then `npm run deploy`.
+
 ### Decisions for S3 (recommendations in brackets)
 
 67. **A rewarded recruit:** *(an S2 recruit who signs in and plays on 2 different UTC days within 14 days; not from the recruiter's network.)*

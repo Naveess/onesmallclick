@@ -39,6 +39,8 @@
 //   POST /api/admin/give        }   (gives the admin's own device km: credits and prestige progress)
 //   POST /api/admin/taps-today  }   (phase F1a: sets the admin's own credited taps today { n }, to test the daily taper)
 //   POST /api/admin/comet-now   }   (phase H3: a lucky comet for the admin's own open tab now)
+//   POST /api/admin/crew-rewards-now } (phase S3: decide the crew rewards now, as the hourly cron does)
+//   POST /api/admin/crew-age    }   (phase S3, checks: a recruit's arrival and play days { device, days } earlier)
 //   GET  /api/admin/news        }   (phase H3: the ticker's items, uncached)
 //   POST /api/admin/close-vote  }   (closes today's vote now; its effect applies)
 //   POST /api/admin/clear-vote  }   (lets the admin's own device vote again)
@@ -51,6 +53,7 @@
 //   GET  /api/admin/feedback    }   (phase Q1a: bug reports and ideas)
 //   POST /api/admin/feedback-done } (phase Q1a: { id, done } marks one done)
 
+import { crewRewardsTick, notePlayerNet, prunePlayerNets } from "./crewRewards";
 import { cosmeticsRoute } from "./cosmetics";
 import { feedbackReport, markFeedback, sendFeedback } from "./feedback";
 import { pushRoute } from "./push";
@@ -156,6 +159,7 @@ export default {
     if (controller.cron === "0 * * * *") {
       ctx.waitUntil(gameSaveNow(env, "hourly", "hourly", null).catch((err) => console.error("hourly game save state failed", err)));
       ctx.waitUntil(checkFastClimbers(env).catch((err) => console.error("fast-climb check failed", err))); // phase A2c
+      ctx.waitUntil(crewRewardsTick(env).then((r) => console.log("crew rewards", JSON.stringify(r))).catch((err) => console.error("crew rewards failed", err))); // phase S3
       return;
     }
     ctx.waitUntil(
@@ -167,6 +171,7 @@ export default {
     ctx.waitUntil(pruneModeration(env).catch((err) => console.error("moderation prune failed", err))); // phase A2a: kept 1 year
     ctx.waitUntil(pruneMessages(env).catch((err) => console.error("messages prune failed", err))); // phase A2b-1: kept 90 days
     ctx.waitUntil(pruneFlags(env).catch((err) => console.error("flags prune failed", err))); // phase A2c: a year; counts 7 days
+    ctx.waitUntil(prunePlayerNets(env).catch((err) => console.error("player nets prune failed", err))); // phase S3: 21 days
     ctx.waitUntil(pruneAnnouncements(env).catch((err) => console.error("announcements prune failed", err))); // phase A2b-2: kept 90 days
     ctx.waitUntil(dailyStats(env).then((r) => console.log("daily stats", JSON.stringify(r))).catch((err) => console.error("daily stats failed", err))); // phase A3a
     ctx.waitUntil(sendDigest(env).then((r) => console.log("feedback digest", JSON.stringify(r.ok ? { sent: r.sent, counts: r.counts } : r))).catch((err) => console.error("feedback digest failed", err))); // phase O1: only when something is new
@@ -204,6 +209,7 @@ async function session(request: Request, env: Env): Promise<Response> {
   await noteSource(env, id, new URL(request.url), now).catch((err) => console.error("source not noted", err));
 
   const signedIn = await readSession(request, env);
+  await notePlayerNet(env, request, id, signedIn?.account.id ?? null); // phase S3: only players in a crew reward
   if (signedIn) {
     const renewed = await renewSession(request, env, signedIn);
     if (renewed) cookies.push(renewed);
@@ -437,6 +443,21 @@ async function admin(request: Request, env: Env, action: string): Promise<Respon
     const km = Number((body as { km?: unknown }).km);
     if (!Number.isFinite(km) || km < 1 || km > 1e12) return json({ error: "km must be between 1 and 1,000,000,000,000" }, 400);
     return json(await stub.adminSetGoal(Math.round(km)));
+  }
+  // Phase S3, local checks: run the hourly crew rewards now, and age a recruit's arrival and play days by { days }.
+  if (action === "crew-rewards-now") return json(await crewRewardsTick(env));
+  if (action === "crew-age") {
+    const b = body as { device?: unknown; days?: unknown };
+    const days = Number(b.days);
+    if (env.DEV_SIGN_IN_LINKS !== "1") return json({ error: "Local only" }, 403); // it rewrites a player's history
+    if (typeof b.device !== "string" || !Number.isInteger(days) || days < 1 || days > 30) return json({ error: "device and days 1-30" }, 400);
+    const ms = days * 86_400_000;
+    await stub.flushNow();
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE recruits SET arrived_at = arrived_at - ? WHERE device_id = ?`).bind(ms, b.device),
+      env.DB.prepare(`UPDATE daily_km SET day = date(day, ?) WHERE device_id = ?`).bind(`-${days} days`, b.device),
+    ]);
+    return json({ ok: true });
   }
   if (action === "leg-start") {
     const days = Number((body as { days?: unknown }).days);

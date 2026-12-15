@@ -169,3 +169,25 @@
 .sky--mars-dust .sky__nebula {
   opacity: calc(var(--nebula-opacity) * 0.35);
 }
+
+/* S3 (prompt 254): the Signal Orange sky, a crew reward: the night at the top, warming through plum to orange at the
+   horizon, palette colours only (--sky-signal-*, theme.css). The light theme's game pages turn a pale rose. */
+.sky--signal-orange {
+  background: linear-gradient(
+    180deg,
+    var(--sky-1) 0 12%,
+    var(--sky-2) 12% 26%,
+    var(--sky-signal-1) 26% 44%,
+    var(--sky-signal-2) 44% 62%,
+    var(--sky-signal-3) 62% 80%,
+    var(--sky-signal-4) 80% 100%
+  );
+}
+
+[data-theme="light"] .sky--plain-light.sky--signal-orange {
+  background: var(--sky-signal-2);
+}
+
+.sky--signal-orange .sky__nebula {
+  opacity: calc(var(--nebula-opacity) * 0.5);
+}

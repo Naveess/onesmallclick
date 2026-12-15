@@ -280,7 +280,7 @@ async function player(env: Env, key: string): Promise<Response> {
     db.prepare(`SELECT COALESCE(SUM(km), 0) AS km, COALESCE(SUM(taps), 0) AS taps, (SELECT COUNT(*) FROM pings WHERE ${col} = ?) AS pings FROM daily_km WHERE ${col} = ?`).bind(id, id),
     db.prepare(`SELECT COUNT(*) AS n FROM votes WHERE ${col} = ?`).bind(id),
     db.prepare(`SELECT code FROM share_links WHERE player_key = ?`).bind(key),
-    db.prepare(`SELECT COUNT(*) AS arrived, SUM(status = 'recruit') AS recruits FROM recruits WHERE recruiter_key = ?`).bind(key),
+    db.prepare(`SELECT COUNT(*) AS arrived, SUM(status = 'recruit') AS recruits, SUM(reward = 'rewarded') AS rewarded, SUM(reward = 'same-network') AS same_net, SUM(reward = 'over-week') AS over_week FROM recruits WHERE recruiter_key = ?`).bind(key),
     db.prepare(`SELECT COUNT(*) AS n FROM push_subscriptions WHERE ${col} = ?`).bind(id),
     account ? db.prepare(`SELECT COUNT(*) AS n FROM feedback WHERE account_id = ?`).bind(id) : db.prepare(`SELECT 0 AS n`),
     db.prepare(`SELECT * FROM admin_log WHERE target = ? ORDER BY at DESC LIMIT 50`).bind(key),
@@ -318,7 +318,7 @@ async function player(env: Env, key: string): Promise<Response> {
   const pinged = new Set((pings as R<{ day: string }>).results.map((p) => p.day));
   const t = (totals as R<{ km: number; taps: number; pings: number }>).results[0];
   const s = (sessions as R<{ n: number; last: number | null }>).results[0];
-  const rc = (recruits as R<{ arrived: number; recruits: number | null }>).results[0];
+  const rc = (recruits as R<{ arrived: number; recruits: number | null; rewarded: number | null; same_net: number | null; over_week: number | null }>).results[0];
   const out: PlayerDetail = {
     key,
     kind: account ? "account" : "guest",
@@ -334,7 +334,7 @@ async function player(env: Env, key: string): Promise<Response> {
       signupSource: acc?.signup_source ?? null,
       crewCode: (code as R<{ code: string }>).results[0]?.code ?? null,
       recruitedBy: rec ? { key: rec.recruiter_key, name: recruiterName, moment: rec.moment, channel: rec.channel, at: rec.arrived_at } : null,
-      recruits: { arrived: rc?.arrived ?? 0, recruits: rc?.recruits ?? 0 },
+      recruits: { arrived: rc?.arrived ?? 0, recruits: rc?.recruits ?? 0, rewarded: rc?.rewarded ?? 0, sameNetwork: rc?.same_net ?? 0, overWeek: rc?.over_week ?? 0 },
       alerts: (push as R<{ n: number }>).results[0]?.n ?? 0,
     },
     progress: prog

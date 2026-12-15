@@ -52,6 +52,11 @@
   --sky-dust-2: #2a170b; /* kf-2a170b */
   --sky-dust-3: #1f0f08; /* kf-1f0f08 */
   --sky-dust-4: #160c06; /* kf-160c06 */
+  /* S3: the Signal Orange sky (night at the top, warming to orange at the horizon) */
+  --sky-signal-1: #141436; /* kf-141436 */
+  --sky-signal-2: #2a1420; /* kf-2a1420 */
+  --sky-signal-3: #3a1e10; /* kf-3a1e10 */
+  --sky-signal-4: #5a2c12; /* kf-5a2c12 */
 
   /* Windows and surfaces */
   --window-top: #13285a; /* kf-13285a · window gradient top; outline-button hover */
@@ -164,6 +169,10 @@
   --sky-dust-2: #f9eee8; /* kf-2a170b */
   --sky-dust-3: #fbf2ee; /* kf-1f0f08 */
   --sky-dust-4: #fcf6f3; /* kf-160c06 */
+  --sky-signal-1: #e1e1f4; /* kf-141436 */
+  --sky-signal-2: #f4e8ee; /* kf-2a1420 */
+  --sky-signal-3: #f6e7df; /* kf-3a1e10 */
+  --sky-signal-4: #f5dccd; /* kf-5a2c12 */
 
   /* Windows and surfaces */
   --window-top: #ffffff; /* kf-13285a · window gradient top; outline-button hover */

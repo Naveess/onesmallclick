@@ -209,6 +209,8 @@ export interface CrewCardInfo {
   code: string | null;
   recruits: number;
   recruitKm: number;
+  /** Phase S3: rewarded recruits (crew rewards). */
+  rewarded: number;
 }
 
 /** The next Crew Recruiter level: how many more recruits, and which badge level (1-based); null at the top. */

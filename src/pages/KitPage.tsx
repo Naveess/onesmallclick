@@ -193,6 +193,8 @@ function GamePiecesSection() {
         (palette colours only: the design's #8a4620 → #3a1e10 → night).
       </p>
       <FlightView {...flightSample} trail="red-dust" />
+      <p className="kit-note">S3's Crew Leader trail (3 rewarded crewmates), and the Signal Orange sky (25) third below.</p>
+      <FlightView {...flightSample} trail="crew-leader" />
       <div className="kit-row kit-cos">
         <div className="kit-cos__sky">
           <Sky />
@@ -200,9 +202,12 @@ function GamePiecesSection() {
         <div className="kit-cos__sky">
           <Sky look="mars-dust" />
         </div>
+        <div className="kit-cos__sky">
+          <Sky look="signal-orange" />
+        </div>
       </div>
       <p className="kit-note">
-        <span className="kit-strong">Probe paint (2c part 2).</span> Every probe plain, then in Gold foil (the medal golds;
+        <span className="kit-strong">Probe paint (2c part 2).</span> Every probe plain, in Gold foil (the medal golds) and in S3's Mission Control (palette blues;
         outlines, blue panels and flames kept). Flying, Gold foil shines now and then.
       </p>
       <div className="kit-row kit-paint">
@@ -210,6 +215,7 @@ function GamePiecesSection() {
           <span key={p.id} className="kit-paint__pair">
             <ProbeArt id={p.id} engine={false} bob={false} paint={null} />
             <ProbeArt id={p.id} engine={false} bob={false} paint="gold-foil" />
+            <ProbeArt id={p.id} engine={false} bob={false} paint="mission-control" />
           </span>
         ))}
       </div>

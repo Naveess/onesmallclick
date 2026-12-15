@@ -73,7 +73,7 @@ export interface PlayerDetail {
     signupSource: string | null;
     crewCode: string | null;
     recruitedBy: { key: string; name: string | null; moment: string; channel: string; at: number } | null;
-    recruits: { arrived: number; recruits: number };
+    recruits: { arrived: number; recruits: number; rewarded: number; sameNetwork: number; overWeek: number };
     alerts: number;
   };
   /** The copy of their progress in D1 (the Probe saves it every few seconds while they play). */

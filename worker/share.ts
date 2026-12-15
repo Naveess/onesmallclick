@@ -10,6 +10,7 @@
 //
 // Link-preview robots only fetch /c/<code>; visits are counted by the app (robots don't run it).
 
+import { notePlayerNet, rewardedCount } from "./crewRewards";
 import { BADGE_INFO, type BadgeId } from "../shared/badges";
 import { stop as campaignStop, stopName } from "../shared/campaign";
 import { milestoneOf, parseMilestoneDetail } from "../shared/milestones";
@@ -102,7 +103,7 @@ export async function crewCard(request: Request, env: Env): Promise<Response> {
   const who = await playerKey(request, env);
   if (!who) return json({ error: "No device; call /api/session first" }, 401);
   const db = env.DB;
-  const [code, [n, km]] = await Promise.all([
+  const [code, [n, km], rewarded] = await Promise.all([
     ensureCode(env, who),
     db.batch<{ n?: number; km?: number }>([
       db.prepare(`SELECT COUNT(*) AS n FROM recruits WHERE recruiter_key = ? AND status = 'recruit'`).bind(who.key),
@@ -113,8 +114,9 @@ export async function crewCard(request: Request, env: Env): Promise<Response> {
         )
         .bind(who.key),
     ]),
+    rewardedCount(env, who.key),
   ]);
-  return json({ code, recruits: n.results[0]?.n ?? 0, recruitKm: Math.round(km.results[0]?.km ?? 0) } satisfies CrewCardInfo);
+  return json({ code, recruits: n.results[0]?.n ?? 0, recruitKm: Math.round(km.results[0]?.km ?? 0), rewarded } satisfies CrewCardInfo);
 }
 
 async function count(env: Env, column: "shares" | "visits", moment: Moment, channel: string) {
@@ -173,7 +175,10 @@ export async function crewInfo(request: Request, env: Env, code: string, url: UR
     const moment = isMoment(m) ? m : "invite";
     const channel = isChannel(v) ? v : "copy";
     await count(env, "visits", moment, channel);
-    if (me && !me.accountId) await noteArrival(env, me.deviceId, who.key, moment, channel);
+    if (me && !me.accountId) {
+      await noteArrival(env, me.deviceId, who.key, moment, channel);
+      await notePlayerNet(env, request, me.deviceId, null); // phase S3: the same-network rule
+    }
   }
   return json({ name: who.name, own });
 }

@@ -14,6 +14,7 @@
 //
 // Tokens and session ids are random; only their SHA-256 hashes are stored.
 
+import { welcomeRecruit } from "./crewRewards";
 import { capture, saveState } from "./savestates";
 import {
   LINK_TTL_MS,
@@ -271,6 +272,7 @@ async function completeSignIn(env: Env, deviceId: string, account: AccountRow): 
     env.DB.prepare(`UPDATE devices SET account_id = ? WHERE id = ?`).bind(account.id, deviceId),
   ]);
   await probe(env).signIn(deviceId, account.id);
+  await welcomeRecruit(env, deviceId, account.id); // phase S3: came through a crew link? a welcome boost
   return sessionCookie(token);
 }
 
@@ -613,6 +615,7 @@ export async function removeAccount(env: Env, id: string, email: string | null):
     ).bind(`a:${id}`),
     env.DB.prepare(`DELETE FROM share_links WHERE player_key = ?`).bind(`a:${id}`),
     env.DB.prepare(`DELETE FROM recruits WHERE recruiter_key = ?`).bind(`a:${id}`),
+    env.DB.prepare(`DELETE FROM player_nets WHERE player_key = ?`).bind(`a:${id}`), // phase S3
     env.DB.prepare(`UPDATE feedback SET account_id = NULL WHERE account_id = ?`).bind(id), // phase Q1a: their "contact me" goes
     env.DB.prepare(`DELETE FROM push_subscriptions WHERE account_id = ?`).bind(id), // phase Q1b-2: their alerts go
     env.DB.prepare(`DELETE FROM name_history WHERE player_key = ?`).bind(`a:${id}`), // phase A1b

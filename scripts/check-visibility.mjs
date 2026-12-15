@@ -189,7 +189,7 @@ for (const [w, h, mobile, theme, textSize] of VIEWS) {
 }
 
 // E4b part 2c: the cosmetic skies behind the game pages (each is drawn on the page's own sky, as if it were on).
-const COSMETIC_SKIES = ["mars-dust"];
+const COSMETIC_SKIES = ["mars-dust", "signal-orange"];
 const GAME_PAGES = ["/play", "/map", "/ranks", "/profile", "/log"];
 for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });

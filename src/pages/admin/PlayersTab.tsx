@@ -180,7 +180,7 @@ export function Player({ playerKey, onBack, onOpen }: { playerKey: string; onBac
           <div>
             <dt>Crew link · recruits · alerts</dt>
             <dd className="num">
-              {pr.crewCode ? `/c/${pr.crewCode}` : "none"} · {pr.recruits.recruits} of {pr.recruits.arrived} arrived · {pr.alerts ? "alerts on" : "no alerts"}
+              {pr.crewCode ? `/c/${pr.crewCode}` : "none"} · {pr.recruits.recruits} of {pr.recruits.arrived} arrived · crew rewards {pr.recruits.rewarded} (same network {pr.recruits.sameNetwork}, over the weekly 5 {pr.recruits.overWeek}) · {pr.alerts ? "alerts on" : "no alerts"}
             </dd>
           </div>
           {p.nameHistory.length > 0 && (

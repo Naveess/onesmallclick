@@ -5,6 +5,7 @@ import { SocialLinks } from "../components/SocialLinks";
 import { AlertsPanel } from "../components/Alerts";
 import { TextSizeSetting } from "../components/TextSizeSetting";
 import { CosmeticsPicker } from "../components/CosmeticsPicker";
+import { CREW_RULE, crewMissionLine } from "../../shared/crewRewards";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, fillNudge, signInHref } from "../game/nudges";
 import { Window } from "../components/Window";
 import { useEffect, useState } from "react";
@@ -255,6 +256,7 @@ export function ProfilePage() {
             </h2>
             <CosmeticsPicker probeId={view.probeId} />
             <p className="profile__note">Each stop the crew reaches unlocks one for everyone who pushed on the way there.</p>
+            <p className="profile__note">{crewMissionLine(info?.crewRewarded ?? 0)}. {CREW_RULE}</p>
           </section>
 
           <div className="profile__actions">

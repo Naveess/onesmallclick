@@ -11,6 +11,7 @@ import {
   type Channel,
   type CrewCardInfo,
 } from "../../shared/share";
+import { CREW_RULE, crewMissionLine } from "../../shared/crewRewards";
 import { countShare, crewCard } from "../game/share";
 import { useGame } from "../game/store";
 import { useUnits } from "../game/units";
@@ -116,6 +117,8 @@ export function CrewCard({ wide = false }: { wide?: boolean }) {
             : "")}
       </p>
       <p className="alerts__small">{fill(T.rule, { taps: RECRUIT_TAPS })}</p>
+      {info && <p className="alerts__small crew-card__mission">{crewMissionLine(info.rewarded ?? 0)}</p>}
+      <p className="alerts__small">{CREW_RULE}</p>
       {sheet && <ShareSheet moment="card" text={message} title={T.inviteTitle} onClose={() => setSheet(false)} />}
     </Window>
   );

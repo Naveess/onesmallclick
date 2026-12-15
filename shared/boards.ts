@@ -45,6 +45,8 @@ export interface ProfileInfo {
   /** Phase S2: new players who came through your crew link and played, and the km they've pushed since. */
   recruits: number;
   recruitKm: number;
+  /** Phase S3: rewarded recruits (crew rewards). */
+  crewRewarded: number;
 }
 
 /** How many players the Players board lists. */

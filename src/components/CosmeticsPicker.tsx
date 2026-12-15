@@ -47,7 +47,8 @@ export function CosmeticPreview({ slot, id, probeId }: { slot: CosmeticSlot; id:
 }
 
 function where(c: Cosmetic): string {
-  return c.stop ? `ARRIVE AT ${stopName(c.stop).toUpperCase()}` : "THE CREW'S FIRST GOLD";
+  if (c.stop) return `ARRIVE AT ${stopName(c.stop).toUpperCase()}`;
+  return c.crew ? `BRING ${c.crew} CREW` : "THE CREW'S FIRST GOLD";
 }
 
 export function CosmeticsPicker({ probeId }: { probeId: string }) {

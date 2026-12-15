@@ -3820,6 +3820,11 @@ export class Probe extends DurableObject<Env> {
     return utcDay(this.now());
   }
 
+  /** Phase S3: what's queued reaches D1 now (the crew rewards read today's play from daily_km). */
+  async flushNow(): Promise<void> {
+    await this.flushD1();
+  }
+
   async adminState(): Promise<AdminState> {
     await this.checkSignal();
     const now = this.now();
@@ -4123,6 +4128,7 @@ export class Probe extends DurableObject<Env> {
       db.prepare(`DELETE FROM progress`),
       db.prepare(`DELETE FROM badges WHERE badge <> 'early-beta'`),
       db.prepare(`DELETE FROM recruits`),
+      db.prepare(`DELETE FROM player_nets`), // phase S3
       db.prepare(`DELETE FROM share_counts`),
       db.prepare(`DELETE FROM network_caps`),
       db.prepare(`DELETE FROM daily_goals`),
