@@ -187,7 +187,7 @@
   --medal-gold-text: #ffd27a; --medal-silver-text: #c9d4ee; --medal-bronze-text: #f0b98a;
 }
 [data-theme="light"] {
-  --medal-gold-text: #7a5000; --medal-silver-text: #2b3b62; --medal-bronze-text: #8a4620;
+  --medal-gold-text: #6d4700; --medal-silver-text: #2b3b62; --medal-bronze-text: #7b3e1d; /* V1 decision 62 (prompt 246): gold was #7a5000, bronze #8a4620, 6.6:1 at 14px; now 7:1 */
 }
 
 /* Flight view (game home 1a/1b, added 2026-11-19 evening, prompt 32; approved by Nav 2026-11-20, prompt 33).
