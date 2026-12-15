@@ -8,6 +8,7 @@ import type { ArrivalInfo } from "../../shared/mission";
 import { StopImage } from "./StopImage";
 import { int } from "../game/format";
 import { castVote, useGame } from "../game/store";
+import { sfxAfter } from "../game/sound";
 import { SPRITES } from "../sprites";
 import { usePrefersReducedMotion } from "../theme";
 import { ArrivalRewards } from "./ArrivalRewards";
@@ -49,6 +50,8 @@ export function ArrivalScreen({ arrival, wide, onClose }: ArrivalScreenProps) {
   const [failed, setFailed] = useState(false);
   // How the landing burn went comes first (E4b part 2b, 1o), then the arrival.
   const [landed, setLanded] = useState(!arrival.burn);
+  // AU2a: the arrival sting, once the landing result (if any) is closed.
+  useEffect(() => (landed ? sfxAfter("arrival", 250) : undefined), [landed]);
 
   useEffect(() => {
     let alive = true;

@@ -24,7 +24,25 @@ export type SfxName =
   | "voteClose"
   | "goal"
   | "message"
-  | "coins";
+  | "coins"
+  // AU2a: the big moments.
+  | "fanfare"
+  | "halfway"
+  | "shutter"
+  | "countdown"
+  | "touchdown"
+  | "roughLanding"
+  | "arrival"
+  | "medalGold"
+  | "medalSilver"
+  | "medalBronze"
+  | "stamp"
+  | "reveal"
+  | "comet"
+  | "caught";
+
+/** AU2a: sounds that last while something is on screen (the landing burn's rumble, the lucky comet's hum). */
+export type DroneName = "burn" | "boost";
 
 // ---------- Settings ----------
 
@@ -67,6 +85,7 @@ export function setSound(next: Partial<SoundSettings>) {
 function changed() {
   applyVolumes();
   syncMusic();
+  syncDrones();
   listeners.forEach((fn) => fn());
 }
 
@@ -104,7 +123,7 @@ const reduceQuery = typeof window !== "undefined" ? window.matchMedia("(prefers-
 const reduced = () => reduceQuery?.matches === true;
 
 /** Test hook (scripts/check-sound.mjs): what has played, and the music's state. */
-const debug = { unlocked: false, plays: {} as Record<string, number>, music: false };
+const debug = { unlocked: false, plays: {} as Record<string, number>, music: false, drones: {} as Record<string, number> };
 if (typeof window !== "undefined") (window as unknown as { __oscSound: typeof debug }).__oscSound = debug;
 
 function build(): AudioContext | null {
@@ -156,6 +175,7 @@ export function startSound() {
       debug.unlocked = true;
       syncMusic();
     }
+    if (c.state === "running") syncDrones();
     // Keep listening until the browser really lets it run (iOS needs a touchend, not a pointerdown).
     if (c.state === "running") events.forEach((e) => window.removeEventListener(e, go, true));
   };
@@ -164,13 +184,17 @@ export function startSound() {
     if (!ctx || !unlocked) return;
     if (document.hidden) {
       syncMusic(); // stops the theme (with a short fade)
+      syncDrones();
       window.setTimeout(() => document.hidden && ctx?.suspend(), 600);
     } else {
-      void ctx.resume();
+      void ctx.resume().then(syncDrones);
       syncMusic();
     }
   });
-  reduceQuery?.addEventListener?.("change", applyVolumes);
+  reduceQuery?.addEventListener?.("change", () => {
+    applyVolumes();
+    syncDrones();
+  });
 }
 
 /** Whether sound can play right now (unlocked, not muted). Cheap: the store asks before working anything out. */
@@ -365,6 +389,102 @@ const SFX: Record<SfxName, (n?: number) => Tone[]> = {
       { at, wave: "triangle" as const, f: NOTE(83), dur: 0.07, vol: 0.24 },
       { at: at + 0.07, wave: "triangle" as const, f: NOTE(88), dur: 0.18, vol: 0.24 },
     ]),
+
+  // ----- AU2a: the big moments -----
+  // A milestone: a short fanfare under the fireworks (C, then a G-C rise, a held C major chord, a crackle).
+  fanfare: () => [
+    ...[
+      [0, 67, 0.1],
+      [0.12, 67, 0.08],
+      [0.22, 72, 0.12],
+      [0.36, 76, 0.12],
+    ].map(([at, m, d]) => ({ at, wave: "pulse" as const, f: NOTE(m), dur: d, vol: 0.14 })),
+    { at: 0.5, wave: "pulse", f: NOTE(79), dur: 0.7, vol: 0.13, env: "pad" },
+    { at: 0.5, wave: "triangle", f: NOTE(72), dur: 0.7, vol: 0.22, env: "pad" },
+    { at: 0.5, wave: "triangle", f: NOTE(48), dur: 0.7, vol: 0.26, env: "pad" },
+    { at: 0.55, wave: "noise", f: 0, dur: 0.9, vol: 0.06, attack: 0.1, filter: { type: "highpass", f: 4000 } },
+  ],
+  // Halfway: the fanfare's bigger sister, a rise that turns over and lands on a held chord.
+  halfway: () => [
+    ...[60, 64, 67, 72, 67, 72, 76].map((m, i) => ({ at: i * 0.09, wave: "pulse" as const, f: NOTE(m), dur: 0.1, vol: 0.13 })),
+    { at: 0.66, wave: "pulse", f: NOTE(79), dur: 1.1, vol: 0.12, env: "pad" },
+    { at: 0.66, wave: "triangle", f: NOTE(76), dur: 1.1, vol: 0.2, env: "pad" },
+    { at: 0.66, wave: "triangle", f: NOTE(48), dur: 1.1, vol: 0.26, env: "pad" },
+    { at: 0.7, wave: "noise", f: 0, dur: 1.2, vol: 0.07, attack: 0.15, filter: { type: "bandpass", f: 1800, q: 0.6 } },
+  ],
+  // The postcard: a camera shutter (two clicks and a whirr).
+  shutter: () => [
+    { wave: "noise", f: 0, dur: 0.03, vol: 0.4, filter: { type: "bandpass", f: 3500, q: 1.2 } },
+    { at: 0.06, wave: "noise", f: 0, dur: 0.05, vol: 0.32, filter: { type: "bandpass", f: 2200, q: 1.2 } },
+    { at: 0.12, wave: "square", f: 300, f2: 420, dur: 0.16, vol: 0.03, filter: { type: "lowpass", f: 1400 } },
+  ],
+  // The landing burn's last ten seconds: one tick a second.
+  countdown: () => [
+    { wave: "pulse", f: 1046, dur: 0.06, vol: 0.12 },
+    { wave: "noise", f: 0, dur: 0.02, vol: 0.12, filter: { type: "highpass", f: 5000 } },
+  ],
+  // Landing stuck: a thud and a cheer.
+  touchdown: () => [
+    { wave: "sine", f: 110, f2: 45, dur: 0.45, vol: 0.5 },
+    { wave: "noise", f: 0, dur: 0.3, vol: 0.3, filter: { type: "lowpass", f: 900, f2: 150 } },
+    ...[72, 76, 79, 84].map((m, i) => ({ at: 0.35 + i * 0.08, wave: "triangle" as const, f: NOTE(m), dur: 0.14, vol: 0.22 })),
+    { at: 0.67, wave: "pulse", f: NOTE(88), dur: 0.6, vol: 0.08, env: "pad" as const },
+    { at: 0.4, wave: "noise", f: 0, dur: 1.3, vol: 0.09, attack: 0.25, filter: { type: "bandpass", f: 1600, q: 0.5 } },
+  ],
+  // A rough landing (we still made it): the thud and two warm notes, never a "fail" sound.
+  roughLanding: () => [
+    { wave: "sine", f: 95, f2: 40, dur: 0.5, vol: 0.5 },
+    { wave: "noise", f: 0, dur: 0.4, vol: 0.32, filter: { type: "lowpass", f: 700, f2: 120 } },
+    { at: 0.45, wave: "triangle", f: NOTE(72), dur: 0.16, vol: 0.22 },
+    { at: 0.6, wave: "triangle", f: NOTE(79), dur: 0.5, vol: 0.22, env: "pad" },
+  ],
+  // The arrival: a sting (a held suspended chord that resolves).
+  arrival: () => [
+    { wave: "triangle", f: NOTE(43), dur: 1.4, vol: 0.28, env: "pad" },
+    { wave: "pulse", f: NOTE(67), dur: 0.5, vol: 0.09, env: "pad" },
+    { wave: "pulse", f: NOTE(72), dur: 0.5, vol: 0.09, env: "pad" },
+    { wave: "pulse", f: NOTE(74), dur: 0.5, vol: 0.07, env: "pad" },
+    { at: 0.5, wave: "pulse", f: NOTE(71), dur: 0.9, vol: 0.09, env: "pad" },
+    { at: 0.5, wave: "triangle", f: NOTE(79), dur: 0.9, vol: 0.18, env: "pad" },
+    { at: 0.5, wave: "triangle", f: NOTE(86), dur: 0.9, vol: 0.12, env: "pad" },
+  ],
+  // The medals: Gold climbs highest and shines longest; Bronze is two warm notes.
+  medalGold: () => [
+    ...[72, 76, 79, 84].map((m, i) => ({ at: i * 0.07, wave: "pulse" as const, f: NOTE(m), dur: 0.09, vol: 0.12 })),
+    { at: 0.28, wave: "triangle", f: NOTE(88), dur: 0.8, vol: 0.24, env: "pad" as const },
+    ...[0, 1, 2, 3, 4].map((i) => ({ at: 0.34 + i * 0.09, wave: "sine" as const, f: 2637 + i * 220, dur: 0.12, vol: 0.05 })),
+  ],
+  medalSilver: () => [
+    ...[69, 72, 76].map((m, i) => ({ at: i * 0.08, wave: "pulse" as const, f: NOTE(m), dur: 0.09, vol: 0.12 })),
+    { at: 0.24, wave: "triangle", f: NOTE(81), dur: 0.6, vol: 0.22, env: "pad" as const },
+    { at: 0.3, wave: "sine", f: 2349, dur: 0.15, vol: 0.04 },
+  ],
+  medalBronze: () => [
+    { wave: "triangle", f: NOTE(67), dur: 0.12, vol: 0.24 },
+    { at: 0.12, wave: "triangle", f: NOTE(72), dur: 0.5, vol: 0.24, env: "pad" },
+  ],
+  // The passport stamp: a rubber-stamp thunk.
+  stamp: () => [
+    { wave: "sine", f: 170, f2: 70, dur: 0.16, vol: 0.45 },
+    { wave: "noise", f: 0, dur: 0.07, vol: 0.3, filter: { type: "lowpass", f: 1600, f2: 400 } },
+    { at: 0.1, wave: "noise", f: 0, dur: 0.03, vol: 0.08, filter: { type: "bandpass", f: 2500 } },
+  ],
+  // The new probe reveal: a rising shimmer that lands on a bright chord.
+  reveal: () => [
+    { wave: "pulse", f: NOTE(60), f2: NOTE(84), dur: 0.7, vol: 0.06, attack: 0.3, env: "pad" },
+    { wave: "noise", f: 0, dur: 0.75, vol: 0.06, attack: 0.5, filter: { type: "bandpass", f: 1500, f2: 6000, q: 2 } },
+    { at: 0.7, wave: "triangle", f: NOTE(84), dur: 0.9, vol: 0.2, env: "pad" },
+    { at: 0.7, wave: "pulse", f: NOTE(79), dur: 0.9, vol: 0.07, env: "pad" },
+    { at: 0.7, wave: "triangle", f: NOTE(48), dur: 0.9, vol: 0.22, env: "pad" },
+  ],
+  // The lucky comet appears: a soft shimmer.
+  comet: () =>
+    [88, 91, 95, 100, 95, 91].map((m, i) => ({ at: i * 0.07, wave: "sine" as const, f: NOTE(m), dur: 0.2, vol: 0.06 })),
+  // Caught it: a sparkle.
+  caught: () => [
+    ...[84, 88, 91, 96, 100].map((m, i) => ({ at: i * 0.045, wave: "pulse" as const, f: NOTE(m), dur: 0.08, vol: 0.09 })),
+    { at: 0.22, wave: "triangle", f: NOTE(96), dur: 0.4, vol: 0.18 },
+  ],
 };
 
 export const SFX_NAMES = Object.keys(SFX) as SfxName[];
@@ -386,6 +506,96 @@ export function sfx(name: SfxName, n?: number) {
   debug.plays[name] = (debug.plays[name] ?? 0) + 1;
   const start = c.currentTime + 0.005;
   for (const t of SFX[name](n)) play(c, t, start, sfxBus, pitch);
+}
+
+/** Plays a sound after a delay (a screen's sound after its entrance); returns the cancel for a useEffect. */
+export function sfxAfter(name: SfxName, ms: number, n?: number): () => void {
+  const t = window.setTimeout(() => sfx(name, n), ms);
+  return () => window.clearTimeout(t);
+}
+
+// ---------- AU2a: drones (sounds that last while something is on screen) ----------
+
+// The landing burn's rumble (louder and brighter as the bar fills) and the lucky comet's faint hum. Both are rumbles
+// in decision 75's sense: none with reduced motion. They go through the Sound bus, so the mute and volume apply.
+const droneWant: Record<DroneName, number> = { burn: 0, boost: 0 };
+const drones: Partial<Record<DroneName, { out: GainNode; stop: () => void; set: (level: number) => void }>> = {};
+
+function makeDrone(c: AudioContext, name: DroneName) {
+  const out = c.createGain();
+  out.gain.value = 0;
+  out.connect(sfxBus);
+  const sources: AudioScheduledSourceNode[] = [];
+  let set: (level: number) => void;
+  if (name === "burn") {
+    const n = c.createBufferSource();
+    n.buffer = noiseBuffer(c);
+    n.loop = true;
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.Q.value = 0.7;
+    const saw = c.createOscillator();
+    saw.type = "sawtooth";
+    saw.frequency.value = 46;
+    const sawLp = c.createBiquadFilter();
+    sawLp.type = "lowpass";
+    sawLp.frequency.value = 160;
+    const sawGain = c.createGain();
+    sawGain.gain.value = 0.5;
+    n.connect(lp).connect(out);
+    saw.connect(sawLp).connect(sawGain).connect(out);
+    sources.push(n, saw);
+    set = (level) => {
+      const t = c.currentTime;
+      lp.frequency.setTargetAtTime(180 + 700 * level, t, 0.4);
+      saw.frequency.setTargetAtTime(46 + 14 * level, t, 0.4);
+      out.gain.setTargetAtTime(0.1 + 0.22 * level, t, 0.4);
+    };
+  } else {
+    // Two sines a little apart beat slowly against each other: a hum that shimmers.
+    for (const f of [440, 441.6, 660]) {
+      const o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f;
+      const g = c.createGain();
+      g.gain.value = f === 660 ? 0.3 : 1;
+      o.connect(g).connect(out);
+      sources.push(o);
+    }
+    set = () => out.gain.setTargetAtTime(0.025, c.currentTime, 0.5);
+  }
+  sources.forEach((s) => s.start());
+  const stop = () => {
+    const t = c.currentTime;
+    out.gain.cancelScheduledValues(t);
+    out.gain.setValueAtTime(out.gain.value, t);
+    out.gain.linearRampToValueAtTime(0, t + 0.6);
+    sources.forEach((s) => s.stop(t + 0.65));
+    window.setTimeout(() => out.disconnect(), 800);
+  };
+  return { out, stop, set };
+}
+
+function syncDrones() {
+  const can = soundOn() && !reduced() && settings.sfx > 0 && !document.hidden;
+  for (const name of ["burn", "boost"] as DroneName[]) {
+    const level = droneWant[name];
+    const d = drones[name];
+    if (can && level > 0) {
+      const live = d ?? (drones[name] = makeDrone(ctx!, name));
+      live.set(Math.min(1, level));
+    } else if (d) {
+      d.stop();
+      delete drones[name];
+    }
+    debug.drones[name] = drones[name] ? level : 0;
+  }
+}
+
+/** Starts, changes (0–1, the burn's bar) or stops (0) a drone. Safe to call every render. */
+export function setDrone(name: DroneName, level: number) {
+  droneWant[name] = Math.max(0, level);
+  syncDrones();
 }
 
 // ---------- The cruise theme ----------

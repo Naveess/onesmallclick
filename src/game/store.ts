@@ -777,6 +777,7 @@ export function catchComet() {
   const c = comet;
   if (!c) return;
   comet = null; // gone from the sky either way
+  sfx("caught");
   set(compose(state));
   request((seq) => ({ t: "catch", id: c.id, seq }));
 }

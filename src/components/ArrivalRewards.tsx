@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { sfxAfter } from "../game/sound";
 import { nextStop, stop as campaignStop, stopName } from "../../shared/campaign";
 import type { CreditsInfo, TourInfo, TourLeg } from "../../shared/boards";
 import { GOLD_DAYS, MEDAL_NAMES, SILVER_DAYS, type Medal } from "../../shared/medals";
@@ -111,8 +112,11 @@ export function ArrivalRewards({ credits, current }: ArrivalRewardsProps) {
   useEffect(() => {
     if (helped) void refreshCosmetics();
   }, [helped]);
-  const s = campaignStop(credits.stop);
   const medal = credits.medal;
+  // AU2a: the medal's sound after the arrival sting, then the stamp's thunk if you helped.
+  useEffect(() => sfxAfter(medal === "gold" ? "medalGold" : medal === "silver" ? "medalSilver" : "medalBronze", 1200), [medal]);
+  useEffect(() => (helped ? sfxAfter("stamp", 2300) : undefined), [helped]);
+  const s = campaignStop(credits.stop);
   const day = Math.max(1, Math.ceil((credits.arrivedAt - credits.startedAt) / 86_400_000));
   const tech = s?.tech;
   // The next leg: the leg flying now if the crew has moved on, else the branch vote's options, else the next stop.

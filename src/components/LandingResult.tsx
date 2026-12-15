@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { sfxAfter } from "../game/sound";
 import { withMiles } from "../../shared/units";
 import { landingPostcardOf } from "../../shared/postcards";
 import { PostcardPhoto } from "./PostcardPhoto";
@@ -27,6 +29,8 @@ interface LandingResultProps {
  */
 export function LandingResult({ stop, fromStop, burn, wide, onContinue }: LandingResultProps) {
   const reduceMotion = usePrefersReducedMotion();
+  // AU2a: touchdown (a thud and a cheer), or a rough landing's thud and two warm notes.
+  useEffect(() => sfxAfter(burn.ok ? "touchdown" : "roughLanding", 200), [burn.ok]);
   const tag = probeTag(probeFor(stop, fromStop ?? "earth"));
   const dest = stopName(stop);
   const landing = landingPostcardOf(stop);

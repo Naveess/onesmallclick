@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { sfxAfter } from "../game/sound";
 import { probeBefore, probeById, stop as campaignStop } from "../../shared/campaign";
 import { UPGRADES } from "../game/rules";
 import { stopArt } from "../game/mapArt";
@@ -70,6 +71,8 @@ export function NewProbeReveal({ probeId, beforeId, stopId, wide, onClose }: New
   const before = probeById(beforeId);
   const dest = campaignStop(stopId);
   const art = stopArt(stopId);
+  // AU2a: a rising shimmer as the new probe flies in.
+  useEffect(() => sfxAfter("reveal", 150), [probeId]);
   if (!probe) return null;
 
   const renamed = UPGRADES.map((u) => ({

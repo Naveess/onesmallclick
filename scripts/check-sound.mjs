@@ -4,10 +4,11 @@
 // with Music at 0; /kit#sound has every sound. It reads window.__oscSound (src/game/sound.ts), not the speakers.
 // Needs `npm run dev` running.   node scripts/check-sound.mjs [http://localhost:5173]
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+const KEY = /^ADMIN_KEY\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(new URL("../.dev.vars", import.meta.url), "utf-8"))[1];
 const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
@@ -98,6 +99,15 @@ await js("delete document.hidden; Object.defineProperty(document, 'hidden', { co
 await wait(800);
 check((await js("window.__oscSound.music")) === true, "showing the tab again brings the theme back");
 
+// 4b. AU2a: the lucky comet (the admin test control sends one to this tab): its shimmer, the catch, the hum.
+const sent = await js(`fetch("/api/admin/comet-now", { method: "POST", headers: { Authorization: "Bearer ${KEY}", "Content-Type": "application/json" }, body: "{}" }).then((r) => r.json())`);
+await wait(1500);
+check(sent?.sent === true && (await plays("comet")) === 1, "a lucky comet appearing plays its shimmer");
+await js("document.querySelector('.lucky-comet')?.click()");
+await wait(1500);
+check((await plays("caught")) === 1, "catching it plays the sparkle");
+check((await js("window.__oscSound.drones.boost")) > 0, "the double power hums while it lasts");
+
 // 5. The speaker mutes everything, and it's remembered.
 await tap(...(await center(".sound-btn")));
 await wait(500);
@@ -130,14 +140,26 @@ await tap(...(await center("#sound h2")));
 await wait(300);
 check((await js("!document.querySelector('.sound-board__note')")) === true, "/kit#sound lists every sound in the game");
 check((await js("window.__oscSound.music")) === false, "no theme on /kit until Play theme");
-const n = await js("document.querySelectorAll('.sound-board__btn').length");
-await js("[...document.querySelectorAll('.sound-board__btn')].slice(0, -1).forEach((b) => b.click())");
+const n = await js("document.querySelectorAll('.sound-board__btn.pbtn--outline').length");
+await js("[...document.querySelectorAll('.sound-board__btn.pbtn--outline')].forEach((b) => b.click())");
 await wait(300);
 const heard = await js("Object.keys(window.__oscSound.plays).length");
-check(n === 20 && heard === 17, `the board's ${n - 1} buttons play all ${heard} sounds`);
-await js("document.querySelectorAll('.sound-board__btn')[19].click()");
+check(n === 33 && heard === 31, `the board's ${n} buttons play all ${heard} sounds`);
+const board = (label) => js(`[...document.querySelectorAll('.sound-board__btn')].find((b) => b.textContent.startsWith(${JSON.stringify(label)}))?.click()`);
+await board("Play theme");
 await wait(500);
 check((await js("window.__oscSound.music")) === true, "Play theme plays it on /kit");
+await board("Burn rumble");
+await wait(200);
+check((await js("window.__oscSound.drones.burn")) > 0, "the board plays the landing burn's rumble");
+await board("Comet hum");
+await wait(200);
+check((await js("window.__oscSound.drones.burn === 0 && window.__oscSound.drones.boost > 0")) === true, "one drone at a time: the hum replaces the rumble");
+await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+await wait(200);
+check((await js("window.__oscSound.drones.boost")) === 0, "reduce motion: no hum or rumble (decision 75)");
+await cdp("Emulation.setEmulatedMedia", { features: [] });
+await board("Stop comet hum");
 
 check(errors.length === 0, `no errors in the page${errors.length ? ": " + errors[0].split(String.fromCharCode(10))[0] : ""}`);
 

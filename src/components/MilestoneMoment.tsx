@@ -2,6 +2,7 @@ import { useUnits } from "../game/units";
 import { postcardOf } from "../../shared/postcards";
 import { PostcardPhoto } from "./PostcardPhoto";
 import { useEffect, useRef, useState } from "react";
+import { sfxAfter } from "../game/sound";
 import { milestoneDetail, milestonesFor } from "../../shared/milestones";
 import type { ReachedMilestone } from "../../shared/milestones";
 import { resultLine, sentence, shareMessage } from "../../shared/share";
@@ -130,6 +131,16 @@ export function MilestoneMoment({ reached, stopId, missionDay, today, wide, onCl
     const t = window.setTimeout(() => celebrate(host), 300);
     return () => window.clearTimeout(t);
   }, [reached.n, reduceMotion]);
+  // AU2a: the postcard's shutter, then the fanfare (halfway's own) as the fireworks go up.
+  const halfway = m?.halfway === true;
+  useEffect(() => {
+    const a = sfxAfter("shutter", 0);
+    const b = sfxAfter(halfway ? "halfway" : "fanfare", 350);
+    return () => {
+      a();
+      b();
+    };
+  }, [reached.n, halfway]);
   // A milestone this leg's file doesn't have (it can't happen with matching content): skip the moment.
   useEffect(() => {
     if (!m) onClose();

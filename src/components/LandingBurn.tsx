@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { LocalTime } from "./LocalTime";
+import { setDrone, sfxAfter } from "../game/sound";
 import { withMiles } from "../../shared/units";
 import { useUnits } from "../game/units";
 import { stopName } from "../../shared/campaign";
@@ -93,6 +95,12 @@ export function BurnScreen({ burn, wide, online, stop, probeId, probeTag, onThru
   const dest = stopName(stop);
   const units = useUnits();
   const pct = Math.floor(Math.min(1, burn.share) * 100);
+  // AU2a: a rumble that builds as the bar fills, and a tick a second for the last ten.
+  const level = 0.15 + 0.85 * Math.min(1, burn.share);
+  useEffect(() => setDrone("burn", level), [level]);
+  useEffect(() => () => setDrone("burn", 0), []);
+  const secs = Math.ceil(burn.leftS);
+  useEffect(() => (secs > 0 && secs <= 10 ? sfxAfter("countdown", 0) : undefined), [secs]);
   return (
     <main className={wide ? "burn burn--wide" : "burn"} aria-labelledby="burn-title">
       <div className="burn__art" aria-hidden="true">

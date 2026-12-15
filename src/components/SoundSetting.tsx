@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PixelIcon } from "./PixelIcon";
-import { SFX_NAMES, setSound, setThemeForced, sfx, useSound, type SfxName } from "../game/sound";
+import { SFX_NAMES, setDrone, setSound, setThemeForced, sfx, useSound, type DroneName, type SfxName } from "../game/sound";
 import "./TextSizeSetting.css";
 import "./SoundSetting.css";
 
@@ -93,11 +93,29 @@ const BOARD: { name: SfxName; label: string; n?: number }[] = [
   { name: "goal", label: "Crew goal" },
   { name: "message", label: "Message" },
   { name: "coins", label: "Gift collected" },
+  // AU2a
+  { name: "fanfare", label: "Milestone" },
+  { name: "halfway", label: "Halfway" },
+  { name: "shutter", label: "Postcard" },
+  { name: "countdown", label: "Burn countdown" },
+  { name: "touchdown", label: "Touchdown" },
+  { name: "roughLanding", label: "Rough landing" },
+  { name: "arrival", label: "Arrival" },
+  { name: "medalGold", label: "Gold medal" },
+  { name: "medalSilver", label: "Silver medal" },
+  { name: "medalBronze", label: "Bronze medal" },
+  { name: "stamp", label: "Passport stamp" },
+  { name: "reveal", label: "New probe" },
+  { name: "comet", label: "Comet appears" },
+  { name: "caught", label: "Comet caught" },
 ];
 
 /** Phase AU1: /kit#sound, every sound and the theme, for tuning by ear. */
 export function SoundBoard() {
   const [theme, setTheme] = useState(false);
+  const [drone, setDroneOn] = useState<DroneName | null>(null);
+  // Leaving /kit stops a drone left on.
+  useEffect(() => () => ["burn", "boost"].forEach((d) => setDrone(d as DroneName, 0)), []);
   const s = useSound();
   // Every sound in the game is on the board (a check that none is forgotten).
   const missing = SFX_NAMES.filter((n) => !BOARD.some((b) => b.name === n));
@@ -121,6 +139,25 @@ export function SoundBoard() {
         >
           {theme ? "Stop theme" : "Play theme"}
         </button>
+        {([
+          ["burn", "Burn rumble"],
+          ["boost", "Comet hum"],
+        ] as [DroneName, string][]).map(([d, label]) => (
+          <button
+            key={d}
+            type="button"
+            className={`pbtn ${drone === d ? "pbtn--orange" : "pbtn--blue"} sound-board__btn`}
+            aria-pressed={drone === d}
+            onClick={() => {
+              const next = drone === d ? null : d;
+              setDrone("burn", next === "burn" ? 0.8 : 0);
+              setDrone("boost", next === "boost" ? 1 : 0);
+              setDroneOn(next);
+            }}
+          >
+            {drone === d ? `Stop ${label.toLowerCase()}` : label}
+          </button>
+        ))}
       </div>
       {missing.length > 0 && <p className="sound-board__note">Not on the board: {missing.join(", ")}</p>}
       <SoundSetting />

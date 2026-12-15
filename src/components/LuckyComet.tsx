@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import COPY from "../../content/news.json";
+import { setDrone, sfxAfter } from "../game/sound";
 import { catchComet } from "../game/store";
 import "./LuckyComet.css";
 
@@ -10,6 +12,9 @@ import "./LuckyComet.css";
 const COMET_SRC = "/sprites/fleet/comet-lucky.png";
 
 export function LuckyComet({ comet, now }: { comet: { id: string; until: number } | null; now: number }) {
+  // AU2a: a soft shimmer as it appears.
+  const id = comet?.id;
+  useEffect(() => (id ? sfxAfter("comet", 0) : undefined), [id]);
   if (!comet) return null;
   const leftMs = Math.max(0, comet.until - now);
   return (
@@ -34,6 +39,12 @@ export function LuckyComet({ comet, now }: { comet: { id: string; until: number 
 /** The bar under the flight view while the boost lasts: "Lucky comet · double thrust 23 s". */
 export function LuckyBar({ until, now, over = false }: { until: number; now: number; over?: boolean }) {
   const left = Math.ceil((until - now) / 1000);
+  // AU2a: a faint hum while the double power lasts.
+  const on = left > 0;
+  useEffect(() => {
+    setDrone("boost", on ? 1 : 0);
+    return () => setDrone("boost", 0);
+  }, [on]);
   if (left <= 0) return null;
   return (
     <div className={`lucky-bar${over ? " lucky-bar--over" : ""}`} role="status">
