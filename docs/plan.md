@@ -1938,6 +1938,16 @@ The plan is docs/expansion.md (prompt 43); the content drafts are content/campai
 - **Checked locally:** `node scripts/check-cosmetics.mjs` ALL PASS (18: nothing owned before an arrival, can't put on what you don't own, the helper owns Mars's two and the non-helper nothing, wrong slot and unknown slot refused, Gold foil not owned, back to the default, kept on the server, a guest's choice moves to the account on sign-in, gone with the account, no device). `node scripts/check-visibility.mjs` ALL PASS, now also checking the game pages' contrast under each cosmetic sky in both themes (run once with the arrival screen up too). Screenshots at 390 in both themes: /play with the dust sky and trail, the profile picker, the arrival's unlock panel. tsc and the build are clean.
 - **To deploy:** `npm run backup -- pre-2c`, migration 0028 `--remote`, then `npm run deploy`.
 
+**E4b part 2c status, part 2 (built 2026-12-15, prompts 250-251; no migration; NOT deployed): probe paints.**
+- **How a paint is drawn** (`src/game/paint.ts`): the browser recolours the probe's picture once per picture and paint (a canvas, kept for the page's life): dark outlines (lightness under 0.25), blue solar panels and windows (hue 190-260°) and the engine flame (saturated reds, hue up to 25°) stay; every other pixel takes the paint shade for its lightness. Works on every probe, OSC-1's engine strip too. A paint is five shades in `PAINTS` (`shared/cosmetics.ts`); Gold foil's are the medal golds (--medal-gold-5 … -1), so no new colours.
+- **Gold foil's shine:** while the probe flies, a hard-edged band of --medal-gold-1 crosses it (masked to its shape) every 4.8 s, in 12 steps; none in still pictures, safe mode or with reduced motion.
+- **Who owns Gold foil:** everyone who helped on the tour's first leg to arrive with Gold (`firstGoldMission`, `ownedCosmetics` in `worker/cosmetics.ts`; `GET /api/cosmetics` now also returns `firstGold`). No migration: the launch wipe resets it with the missions.
+- **Where it shows:** `ProbeArt` takes the player's paint unless told otherwise: the flight view, the landing burn, the arrival, Welcome back, the new probe reveal and sign-in. The profile picker previews your probe in it (locked: dimmed); the arrival's Your unlocks adds Gold foil on the crew's first Gold leg ("The crew's first Gold: your probe in gold foil.", Nav, prompt 251).
+- **The other stops' paints** (Basalt-grey, Side-spin teal, Snowman-red: just shades; Ice-crack, Patchwork, Heart: pattern art) wait for their legs: `npm run check-leg` now lists every stop's cosmetics as art, "need" until it's in `WIRED`.
+- **/kit:** every probe plain and in Gold foil, side by side.
+- **Checked locally:** `node scripts/check-cosmetics.mjs` ALL PASS (22: a Gold arrival gives its helpers Gold foil and not the others, wearing it, a paint can't go in another slot, a Bronze arrival gives none); `check-visibility.mjs` ALL PASS; tsc and the build clean; screenshots of the arrival panel, the flight view and the /kit grid.
+- **To deploy (with part 1):** `npm run backup -- pre-2c`, migration 0028 `--remote`, then `npm run deploy`.
+
 ### E5: Later ideas from the brief
 
 **Goal:** the extras that keep a long tour lively. Each one gets its own small plan and approval first.

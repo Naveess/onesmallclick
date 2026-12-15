@@ -1,5 +1,7 @@
 import { probeStill, SPRITES, STILLS } from "../sprites";
 import { Sprite } from "./Sprite";
+import { shown, useCosmetics } from "../game/cosmetics";
+import { usePainted } from "../game/paint";
 import "./Sprite.css";
 
 interface ProbeArtProps {
@@ -12,6 +14,8 @@ interface ProbeArtProps {
   boost?: boolean;
   bob?: boolean;
   label?: string;
+  /** The probe paint (2c part 2): leave out for the one the player has on, null for none. */
+  paint?: string | null;
 }
 
 /** The probe flying this leg (E2), wherever OSC-1 used to be hard-coded. */
@@ -39,11 +43,30 @@ export function hasOwnFlame(id: string): boolean {
   return id in NOZZLE;
 }
 
-export function ProbeArt({ id, scale = 1, engine = true, boost = false, bob = true, label }: ProbeArtProps) {
+export function ProbeArt({ id, scale = 1, engine = true, boost = false, bob = true, label, paint }: ProbeArtProps) {
+  const mine = shown(useCosmetics().inUse, "paint");
+  const p = paint === undefined ? mine : paint;
+  const base = id === "pathfinder" ? STILLS.probe : probeStill(id);
+  const stillSrc = usePainted(base.src, p);
+  const sheetSrc = usePainted(SPRITES.thruster.src, id === "pathfinder" && engine ? p : null);
+  // Gold foil catches the light now and then while the probe flies (not in a still picture or with reduced motion).
+  const shine =
+    p === "gold-foil" && bob && stillSrc !== base.src ? (
+      <span className="probe-shine" aria-hidden="true" style={{ WebkitMaskImage: `url(${stillSrc})`, maskImage: `url(${stillSrc})` }} />
+    ) : null;
   if (id === "pathfinder" && engine) {
-    return <Sprite sprite={SPRITES.thruster} scale={scale} bob={bob} label={label} still={STILLS.probe} />;
+    return (
+      <Sprite
+        sprite={{ ...SPRITES.thruster, src: sheetSrc }}
+        scale={scale}
+        bob={bob}
+        label={label}
+        still={{ ...STILLS.probe, src: stillSrc }}
+        overlay={shine}
+      />
+    );
   }
-  const still = id === "pathfinder" ? STILLS.probe : probeStill(id);
+  const still = { ...base, src: stillSrc };
   const flame = engine ? NOZZLE[id] : undefined;
   const f = boost ? 2 : 1;
   const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": true as const };
@@ -62,6 +85,7 @@ export function ProbeArt({ id, scale = 1, engine = true, boost = false, bob = tr
         </span>
       )}
       <img className="sprite__still" src={still.src} alt="" width={still.width * scale} height={still.height * scale} />
+      {shine}
     </span>
   );
 }

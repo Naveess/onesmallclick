@@ -337,3 +337,15 @@
   height: 200px;
   border: 2px solid var(--line);
 }
+
+/* 2c part 2: each probe plain and in Gold foil. */
+.kit-paint {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.kit-paint__pair {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+}

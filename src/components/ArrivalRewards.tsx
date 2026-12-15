@@ -7,7 +7,7 @@ import { MEDAL_H, MEDAL_W, medalArt, stampIcon } from "../game/rewardArt";
 import { PassportStamp } from "./PassportStamp";
 import { PixelIcon } from "./PixelIcon";
 import { Window } from "./Window";
-import { BLURBS, WIRED, stopCosmetics } from "../../shared/cosmetics";
+import { BLURBS, COSMETICS, FIRST_GOLD, WIRED, stopCosmetics } from "../../shared/cosmetics";
 import { pickCosmetic, refreshCosmetics, useCosmetics } from "../game/cosmetics";
 import { CosmeticPreview } from "./CosmeticsPicker";
 import { useGame } from "../game/store";
@@ -65,11 +65,12 @@ interface ArrivalRewardsProps {
   current: { stop: string; missionId: number };
 }
 
-/** E4b part 2c: the stop's cosmetics you just unlocked, each with Use it now. */
-function Unlocks({ stop }: { stop: string }) {
-  const { inUse, owned } = useCosmetics();
+/** E4b part 2c: the stop's cosmetics you just unlocked, each with Use it now; Gold foil too on the crew's first Gold. */
+function Unlocks({ stop, missionId }: { stop: string; missionId: number }) {
+  const { inUse, owned, firstGold } = useCosmetics();
   const probeId = useGame().view.probeId;
-  const items = stopCosmetics(stop).filter((c) => WIRED.has(c.id));
+  const gold = firstGold === missionId ? COSMETICS.filter((c) => c.id === FIRST_GOLD) : [];
+  const items = [...stopCosmetics(stop), ...gold].filter((c) => WIRED.has(c.id));
   if (!items.length) return null;
   return (
     <div className="rewards__panel rewards__panel--unlock">
@@ -175,7 +176,7 @@ export function ArrivalRewards({ credits, current }: ArrivalRewardsProps) {
           </div>
         </div>
       )}
-      {helped && <Unlocks stop={credits.stop} />}
+      {helped && <Unlocks stop={credits.stop} missionId={credits.missionId} />}
       {mine !== null && mine !== "failed" && !mine.helped && (
         <div className="rewards__panel rewards__panel--stamp">
           <div className="rewards__empty" aria-hidden="true">

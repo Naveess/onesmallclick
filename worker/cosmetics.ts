@@ -4,9 +4,10 @@
 //   POST /api/cosmetics   { slot, item } → put one on (item null = the default); only one you own
 //
 // You own a stop's cosmetics when you helped on the leg that arrived there this tour (mission_crew, the same rule as
-// the passport stamps), plus any in cosmetics_extra. The player is the account when signed in, else the device.
+// the passport stamps), plus any in cosmetics_extra. Gold foil (2c part 2) belongs to everyone who helped on the tour's
+// first leg to arrive with Gold. The player is the account when signed in, else the device.
 
-import { COSMETICS, NONE_IN_USE, SLOTS, cosmetic, type CosmeticPick, type CosmeticsInfo, type InUse } from "../shared/cosmetics";
+import { COSMETICS, FIRST_GOLD, NONE_IN_USE, SLOTS, cosmetic, type CosmeticPick, type CosmeticsInfo, type InUse } from "../shared/cosmetics";
 import { readSession } from "./auth";
 import { readDevice } from "./device";
 
@@ -26,20 +27,33 @@ async function playerKey(request: Request, env: Env): Promise<string | null> {
   return s ? `a:${s.account.id}` : deviceId;
 }
 
+const TOUR_START = `(SELECT MAX(id) FROM missions WHERE stop IS NULL OR stop = 'mars')`;
+
+/** The tour's first leg to arrive with a Gold medal, or null. */
+export async function firstGoldMission(env: Env): Promise<number | null> {
+  const r = await env.DB.prepare(
+    `SELECT MIN(id) AS id FROM missions WHERE medal = 'gold' AND arrived_at IS NOT NULL AND id >= ${TOUR_START}`,
+  ).first<{ id: number | null }>();
+  return r?.id ?? null;
+}
+
 /** Everything this player owns: their legs' stops' cosmetics this tour, and the extras. */
 export async function ownedCosmetics(env: Env, key: string): Promise<string[]> {
   const db = env.DB;
-  const [legs, extra] = await db.batch<{ stop?: string | null; item?: string }>([
+  const [legs, extra] = await db.batch<{ id?: number; stop?: string | null; medal?: string | null; item?: string }>([
     db.prepare(
-      `SELECT m.stop FROM mission_crew c JOIN missions m ON m.id = c.mission_id
-       WHERE c.player_key = ? AND m.arrived_at IS NOT NULL
-         AND m.id >= (SELECT MAX(id) FROM missions WHERE stop IS NULL OR stop = 'mars')`,
+      `SELECT m.id, m.stop, m.medal FROM mission_crew c JOIN missions m ON m.id = c.mission_id
+       WHERE c.player_key = ? AND m.arrived_at IS NOT NULL AND m.id >= ${TOUR_START}`,
     ).bind(key),
     db.prepare(`SELECT item FROM cosmetics_extra WHERE player_key = ?`).bind(key),
   ]);
   const stops = new Set(legs.results.map((r) => r.stop ?? "mars"));
   const owned = new Set(extra.results.map((r) => r.item!));
   for (const c of COSMETICS) if (c.stop && stops.has(c.stop)) owned.add(c.id);
+  if (legs.results.some((r) => r.medal === "gold")) {
+    const first = await firstGoldMission(env);
+    if (first !== null && legs.results.some((r) => r.id === first)) owned.add(FIRST_GOLD);
+  }
   return [...owned];
 }
 
@@ -53,11 +67,11 @@ async function inUse(env: Env, key: string): Promise<InUse> {
 export async function cosmeticsRoute(request: Request, env: Env): Promise<Response> {
   const key = await playerKey(request, env);
   if (request.method === "GET") {
-    if (!key) return json({ owned: [], inUse: NONE_IN_USE } satisfies CosmeticsInfo);
-    const [owned, on] = await Promise.all([ownedCosmetics(env, key), inUse(env, key)]);
+    if (!key) return json({ owned: [], inUse: NONE_IN_USE, firstGold: await firstGoldMission(env) } satisfies CosmeticsInfo);
+    const [owned, on, firstGold] = await Promise.all([ownedCosmetics(env, key), inUse(env, key), firstGoldMission(env)]);
     // Something no longer owned (a reset, an account merge gone the other way) quietly shows the default.
     for (const slot of SLOTS) if (on[slot] && !owned.includes(on[slot]!)) on[slot] = null;
-    return json({ owned, inUse: on } satisfies CosmeticsInfo);
+    return json({ owned, inUse: on, firstGold } satisfies CosmeticsInfo);
   }
   if (request.method !== "POST" || !sameOrigin(request)) return json({ error: "Not found" }, 404);
   if (!key) return json({ ok: false, reason: "no-device" }, 401);

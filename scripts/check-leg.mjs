@@ -220,6 +220,12 @@ function check(stopId) {
   artItem(`${s.name}: stamp icon, 16×16`, `public/sprites/stamps/${stopId}.png`, `public/sprites/${stopId}-32.png`);
   artItem(`${s.name}: Destination file link preview, 1200×630`, `public/share/destination-${stopId}.png`);
   for (const m of msData?.milestones ?? []) artItem(`milestone ${m.n} link preview, 1200×630`, `public/share/milestone-${m.slug}.png`);
+  // 2c: each cosmetic the stop gives must be drawable (in shared/cosmetics.ts WIRED; a paint also needs its PAINTS
+  // shades, a pattern paint its own art) before its leg arrives, or the arrival shows no unlock.
+  const wiredSrc = read("shared/cosmetics.ts");
+  const wired = new Set([...(wiredSrc.match(/WIRED = new Set\(\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+  for (const c of s.cosmetics ?? [])
+    if (c.id) art.push({ label: `${c.name} (${c.slot}): drawn in the game`, path: "shared/cosmetics.ts WIRED", ok: wired.has(c.id) });
 
   // ---------- Postcards: real NASA photos (prompts 95-97) ----------
   const cards = msData ? [...(msData.milestones ?? []).map((m) => [`milestone ${m.n}`, m.postcard]), ["the landing postcard", msData.landingPostcard]] : [];

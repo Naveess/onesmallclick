@@ -83,3 +83,37 @@
     animation: none;
   }
 }
+
+/* 2c part 2 (prompt 251): Gold foil's shine, a hard-edged band of the palest medal gold that crosses the painted
+   probe (masked to its shape) every few seconds, in steps. Off with reduced motion. */
+.probe-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background: linear-gradient(115deg, transparent 0 44%, var(--medal-gold-1) 44% 50%, transparent 50% 100%) no-repeat;
+  background-size: 300% 100%;
+  opacity: 0.75;
+  animation: probe-shine 4.8s infinite;
+}
+
+@keyframes probe-shine {
+  0% {
+    background-position: 100% 0;
+    animation-timing-function: steps(12);
+  }
+  30%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .probe-shine {
+    display: none;
+  }
+}

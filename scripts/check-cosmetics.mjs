@@ -103,8 +103,9 @@ check((await admin("state")).probe.stop === "mars", "arrived at Mars");
 
 c = await A.get("/api/cosmetics");
 check(c.owned.includes("mars-dust") && c.owned.includes("red-dust"), `A helped: owns ${c.owned.join(", ")}`);
+check(c.owned.includes("gold-foil") && c.firstGold !== null, "a Gold arrival (day 24): A owns Gold foil, and firstGold names the leg");
 c = await B.get("/api/cosmetics");
-check(c.owned.length === 0, "B didn't tap: owns nothing");
+check(c.owned.length === 0 && c.firstGold !== null, "B didn't tap: owns nothing, Gold foil included");
 check((await pick(B, "trail", "red-dust")).status === 403, "B can't put on the Red dust trail");
 
 let r = await pick(A, "sky", "mars-dust");
@@ -113,7 +114,10 @@ r = await pick(A, "trail", "red-dust");
 check(r.status === 200 && r.body.inUse.trail === "red-dust" && r.body.inUse.sky === "mars-dust", "A puts on the Red dust trail too (the sky stays)");
 check((await pick(A, "sky", "red-dust")).status === 400, "a trail can't go in the sky slot");
 check((await pick(A, "hat", "mars-dust")).status === 400, "no such slot");
-check((await pick(A, "paint", "gold-foil")).status === 403, "Gold foil isn't owned yet");
+check((await pick(B, "paint", "gold-foil")).status === 403, "B can't put on Gold foil");
+r = await pick(A, "paint", "gold-foil");
+check(r.status === 200 && r.body.inUse.paint === "gold-foil", "A puts on Gold foil");
+check((await pick(A, "trail", "gold-foil")).status === 400, "a paint can't go in the trail slot");
 r = await pick(A, "sky", null);
 check(r.status === 200 && r.body.inUse.sky === null && r.body.inUse.trail === "red-dust", "A goes back to the night sky");
 c = await A.get("/api/cosmetics");
@@ -138,6 +142,20 @@ check(none.owned.length === 0 && none.inUse.sky === null, "no device: nothing ow
 
 a.close();
 g.close();
+
+// A Bronze arrival gives no Gold foil, and the reset took A's away.
+await admin("reset", {});
+await admin("signal", { seconds: 200 * 3600 });
+const a2 = await A.connect();
+await wait(1100);
+await a2.taps(5);
+await admin("leg-start", { days: 60 });
+await admin("distance", { km: (await admin("state")).probe.routeKm });
+await wait(2000);
+c = await A.get("/api/cosmetics");
+check(c.owned.includes("red-dust") && !c.owned.includes("gold-foil") && c.firstGold === null && c.inUse.paint === null,
+  `a Bronze arrival (day 60): A owns ${c.owned.join(", ")}, no Gold foil, and the paint shows the default`);
+a2.close();
 await admin("reset", {});
 console.log(failures ? `\n${failures} failed` : "\nAll passed");
 process.exit(failures ? 1 : 0);

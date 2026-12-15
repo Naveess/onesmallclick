@@ -9,6 +9,8 @@ import { AdSlot, HereNow } from "../components/GameCards";
 import { ClickCounter } from "../components/ClickCounter";
 import { FlightView, type FlightHandle } from "../components/FlightView";
 import { ThrustButton } from "../components/ThrustButton";
+import { ProbeArt } from "../components/ProbeArt";
+import { PROBES } from "../../shared/campaign";
 import { Window } from "../components/Window";
 import { MILESTONES, ROUTE_KM } from "../game/rules";
 import { SPRITES, STILLS, type SpriteSheet, type Still } from "../sprites";
@@ -198,6 +200,18 @@ function GamePiecesSection() {
         <div className="kit-cos__sky">
           <Sky look="mars-dust" />
         </div>
+      </div>
+      <p className="kit-note">
+        <span className="kit-strong">Probe paint (2c part 2).</span> Every probe plain, then in Gold foil (the medal golds;
+        outlines, blue panels and flames kept). Flying, Gold foil shines now and then.
+      </p>
+      <div className="kit-row kit-paint">
+        {PROBES.map((p) => (
+          <span key={p.id} className="kit-paint__pair">
+            <ProbeArt id={p.id} engine={false} bob={false} paint={null} />
+            <ProbeArt id={p.id} engine={false} bob={false} paint="gold-foil" />
+          </span>
+        ))}
       </div>
       <div className="kit-row">
         <HereNow online={12_481} idling={null} />

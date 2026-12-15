@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { SpriteSheet, Still } from "../sprites";
 import { usePrefersReducedMotion } from "../theme";
 import "./Sprite.css";
@@ -20,10 +20,12 @@ interface SpriteProps {
   /** Called when a one-shot sprite finishes. */
   onEnd?: () => void;
   className?: string;
+  /** Drawn over the sprite (the Gold foil shine). */
+  overlay?: ReactNode;
 }
 
 /** Plays a horizontal sprite sheet with CSS steps(). Stops on frame 1 with reduced motion. */
-export function Sprite({ sprite, scale = 2, label, playing = true, bob = false, still, onEnd, className }: SpriteProps) {
+export function Sprite({ sprite, scale = 2, label, playing = true, bob = false, still, onEnd, className, overlay }: SpriteProps) {
   const reduceMotion = usePrefersReducedMotion();
   if (import.meta.env.DEV && !Number.isInteger(scale)) {
     console.warn(`Sprite "${sprite.name}": scale ${scale} is not a whole number`);
@@ -38,6 +40,7 @@ export function Sprite({ sprite, scale = 2, label, playing = true, bob = false, 
     return (
       <span className={classes} style={{ width: still.width * scale, height: still.height * scale }} {...a11y}>
         <img className="sprite__still" src={still.src} alt="" width={still.width * scale} height={still.height * scale} />
+        {overlay}
       </span>
     );
   }
@@ -61,6 +64,7 @@ export function Sprite({ sprite, scale = 2, label, playing = true, bob = false, 
         style={sheetStyle}
         onAnimationEnd={onEnd}
       />
+      {overlay}
     </span>
   );
 }

@@ -9,6 +9,8 @@ const STORAGE_KEY = "osc-cosmetics";
 interface State {
   owned: string[];
   inUse: InUse;
+  /** The tour's first Gold leg (its helpers own Gold foil). */
+  firstGold: number | null;
   /** The server has answered this page load. */
   loaded: boolean;
 }
@@ -25,7 +27,7 @@ function readSaved(): InUse {
   }
 }
 
-let state: State = { owned: [], inUse: readSaved(), loaded: false };
+let state: State = { owned: [], inUse: readSaved(), firstGold: null, loaded: false };
 const listeners = new Set<() => void>();
 let loading: Promise<void> | null = null;
 
@@ -44,7 +46,7 @@ function set(next: State) {
 export function refreshCosmetics(): Promise<void> {
   loading = fetch("/api/cosmetics", { cache: "no-store", credentials: "same-origin" })
     .then((r) => (r.ok ? (r.json() as Promise<CosmeticsInfo>) : Promise.reject(new Error(String(r.status)))))
-    .then((c) => set({ owned: c.owned, inUse: c.inUse, loaded: true }))
+    .then((c) => set({ owned: c.owned, inUse: c.inUse, firstGold: c.firstGold ?? null, loaded: true }))
     .catch(() => {});
   return loading;
 }

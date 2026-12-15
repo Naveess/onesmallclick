@@ -26,6 +26,16 @@ export const DEFAULTS: Record<CosmeticSlot, { name: string }> = {
 export const BLURBS: Record<string, string> = {
   "mars-dust": "Swap your night sky for drifting red dust.",
   "red-dust": "Your THRUST leaves a trail of red Martian dust.",
+  "gold-foil": "The crew's first Gold: your probe in gold foil.",
+};
+
+/**
+ * Each paint's shades, darkest to lightest (2c part 2, prompt 251). The browser recolours whichever probe is flying
+ * (src/game/paint.ts): outlines, blue panels and windows and the engine flame stay; every other pixel takes the shade
+ * matching its lightness. Gold foil is the five medal golds (--medal-gold-5 … -1, docs/tokens.css).
+ */
+export const PAINTS: Record<string, string[]> = {
+  "gold-foil": ["#4a2c0a", "#9a6418", "#e0a83a", "#ffd27a", "#fff1b0"],
 };
 
 type RawStop = { id: string; cosmetics?: { slot: string; id: string; name: string }[] };
@@ -37,8 +47,11 @@ export const COSMETICS: Cosmetic[] = [
   { ...(campaign.firstGoldCosmetic as { id: string; name: string }), slot: "paint" as CosmeticSlot, stop: null },
 ];
 
+/** Gold foil's id: the crew's first Gold gives it. */
+export const FIRST_GOLD: string = campaign.firstGoldCosmetic.id;
+
 /** The ones the game can show so far (their art is in). The rest show as locked teasers, never as choices. */
-export const WIRED = new Set(["mars-dust", "red-dust"]);
+export const WIRED = new Set(["mars-dust", "red-dust", "gold-foil"]);
 
 export function cosmetic(id: string | null | undefined): Cosmetic | undefined {
   return id ? COSMETICS.find((c) => c.id === id) : undefined;
@@ -55,6 +68,8 @@ export const NONE_IN_USE: InUse = { sky: null, trail: null, paint: null };
 export interface CosmeticsInfo {
   owned: string[];
   inUse: InUse;
+  /** The tour's first leg to arrive with Gold (its helpers own Gold foil), or null before one. */
+  firstGold: number | null;
 }
 
 /** POST /api/cosmetics: put one on (item null = back to the default). */

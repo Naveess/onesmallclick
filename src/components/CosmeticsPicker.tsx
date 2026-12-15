@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { COSMETICS, DEFAULTS, SLOTS, WIRED, type Cosmetic, type CosmeticSlot } from "../../shared/cosmetics";
+import { COSMETICS, DEFAULTS, PAINTS, SLOTS, WIRED, type Cosmetic, type CosmeticSlot } from "../../shared/cosmetics";
 import { stopName } from "../../shared/campaign";
 import { pickCosmetic, useCosmetics } from "../game/cosmetics";
 import { ProbeArt } from "./ProbeArt";
@@ -37,7 +37,11 @@ export function CosmeticPreview({ slot, id, probeId }: { slot: CosmeticSlot; id:
   }
   return (
     <span className="cos__prev cos__prev--space">
-      {id === null ? <ProbeArt id={probeId} engine={false} bob={false} /> : <span className="cos__unknown">?</span>}
+      {id === null || PAINTS[id] ? (
+        <ProbeArt id={probeId} engine={false} bob={false} paint={id} />
+      ) : (
+        <span className="cos__unknown">?</span>
+      )}
     </span>
   );
 }
