@@ -1406,7 +1406,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 
 ### Decisions for V1 (recommendations in brackets)
 
-59. **Numbers' font:** *(decided by the /kit digits test on Nav's phone; the recommendation is the most readable option at 20px, keeping VT323 for big display numbers if it reads well there.)*
+59. **Numbers' font:** **Nav (15 Dec): happy for a larger, clearer pixel-art font; switching away from VT323 is fine.** The /kit digits test picks which one (2/5, 6/9, 1/7 and 3/8 clearly different at 20px on a phone), and it replaces VT323 for numbers everywhere it reads better.
 60. **Minimum sizes:** *(body 16px; 14px minimum elsewhere; numbers 20px+; the flight view's labels excepted.)*
 61. **The text-size setting:** *(Normal / Large / Larger, saved per player, default Normal; text scales, art doesn't.)*
 62. **Contrast target:** *(7:1 for text under 16px, 4.5:1 for the rest, in both themes.)*
