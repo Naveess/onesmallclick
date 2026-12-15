@@ -436,7 +436,7 @@ const LEGAL_UPDATED = "6 December 2026";
 const PRIVACY_UPDATED =
   ADS_ON && ADS.privacyApproved
     ? new Date(`${ADS.privacyApproved}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    : "6 December 2026";
+    : "15 December 2026";
 
 /** A page of titled sections in windows (privacy, terms): paragraphs are trusted HTML; an optional third item is an anchor id. */
 function sectionsHtml(id, sections) {
@@ -586,7 +586,8 @@ const privacySections = [
       "The first time you open the game, your browser gets a random device id in a cookie (osc_device). It's signed so nobody can fake it, and it holds nothing about you. It lasts up to 400 days.",
       "With it we keep your generated name (like orbit_otter), the country Cloudflare's network says you're visiting from (the country only, worked out once when the id is made), when you first and last played, and your game: the km and THRUST clicks you push each day, your pings and votes, your credits, upgrades and patches, the badges you earn, and the legs you helped on (your passport stamps). For the Night Shift badge, the game checks the time zone Cloudflare’s network gives for your connection while you tap; it isn’t stored.",
       "When you Ping or vote, the game counts how many pings and votes came from your network that day, so one person can't cast dozens from lots of devices (the limit is 50 of each). Your network address isn't stored: it's mixed with a secret and the date, and only that scrambled result is kept, for two days.",
-      "Your browser also keeps a few things for itself: your light or dark theme, a copy of the probe's position so the page opens fast, and which milestone moments you've already seen.",
+      "To see how the game is doing, we also keep, for each device: how many minutes a day you actively play (the 2 minutes after each tap or purchase count), for 90 days; and, from your first visit, where you came from (a word from the link you opened, like ?from=tiktok, or the name of the site that sent you, like reddit.com, never the full address), whether it's a phone, tablet or computer, and whether you've opened the installed app. Only totals are ever looked at, never one player's.",
+      "Your browser also keeps a few things for itself: your light or dark theme, a copy of the probe's position so the page opens fast, which milestone moments you've already seen, and where you first came from until the game has it.",
     ],
   ],
   [

@@ -1,5 +1,6 @@
 import { BATCH_MS, HEARTBEAT_MS, HEARTBEAT_PING, type ClientMessage, type ServerMessage } from "../../shared/mission";
 import type { SessionInfo } from "../../shared/account";
+import { sourceQuery, sourceSent } from "./source";
 import { HIDDEN_CLOSE_MS } from "../../shared/upgrades";
 
 // The browser's line to the shared probe: makes sure we have a device cookie (/api/session),
@@ -112,8 +113,10 @@ async function connect() {
   if (paused) return;
   handlers.onConnection(attempt === 0 ? "connecting" : "offline");
   try {
-    const res = await fetch("/api/session", { credentials: "same-origin", cache: "no-store" });
+    const src = sourceQuery(); // phase A3a: where this browser first came from, until stored
+    const res = await fetch(`/api/session${src}`, { credentials: "same-origin", cache: "no-store" });
     if (!res.ok) throw new Error(`session ${res.status}`);
+    sourceSent(src);
     const body = (await res.json().catch(() => ({}))) as Partial<SessionInfo>;
     if (body.name) handlers.onSession({ name: body.name, crew: body.crew ?? 0, account: body.account ?? null, standing: body.standing, inbox: body.inbox });
   } catch {

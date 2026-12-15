@@ -1434,6 +1434,19 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 65. **What's kept:** *(per-player daily minutes 90 days; daily totals for good; nothing per player shown on the tab.)*
 66. **Who sees it:** *(owner and moderator.)*
 
+**Nav (prompt 233): go with the recommendations for 63-66.**
+
+### A3a as built (prompt 233; not deployed)
+
+- **Migration 0027** (`migrations/0027_stats.sql`): `daily_km.active_ms`; `hourly_activity` (taps and active time per UTC hour, crew-wide); `device_sources` (first touch per browser: source, the referring site's host, phone/tablet/desktop, installed app); `stats_daily` (each day's totals, kept for good).
+- **Play time** (`worker/probe.ts` `noteActive`): each THRUST batch, buy, prestige or caught comet keeps the next 2 minutes active; the windows are joined (never counted twice) and ride along with the km in the D1 queue. Starts counting from this deploy.
+- **Sources** (`src/game/source.ts`, and the landing page's head script in `scripts/landing.mjs`): saved in the browser at the first visit (`?from=`, else a crew link, else the referring site, else direct) and sent with `/api/session` until stored (`worker/stats.ts` `noteSource`). Browsers from before this deploy show as "unknown". Rules in `shared/stats.ts`.
+- **The tab** (`src/pages/admin/StatsTab.tsx`, `GET /api/admin/stats?range=7|30|90`, `GET /api/admin/stats-csv`): Players, Activity (with the busiest hours in UK time or UTC), Play time, Retention by week (day 1, 7, 30), Sharing and growth, Where players come from (with the copyable source links), Other numbers. "A player" in retention and sources is a browser (it keeps its id when it signs in).
+- **Kept:** the 00:05 UTC cron writes yesterday's totals to `stats_daily` and sets per-device active time older than 90 days back to 0; the hourly totals are kept 120 days. The launch wipe clears `daily_km` as before, so retention and play time start again at launch; `stats_daily` keeps the beta's totals.
+- **Privacy page:** a new paragraph under "Playing as a guest" (play time, where you came from, device type, the installed app) and the date moves to 15 December 2026. **Nav to approve the wording before the deploy.**
+- **Checks:** `scripts/check-stats.mjs` (31 pass, local); check-g2, check-h3, check-fairplay and check-ads still pass.
+- **Deploy:** backup, migration 0027 `--remote`, then `npm run deploy` (when Nav says deploy).
+
 ## S3: Crew rewards: a bonus for bringing a crewmate (added 2026-12-15, after 2c)
 
 **Why (Nav, 15 Dec):** a mission where sharing your link and a successful sign-up gives a bonus. The pieces exist: crew links (S1), recruits (S2: a new device through your link that makes 50 taps or a Ping), Crew Recruiter badges I–III and the Bring your crew card (G2). What's missing is a reward worth chasing, and one that alt accounts can't farm.

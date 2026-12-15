@@ -4,6 +4,7 @@
 //
 //   GET  /api/health          { ok: true }
 //   GET  /api/session         sets the signed device cookie if needed; returns SessionInfo (name, crew number, account)
+//                             (phase A3a: ?src=&ref=&kind=&app=1, where the browser first came from, noted once)
 //   /api/auth/*               sign-in, names, country, sign-out, delete account (worker/auth.ts)
 //   GET  /api/probe           WebSocket to the shared Probe (needs the device cookie)
 //   POST /api/ping            { token } (Turnstile) → today's Ping for this device (or account, signed in)
@@ -54,6 +55,7 @@ import { pushRoute } from "./push";
 import { dailySaveStates, gameSaveNow } from "./savestates";
 import { GAME_CONTROLS, gameSaveBefore } from "./gamesaves";
 import { adminLog, adminPanel, adminWho } from "./admin";
+import { dailyStats, noteSource } from "./stats";
 import type { SessionInfo } from "../shared/account";
 import { LAST_SEEN_EVERY_MS, type PingResult } from "../shared/mission";
 import type { VoteResult } from "../shared/votes";
@@ -163,6 +165,7 @@ export default {
     ctx.waitUntil(pruneMessages(env).catch((err) => console.error("messages prune failed", err))); // phase A2b-1: kept 90 days
     ctx.waitUntil(pruneFlags(env).catch((err) => console.error("flags prune failed", err))); // phase A2c: a year; counts 7 days
     ctx.waitUntil(pruneAnnouncements(env).catch((err) => console.error("announcements prune failed", err))); // phase A2b-2: kept 90 days
+    ctx.waitUntil(dailyStats(env).then((r) => console.log("daily stats", JSON.stringify(r))).catch((err) => console.error("daily stats failed", err))); // phase A3a
     ctx.waitUntil(sendDigest(env).then((r) => console.log("feedback digest", JSON.stringify(r.ok ? { sent: r.sent, counts: r.counts } : r))).catch((err) => console.error("feedback digest failed", err))); // phase O1: only when something is new
   },
 } satisfies ExportedHandler<Env>;
@@ -193,6 +196,9 @@ async function session(request: Request, env: Env): Promise<Response> {
     }
     row = { crew: 0, name: await guestName(env, id) };
   }
+
+  // Phase A3a: where this browser came from (first touch) and whether it runs as the installed app, until stored.
+  await noteSource(env, id, new URL(request.url), now).catch((err) => console.error("source not noted", err));
 
   const signedIn = await readSession(request, env);
   if (signedIn) {

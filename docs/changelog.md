@@ -193,3 +193,4 @@
 - 2026-12-14 · rclone warning noted (prompt 230) · its shared Google Drive client is being retired; docs/todo.md "Nav to do" has the fix (own client id for osc-drive).
 - 2026-12-15 · Planning (Nav): V1 visibility (bigger text, the 2/5 digits, a text-size setting; decisions 59–62), A3a the Stats tab (sign-ups, play time, retention, sharing, source links; decisions 63–66), S3 crew rewards (a bonus for real recruits, exclusive cosmetics; decisions 67–71). Order: A3a, V1, 2c, S3, then the small fixes and Jupiter.
 - 2026-12-15, prompt 232: pulled the V1, A3a and S3 plans (decisions 59-71) from another session; order now A3a, V1, 2c, S3. Docs only.
+- 2026-12-15 · A3a built (prompt 233, not deployed) · the /admin Stats tab: sign-ups, activity, busiest hours, play time (active minutes), retention, sharing, where players come from (?from= links, first touch), CSV export; migration 0027; privacy paragraph for Nav to approve; check-stats 31 pass.

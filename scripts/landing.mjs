@@ -73,6 +73,18 @@ export function landingPage({ copy, beta, community, postcard, flags, cssVersion
     <link rel="preload" href="/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       (function () {
+        // Phase A3a (decision 64): where this browser first came from (?from=, or the referring site's host), kept
+        // until /play sends it with /api/session (src/game/source.ts reads the same key).
+        try {
+          if (!localStorage.getItem("osc-src")) {
+            var r = "";
+            try { r = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
+            if (r === location.hostname) r = "";
+            localStorage.setItem("osc-src", JSON.stringify({ f: new URLSearchParams(location.search).get("from") || "", r: r, c: 0 }));
+          }
+        } catch (e) {}
+      })();
+      (function () {
         var t = null;
         try { t = localStorage.getItem("osc-theme"); } catch (e) {}
         if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";

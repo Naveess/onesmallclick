@@ -136,7 +136,7 @@
 }
 .admin__tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   border: 2px solid var(--line);
   outline: 2px solid var(--outline);
 }
@@ -331,15 +331,15 @@
   outline-offset: 2px;
 }
 
-/* Six tabs (A2c added Flags): two rows of three at phone width, a little smaller so "Save states" fits. */
+/* Seven tabs (A2c added Flags, A3a Stats): two rows, four then three, at phone width, a little smaller so "Save states" fits. */
 @media (max-width: 600px) {
   .admin__tabs {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
-  .admin__tab:nth-child(n + 4) {
+  .admin__tab:nth-child(n + 5) {
     border-top: 2px solid var(--line);
   }
-  .admin__tab:nth-child(4) {
+  .admin__tab:nth-child(5) {
     border-left: 0;
   }
 }
@@ -424,4 +424,116 @@ fieldset.admin__fix {
   height: 520px;
   background: var(--well);
   border: 2px solid var(--line-blue);
+}
+
+/* Phase A3a: the Stats tab. Big numbers, plain SVG bar charts, and tables that scroll inside their card on a phone. */
+.stats__bigs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.stats__big {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--field);
+  border: 2px solid var(--line);
+}
+.stats__n {
+  font-family: var(--font-num);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--text-blue);
+}
+.stats__l {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.stats__chart {
+  width: 100%;
+  margin: 0;
+}
+.stats__cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.stats__cap .num,
+.stats__axis {
+  font-family: var(--font-num);
+  font-size: 18px;
+  color: var(--text-soft);
+}
+.stats__svg {
+  display: block;
+  width: 100%;
+  height: 96px;
+  background: var(--field);
+  border: 2px solid var(--line);
+  shape-rendering: crispEdges;
+}
+.stats__svg--blue rect {
+  fill: var(--blue);
+}
+.stats__svg--orange rect {
+  fill: var(--orange);
+}
+.stats__axis {
+  display: flex;
+  justify-content: space-between;
+}
+.stats__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.stats__scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+.stats__table {
+  border-collapse: collapse;
+  font-family: var(--font-num);
+  font-size: 18px;
+  white-space: nowrap;
+}
+.stats__table th,
+.stats__table td {
+  padding: 4px 12px 4px 0;
+  text-align: left;
+  border-bottom: 2px solid var(--line-dim);
+}
+.stats__table thead th {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.stats__h3 {
+  font-weight: 600;
+  font-size: 1rem;
+}
+.stats__links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stats__links li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.stats__csv {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

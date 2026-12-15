@@ -31,6 +31,7 @@ import type { PushKind } from "../shared/push";
 import type { Announcement, AnnounceLevel } from "../shared/announce";
 import { GOAL_BONUS_CAP, GOAL_DAYS, goalBonus, goalTarget, type CrewGoal } from "../shared/goal";
 import { sharedTaps } from "../shared/fairplay";
+import { ACTIVE_WINDOW_MS } from "../shared/stats";
 import { DurableObject } from "cloudflare:workers";
 import {
   BATCH_MS,
@@ -228,6 +229,8 @@ interface DeviceEntry extends Omit<DeviceToday, "vote" | "badges"> {
   lastPingDay: string | null;
   tokens: number;
   refilledAt: number; // real ms, so /admin clock jumps don't refill the bucket
+  /** Phase A3a: real ms until which this player counts as active (their last action plus 2 minutes). */
+  activeUntil: number;
 }
 
 /** A device's idle game. Credits are thousandths, as whole numbers, so they never drift. */
@@ -342,6 +345,7 @@ type QueueRow = {
   tap_km: number;
   tap_moved_km: number;
   taps: number;
+  active_ms?: number;
 };
 
 /** Phase A1c-1: the Probe's game tables, as a game save state copies them (not progress, d1_queue or the outboxes). */
@@ -414,8 +418,10 @@ export class Probe extends DurableObject<Env> {
   /** Km to add to D1's daily_km at the next flush (key: day|deviceId), with the account they count for. Kept in the d1_queue table too (see saveProgress). */
   private d1Pending = new Map<
     string,
-    { day: string; deviceId: string; accountId: string | null; km: number; tapKm: number; tapMovedKm: number; taps: number }
+    { day: string; deviceId: string; accountId: string | null; km: number; tapKm: number; tapMovedKm: number; taps: number; activeMs: number }
   >();
+  /** Phase A3a: crew-wide taps and active time per UTC hour (YYYY-MM-DDTHH), added to D1's hourly_activity at the next flush. */
+  private hourly = new Map<string, { taps: number; activeMs: number }>();
   /** Samples of the probe's track this mission, oldest first (today's pace). */
   private track: TrackPoint[] = [];
   /** Real time of the last accepted ping (see JUST_SAVED_MS). */
@@ -510,6 +516,10 @@ export class Probe extends DurableObject<Env> {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS d1_queue (
       key TEXT PRIMARY KEY, day TEXT NOT NULL, device_id TEXT NOT NULL, account_id TEXT,
       km REAL NOT NULL, tap_km REAL NOT NULL, tap_moved_km REAL NOT NULL, taps INTEGER NOT NULL)`);
+    // Phase A3a: each device's active time today (play time, decision 63) rides along with its km.
+    if (!this.sql.exec<{ name: string }>(`PRAGMA table_info(d1_queue)`).toArray().some((c) => c.name === "active_ms")) {
+      this.sql.exec(`ALTER TABLE d1_queue ADD COLUMN active_ms INTEGER NOT NULL DEFAULT 0`);
+    }
     this.sql.exec(`CREATE TABLE IF NOT EXISTS milestone_reached (
       mission_id INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (mission_id, n))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS vote_round (
@@ -601,6 +611,7 @@ export class Probe extends DurableObject<Env> {
         tapKm: q.tap_km,
         tapMovedKm: q.tap_moved_km,
         taps: q.taps,
+        activeMs: q.active_ms ?? 0,
       });
     }
     if (this.d1Pending.size > 0) this.scheduleD1Flush();
@@ -846,9 +857,9 @@ export class Probe extends DurableObject<Env> {
       return;
     }
     this.sql.exec(
-      `INSERT INTO d1_queue (key, day, device_id, account_id, km, tap_km, tap_moved_km, taps) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO d1_queue (key, day, device_id, account_id, km, tap_km, tap_moved_km, taps, active_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (key) DO UPDATE SET account_id = excluded.account_id, km = excluded.km, tap_km = excluded.tap_km,
-         tap_moved_km = excluded.tap_moved_km, taps = excluded.taps`,
+         tap_moved_km = excluded.tap_moved_km, taps = excluded.taps, active_ms = excluded.active_ms`,
       key,
       p.day,
       p.deviceId,
@@ -857,6 +868,7 @@ export class Probe extends DurableObject<Env> {
       p.tapKm,
       p.tapMovedKm,
       p.taps,
+      p.activeMs,
     );
   }
 
@@ -917,15 +929,28 @@ export class Probe extends DurableObject<Env> {
     const statements = sent.flatMap(([, p]) => [
       db
         .prepare(
-          `INSERT INTO daily_km (day, device_id, km, tap_km, tap_moved_km, taps, account_id) VALUES (?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO daily_km (day, device_id, km, tap_km, tap_moved_km, taps, account_id, active_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT (day, device_id) DO UPDATE SET km = km + excluded.km, tap_km = tap_km + excluded.tap_km,
              tap_moved_km = tap_moved_km + excluded.tap_moved_km, taps = taps + excluded.taps,
-             account_id = COALESCE(excluded.account_id, daily_km.account_id)`,
+             account_id = COALESCE(excluded.account_id, daily_km.account_id), active_ms = active_ms + excluded.active_ms`,
         )
-        .bind(p.day, p.deviceId, p.km, p.tapKm, p.tapMovedKm, p.taps, p.accountId),
+        .bind(p.day, p.deviceId, p.km, p.tapKm, p.tapMovedKm, p.taps, p.accountId, p.activeMs),
       // An unchanged row isn't a row written, so this costs one write an hour per device.
       db.prepare(`UPDATE devices SET last_seen = ? WHERE id = ? AND last_seen < ?`).bind(seen, p.deviceId, seen - LAST_SEEN_EVERY_MS),
     ]);
+    // Phase A3a: the busiest hours (crew-wide; lost on a restart, like a few minutes of a chart).
+    const hours = [...this.hourly.entries()];
+    this.hourly.clear();
+    for (const [hour, h] of hours) {
+      statements.push(
+        db
+          .prepare(
+            `INSERT INTO hourly_activity (hour, taps, active_ms) VALUES (?, ?, ?)
+             ON CONFLICT (hour) DO UPDATE SET taps = taps + excluded.taps, active_ms = active_ms + excluded.active_ms`,
+          )
+          .bind(hour, h.taps, h.activeMs),
+      );
+    }
     for (const id of progressIds) {
       const p = this.progress.get(id);
       if (!p) continue;
@@ -962,6 +987,7 @@ export class Probe extends DurableObject<Env> {
     } catch (err) {
       console.error("D1 flush failed; will retry", err);
       for (const id of progressIds) this.d1Progress.add(id);
+      for (const [hour, h] of hours) this.addHour(hour, h.taps, h.activeMs);
       this.scheduleD1Flush();
       return; // the km are all still queued
     }
@@ -972,7 +998,8 @@ export class Probe extends DurableObject<Env> {
       p.tapKm -= s.tapKm;
       p.tapMovedKm -= s.tapMovedKm;
       p.taps -= s.taps;
-      if (p.km === 0 && p.tapKm === 0 && p.tapMovedKm === 0 && p.taps === 0) this.d1Pending.delete(key);
+      p.activeMs -= s.activeMs;
+      if (p.km === 0 && p.tapKm === 0 && p.tapMovedKm === 0 && p.taps === 0 && p.activeMs === 0) this.d1Pending.delete(key);
       // Straight away, so a restart now can't send these km to D1 twice.
       this.writeQueue(key);
       this.dirtyQueue.delete(key);
@@ -985,7 +1012,7 @@ export class Probe extends DurableObject<Env> {
 
   private addPending(day: string, w: Who, km: number, tapKm: number, tapMovedKm = 0, taps = 0) {
     const key = `${day}|${w.deviceId}`;
-    const p = this.d1Pending.get(key) ?? { day, deviceId: w.deviceId, accountId: w.accountId, km: 0, tapKm: 0, tapMovedKm: 0, taps: 0 };
+    const p = this.d1Pending.get(key) ?? { day, deviceId: w.deviceId, accountId: w.accountId, km: 0, tapKm: 0, tapMovedKm: 0, taps: 0, activeMs: 0 };
     p.accountId = w.accountId;
     p.km += km;
     p.tapKm += tapKm;
@@ -994,6 +1021,30 @@ export class Probe extends DurableObject<Env> {
     this.d1Pending.set(key, p);
     this.dirtyQueue.add(key);
     this.scheduleProgressSave();
+  }
+
+  private addHour(hour: string, taps: number, activeMs: number) {
+    const h = this.hourly.get(hour) ?? { taps: 0, activeMs: 0 };
+    h.taps += taps;
+    h.activeMs += activeMs;
+    this.hourly.set(hour, h);
+  }
+
+  /**
+   * Phase A3a (decision 63): play time. Each action keeps the next 2 minutes active; this adds what the new window
+   * covers beyond the last one (the union of the windows), to today's row and the hour's total. Real time, not the
+   * test clock. Taps arrive only from a visible tab, so the window stands in for "the tab visible and an action".
+   */
+  private noteActive(w: Who, dev: DeviceEntry, taps = 0) {
+    const real = Date.now();
+    const add = Math.min(ACTIVE_WINDOW_MS, real + ACTIVE_WINDOW_MS - Math.max(dev.activeUntil, real));
+    dev.activeUntil = real + ACTIVE_WINDOW_MS;
+    if (add <= 0 && taps === 0) return;
+    this.addPending(dev.day, w, 0, 0, 0, 0);
+    const p = this.d1Pending.get(`${dev.day}|${w.deviceId}`)!;
+    p.activeMs += Math.max(0, add);
+    this.addHour(new Date(this.now()).toISOString().slice(0, 13), taps, Math.max(0, add));
+    this.scheduleD1Flush();
   }
 
   /** One line in the mission log (shown in phase 7). A failure is logged, never fatal. */
@@ -2890,6 +2941,7 @@ export class Probe extends DurableObject<Env> {
         voteOption: voteOpt,
         tokens: have?.tokens ?? TAP_BUCKET,
         refilledAt: have?.refilledAt ?? Date.now(),
+        activeUntil: have?.activeUntil ?? 0,
       };
       this.devices.set(w.key, entry);
       return entry;
@@ -3476,6 +3528,7 @@ export class Probe extends DurableObject<Env> {
       else if (msg.t === "prestige") ok = this.prestige(w, p, now);
       else if (UPGRADE_KEYS.includes(msg.key)) ok = this.buy(w, p, msg.key, now);
       this.send(ws, { t: "me", seq: msg.seq, ok, now, me: this.me(p) });
+      this.noteActive(w, dev); // phase A3a: play time
       if (ok) this.sendMe(w.key, p, ws); // the player's other tabs and devices
       if (ok && msg.t === "prestige") await this.checkBadges(w, dev, p, now); // Mission Patch
       if (ok && autoKmS(p.levels, p.patches) > 0) await this.wake(deviceId, now); // connected auto-thrust
@@ -3484,6 +3537,7 @@ export class Probe extends DurableObject<Env> {
 
     if (msg.t === "catch") {
       const until = this.catchComet(w, typeof msg.id === "string" ? msg.id : "", Date.now());
+      this.noteActive(w, dev); // phase A3a: play time
       this.send(ws, { t: "lucky", now, until: until ? this.serverMs(until) : 0, seq: msg.seq, ok: until !== null });
       if (until) this.tellLucky(w.key, until, ws);
       return;
@@ -3532,6 +3586,7 @@ export class Probe extends DurableObject<Env> {
       const night = hour !== null && hour >= NIGHT_SHIFT_FROM_HOUR && hour < NIGHT_SHIFT_TO_HOUR;
       await this.checkBadges(w, dev, p, now, night ? ["night-shift"] : []);
     }
+    if (msg.n > 0) this.noteActive(w, dev, taps); // phase A3a: play time, and the hour's credited taps
     // Phase H3: a caught lucky comet doubles tap power (not auto-thrust; the cap above still counted taps).
     const perTap = tapKm(p.levels, p.patches) * this.boostOf(w.key, real);
     const km = taps * perTap;
