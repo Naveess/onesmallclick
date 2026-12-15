@@ -25,7 +25,7 @@
 
 .signin__lede {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -48,7 +48,7 @@
 }
 
 .signin__label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--text-muted);
@@ -61,7 +61,7 @@
 .signin__input {
   min-height: 48px;
   padding: 0 10px;
-  font: 22px var(--font-num);
+  font: calc(22px * var(--ts)) var(--font-num);
   color: var(--text);
   background: var(--field);
   border: 2px solid var(--line);
@@ -74,25 +74,25 @@
 }
 
 .signin__select {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
 }
 
 .signin__back.pbtn {
   min-height: 50px;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts));
   text-decoration: none;
 }
 
 .signin__form .pbtn {
   min-height: 50px;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts));
 }
 
 .signin__or {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-faint);
 }
 
@@ -122,13 +122,13 @@
   height: 22px;
   display: grid;
   place-items: center;
-  font: 700 14px var(--font-ui);
+  font: 700 calc(14px * var(--ts)) var(--font-ui);
   color: var(--text-on-blue);
   background: var(--white);
 }
 
 .signin__small {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -149,7 +149,7 @@
 }
 
 .signin__error {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-orange);
 }
 
@@ -157,7 +157,7 @@
   margin-top: auto;
   padding-top: 12px;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-blue);
   text-decoration: none;
 }
@@ -177,7 +177,7 @@
 }
 
 .signin__value {
-  font: 500 20px var(--font-ui);
+  font: 500 calc(20px * var(--ts)) var(--font-ui);
 }
 
 .signin__names {
@@ -192,7 +192,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  font: 22px var(--font-num);
+  font: calc(22px * var(--ts)) var(--font-num);
   color: var(--text);
   text-align: left;
   background: transparent;
@@ -219,7 +219,7 @@
   gap: 10px;
   min-height: 44px;
   padding: 4px 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.4;
   color: var(--text-soft);
   cursor: pointer;
@@ -234,6 +234,6 @@
 .signin__check-small {
   display: block;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }

@@ -7,7 +7,7 @@
 }
 
 .feedback__label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  font: 14px/1 var(--font-ui);
+  font: calc(14px * var(--ts))/1 var(--font-ui);
   color: var(--text);
   background: var(--field);
   border: 2px solid var(--line);
@@ -62,7 +62,7 @@
 .feedback__text {
   min-height: 120px;
   padding: 8px 10px;
-  font: 16px/1.4 var(--font-ui);
+  font: calc(16px * var(--ts))/1.4 var(--font-ui);
   color: var(--text);
   background: var(--field);
   border: 2px solid var(--line);
@@ -75,7 +75,7 @@
 }
 .feedback__count {
   align-self: flex-end;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -84,7 +84,7 @@
   align-items: flex-start;
   gap: 10px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.4;
   cursor: pointer;
 }
@@ -97,16 +97,16 @@
 }
 
 .feedback__small {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.4;
   color: var(--text-muted);
 }
 .feedback__error {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-orange);
 }
 .feedback__done {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   line-height: 1.4;
 }
 

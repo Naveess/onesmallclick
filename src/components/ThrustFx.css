@@ -27,7 +27,7 @@
 /* The streak in place of THRUST's hint. */
 .tfx-streak {
   display: inline-block;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -35,7 +35,7 @@
 }
 
 .tfx-streak .num {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 0.7;
   letter-spacing: 0;
 }
@@ -87,7 +87,7 @@
 
 .thrust__popup.thrust__popup--level {
   z-index: 5;
-  font: 600 22px/1 var(--font-ui);
+  font: 600 calc(22px * var(--ts))/1 var(--font-ui);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-orange);

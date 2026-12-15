@@ -30,13 +30,13 @@
 }
 
 .map__kicker {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
 
 .map__title {
-  font: 600 22px/1.05 var(--font-ui);
+  font: 600 calc(22px * var(--ts))/1.05 var(--font-ui);
 }
 
 .map--wide .map__title {
@@ -44,12 +44,12 @@
 }
 
 .map__sub {
-  font: 400 20px/1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1 var(--font-num);
   color: var(--text-orange);
 }
 
 .map--wide .map__sub {
-  font-size: 24px;
+  font-size: calc(24px * var(--ts));
 }
 
 .map__actions {
@@ -60,7 +60,7 @@
 
 .map__actions .pbtn {
   min-height: 44px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 /* ---------- The chart ---------- */
@@ -167,19 +167,19 @@
 }
 
 .map__beyond-title {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-blue);
 }
 
 .map__beyond-line {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
 .map__region {
   position: absolute;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.3;
   letter-spacing: 0.12em;
   white-space: pre-line;
@@ -306,7 +306,7 @@
 }
 
 .map__name {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.1;
 }
 
@@ -320,12 +320,12 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font: 400 20px/1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1 var(--font-num);
   color: var(--text-blue);
 }
 
 .map__line {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.1em;
   color: var(--text-orange);
 }
@@ -339,7 +339,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-faint);
 }
 
@@ -378,7 +378,7 @@
   top: 14px;
   padding: 3px 7px;
   white-space: nowrap;
-  font: 400 20px/1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1 var(--font-num);
   color: var(--text-orange);
   background: var(--badge-well);
   border: 2px solid var(--orange);
@@ -468,7 +468,7 @@
 }
 
 .map__card-kicker {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
@@ -484,7 +484,7 @@
 
 .map__card-title {
   margin-top: 2px;
-  font: 500 22px/1.1 var(--font-ui);
+  font: 500 calc(22px * var(--ts))/1.1 var(--font-ui);
 }
 
 .map__close {
@@ -516,22 +516,22 @@
 }
 
 .map__probe-unknown {
-  font: 400 26px/1 var(--font-num);
+  font: 400 calc(26px * var(--ts))/1 var(--font-num);
   color: var(--text-faint);
 }
 
 .map__card-label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
 
 .map__card-probe-name {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
 }
 
 .map__card-dist {
-  font: 400 20px/1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1 var(--font-num);
   color: var(--text-blue);
 }
 
@@ -540,7 +540,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
-  font: 400 20px/1.1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1.1 var(--font-num);
   background: var(--field);
   border: 2px solid var(--line-dim);
 }
@@ -559,7 +559,7 @@
 
 .map__card-stamp {
   padding: 4px 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.08em;
   color: var(--text-stamp);
   background: var(--paper);
@@ -581,7 +581,7 @@
 }
 
 .map__card-tech-name {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.35;
 }
 
@@ -603,7 +603,7 @@
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr);
   gap: 6px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -617,7 +617,7 @@
   min-height: 24px;
   display: inline-flex;
   align-items: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-blue);
 }
 
@@ -640,7 +640,7 @@
 }
 
 .map__card-note {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-muted);
 }
@@ -660,11 +660,11 @@
 }
 
 .map__tech-row-name {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
 }
 
 .map__tech-row-fx {
-  font: 400 20px/1.1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1.1 var(--font-num);
   color: var(--text-blue);
   text-align: right;
 }

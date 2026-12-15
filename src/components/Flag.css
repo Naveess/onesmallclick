@@ -15,7 +15,7 @@
   width: auto;
   min-width: 32px;
   height: auto;
-  font: 16px var(--font-num);
+  font: calc(16px * var(--ts)) var(--font-num);
   text-align: center;
   color: var(--text-soft);
   background: none;

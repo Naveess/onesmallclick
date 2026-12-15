@@ -28,7 +28,7 @@
 }
 
 .safe__label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -41,7 +41,7 @@
 }
 
 .safe__lede {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-soft);
 }
 
@@ -58,12 +58,12 @@
 }
 
 .safe__old {
-  font: 20px var(--font-num);
+  font: calc(20px * var(--ts)) var(--font-num);
   color: var(--text-faint);
 }
 
 .safe__later {
-  font: 20px var(--font-num);
+  font: calc(20px * var(--ts)) var(--font-num);
   color: var(--text-orange);
   border: 2px solid var(--orange);
   padding: 0 5px;
@@ -83,12 +83,12 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
 .safe__foot .num {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts));
 }
 
 .safe__signal.window {
@@ -107,7 +107,7 @@
 .safe__rule {
   max-width: 170px;
   text-align: right;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -123,7 +123,7 @@
 .safe__note {
   max-width: 300px;
   text-align: center;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-soft);
 }

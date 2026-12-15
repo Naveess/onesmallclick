@@ -1,0 +1,51 @@
+/* V1, decision 61: Normal | Large | Larger, a three-way switch like KM | MI. Each button is set at the size it
+   gives (16, 18 and 20px) and doesn't follow the setting itself, so the three always fit a 375px phone. */
+.text-size {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 420px;
+  border: 2px solid var(--line);
+  outline: 2px solid var(--outline);
+}
+
+.text-size__btn {
+  min-height: 48px;
+  padding: 0 6px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.text-size__btn--normal {
+  font-size: 16px;
+}
+
+.text-size__btn--large {
+  font-size: 18px;
+}
+
+.text-size__btn--larger {
+  font-size: 20px;
+}
+
+.text-size__btn + .text-size__btn {
+  border-left: 2px solid var(--line);
+}
+
+.text-size__btn:hover {
+  color: var(--text);
+}
+
+.text-size__btn--on,
+.text-size__btn--on:hover {
+  color: var(--text-on-blue);
+  background: var(--blue);
+}
+
+.text-size__btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}

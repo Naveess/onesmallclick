@@ -11,7 +11,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 8px;
-  font: 400 20px/1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1 var(--font-num);
   letter-spacing: 0.06em;
   color: var(--text-muted);
   background: transparent;

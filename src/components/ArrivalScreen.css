@@ -48,7 +48,7 @@
 }
 
 .arrival-screen--wide .arrival-screen__stats {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
 }
 
 .arrival-screen--wide .arrival-screen__credits {
@@ -56,7 +56,7 @@
 }
 
 .arrival-screen--wide .arrival-screen__names li {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 /* The rewards side by side: the medal and the planet tech, then your stamp. */
@@ -130,7 +130,7 @@
 }
 
 .arrival-screen__kick {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
@@ -141,12 +141,12 @@
 }
 
 .arrival-screen__when {
-  font-size: 24px;
+  font-size: calc(24px * var(--ts));
   color: var(--text-orange-soft);
 }
 
 .arrival-screen__stats {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
 }
 
@@ -202,11 +202,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 .arrival-screen__note {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -216,6 +216,6 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
 }

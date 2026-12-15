@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -29,7 +29,7 @@
 }
 
 .branch__left {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts));
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -55,7 +55,7 @@
 .branch__here-label {
   left: 0;
   top: 30px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -97,7 +97,7 @@
 .branch__name {
   left: 96px;
   padding: 0 5px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
   background: var(--field);
 }
@@ -129,16 +129,16 @@
 }
 
 .branch__kick {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-orange);
 }
 
 .branch__title {
-  font: 500 22px/1.05 var(--font-ui);
+  font: 500 calc(22px * var(--ts))/1.05 var(--font-ui);
 }
 
 .branch__dist {
-  font-size: 19px;
+  font-size: calc(19px * var(--ts));
   line-height: 1;
   color: var(--text-blue);
 }
@@ -181,7 +181,7 @@
 }
 
 .branch__box-label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -190,11 +190,11 @@
 }
 
 .branch__box-name {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 .branch__box-text {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -214,12 +214,12 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
 .branch__medals .num {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts));
   line-height: 1.1;
   color: var(--text-blue);
 }
@@ -234,13 +234,13 @@
 }
 
 .branch__foot {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
 /* Phase Q1a: when the vote closes, in the player's own time. */
 .branch__closes {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }

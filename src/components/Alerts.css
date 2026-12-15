@@ -11,12 +11,12 @@
 }
 .alerts__label {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 .alerts__text {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -27,7 +27,7 @@
 }
 .alerts__error {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-orange);
 }
 .alerts__row {
@@ -62,11 +62,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text);
 }
 .alerts__check small {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.35;
   color: var(--text-muted);
 }
@@ -90,7 +90,7 @@
 .alerts__list-steps li {
   position: relative;
   padding-left: 34px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
   counter-increment: step;
@@ -104,7 +104,7 @@
   height: 22px;
   display: grid;
   place-items: center;
-  font: 20px/1 var(--font-num);
+  font: calc(20px * var(--ts))/1 var(--font-num);
   color: var(--text-on-blue);
   background: var(--blue);
   outline: 2px solid var(--outline);
@@ -120,7 +120,7 @@
 }
 .alerts__small {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.4;
   color: var(--text-muted);
 }

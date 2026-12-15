@@ -49,12 +49,12 @@
 
 .toast__title {
   font-weight: 600;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-orange);
 }
 
 .toast__body {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-warm);
 }
@@ -89,7 +89,7 @@
   min-height: 44px;
   margin-top: 2px;
   padding: 0 2px;
-  font: 600 14px/1 var(--font-ui);
+  font: 600 calc(14px * var(--ts))/1 var(--font-ui);
   color: var(--text-orange);
   background: none;
   border: 0;

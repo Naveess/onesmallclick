@@ -1,10 +1,22 @@
 /* Base styles shared by every page. Colours come from theme.css only. */
 
+:root[data-text-size="large"] {
+  --ts: 1.125;
+}
+
+:root[data-text-size="larger"] {
+  --ts: 1.25;
+}
+
 :root {
   /* UI and headings: Pixelify Sans, with Jersey 10's digits (fonts.css, V1). */
   --font-ui: "OSC Digits", "Pixelify Sans", ui-monospace, Menlo, monospace;
   /* Numbers, dates and timers: the same stack since V1 (VT323 retired); kept as a name for the number styles. */
   --font-num: var(--font-ui);
+  /* V1, decision 61: the text-size setting (src/game/textSize.ts). Every text size under 28px, and its pixel line
+     height, is calc(Npx * var(--ts)); sizes of 28px and up (headlines, the big numbers) are big enough already and
+     stay put, and so do the flight view (a fixed scene, like the art), THRUST, PING, /admin and /kit. */
+  --ts: 1;
   /* The 8-sided pixel shape of THRUST and PING (and their glows). */
   --octagon: polygon(30% 0, 70% 0, 70% 4%, 82% 4%, 82% 9%, 90% 9%, 90% 18%, 96% 18%, 96% 30%, 100% 30%, 100% 70%, 96% 70%,
     96% 82%, 90% 82%, 90% 91%, 82% 91%, 82% 96%, 70% 96%, 70% 100%, 30% 100%, 30% 96%, 18% 96%, 18% 91%, 10% 91%, 10% 82%,
@@ -73,7 +85,7 @@ button {
 
 /* The design's small uppercase caption above a block. */
 .label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -91,7 +103,7 @@ button {
   left: 8px;
   z-index: 100;
   padding: 12px 16px;
-  font: 500 16px/1 var(--font-ui);
+  font: 500 calc(16px * var(--ts))/1 var(--font-ui);
   color: var(--text);
   background: var(--well);
   border: 2px solid var(--blue);

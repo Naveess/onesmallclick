@@ -15,10 +15,12 @@ const KEY = /^ADMIN_KEY\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(`${ROOT}/.dev.
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
 const PAGES = ["/play", "/?about", "/map", "/ranks", "/profile", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin"];
-// [width, height, mobile, theme]
+// [width, height, mobile, theme, text size (decision 61)]
 const VIEWS = [
-  [375, 812, true, "dark"],
-  [1440, 900, false, "light"],
+  [375, 812, true, "dark", "normal"],
+  [1440, 900, false, "light", "normal"],
+  [375, 812, true, "dark", "large"],
+  [375, 812, true, "dark", "larger"],
 ];
 
 let failures = 0;
@@ -95,26 +97,36 @@ const MEASURE = `(() => {
     overflowX: document.documentElement.scrollWidth > innerWidth,
     thrustClear: thrust && dock ? Math.round(dock.top - thrust.top) : null,
     headH: head ? Math.round(head.height) : null,
+    // How far the page must scroll to bring THRUST's label clear of the dock, and how far it can.
+    scrollNeed: thrust && dock ? Math.max(0, Math.round(thrust.top + scrollY + 100 - dock.top)) : null,
+    scrollMax: document.documentElement.scrollHeight - innerHeight,
   };
 })()`;
 
-for (const [w, h, mobile, theme] of VIEWS) {
+for (const [w, h, mobile, theme, textSize] of VIEWS) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+  // The text size lives in localStorage (src/game/textSize.ts): set it on the site's origin first.
+  await cdp("Page.navigate", { url: base + "/privacy" });
+  await wait(1500);
+  await js(`localStorage.${textSize === "normal" ? 'removeItem("osc-text-size")' : `setItem("osc-text-size", "${textSize}")`}`);
   await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
   for (const path of PAGES) {
     await cdp("Page.navigate", { url: base + path });
     await wait(5000);
     const r = await js(MEASURE);
+    const at = textSize === "normal" ? `${w}` : `${w} (${textSize})`;
     if (!r) {
-      check(false, `${path} at ${w}: page didn't load`);
+      check(false, `${path} at ${at}: page didn't load`);
       continue;
     }
-    check(r.bad.length === 0, `${path} at ${w}: no text under 14px, no number under 20px${r.bad.length ? ": " + [...new Set(r.bad)].slice(0, 8).join("; ") : ""}`);
-    if (mobile) check(!r.overflowX, `${path} at ${w}: no sideways scroll`);
+    check(r.bad.length === 0, `${path} at ${at}: no text under 14px, no number under 20px${r.bad.length ? ": " + [...new Set(r.bad)].slice(0, 8).join("; ") : ""}`);
+    if (mobile) check(!r.overflowX, `${path} at ${at}: no sideways scroll`);
     // THRUST's label sits about 90px below the button's top; the dock covers the rest of it on a phone.
     // The phone header was 104px before V1; "About" falling onto its own line made it 131 (prompt 240).
-    if (path === "/play" && mobile) check(r.headH !== null && r.headH <= 110, `/play at ${w}: the header is no taller than before (${r.headH}px, at most 110)`);
-    if (path === "/play" && mobile) check(r.thrustClear !== null && r.thrustClear >= 100, `/play at ${w} × ${h}: THRUST's label clears the dock (${r.thrustClear}px, needs 100)`);
+    if (path === "/play" && mobile && textSize === "normal") check(r.headH !== null && r.headH <= 110, `/play at ${w}: the header is no taller than before (${r.headH}px, at most 110)`);
+    // Large and Larger push THRUST down: a short scroll must bring it into view (decision 61).
+    if (path === "/play" && mobile && textSize !== "normal") check(r.scrollNeed !== null && r.scrollNeed <= r.scrollMax && r.scrollNeed <= 200, `/play at ${w} × ${h} (${textSize}): a scroll of ${r.scrollNeed}px brings THRUST clear of the dock (at most 200)`);
+    if (path === "/play" && mobile && textSize === "normal") check(r.thrustClear !== null && r.thrustClear >= 100, `/play at ${w} × ${h}: THRUST's label clears the dock (${r.thrustClear}px, needs 100)`);
   }
 }
 

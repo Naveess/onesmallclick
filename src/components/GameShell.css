@@ -53,7 +53,7 @@
 
 .game-head__title {
   margin: 0;
-  font: 600 17px/1.2 var(--font-ui);
+  font: 600 calc(17px * var(--ts))/1.2 var(--font-ui);
   letter-spacing: 0.02em;
 }
 
@@ -67,7 +67,7 @@
 }
 
 .game-head__sub {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -85,7 +85,7 @@
   margin: -14px 0;
   padding: 0;
   text-decoration: underline;
-  font: 400 14px/1 var(--font-ui);
+  font: 400 calc(14px * var(--ts))/1 var(--font-ui);
   letter-spacing: 0;
   color: var(--text-blue);
   text-underline-offset: 3px;
@@ -102,7 +102,7 @@
   align-items: center;
   min-height: 24px;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.04em;
   color: var(--text-orange);
   text-decoration: underline;
@@ -184,11 +184,11 @@
 }
 
 .game-head--wide .game-head__title {
-  font-size: 22px;
+  font-size: calc(22px * var(--ts));
 }
 
 .game-head--wide .game-head__sub {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
 }
 
 .game-nav {
@@ -205,7 +205,7 @@
   gap: 6px;
   min-height: 44px;
   padding: 0;
-  font: 400 14px/1 var(--font-ui);
+  font: 400 calc(14px * var(--ts))/1 var(--font-ui);
   color: var(--text-soft);
   text-decoration: none;
   background: transparent;
@@ -224,7 +224,7 @@
 .game-nav__signin {
   min-height: 44px;
   padding: 0 14px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   font-weight: 500;
   box-shadow: 0 3px 0 var(--blue-shadow);
 }
@@ -246,7 +246,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  font: 400 14px/1 var(--font-ui);
+  font: 400 calc(14px * var(--ts))/1 var(--font-ui);
   color: var(--text-muted);
   text-decoration: none;
   background: transparent;
@@ -293,7 +293,7 @@
   justify-content: center;
   gap: 4px;
   padding: 0;
-  font: 400 14px/1 var(--font-ui);
+  font: 400 calc(14px * var(--ts))/1 var(--font-ui);
   color: var(--text-muted);
   text-decoration: none;
   background: transparent;

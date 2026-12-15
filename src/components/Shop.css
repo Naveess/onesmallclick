@@ -55,7 +55,7 @@
 .dock__credits {
   position: relative;
   padding: 0;
-  font: 400 14px/1 var(--font-ui);
+  font: 400 calc(14px * var(--ts))/1 var(--font-ui);
   color: var(--text-soft);
   white-space: nowrap;
   background: none;
@@ -71,7 +71,7 @@
 }
 
 .dock__credits .num {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   color: var(--text-blue);
 }
 
@@ -123,7 +123,7 @@
 }
 
 .dock__price {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 1;
   color: var(--text-muted);
 }
@@ -136,7 +136,7 @@
   position: absolute;
   right: 3px;
   top: 1px;
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 1;
   color: var(--text);
 }
@@ -158,12 +158,12 @@
 
 .shop__title {
   margin: 0;
-  font: 600 18px/1.2 var(--font-ui);
+  font: 600 calc(18px * var(--ts))/1.2 var(--font-ui);
   color: var(--text);
 }
 
 .shop__credits {
-  font-size: 24px;
+  font-size: calc(24px * var(--ts));
   line-height: 1;
   color: var(--text-blue);
 }
@@ -225,7 +225,7 @@
 
 .shop__name {
   font-weight: 600;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-soft);
 }
 
@@ -234,12 +234,12 @@
 }
 
 .shop__effect {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
 }
 
 .shop__price {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 1.1;
   color: var(--text-muted);
 }
@@ -257,7 +257,7 @@
 .shop__more {
   min-height: 44px;
   padding: 0 12px;
-  font: 500 16px/1.2 var(--font-ui);
+  font: 500 calc(16px * var(--ts))/1.2 var(--font-ui);
   color: var(--text-blue);
   background: transparent;
   border: 0;
@@ -275,11 +275,11 @@
 }
 
 .shop--wide .shop__title {
-  font-size: 19px;
+  font-size: calc(19px * var(--ts));
 }
 
 .shop--wide .shop__credits {
-  font-size: 26px;
+  font-size: calc(26px * var(--ts));
 }
 
 .shop--wide .shop__row {
@@ -295,7 +295,7 @@
 }
 
 .shop--wide .shop__name {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts));
 }
 
 .shop--wide .shop__owned {
@@ -320,12 +320,12 @@
 
 .fleet__title {
   margin: 0;
-  font: 600 19px/1.2 var(--font-ui);
+  font: 600 calc(19px * var(--ts))/1.2 var(--font-ui);
   color: var(--text);
 }
 
 .fleet__sub {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-soft);
 }
 
@@ -358,18 +358,18 @@
 
 .fleet__name {
   font-weight: 600;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text);
 }
 
 .fleet__count {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 1;
   color: var(--text-blue);
 }
 
 .fleet__total {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
 }
 
@@ -386,7 +386,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--space-text-muted);
 }
 
@@ -407,7 +407,7 @@
 
 .fleet__more {
   flex: none;
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 1;
   color: var(--space-text-muted);
   white-space: nowrap;

@@ -31,12 +31,12 @@
 }
 
 .profile__name {
-  font: 500 24px/1.2 var(--font-ui);
+  font: 500 calc(24px * var(--ts))/1.2 var(--font-ui);
   overflow-wrap: anywhere;
 }
 
 .profile__sub {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -55,13 +55,13 @@
 }
 
 .profile__stat-label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
 
 .profile__stat-value {
-  font-size: 26px;
+  font-size: calc(26px * var(--ts));
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -83,7 +83,7 @@
 }
 
 .profile__label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--text-muted);
@@ -142,12 +142,12 @@
 }
 
 .profile__badge-name {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.2;
 }
 
 .profile__badge-how {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.3;
   color: var(--text-muted);
 }
@@ -174,7 +174,7 @@
 .profile__legend {
   display: flex;
   gap: 14px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -210,7 +210,7 @@
   align-items: center;
   min-height: 46px;
   padding: 0 14px;
-  font: 500 14px var(--font-ui);
+  font: 500 calc(14px * var(--ts)) var(--font-ui);
   color: var(--text-muted);
   text-decoration: none;
 }
@@ -222,7 +222,7 @@
 }
 
 .profile__note {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -253,7 +253,7 @@
 }
 
 .profile__signin-title {
-  font: 600 16px/1.3 var(--font-ui);
+  font: 600 calc(16px * var(--ts))/1.3 var(--font-ui);
   color: var(--text-orange);
 }
 
@@ -262,7 +262,7 @@
   flex-direction: column;
   gap: 4px;
   padding-left: 18px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
   list-style: square;

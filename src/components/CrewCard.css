@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   padding: 0 10px;
-  font-size: 18px;
+  font-size: calc(18px * var(--ts));
   color: var(--text-blue);
   background: var(--well);
   border: 2px solid var(--line-blue);

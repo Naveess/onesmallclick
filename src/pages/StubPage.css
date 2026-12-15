@@ -19,7 +19,7 @@
 }
 
 .stub__soon {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-orange);
@@ -27,7 +27,7 @@
 
 .stub__note {
   max-width: 34ch;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
 }
 

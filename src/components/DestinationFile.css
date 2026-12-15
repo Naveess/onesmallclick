@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -33,7 +33,7 @@
 }
 
 .dest__n {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts));
   line-height: 1;
   color: var(--text-orange);
   white-space: nowrap;
@@ -41,7 +41,7 @@
 
 /* Two lines at most, as in the design; the share card and the destination page have the whole fact. */
 .dest__fact {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -51,7 +51,7 @@
 }
 
 .dest--wide .dest__fact {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 .dest__foot {
@@ -62,12 +62,12 @@
 }
 
 .dest__next {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
 .dest__next .num {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 /* The design's button is 40px tall; 44px keeps the tap target. */
@@ -105,7 +105,7 @@
   position: absolute;
   left: 16px;
   top: 16px;
-  font: 14px/1.2 var(--font-ui);
+  font: calc(14px * var(--ts))/1.2 var(--font-ui);
   color: var(--space-orange);
 }
 
@@ -114,7 +114,7 @@
   left: 16px;
   right: 16px;
   bottom: 54px;
-  font: 600 19px/1.3 var(--font-ui);
+  font: 600 calc(19px * var(--ts))/1.3 var(--font-ui);
   color: var(--space-text);
   text-shadow: 2px 2px 0 var(--space-text-shadow);
 }
@@ -132,11 +132,11 @@
 }
 
 .share-card__name {
-  font: 600 14px var(--font-ui);
+  font: 600 calc(14px * var(--ts)) var(--font-ui);
   color: var(--space-text);
 }
 
 .share-card__url {
-  font: 20px/1 var(--font-num);
+  font: calc(20px * var(--ts))/1 var(--font-num);
   color: var(--space-blue);
 }

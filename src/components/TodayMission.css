@@ -24,12 +24,12 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 600 17px/1.2 var(--font-ui);
+  font: 600 calc(17px * var(--ts))/1.2 var(--font-ui);
   color: var(--text);
 }
 
 .today__count {
-  font-size: 24px;
+  font-size: calc(24px * var(--ts));
   line-height: 1;
   color: var(--text-blue);
 }
@@ -96,17 +96,17 @@ button.today__job {
 }
 
 .today__name {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   line-height: 1.25;
 }
 
 .today__job--done .today__name {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-soft);
 }
 
 .today__why {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.3;
   color: var(--text-muted);
 }
@@ -119,7 +119,7 @@ button.today__job {
 
 .today__done {
   margin: 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
 }

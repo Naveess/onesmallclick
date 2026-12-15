@@ -23,7 +23,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 12px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
 }
 
@@ -32,7 +32,7 @@
 }
 
 .home__rates .num {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 1;
   color: var(--text-blue);
 }
@@ -93,18 +93,18 @@
 
 .home__hint {
   margin: 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-soft);
 }
 
 .home__mission .home__rates {
   justify-content: center;
   gap: 4px 18px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 .home__mission .home__rates .num {
-  font-size: 26px;
+  font-size: calc(26px * var(--ts));
 }
 
 /* 28px under the columns, as in the design: well over 150px from THRUST (CLAUDE.md). */

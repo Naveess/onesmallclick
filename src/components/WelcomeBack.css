@@ -30,7 +30,7 @@
 }
 
 .welcome__label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-muted);
   overflow-wrap: anywhere;
@@ -38,11 +38,11 @@
 
 .welcome__title {
   margin-top: 2px;
-  font: 500 22px/1.25 var(--font-ui);
+  font: 500 calc(22px * var(--ts))/1.25 var(--font-ui);
 }
 
 .welcome__away {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -54,7 +54,7 @@
 }
 
 .welcome__sub {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
 }
 
@@ -84,7 +84,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 18px;
+  font-size: calc(18px * var(--ts));
   color: var(--text-muted);
 }
 
@@ -93,7 +93,7 @@
 }
 
 .welcome__note {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -116,13 +116,13 @@
 
 .welcome__row dt {
   flex: none;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-soft);
 }
 
 .welcome__row dd {
   min-width: 0;
-  font-size: 22px;
+  font-size: calc(22px * var(--ts));
   text-align: right;
 }
 
@@ -144,7 +144,7 @@
   display: block;
   min-height: 44px;
   padding-top: 12px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   text-align: center;
   color: var(--text-orange);
   text-decoration: underline;

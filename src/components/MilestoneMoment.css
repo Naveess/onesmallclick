@@ -23,7 +23,7 @@
 }
 
 .moment__label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
@@ -35,7 +35,7 @@
 }
 
 .moment__where {
-  font-size: 22px;
+  font-size: calc(22px * var(--ts));
   color: var(--text-orange-soft);
 }
 
@@ -47,14 +47,14 @@
 }
 
 .moment__deck-label {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
 
 .moment__deck p {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.5;
   color: var(--text-warm);
 }
@@ -62,7 +62,7 @@
 .moment__more {
   align-self: flex-start;
   margin-top: 4px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-orange);
   text-underline-offset: 3px;
 }
@@ -73,7 +73,7 @@
   padding: 10px 12px;
   background: var(--field);
   border: 2px solid var(--line-blue);
-  font-size: 20px;
+  font-size: calc(20px * var(--ts));
   line-height: 1.1;
   color: var(--text-soft);
 }

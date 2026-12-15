@@ -189,6 +189,7 @@ function page({ path, title, description, body, current, image = "default", shar
         try { t = localStorage.getItem("osc-theme"); } catch (e) {}
         if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         document.documentElement.dataset.theme = t;
+        try { var ts = localStorage.getItem("osc-text-size"); if (ts === "large" || ts === "larger") document.documentElement.dataset.textSize = ts; } catch (e) {} // V1: the text size (src/game/textSize.ts)
         if (t === "light") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#b8dcff");
       })();
     </script>

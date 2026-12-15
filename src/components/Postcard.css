@@ -24,7 +24,7 @@
 }
 
 .postcard__soon {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
   padding: 0 64px 0 12px;
   text-align: center;
@@ -54,13 +54,13 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font: 14px var(--font-ui);
+  font: calc(14px * var(--ts)) var(--font-ui);
   color: var(--text-ink);
 }
 
 .postcard__no {
   flex: none;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-stamp);
   border: 2px solid var(--stamp);
   padding: 0 5px;
@@ -83,7 +83,7 @@
   bottom: 0;
   max-width: 100%;
   padding: 1px 5px 2px;
-  font: 14px/1 var(--font-num);
+  font: calc(14px * var(--ts))/1 var(--font-num);
   color: var(--paper);
   background: rgb(var(--scrim) / 0.72);
   overflow-wrap: anywhere;

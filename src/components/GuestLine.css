@@ -21,13 +21,13 @@
 
 .guest-line__text {
   margin: 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   line-height: 1.45;
   color: var(--text);
 }
 
 .guest-line__num {
-  font: 21px/1 var(--font-num);
+  font: calc(21px * var(--ts))/1 var(--font-num);
   color: var(--text-blue);
 }
 
@@ -37,7 +37,7 @@
   align-items: center;
   min-height: 44px;
   margin: -10px 0 -12px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   color: var(--text-blue);
   text-underline-offset: 3px;
 }
@@ -49,7 +49,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  font: 26px/1 var(--font-num);
+  font: calc(26px * var(--ts))/1 var(--font-num);
   color: var(--text);
   background: var(--tabbar);
   border: 2px solid var(--line-blue);

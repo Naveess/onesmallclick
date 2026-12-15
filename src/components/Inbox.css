@@ -16,7 +16,7 @@
   padding: 0 3px;
   display: grid;
   place-items: center;
-  font: 400 20px/1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1 var(--font-num);
   color: var(--outline);
   background: var(--orange);
   border: 2px solid var(--outline);
@@ -34,7 +34,7 @@
 }
 
 .inbox__empty {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   line-height: 1.4;
   color: var(--text-soft);
 }
@@ -66,23 +66,23 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 8px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   color: var(--text-muted);
 }
 
 .inbox__new {
-  font: 400 20px/1 var(--font-num);
+  font: 400 calc(20px * var(--ts))/1 var(--font-num);
   letter-spacing: 0.08em;
   color: var(--text-orange);
 }
 
 .inbox__title {
-  font: 700 17px/1.25 var(--font-ui);
+  font: 700 calc(17px * var(--ts))/1.25 var(--font-ui);
   color: var(--text);
 }
 
 .inbox__body {
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
   line-height: 1.45;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -103,7 +103,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts));
 }
 
 .inbox__gift-line {
@@ -116,7 +116,7 @@
 }
 
 .inbox__note {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
   line-height: 1.4;
   color: var(--text-muted);
 }

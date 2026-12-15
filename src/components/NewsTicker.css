@@ -10,7 +10,7 @@
   background: var(--well);
   border: 2px solid var(--line-blue);
   color: var(--text);
-  font: 14px/1.2 var(--font-ui);
+  font: calc(14px * var(--ts))/1.2 var(--font-ui);
   text-align: left;
   cursor: pointer;
 }
@@ -24,7 +24,7 @@
   background: var(--orange);
   color: var(--text-on-blue);
   font-weight: 600;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts));
 }
 .news--paused .news__tag {
   background: var(--line-blue);

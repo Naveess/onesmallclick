@@ -3,6 +3,7 @@ import { useUnits } from "../game/units";
 import { DISCORD_INVITE, DISCORD_NAME } from "../../shared/community";
 import { SocialLinks } from "../components/SocialLinks";
 import { AlertsPanel } from "../components/Alerts";
+import { TextSizeSetting } from "../components/TextSizeSetting";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, fillNudge, signInHref } from "../game/nudges";
 import { Window } from "../components/Window";
 import { useEffect, useState } from "react";
@@ -270,6 +271,14 @@ export function ProfilePage() {
               onClose={() => setSharing(false)}
             />
           )}
+          {/* V1, decision 61: the text-size setting, saved in this browser. */}
+          <section className="profile__section" aria-labelledby="text-size-label">
+            <h2 id="text-size-label" className="profile__label">
+              TEXT SIZE
+            </h2>
+            <TextSizeSetting />
+            <p className="profile__note">Makes the game's text bigger on this device. The pictures stay the same size.</p>
+          </section>
           <section className="profile__section" aria-labelledby="community-label">
             <h2 id="community-label" className="profile__label">
               COMMUNITY
