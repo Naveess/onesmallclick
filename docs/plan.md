@@ -1523,7 +1523,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **Wording** in `content/crew-rewards.json` (`approved` null until Nav OKs it): the three inbox messages, the mission line, the rule, the How to play line, and the three blurbs in `shared/cosmetics.ts` `BLURBS`.
 - **Test controls (local):** `POST /api/admin/crew-rewards-now` (the hourly decision now), `POST /api/admin/crew-age {device, days}` (local only: moves a recruit's arrival and play days back).
 - **Checked locally:** `node scripts/check-crew-rewards.mjs` ALL PASS (22: the welcome boost once, one day isn't enough, two days rewarded with the gift collected, the 3rd unlocks the Crew Leader trail and it can be worn, the crew card and profile counts, no double pay, a guest gets nothing, same network flagged and unpaid, the 6th in a week not rewarded, the 10th unlocks the paint); check-cosmetics, check-recruits and check-visibility (now with the Signal Orange sky) ALL PASS; tsc and the build clean. The hourly decision first flushes the Probe's queued numbers to D1 (`flushNow`), so today's play counts.
-- **To deploy:** `npm run backup -- pre-s3`, migration 0029 `--remote`, then `npm run deploy`.
+- **LIVE (prompt 255, version d9aa1911, tag `s3-live`):** backup pre-s3 uploaded, migration 0029 `--remote`, `npm run deploy`; the terms page's date moved to 15 December (its crew rules now list the crew-network flag). Wording approved with "deploy".
 
 ### Decisions for S3 (recommendations in brackets)
 

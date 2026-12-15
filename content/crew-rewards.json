@@ -1,6 +1,6 @@
 {
   "_about": "Phase S3 (prompts 253-254): crew rewards' wording. Fill-ins: {name} the new crewmate's name, {credits} whole credits, {n} rewarded crewmates, {next} the next reward's name, {left} how many more, {cosmetic} a cosmetic's name, {days} the play days, {window} the days allowed. Draft until Nav approves (set 'approved' to the date).",
-  "approved": null,
+  "approved": "2026-12-15",
   "recruiter": {
     "title": "{name} joined your crew",
     "body": "{name} came aboard through your crew link and has played on {days} days. Here's an hour of your auto-thrust as thanks: {credits} credits."

@@ -434,7 +434,7 @@ const mailto = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 const SUPPORT_EMAIL = "support@onesmallclick.io"; // phase O1: both go to the game's own inbox (Email Routing)
 const supportMailto = `<a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>`;
 const operatorLink = `<a href="${OPERATOR.url}" rel="noopener">${OPERATOR.name}</a>`;
-const LEGAL_UPDATED = "6 December 2026";
+const LEGAL_UPDATED = "15 December 2026"; // S3 (prompt 255): the crew-network flag added to the crew rules
 // The privacy page: phase S1 (crew links and share counts), then phase A2a (moderation records, appeals).
 // Phase 9b: once ads are on, the date Nav approved the ads wording (content/ads.json).
 const PRIVACY_UPDATED =
