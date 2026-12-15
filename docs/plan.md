@@ -49,6 +49,9 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
 - [x] **O1 (LIVE 6 Dec): onesmallclick@gmail.com and a full backup** (added 2026-12-06, now, before A2c): the new Google account becomes the home for every email (support@, privacy@ and a catch-all, forwarded to Nav's Gmail), the Drive backups and the accounts behind the game; a full backup into it now; the social links. Decisions 50–52. See "O1" below.
 - [ ] **L: The landing page** (added 2026-12-06, before H1; **L1 LIVE 6 Dec, prompt 180, version cd377975, tag `l1-live`; copy approved by Nav 6 Dec**): / becomes a landing page that says what the game is (a pixel hero scene, one line, Start pushing, live numbers, how it works, the Grand Tour, FAQ, socials), and the game moves to /play. Design group 4 first. Decisions 46–49. See "L: The landing page" below.
 - [ ] **H: Home v3, a readability pass with ideas from Cookie Clicker** (added 2026-11-26): the game home redone from design group 3 (3a phone, 3b desktop): text on solid panels at readable sizes, one big number, THRUST above the fold on phones, the shop always in view (a dock on phones, a Shop column and "Your fleet" on desktop), a news ticker and the lucky comet. Split into H1 (layout), H2 (shop and fleet), H3 (ticker and comet). Decisions 41–44 first. **Order (Nav, 6 Dec): all three straight after L (the landing page), one after another, not split around launch.** See "H: Home v3" below.
+- [ ] **V1: Visibility** (added 2026-12-15): bigger text everywhere, clearer numbers (players say the 2 and the 5 look the same), a text-size setting, a contrast pass. Decisions 59–62. See "V1" below.
+- [ ] **A3a: The Stats tab** (added 2026-12-15): sign-ups, activity, play time, retention, sharing and where players come from (source links for the promotion push). Decisions 63–66. See "A3a" below.
+- [ ] **S3: Crew rewards** (added 2026-12-15, after 2c): a bonus for both sides when a recruit signs in and plays on two days, and exclusive cosmetics at 3, 10 and 25. Decisions 67–71. See "S3" below.
 - [ ] **F: Fair play** (added 2026-12-09, before launch): each player's taps on the shared probe taper after a daily allowance (credits and clicks stay full), auto-thrust re-tuned, two new flags (very high taps, machine-steady rhythm), and guests count from their first tap. Decisions 53–58. See "F: Fair play" below.
 - [ ] **E5: Later ideas from the brief**
 - [ ] **B: Early beta and the launch wipe** (added 2026-11-25, prompts 82–83). Launch was planned for 15 December 2026; **moved to the end of January 2027** (Nav, 9 Dec; exact date to pick).
@@ -1384,6 +1387,74 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **Kept:** flags and name reports 1 year (as moderation records), the counts 7 days; the 00:05 cron prunes them. **Pages:** terms (what gets flagged, Report name, the blocklist) and privacy ("Flags and name reports"), both dated 6 December 2026.
 - **Checks:** `scripts/check-flags.mjs` (25 pass; the tap-cap and Turnstile flags need real hours or a failing bot check, so they're checked by reading the code); check-digest and check-moderation still pass.
 - **Deployed** (prompt 175): encrypted backup pre-a2c (Nav uploads it), migration 0026 `--remote`, `npm run deploy`, version e28f2741. Smoke test: home, /ranks, /admin, /terms and /privacy load (privacy has "Flags and name reports", both dated 6 December 2026); /api/name-report turns away a request with no device; /api/admin/flags refuses anyone not signed in.
+
+## V1: Visibility: bigger text, clearer numbers, a text-size setting (added 2026-12-15, next)
+
+**Why (Nav, 15 Dec):** "the text is small on everything", and players have said **the 2 and the 5 look the same**. Numbers use VT323, a pixel font whose 2 and 5 are near-mirror shapes. At small sizes, and at sizes that don't land on its pixel grid, they blur into each other. That matters most for the numbers players read all day: distance, credits, prices, timers and ranks.
+
+**The plan:**
+1. **An audit first.** List every piece of text under 14px, and every number under 20px, on /play, the shop, /map, /ranks, /profile, /log, the landing page, How to play and the content pages, and /admin, at 375, 390 and 1440 in both themes. Screenshots go in `docs/visibility/`.
+2. **A digits test on /kit** (decision 59). The digits 0–9 (especially 2/5, 6/9, 1/7, 3/8) at every size the game uses, in:
+   - VT323 as now, at sizes that land on its grid;
+   - Pixelify Sans with tabular figures;
+   - one or two other free (OFL) pixel fonts with clearly different 2 and 5.
+   Nav picks on his phone. If VT323 stays, small numbers move to the winner, or the sizes go up until 2 and 5 are clearly different.
+3. **New minimum sizes** (decision 60): body text 16px; nothing under 14px except the flight view's own labels; game numbers 20px or more; key numbers (distance, credits, the timer) bigger still. Line height and letter spacing get a pass too. Layouts must still fit at 375 with THRUST above the fold.
+4. **A text-size setting** (decision 61): Normal, Large and Larger, saved per player (on the profile and in How to play's settings note). It scales all text, not the pixel art; the browser's own zoom keeps working. Everything must still fit at Larger on a 375px phone.
+5. **Contrast:** 4.5:1 is the minimum, but small text and muted greys should aim for 7:1. The muted greys in both themes get raised within the palette, or the palette is extended with Nav's OK.
+6. **Checks:** before and after screenshots, Impeccable's critique, and a check script for the minimum sizes.
+
+### Decisions for V1 (recommendations in brackets)
+
+59. **Numbers' font:** *(decided by the /kit digits test on Nav's phone; the recommendation is the most readable option at 20px, keeping VT323 for big display numbers if it reads well there.)*
+60. **Minimum sizes:** *(body 16px; 14px minimum elsewhere; numbers 20px+; the flight view's labels excepted.)*
+61. **The text-size setting:** *(Normal / Large / Larger, saved per player, default Normal; text scales, art doesn't.)*
+62. **Contrast target:** *(7:1 for text under 16px, 4.5:1 for the rest, in both themes.)*
+
+## A3a: The Stats tab (added 2026-12-15, before the promotion push)
+
+**Why (Nav, 15 Dec):** a stats page for sign-ups, play time and the rest. Nav is about to promote on TikTok, Instagram and Reddit, and needs to see which of them brings players who stay. The /admin Players card (G1) has some counts; this is a full tab. **Counts and charts only, never a list of individual players.**
+
+**The Stats tab:**
+1. **Players:** new guests and new accounts per day, guests who sign in (%), sign-ups by nudge (G1) and by source (below).
+2. **Activity:** players today, this week and this month; taps and km per day; the busiest hours (UTC and UK time).
+3. **Play time** (new data, decision 63): the Probe keeps one total per player per day of **active minutes**, which are minutes with the tab visible and an action in the last 2 minutes. The tab shows the average and median per player per day, and the total.
+4. **Retention:** of the players who started on a day, how many came back on day 1, day 7 and day 30, as a small table per week.
+5. **Sharing and growth:** shares, crew-link opens, new players from links, recruits and the K-factor (most of this is already counted, in S1/S2).
+6. **Where players come from** (decision 64): source links like `onesmallclick.io/?from=tiktok` (and `/play?from=…`, `/c/<code>?from=…`). The source is saved on the device at its first visit (first touch). With no `from`, the referring site is used (reddit.com, t.co and so on). The tab shows, per source: new players, sign-ins, day-1 and day-7 retention, and taps. A list of Nav's source links (tiktok, instagram, reddit, x, youtube, discord) goes on the tab, ready to copy.
+7. **Other numbers:** alerts and crew-email opt-ins, installed-app players, phone vs desktop (coarse, from the browser at first visit), and the top countries.
+8. **Charts in-house** (SVG, no library), the last 30 days by default (7/30/90 to pick), plus a CSV export of the daily totals.
+9. **Kept** (decision 65): the per-player daily minutes 90 days; the daily totals for good. The privacy page gets a line about play time and the source.
+10. **Who sees it** (decision 66): owner and moderator.
+
+### Decisions for A3a (recommendations in brackets)
+
+63. **Play time:** *(active minutes: the tab visible and an action in the last 2 minutes; one total per player per day, from the Probe.)*
+64. **Sources:** *(first touch, from `?from=`, else the referring site; the known list tiktok, instagram, reddit, x, youtube, discord, crew link, direct, other.)*
+65. **What's kept:** *(per-player daily minutes 90 days; daily totals for good; nothing per player shown on the tab.)*
+66. **Who sees it:** *(owner and moderator.)*
+
+## S3: Crew rewards: a bonus for bringing a crewmate (added 2026-12-15, after 2c)
+
+**Why (Nav, 15 Dec):** a mission where sharing your link and a successful sign-up gives a bonus. The pieces exist: crew links (S1), recruits (S2: a new device through your link that makes 50 taps or a Ping), Crew Recruiter badges I–III and the Bring your crew card (G2). What's missing is a reward worth chasing, and one that alt accounts can't farm.
+
+**The design:**
+1. **A rewarded recruit** (decision 67) is a recruit (S2) who also **signs in** and **plays on two different UTC days within 14 days** of arriving. A recruit from the recruiter's own network doesn't count: it raises a flag for Nav instead.
+2. **Both sides get something** (decision 68):
+   - the recruiter: a credits bonus, scaled to their own progress, so it always matters (e.g. an hour of their best credits rate);
+   - the new player: a starter boost when they first sign in through a link (free credits or a first upgrade level).
+3. **Milestone rewards you can't get any other way** (decision 69): 3 rewarded recruits unlocks an exclusive "Crew Leader" THRUST trail; 10 unlocks a probe paint; 25 unlocks a sky. These use 2c's cosmetics, so S3 comes after 2c.
+4. **Never paid in shared probe distance** (decision 70), so fair play holds. At most 5 rewarded recruits a week per player.
+5. **Shown as a mission:** "Bring a crewmate: 1 of 3" with the next reward, on the Bring your crew card and the profile. Plus an inbox message (A2b) when a recruit qualifies (decision 71).
+6. **Checks:** a check script covering the rules, the network rule, the caps and the rewards. The flags tab shows any recruit that fails the network rule.
+
+### Decisions for S3 (recommendations in brackets)
+
+67. **A rewarded recruit:** *(an S2 recruit who signs in and plays on 2 different UTC days within 14 days; not from the recruiter's network.)*
+68. **The rewards:** *(the recruiter: credits worth about an hour of their best rate; the new player: a starter boost at first sign-in through a link.)*
+69. **The milestones:** *(3: a Crew Leader trail; 10: a probe paint; 25: a sky. All exclusive.)*
+70. **Limits:** *(no shared probe km; at most 5 rewarded recruits a week per player.)*
+71. **How it's shown:** *(a mission line on the crew card and profile, and an inbox message when a recruit qualifies.)*
 
 ## F: Fair play: fresh engines, a fairer share of the probe, and two new flags (added 2026-12-09, before launch)
 
