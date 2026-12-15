@@ -1436,7 +1436,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 
 **Nav (prompt 233): go with the recommendations for 63-66.**
 
-### A3a as built (prompt 233; not deployed)
+### A3a as built (prompt 233; LIVE prompt 234, version ebfa0e6f, tag `a3a-live`, migration 0027 applied; privacy paragraph approved by Nav)
 
 - **Migration 0027** (`migrations/0027_stats.sql`): `daily_km.active_ms`; `hourly_activity` (taps and active time per UTC hour, crew-wide); `device_sources` (first touch per browser: source, the referring site's host, phone/tablet/desktop, installed app); `stats_daily` (each day's totals, kept for good).
 - **Play time** (`worker/probe.ts` `noteActive`): each THRUST batch, buy, prestige or caught comet keeps the next 2 minutes active; the windows are joined (never counted twice) and ride along with the km in the D1 queue. Starts counting from this deploy.
