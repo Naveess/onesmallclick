@@ -1946,7 +1946,7 @@ The plan is docs/expansion.md (prompt 43); the content drafts are content/campai
 - **The other stops' paints** (Basalt-grey, Side-spin teal, Snowman-red: just shades; Ice-crack, Patchwork, Heart: pattern art) wait for their legs: `npm run check-leg` now lists every stop's cosmetics as art, "need" until it's in `WIRED`.
 - **/kit:** every probe plain and in Gold foil, side by side.
 - **Checked locally:** `node scripts/check-cosmetics.mjs` ALL PASS (22: a Gold arrival gives its helpers Gold foil and not the others, wearing it, a paint can't go in another slot, a Bronze arrival gives none); `check-visibility.mjs` ALL PASS; tsc and the build clean; screenshots of the arrival panel, the flight view and the /kit grid.
-- **To deploy (with part 1):** `npm run backup -- pre-2c`, migration 0028 `--remote`, then `npm run deploy`.
+- **LIVE with part 1 (prompt 252, version 2551ecf4, tag `2c-live`):** backup pre-2c uploaded, migration 0028 `--remote`, `npm run deploy`; Nav OKd the privacy wording.
 
 ### E5: Later ideas from the brief
 
