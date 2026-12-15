@@ -14,6 +14,7 @@ import { MILESTONES, ROUTE_KM } from "../game/rules";
 import { SPRITES, STILLS, type SpriteSheet, type Still } from "../sprites";
 import { useTheme, type Theme } from "../theme";
 import { useDocumentTitle, useNoIndex } from "./useDocumentTitle";
+import { DigitsTest } from "./kit/DigitsTest";
 import "./KitPage.css";
 
 /** /kit: every piece of the pixel kit, in both themes side by side. Not linked from the site. */
@@ -46,6 +47,8 @@ export function KitPage() {
           <a href="/play">Back to the game</a>
         </div>
       </header>
+
+      <DigitsTest />
 
       <div className="kit__sheets">
         <KitSheet theme="dark" title="Dark · the night sky" />

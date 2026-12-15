@@ -1411,6 +1411,8 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 61. **The text-size setting:** *(Normal / Large / Larger, saved per player, default Normal; text scales, art doesn't.)*
 62. **Contrast target:** *(7:1 for text under 16px, 4.5:1 for the rest, in both themes.)*
 
+**Nav (prompt 236): go with the recommendations** for 60-62. **Step 1 built (not deployed):** the number font test at `/kit#digits` (`src/pages/kit/DigitsTest.tsx`; trial fonts in `public/fonts/trial/`, removed once one is picked) and the audit in `docs/visibility/README.md`. Finding: Pixelify Sans, the text font, also draws 2 and 5 as near-identical S shapes, so the winner should also cover digits inside text (a digits-only `unicode-range` face). Step 2 (sizes, the text-size setting, contrast, the check script) waits for Nav's pick.
+
 ## A3a: The Stats tab (added 2026-12-15, before the promotion push)
 
 **Why (Nav, 15 Dec):** a stats page for sign-ups, play time and the rest. Nav is about to promote on TikTok, Instagram and Reddit, and needs to see which of them brings players who stay. The /admin Players card (G1) has some counts; this is a full tab. **Counts and charts only, never a list of individual players.**
