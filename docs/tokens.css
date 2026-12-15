@@ -73,10 +73,10 @@
   --ki-05081a:#05081a;
   --ki-3a2a1a:#3a2a1a;
   --ki-6f7ca0:#6f7ca0;
-  --ki-8b98ba:#8b98ba;
+  --ki-8b98ba:#8e9abc; /* V1 decision 62 (prompt 244): was #8b98ba */
   --ki-8ccfff:#8ccfff;
   --ki-a8582a:#a8582a;
-  --ki-a8b6d6:#a8b6d6;
+  --ki-a8b6d6:#a9b7d6; /* V1 decision 62: was #a8b6d6 */
   --ki-b9e2ff:#b9e2ff;
   --ki-c9a888:#c9a888;
   --ki-c9d4ee:#c9d4ee;
@@ -154,18 +154,18 @@
   --kf-e8894a:#d4651b;
   --kf-eef3ff:#ffffff;
   --kf-ffb37a:#ff9d55;
-  --ki-6f7ca0:#56648a;
-  --ki-8b98ba:#56648a;
-  --ki-8ccfff:#1765b0;
-  --ki-a8b6d6:#44557d;
-  --ki-b9e2ff:#0f5596;
+  --ki-6f7ca0:#434e6c; /* V1 decision 62: was #56648a */
+  --ki-8b98ba:#434e6c; /* V1 decision 62: was #56648a */
+  --ki-8ccfff:#12508c; /* V1 decision 62: was #1765b0 */
+  --ki-a8b6d6:#3f4e73; /* V1 decision 62: was #44557d */
+  --ki-b9e2ff:#0c4478; /* V1 decision 62: was #0f5596 */
   --ki-c9a888:#7c5a38;
   --ki-c9d4ee:#2b3b62;
   --ki-e6d2c0:#543921;
   --ki-eef3ff:#14244a;
   --ki-f3e4d6:#462d15;
-  --ki-ffb37a:#a84a0c;
-  --ki-ffd9a8:#94450e;
+  --ki-ffb37a:#823909; /* V1 decision 62: was #a84a0c */
+  --ki-ffd9a8:#823d0c; /* V1 decision 62: was #94450e */
   --ki-ffe0bd:#643500;
 }
 

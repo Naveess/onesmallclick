@@ -96,8 +96,8 @@
   /* Text */
   --text: #eef3ff; /* ki-eef3ff · main text */
   --text-soft: #c9d4ee; /* ki-c9d4ee · body copy */
-  --text-muted: #a8b6d6; /* ki-a8b6d6 · labels, captions */
-  --text-faint: #8b98ba; /* ki-8b98ba · struck-out dates, muted icons */
+  --text-muted: #a9b7d6; /* ki-a8b6d6 · labels, captions (V1 decision 62: was #a8b6d6, 6.98:1 on the window; now 7:1) */
+  --text-faint: #8e9abc; /* ki-8b98ba · struck-out dates, muted icons (V1 decision 62: was #8b98ba, 6.83:1 on the map; now 7:1) */
   --text-dim: #6f7ca0; /* ki-6f7ca0 · ad labels */
   --text-blue: #8ccfff; /* ki-8ccfff · blue text, links, blue icons */
   --text-blue-bright: #b9e2ff; /* ki-b9e2ff · link hover */
@@ -201,13 +201,13 @@
   /* Text */
   --text: #14244a; /* ki-eef3ff · main text */
   --text-soft: #2b3b62; /* ki-c9d4ee · body copy */
-  --text-muted: #44557d; /* ki-a8b6d6 · labels, captions */
-  --text-faint: #56648a; /* ki-8b98ba · struck-out dates, muted icons */
-  --text-dim: #56648a; /* ki-6f7ca0 · ad labels */
-  --text-blue: #1765b0; /* ki-8ccfff · blue text, links, blue icons */
-  --text-blue-bright: #0f5596; /* ki-b9e2ff · link hover */
-  --text-orange: #a84a0c; /* ki-ffb37a · orange text and icons */
-  --text-orange-soft: #94450e; /* ki-ffd9a8 · badge names, milestone notes */
+  --text-muted: #3f4e73; /* ki-a8b6d6 · labels, captions (V1 decision 62: was #44557d, 6.35:1 on the page; now 7:1) */
+  --text-faint: #434e6c; /* ki-8b98ba · struck-out dates, muted icons (V1 decision 62: was #56648a, 5.03:1; now 7:1) */
+  --text-dim: #434e6c; /* ki-6f7ca0 · ad labels (V1 decision 62: was #56648a) */
+  --text-blue: #12508c; /* ki-8ccfff · blue text, links, blue icons (V1 decision 62: was #1765b0, 5.12:1 on the page; now 7:1) */
+  --text-blue-bright: #0c4478; /* ki-b9e2ff · link hover (V1 decision 62: was #0f5596; kept darker than --text-blue) */
+  --text-orange: #823909; /* ki-ffb37a · orange text and icons (V1 decision 62: was #a84a0c, 4.94:1 on the page; now 7:1) */
+  --text-orange-soft: #823d0c; /* ki-ffd9a8 · badge names, milestone notes (V1 decision 62: was #94450e, 5.91:1 on orange windows; now 7:1) */
   --text-orange-bright: #643500; /* ki-ffe0bd · urgent countdown pulse */
   --text-warm: #462d15; /* ki-f3e4d6 · body copy on orange windows */
   --text-warm-soft: #543921; /* ki-e6d2c0 · small print on orange windows */

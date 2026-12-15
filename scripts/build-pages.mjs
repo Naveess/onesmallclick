@@ -313,6 +313,7 @@ ${steps
 ${betaNote()}
       <p class="page__note">The big date on the home screen moves with all of us. More play, sooner arrival.</p>
       <p class="page__note">Every day the crew has a goal, set at 00:00 UTC from the last week's pace. Reach it together and everyone who pushed that day gets 10% of their km as credits.</p>
+      <p class="page__note">Text too small? Your profile has a Text size setting: Normal, Large or Larger. It's kept on each device.</p>
       <p class="page__note">Chat with the rest of the crew, and follow the big moments (milestones, arrivals, the vote), on <a href="${community.discordInvite}" rel="noopener noreferrer">${community.discordName}</a>.</p>
       <p class="page__note">Find us on ${community.links.filter((l) => l.id !== "discord").map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(", ")}.</p>
       <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Start pushing</a>
@@ -588,7 +589,7 @@ const privacySections = [
       "With it we keep your generated name (like orbit_otter), the country Cloudflare's network says you're visiting from (the country only, worked out once when the id is made), when you first and last played, and your game: the km and THRUST clicks you push each day, your pings and votes, your credits, upgrades and patches, the badges you earn, and the legs you helped on (your passport stamps). For the Night Shift badge, the game checks the time zone Cloudflare’s network gives for your connection while you tap; it isn’t stored.",
       "When you Ping or vote, the game counts how many pings and votes came from your network that day, so one person can't cast dozens from lots of devices (the limit is 50 of each). Your network address isn't stored: it's mixed with a secret and the date, and only that scrambled result is kept, for two days.",
       "To see how the game is doing, we also keep, for each device: how many minutes a day you actively play (the 2 minutes after each tap or purchase count), for 90 days; and, from your first visit, where you came from (a word from the link you opened, like ?from=tiktok, or the name of the site that sent you, like reddit.com, never the full address), whether it's a phone, tablet or computer, and whether you've opened the installed app. Only totals are ever looked at, never one player's.",
-      "Your browser also keeps a few things for itself: your light or dark theme, a copy of the probe's position so the page opens fast, which milestone moments you've already seen, and where you first came from until the game has it.",
+      "Your browser also keeps a few things for itself: your light or dark theme and text size, a copy of the probe's position so the page opens fast, which milestone moments you've already seen, and where you first came from until the game has it.",
     ],
   ],
   [

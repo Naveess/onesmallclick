@@ -123,22 +123,22 @@
   text-align: center;
   background: var(--well);
   border: 2px solid var(--line-dim);
-  opacity: 0.45;
 }
 
 .profile__badge--on {
   border-color: var(--line);
-  opacity: 1;
 }
 
 /* The medal (32×32, 1:1): greyed out until it's earned. */
 .profile__badge-art {
   image-rendering: pixelated;
   filter: grayscale(1);
+  opacity: 0.45; /* V1 decision 62: only the art fades on a locked badge; its name and how-to stay readable */
 }
 
 .profile__badge--on .profile__badge-art {
   filter: none;
+  opacity: 1;
 }
 
 .profile__badge-name {

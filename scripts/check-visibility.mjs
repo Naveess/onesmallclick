@@ -1,7 +1,9 @@
 // Phase V1 (docs/plan.md "V1", decision 60): the minimum text sizes, checked in a real browser on the local game.
 // Every page at 375 (dark) and 1440 (light): no text under 14px except the flight view's own labels, no number that
 // stands on its own under 20px (a number inside a sentence follows the text rule), no sideways scroll on a phone,
-// and on /play at 375 × 812 THRUST's label clears the dock. Needs `npm run dev` running and headless Edge
+// and on /play at 375 × 812 THRUST's label clears the dock. From step 2b (decision 62) text contrast too: 7:1 under 16px,
+// 4.5:1 otherwise, against the colour behind (a window's solid colour or gradient stops, else the sky's band). VIS_DUMP=1
+// prints every low one. Needs `npm run dev` running and headless Edge
 // (set EDGE if it isn't in the usual place).   node scripts/check-visibility.mjs [http://localhost:5173]
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -68,7 +70,45 @@ await cdp("Page.enable");
 // Runs in the page: every visible element that holds text directly, too small for its kind.
 const MEASURE = `(() => {
   const bad = [];
+  const low = [];
   const seen = new Set();
+  const rgba = (c) => { const m = /rgba?\\(([\\d.]+),? ([\\d.]+),? ([\\d.]+)(?:,? \\/? ?([\\d.]+))?/.exec(c); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const mix = (f, b, a) => [0, 1, 2].map((i) => f[i] * a + b[i] * (1 - a));
+  // The colours behind an element: the nearest ancestor with a solid colour or a gradient (each stop); null over a picture.
+  const backdrop = (el) => {
+    let under = [];
+    for (let a = el; a; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      const img = s.backgroundImage;
+      // A thin painted line (the wide header's 2px divider) isn't a background.
+      const thin = /(^|[^.\\d])[0-4]px/.test(s.backgroundSize);
+      if (img && img !== "none" && !thin) {
+        if (/url\\(/.test(img)) return null;
+        const stops = (img.match(/rgba?\\([^)]*\\)/g) || []).map(rgba).filter((c) => c && c[3] > 0.9);
+        if (stops.length) return stops;
+      }
+      const bg = rgba(s.backgroundColor);
+      if (bg && bg[3] > 0.9) return [bg];
+      if (bg && bg[3] > 0) under.push(bg);
+    }
+    // Nothing solid above it: the page's sky (a sibling layer, src/components/Sky.css) shows through. Take the
+    // sky's colour bands that the text's own height covers.
+    const sky = document.querySelector(".sky");
+    if (sky) {
+      const sr = sky.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      const top = (er.top - sr.top) / sr.height * 100, bottom = (er.bottom - sr.top) / sr.height * 100;
+      const parts = [...getComputedStyle(sky).backgroundImage.matchAll(/(rgba?\\([^)]*\\))\\s*([-\\d.]+)%(?:\\s*([-\\d.]+)%)?/g)];
+      const bands = parts.map((m) => [rgba(m[1]), +m[2], m[3] === undefined ? +m[2] : +m[3]]);
+      const hit = bands.filter((b, i) => { const end = bands[i + 1] ? bands[i + 1][1] : 100; return b[1] < bottom && end > top; }).map((b) => b[0]);
+      if (hit.length) return hit;
+    }
+    under = rgba(getComputedStyle(document.body).backgroundColor);
+    return [under];
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const t = walker.currentNode.textContent.trim();
@@ -87,6 +127,21 @@ const MEASURE = `(() => {
     const parentText = (el.parentElement?.textContent ?? "").trim();
     const alone = isNum && parentText.length <= t.length + 1;
     const min = alone ? 20 : 14;
+    // Contrast (decision 62): 7:1 under 16px, 4.5:1 from 16px, against the solid colour or the gradient stops behind.
+    const fg = rgba(cs.color);
+    let op = 1;
+    for (let a = el; a; a = a.parentElement) op *= +getComputedStyle(a).opacity;
+    const bgs = backdrop(el);
+    // THRUST and the landing's Start pushing keep THRUST's fixed colours, outlined by a dark shadow (agreed
+    // 2026-11-18); a disabled control isn't held to a contrast minimum.
+    const fixed = el.closest(".thrust, .land-cta, :disabled, [aria-disabled='true']");
+    if (fg && bgs && !fixed) {
+      const need = size < 16 ? 7 : 4.5;
+      const scored = bgs.map((b) => [ratio(mix(fg, b, fg[3] * op), b), b]).sort((x, y) => x[0] - y[0]);
+      const worst = scored[0][0];
+      const on = "rgb(" + scored[0][1].slice(0, 3).join(",") + ")" + (op < 1 ? " op" + op.toFixed(2) : "");
+      if (worst < need - 0.005) low.push(worst.toFixed(2) + "<" + need + " " + size + "px " + cs.color.replace(/ /g, "") + " on " + on + " ." + (typeof el.className === "string" && el.className ? el.className.split(" ")[0] : el.tagName.toLowerCase()) + ' "' + t.slice(0, 24) + '"');
+    }
     if (size < min) bad.push(size + "px " + (alone ? "number" : "text") + " ." + (typeof el.className === "string" && el.className ? el.className.split(" ")[0] : el.tagName.toLowerCase()) + ' "' + t.slice(0, 30) + '"');
   }
   const thrust = document.querySelector(".thrust__button")?.getBoundingClientRect();
@@ -94,6 +149,7 @@ const MEASURE = `(() => {
   const head = document.querySelector(".game-head")?.getBoundingClientRect();
   return {
     bad,
+    low,
     overflowX: document.documentElement.scrollWidth > innerWidth,
     thrustClear: thrust && dock ? Math.round(dock.top - thrust.top) : null,
     headH: head ? Math.round(head.height) : null,
@@ -120,6 +176,8 @@ for (const [w, h, mobile, theme, textSize] of VIEWS) {
       continue;
     }
     check(r.bad.length === 0, `${path} at ${at}: no text under 14px, no number under 20px${r.bad.length ? ": " + [...new Set(r.bad)].slice(0, 8).join("; ") : ""}`);
+    if (process.env.VIS_DUMP) for (const l of r.low) console.log(`LOW	${theme}	${path}	${l}`);
+    if (textSize === "normal") check(r.low.length === 0, `${path} at ${at} (${theme}): text contrast 7:1 under 16px, 4.5:1 otherwise${r.low.length ? ": " + [...new Set(r.low)].slice(0, 12).join("; ") : ""}`);
     if (mobile) check(!r.overflowX, `${path} at ${at}: no sideways scroll`);
     // THRUST's label sits about 90px below the button's top; the dock covers the rest of it on a phone.
     // The phone header was 104px before V1; "About" falling onto its own line made it 131 (prompt 240).

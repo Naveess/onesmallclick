@@ -228,7 +228,10 @@
 }
 
 .ranks__me--ghost .ranks__me-hint {
-  color: var(--text-orange);
+  color: var(--text-orange-soft); /* V1 decision 62: 8.7:1 on your row; --text-orange was 6.6 */
+}
+[data-theme="light"] .ranks__me--ghost .ranks__me-hint {
+  color: var(--text-warm); /* light: 8.3:1 on your row (the orange is 5.2) */
 }
 
 /* The ghost row's hint is the point: let it wrap rather than cut off. */
