@@ -89,10 +89,12 @@ const MEASURE = `(() => {
   }
   const thrust = document.querySelector(".thrust__button")?.getBoundingClientRect();
   const dock = document.querySelector(".dock")?.getBoundingClientRect();
+  const head = document.querySelector(".game-head")?.getBoundingClientRect();
   return {
     bad,
     overflowX: document.documentElement.scrollWidth > innerWidth,
     thrustClear: thrust && dock ? Math.round(dock.top - thrust.top) : null,
+    headH: head ? Math.round(head.height) : null,
   };
 })()`;
 
@@ -110,6 +112,8 @@ for (const [w, h, mobile, theme] of VIEWS) {
     check(r.bad.length === 0, `${path} at ${w}: no text under 14px, no number under 20px${r.bad.length ? ": " + [...new Set(r.bad)].slice(0, 8).join("; ") : ""}`);
     if (mobile) check(!r.overflowX, `${path} at ${w}: no sideways scroll`);
     // THRUST's label sits about 90px below the button's top; the dock covers the rest of it on a phone.
+    // The phone header was 104px before V1; "About" falling onto its own line made it 131 (prompt 240).
+    if (path === "/play" && mobile) check(r.headH !== null && r.headH <= 110, `/play at ${w}: the header is no taller than before (${r.headH}px, at most 110)`);
     if (path === "/play" && mobile) check(r.thrustClear !== null && r.thrustClear >= 100, `/play at ${w} × ${h}: THRUST's label clears the dock (${r.thrustClear}px, needs 100)`);
   }
 }
