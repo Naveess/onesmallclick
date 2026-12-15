@@ -329,3 +329,11 @@
   justify-content: center;
   padding-top: 24px;
 }
+
+/* E4b part 2c: the two skies side by side. */
+.kit-cos__sky {
+  position: relative;
+  width: 160px;
+  height: 200px;
+  border: 2px solid var(--line);
+}

@@ -20,6 +20,7 @@ const FLAME = { src: "/sprites/flight/flame-sheet.png", frameWidth: 27, frameHei
 import type { Milestone } from "../game/rules";
 import { usePrefersReducedMotion } from "../theme";
 import { ProbeArt, probeHeight } from "./ProbeArt";
+import { shown, useCosmetics } from "../game/cosmetics";
 import { ThrustSky } from "./FlightFx";
 import "./FlightView.css";
 import "./FlightFx.css";
@@ -75,7 +76,12 @@ interface FlightViewProps {
   /** The landing burn (E4b part 2b): seconds to landing and how full the bar is, or null. */
   burn?: { leftS: number; share: number } | null;
   handle?: Ref<FlightHandle>;
+  /** E4b part 2c: the THRUST trail to draw (a cosmetic's id, or null for Blue sparks). Left out: the one you have on. */
+  trail?: string | null;
 }
+
+/** E4b part 2c: how far a cosmetic trail's strip tucks under the engine flame's tail. */
+const TRAIL_OVERLAP = 8;
 
 /** Width of an element in whole pixels, kept up to date. */
 function useWidth<T extends HTMLElement>() {
@@ -125,7 +131,9 @@ export function FlightView({
   probeTag = "OSC-1",
   moonLeg = false,
   burn = null,
+  trail: trailProp,
 }: FlightViewProps) {
+  const cosmetics = useCosmetics();
   const [ref, measured] = useWidth<HTMLDivElement>();
   const reduceMotion = usePrefersReducedMotion();
   const [boost, setBoost] = useState<{ km: number; n: number } | null>(null);
@@ -177,6 +185,7 @@ export function FlightView({
   const bx = Math.max(px + 40, Math.min(bxRaw, W - 8 - (beaconLabel.length * 7 + 14)));
 
 
+  const trailLook = trailProp !== undefined ? trailProp : shown(cosmetics.inUse, "trail");
   const trail: { x: number; k: number }[] = [];
   for (let x = 8; x < px - 34; x += 8) trail.push({ x, k: x / Math.max(1, px - 34) });
   const ahead: number[] = [];
@@ -319,13 +328,24 @@ export function FlightView({
         {ahead.map((x) => (
           <span key={x} className="flight__ahead" style={at(x, cy)} />
         ))}
-        {trail.map(({ x, k }) => (
+        {trail.map(({ x, k }, i) => (
           <span
             key={x}
-            className="flight__trail"
+            className={trailLook ? `flight__trail flight__trail--${trailLook}${i % 2 ? " flight__trail--alt" : ""}` : "flight__trail"}
             style={at(x, cy - 1, { width: k > 0.7 ? 3 : 2, height: k > 0.7 ? 3 : 2, opacity: +(0.25 + 0.75 * k).toFixed(2) })}
           />
         ))}
+        {/* E4b part 2c: a cosmetic trail's PixelLab strip (28 px wide) at 2×, just behind the engine. */}
+        {trailLook && !safe && (
+          <img
+            className={engineOn ? "flight__trail-art flight__trail-art--on" : "flight__trail-art"}
+            src={`/sprites/trails/${trailLook}.png`}
+            alt=""
+            width={56}
+            height={26}
+            style={at(px - 18 - FLAME.frameWidth * fl + shift - 56 + TRAIL_OVERLAP, cy - 13)}
+          />
+        )}
 
         <div
           className={safe ? "flight__probe flight__probe--off" : "flight__probe"}

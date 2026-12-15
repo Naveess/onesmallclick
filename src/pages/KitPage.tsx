@@ -186,6 +186,19 @@ function GamePiecesSection() {
       <FlightView {...flightSample} paused crewKmS={0} online={3} arrivalAt={null} />
       <p className="kit-note">Safe mode (in the game, safe mode shows its own screen instead)</p>
       <FlightView {...flightSample} safe crewKmS={0} />
+      <p className="kit-note">
+        <span className="kit-strong">Cosmetics (E4b part 2c).</span> The Red dust trail, and the Mars-dust sky next to the night sky
+        (palette colours only: the design's #8a4620 → #3a1e10 → night).
+      </p>
+      <FlightView {...flightSample} trail="red-dust" />
+      <div className="kit-row kit-cos">
+        <div className="kit-cos__sky">
+          <Sky />
+        </div>
+        <div className="kit-cos__sky">
+          <Sky look="mars-dust" />
+        </div>
+      </div>
       <div className="kit-row">
         <HereNow online={12_481} idling={null} />
         <HereNow online={7} idling={48_206} />

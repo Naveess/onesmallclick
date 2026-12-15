@@ -7,11 +7,16 @@ import { MEDAL_H, MEDAL_W, medalArt, stampIcon } from "../game/rewardArt";
 import { PassportStamp } from "./PassportStamp";
 import { PixelIcon } from "./PixelIcon";
 import { Window } from "./Window";
+import { BLURBS, WIRED, stopCosmetics } from "../../shared/cosmetics";
+import { pickCosmetic, refreshCosmetics, useCosmetics } from "../game/cosmetics";
+import { CosmeticPreview } from "./CosmeticsPicker";
+import { useGame } from "../game/store";
+import { PixelButton } from "./PixelButton";
 import "./ArrivalRewards.css";
 
 // The arrival rewards (1k, E4b part 2a): the crew's medal, the stop's planet tech (for everyone, at the medal's
 // strength) and your passport stamp, or the "push on the next leg" card if you didn't tap on this leg.
-// The unlock (cosmetics) comes in part 2c.
+// From part 2c, the stop's cosmetics too ("Your unlock", the design's 1k), with Use it now.
 
 const MEDALS: Medal[] = ["gold", "silver", "bronze"];
 
@@ -60,8 +65,51 @@ interface ArrivalRewardsProps {
   current: { stop: string; missionId: number };
 }
 
+/** E4b part 2c: the stop's cosmetics you just unlocked, each with Use it now. */
+function Unlocks({ stop }: { stop: string }) {
+  const { inUse, owned } = useCosmetics();
+  const probeId = useGame().view.probeId;
+  const items = stopCosmetics(stop).filter((c) => WIRED.has(c.id));
+  if (!items.length) return null;
+  return (
+    <div className="rewards__panel rewards__panel--unlock">
+      <p className="rewards__label">{items.length === 1 ? `YOUR UNLOCK · ${items[0].slot.toUpperCase()}` : "YOUR UNLOCKS"}</p>
+      {items.map((c) => {
+        const on = inUse[c.slot] === c.id;
+        return (
+          <div key={c.id} className="rewards__unlock">
+            <div className="rewards__unlock-row">
+              <span className="rewards__unlock-art">
+                <CosmeticPreview slot={c.slot} id={c.id} probeId={probeId} />
+              </span>
+              <div>
+                <p className="rewards__tech-name">{c.name}</p>
+                <p className="rewards__body">{BLURBS[c.id] ?? "It's on your profile now."}</p>
+              </div>
+            </div>
+            <PixelButton
+              variant="blue"
+              disabled={!owned.includes(c.id)}
+              aria-pressed={on}
+              onClick={() => !on && void pickCosmetic(c.slot, c.id)}
+            >
+              {on ? "In use ✓" : "Use it now"}
+            </PixelButton>
+          </div>
+        );
+      })}
+      <p className="rewards__body">Switch any time on your profile.</p>
+    </div>
+  );
+}
+
 export function ArrivalRewards({ credits, current }: ArrivalRewardsProps) {
   const mine = useMyLeg(credits.missionId);
+  const helped = mine !== null && mine !== "failed" && mine.helped;
+  // The server now counts this stop's cosmetics as yours.
+  useEffect(() => {
+    if (helped) void refreshCosmetics();
+  }, [helped]);
   const s = campaignStop(credits.stop);
   const medal = credits.medal;
   const day = Math.max(1, Math.ceil((credits.arrivedAt - credits.startedAt) / 86_400_000));
@@ -127,6 +175,7 @@ export function ArrivalRewards({ credits, current }: ArrivalRewardsProps) {
           </div>
         </div>
       )}
+      {helped && <Unlocks stop={credits.stop} />}
       {mine !== null && mine !== "failed" && !mine.helped && (
         <div className="rewards__panel rewards__panel--stamp">
           <div className="rewards__empty" aria-hidden="true">
@@ -137,7 +186,7 @@ export function ArrivalRewards({ credits, current }: ArrivalRewardsProps) {
             <p className="rewards__tech-name">Push on the next leg to earn yours</p>
             <p className="rewards__body">
               You weren't on this leg, but the {techShort} {techVerb} yours too. Tap even once on the way to{" "}
-              {nextNames ?? "the next stop"} and you'll get a stamp.
+              {nextNames ?? "the next stop"} and you'll get a stamp and an unlock.
             </p>
           </div>
         </div>

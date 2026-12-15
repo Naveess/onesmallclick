@@ -1,0 +1,130 @@
+/* E4b part 2c: the profile's cosmetics (1j, "COSMETICS · TAP TO SWITCH"). Three to a row, each a real button with a
+   small picture, its name and IN USE ✓ or TAP TO USE. Locked ones dim only their picture, so the text stays readable. */
+.cos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cos__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cos__label {
+  margin: 0;
+  font-size: calc(14px * var(--ts));
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.cos__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cos__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 4px 6px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--well);
+  border: 2px solid var(--line-dim);
+}
+
+button.cos__item {
+  cursor: pointer;
+}
+
+button.cos__item:hover,
+button.cos__item:focus-visible {
+  border-color: var(--blue);
+}
+
+.cos__item--on {
+  border-color: var(--blue);
+}
+
+.cos__item--locked {
+  border-style: dashed;
+  border-color: var(--line);
+}
+
+.cos__name {
+  font-size: calc(14px * var(--ts));
+  line-height: 1.2;
+}
+
+.cos__state {
+  font-size: calc(14px * var(--ts));
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.cos__item--on .cos__state {
+  color: var(--text-blue);
+}
+
+.cos__prev {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+/* The trail and paint pictures sit in deep space in both themes, like the flight view. */
+.cos__prev--space {
+  background: var(--space-3);
+}
+
+.cos__prev img {
+  image-rendering: pixelated;
+}
+
+.cos__locked-art .cos__prev > :not(.cos__unknown) {
+  opacity: 0.45;
+}
+
+.cos__dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cos__dot {
+  width: 2px;
+  height: 2px;
+  background: var(--space-blue);
+  box-shadow: 0 0 4px rgb(var(--glow-blue) / 0.6);
+}
+
+.cos__dot--big {
+  width: 3px;
+  height: 3px;
+}
+
+.cos__unknown {
+  font-size: calc(20px * var(--ts));
+  color: var(--space-text-muted);
+}
+
+.cos__note {
+  margin: 0;
+  font-size: calc(14px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* At this size the nebula hides a sky's colours: the previews show the bands and the stars only (as the design's 1j). */
+.cos__prev .sky__nebula {
+  display: none;
+}

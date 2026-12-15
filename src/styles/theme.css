@@ -47,6 +47,12 @@
   --sky-arrival-3: #181430; /* kf-181430 */
   --sky-arrival-4: #0f1232; /* kf-0f1232 */
 
+  /* Sky: Mars dust (E4b part 2c, a cosmetic; the design's 1j swatch), then sky-5 and sky-6. Palette colours only. */
+  --sky-dust-1: #3a1e10; /* kf-3a1e10 (the design's #8a4620 top was too bright for the header's small text, 7:1) */
+  --sky-dust-2: #2a170b; /* kf-2a170b */
+  --sky-dust-3: #1f0f08; /* kf-1f0f08 */
+  --sky-dust-4: #160c06; /* kf-160c06 */
+
   /* Windows and surfaces */
   --window-top: #13285a; /* kf-13285a · window gradient top; outline-button hover */
   --window-bottom: #0b1838; /* kf-0b1838 */
@@ -152,6 +158,12 @@
   --sky-arrival-2: #f0e8f5; /* kf-22132a */
   --sky-arrival-3: #e7e5f4; /* kf-181430 */
   --sky-arrival-4: #e4e5f7; /* kf-0f1232 */
+
+  /* Sky: Mars dust (E4b part 2c, a cosmetic; the design's 1j swatch), then sky-5 and sky-6. Palette colours only. */
+  --sky-dust-1: #f6e7df; /* kf-3a1e10 */
+  --sky-dust-2: #f9eee8; /* kf-2a170b */
+  --sky-dust-3: #fbf2ee; /* kf-1f0f08 */
+  --sky-dust-4: #fcf6f3; /* kf-160c06 */
 
   /* Windows and surfaces */
   --window-top: #ffffff; /* kf-13285a · window gradient top; outline-button hover */

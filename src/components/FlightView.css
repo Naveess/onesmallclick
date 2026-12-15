@@ -514,3 +514,38 @@
 .flightview__units {
   align-self: center;
 }
+
+/* E4b part 2c: a cosmetic THRUST trail. The dots take its colours (both from --space-*), and its PixelLab strip sits
+   behind the engine at 2×, flickering in two steps while the engine is on (still with reduced motion). */
+.flight__trail--red-dust {
+  background: var(--space-orange);
+  box-shadow: 0 0 4px rgb(var(--glow-mars) / 0.6);
+}
+
+.flight__trail--red-dust.flight__trail--alt {
+  background: var(--space-mars);
+}
+
+.flight__trail-art {
+  position: absolute;
+  z-index: 1;
+  image-rendering: pixelated;
+  opacity: 0.7;
+}
+
+.flight__trail-art--on {
+  opacity: 1;
+  animation: flight-trail-flicker 0.48s steps(2) infinite;
+}
+
+@keyframes flight-trail-flicker {
+  50% {
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight__trail-art--on {
+    animation: none;
+  }
+}

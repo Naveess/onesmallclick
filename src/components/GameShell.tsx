@@ -21,6 +21,7 @@ import { WIDE_QUERY, useMediaQuery } from "../useMediaQuery";
 import { HereNow, SafeChip } from "./GameCards";
 import { PixelIcon } from "./PixelIcon";
 import { Sky } from "./Sky";
+import { shown, useCosmetics } from "../game/cosmetics";
 import { Toast } from "./Toast";
 import { UpgradesSheet } from "./UpgradesSheet";
 import { MilestoneMoment } from "./MilestoneMoment";
@@ -42,6 +43,7 @@ interface GameShellProps {
 
 /** The frame around every game page: sky, header, content, and on phones the tab bar. */
 export function GameShell({ tab, children, sky }: GameShellProps) {
+  const cosmetics = useCosmetics(); // E4b part 2c: your sky
   const wide = useMediaQuery(WIDE_QUERY);
   const [upgradesOpen, setUpgradesOpen] = useState(false);
   const { probe, player, view, toast, welcome, moment, arrival, connection, now, ready } = useGame();
@@ -193,7 +195,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
           Skip to THRUST
         </a>
       )}
-      <Sky fixed plainLight safe={safe} arrival={sky === "arrival" && !safe} />
+      <Sky fixed plainLight safe={safe} arrival={sky === "arrival" && !safe} look={shown(cosmetics.inUse, "sky")} />
       <div className={wide ? "game game--wide" : "game"}>
         <div className="game__main">
           <header className={["game-head", wide && "game-head--wide", safe && "game-head--safe"].filter(Boolean).join(" ")}>

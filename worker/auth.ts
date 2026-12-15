@@ -604,6 +604,8 @@ export async function removeAccount(env: Env, id: string, email: string | null):
     env.DB.prepare(`UPDATE votes SET account_id = NULL WHERE account_id = ?`).bind(id),
     env.DB.prepare(`DELETE FROM progress WHERE device_id = ?`).bind(`a:${id}`),
     env.DB.prepare(`DELETE FROM badges WHERE player_key = ?`).bind(`a:${id}`),
+    env.DB.prepare(`DELETE FROM cosmetics_in_use WHERE player_key = ?`).bind(`a:${id}`), // E4b part 2c
+    env.DB.prepare(`DELETE FROM cosmetics_extra WHERE player_key = ?`).bind(`a:${id}`),
     // The mission credits keep the count but lose the name, and the passport stamps go (E4b part 2a).
     env.DB.prepare(
       `UPDATE mission_crew SET player_key = 'gone:' || lower(hex(randomblob(8))), account_id = NULL, name = NULL, country = NULL

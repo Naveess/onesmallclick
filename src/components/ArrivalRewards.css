@@ -118,12 +118,18 @@
   gap: 8px;
   padding: 5px 8px;
   border: 2px solid var(--line-dim);
-  opacity: 0.6;
 }
 
+/* The medals the crew didn't earn: only the picture dims, so their text keeps its contrast (V1 decision 62; the
+   whole row at 0.6 put "Silver" at 6.6:1). */
 .rewards__tier img {
   flex: none;
   image-rendering: pixelated;
+  opacity: 0.45;
+}
+
+.rewards__tier--on img {
+  opacity: 1;
 }
 
 .rewards__tier-name {
@@ -135,10 +141,6 @@
   font-size: calc(18px * var(--ts));
   line-height: 1;
   color: var(--text-muted);
-}
-
-.rewards__tier--on {
-  opacity: 1;
 }
 
 .rewards__tier--gold {
@@ -212,4 +214,31 @@
 /* Light mode: the medal text is dark, so it drops the dark drop shadow. */
 [data-theme="light"] .rewards__medal-name {
   text-shadow: none;
+}
+
+/* E4b part 2c: your unlock (1k): a 96 × 60 picture, its name and line, then Use it now. */
+.rewards__panel--unlock {
+  gap: 10px;
+}
+
+.rewards__unlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rewards__unlock-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.rewards__unlock-art {
+  flex: none;
+  width: 96px;
+  border: 2px solid var(--line);
+}
+
+.rewards__unlock-art .cos__prev {
+  height: 60px;
 }

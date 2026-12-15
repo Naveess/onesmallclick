@@ -15,6 +15,7 @@
 //   GET  /api/credits         ?mission=<id> → the mission credits for an arrived leg (phase 8c)
 //   GET  /api/tour            the legs flown so far and which you helped on (E1, the campaign map)
 //   GET  /api/profile         this browser's player: name, country, total km, pings in the last 30 days
+//   GET, POST /api/cosmetics  what you own and have on; put one on (E4b part 2c, worker/cosmetics.ts)
 //   POST /api/report          { message, stack, component, path } → a crash in the app, written to the Workers Logs (phase 9a)
 //   POST /api/feedback        { token, kind, message, contact, page, info } (Turnstile) → "Report a bug or idea" (phase Q1a, worker/feedback.ts)
 //   POST /api/moderation/ack  { id } → the player tapped OK on a warning (phase A2a, worker/moderation.ts)
@@ -50,6 +51,7 @@
 //   GET  /api/admin/feedback    }   (phase Q1a: bug reports and ideas)
 //   POST /api/admin/feedback-done } (phase Q1a: { id, done } marks one done)
 
+import { cosmeticsRoute } from "./cosmetics";
 import { feedbackReport, markFeedback, sendFeedback } from "./feedback";
 import { pushRoute } from "./push";
 import { dailySaveStates, gameSaveNow } from "./savestates";
@@ -125,6 +127,7 @@ export default {
     if (path === "/api/leaderboard" && request.method === "GET") return leaderboard(request, env, url, await probe(env).boardDay());
     if (path === "/api/credits" && request.method === "GET") return credits(env, url);
     if (path === "/api/tour" && request.method === "GET") return tour(request, env);
+    if (path === "/api/cosmetics") return cosmeticsRoute(request, env); // E4b part 2c
     if (path === "/api/profile" && request.method === "GET") return profile(request, env, await probe(env).boardDay());
     if (path === "/api/report" && request.method === "POST") return crashReport(request, url);
     if (path === "/api/feedback" && request.method === "POST") return sendFeedback(request, env, turnstileOk);

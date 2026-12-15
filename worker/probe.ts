@@ -3724,6 +3724,17 @@ export class Probe extends DurableObject<Env> {
         this.env.DB.prepare(`DELETE FROM mission_crew WHERE player_key = ?`).bind(guest.key),
         // Recruits brought in as a guest now count for the account (phase S2).
         this.env.DB.prepare(`UPDATE recruits SET recruiter_key = ? WHERE recruiter_key = ?`).bind(acct.key, guest.key),
+        // Cosmetics (E4b part 2c): the guest's extras are the account's; the guest's choices only where the account has none.
+        this.env.DB.prepare(
+          `INSERT OR IGNORE INTO cosmetics_extra (player_key, item, source, earned_at)
+           SELECT ?, item, source, earned_at FROM cosmetics_extra WHERE player_key = ?`,
+        ).bind(acct.key, guest.key),
+        this.env.DB.prepare(`DELETE FROM cosmetics_extra WHERE player_key = ?`).bind(guest.key),
+        this.env.DB.prepare(
+          `INSERT OR IGNORE INTO cosmetics_in_use (player_key, sky, trail, paint, updated_at)
+           SELECT ?, sky, trail, paint, updated_at FROM cosmetics_in_use WHERE player_key = ?`,
+        ).bind(acct.key, guest.key),
+        this.env.DB.prepare(`DELETE FROM cosmetics_in_use WHERE player_key = ?`).bind(guest.key),
       ]);
     } catch (err) {
       console.error("attaching history failed", err);
@@ -4051,7 +4062,7 @@ export class Probe extends DurableObject<Env> {
 
   /**
    * The launch wipe (phase B2, prompts 83-85): the game starts fresh. Everyone's progress, km, pings and streaks,
-   * votes, the log, milestones, missions, stamps and medals, the planet tech, every badge but Early Beta, recruits
+   * votes, the log, milestones, missions, stamps and medals, cosmetics, the planet tech, every badge but Early Beta, recruits
    * and share counts go; accounts, their sessions, devices (names and countries), crew links and Early Beta badges
    * stay. The probe sets off from Earth for Mars on real time, with the next mission number (so every browser
    * still sees the next arrival). Open games are closed without saving and reconnect to the fresh game.
@@ -4115,6 +4126,8 @@ export class Probe extends DurableObject<Env> {
       db.prepare(`DELETE FROM share_counts`),
       db.prepare(`DELETE FROM network_caps`),
       db.prepare(`DELETE FROM daily_goals`),
+      db.prepare(`DELETE FROM cosmetics_in_use`), // E4b part 2c: the cosmetics go with the stamps
+      db.prepare(`DELETE FROM cosmetics_extra`),
     ]);
     this.lastLogId = 0;
     // 5. A fresh tour from Earth, a fresh vote, and the first log entry.

@@ -3,7 +3,7 @@
 // stands on its own under 20px (a number inside a sentence follows the text rule), no sideways scroll on a phone,
 // and on /play at 375 × 812 THRUST's label clears the dock. From step 2b (decision 62) text contrast too: 7:1 under 16px,
 // 4.5:1 otherwise, against the colour behind (a window's solid colour or gradient stops, else the sky's band). VIS_DUMP=1
-// prints every low one. Needs `npm run dev` running and headless Edge
+// prints every low one. From E4b part 2c the game pages are checked again under each cosmetic sky. Needs `npm run dev` running and headless Edge
 // (set EDGE if it isn't in the usual place).   node scripts/check-visibility.mjs [http://localhost:5173]
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -185,6 +185,32 @@ for (const [w, h, mobile, theme, textSize] of VIEWS) {
     // Large and Larger push THRUST down: a short scroll must bring it into view (decision 61).
     if (path === "/play" && mobile && textSize !== "normal") check(r.scrollNeed !== null && r.scrollNeed <= r.scrollMax && r.scrollNeed <= 200, `/play at ${w} × ${h} (${textSize}): a scroll of ${r.scrollNeed}px brings THRUST clear of the dock (at most 200)`);
     if (path === "/play" && mobile && textSize === "normal") check(r.thrustClear !== null && r.thrustClear >= 100, `/play at ${w} × ${h}: THRUST's label clears the dock (${r.thrustClear}px, needs 100)`);
+  }
+}
+
+// E4b part 2c: the cosmetic skies behind the game pages (each is drawn on the page's own sky, as if it were on).
+const COSMETIC_SKIES = ["mars-dust"];
+const GAME_PAGES = ["/play", "/map", "/ranks", "/profile", "/log"];
+for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+  await cdp("Page.navigate", { url: base + "/privacy" });
+  await wait(1500);
+  await js(`localStorage.removeItem("osc-text-size")`);
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+  for (const look of COSMETIC_SKIES) {
+    for (const path of GAME_PAGES) {
+      await cdp("Page.navigate", { url: base + path });
+      await wait(5000);
+      await js(`document.querySelector(".sky")?.classList.add("sky--${look}"); true`);
+      await wait(300);
+      const r = await js(MEASURE);
+      if (!r) {
+        check(false, `${path} at ${w} (${look} sky): page didn't load`);
+        continue;
+      }
+      if (process.env.VIS_DUMP) for (const l of r.low) console.log(`LOW	${theme}	${path} (${look})	${l}`);
+      check(r.low.length === 0, `${path} at ${w} (${theme}, ${look} sky): text contrast${r.low.length ? ": " + [...new Set(r.low)].slice(0, 12).join("; ") : ""}`);
+    }
   }
 }
 

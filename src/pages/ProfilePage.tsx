@@ -4,6 +4,7 @@ import { DISCORD_INVITE, DISCORD_NAME } from "../../shared/community";
 import { SocialLinks } from "../components/SocialLinks";
 import { AlertsPanel } from "../components/Alerts";
 import { TextSizeSetting } from "../components/TextSizeSetting";
+import { CosmeticsPicker } from "../components/CosmeticsPicker";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, fillNudge, signInHref } from "../game/nudges";
 import { Window } from "../components/Window";
 import { useEffect, useState } from "react";
@@ -28,7 +29,7 @@ import { useDocumentTitle } from "./useDocumentTitle";
 import "./ProfilePage.css";
 
 // /profile: the profile (1j, phase 8b). Badges, distance, the 30-day ping grid and, from E4b part 2a, the
-// passport (a stamp for each leg you pushed on). The cosmetics come in part 2c.
+// passport (a stamp for each leg you pushed on) and, from E4b part 2c, the cosmetics.
 
 async function fetchProfile(): Promise<ProfileInfo> {
   const res = await fetch("/api/profile", { cache: "no-store", credentials: "same-origin" });
@@ -245,6 +246,15 @@ export function ProfilePage() {
               )}
             </ul>
             <p className="profile__note">Stamps come in the medal colour of each leg you pushed on.</p>
+          </section>
+
+          {/* E4b part 2c: the cosmetics, tap to switch (1j). */}
+          <section className="profile__section" aria-labelledby="cosmetics-label">
+            <h2 id="cosmetics-label" className="profile__label">
+              COSMETICS · TAP TO SWITCH
+            </h2>
+            <CosmeticsPicker probeId={view.probeId} />
+            <p className="profile__note">Each stop the crew reaches unlocks one for everyone who pushed on the way there.</p>
           </section>
 
           <div className="profile__actions">

@@ -145,3 +145,27 @@
 [data-theme="light"] .sky--plain-light .sky__nebula {
   display: none;
 }
+
+/* E4b part 2c: the Mars-dust sky, a cosmetic for everyone who helped on the Mars leg. The design's 1j/1k swatch
+   (#8a4620 → #3a1e10 → night), one step darker so the header's small text keeps 7:1, in the sky's six steps, all
+   palette colours (--sky-dust-*, theme.css). In the light theme the game pages' plain background turns dusty pink. */
+.sky--mars-dust {
+  background: linear-gradient(
+    180deg,
+    var(--sky-dust-1) 0 10%,
+    var(--sky-dust-2) 10% 22%,
+    var(--sky-dust-3) 22% 36%,
+    var(--sky-dust-4) 36% 54%,
+    var(--sky-5) 54% 72%,
+    var(--sky-6) 72% 100%
+  );
+}
+
+[data-theme="light"] .sky--plain-light.sky--mars-dust {
+  background: var(--sky-dust-1);
+}
+
+/* The blue nebula would hide the dust: it shows faintly (a third of its usual strength). */
+.sky--mars-dust .sky__nebula {
+  opacity: calc(var(--nebula-opacity) * 0.35);
+}
