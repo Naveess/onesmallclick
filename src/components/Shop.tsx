@@ -1,5 +1,6 @@
 // Phase H2 (docs/plan.md "H", decision 44): the shop dock (phone), the Shop panel and Your fleet (desktop).
 // The same upgrades, prices and per-leg names as the upgrades sheet (store.ts derive()); the server checks every buy.
+import { sfx } from "../game/sound";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { buyUpgrade, type useGame } from "../game/store";
 import { int, shortNum } from "../game/format";
@@ -95,7 +96,11 @@ function DockChip({ u, ready, buying, onMore }: { u: Item; ready: boolean; buyin
       aria-label={buyLabel(u, ready)}
       {...press.handlers}
       onClick={() => {
-        if (press.consume() || !can) return;
+        if (press.consume()) return;
+        if (!can) {
+          if (!u.affordable) sfx("nope"); // phase AU1
+          return;
+        }
         buyUpgrade(u.def.key);
       }}
     >
@@ -157,7 +162,7 @@ export function ShopPanel({ items, credits, ready, buying, onMore, wide }: ShopP
             aria-disabled={!can}
             aria-busy={buying === u.def.key}
             aria-label={buyLabel(u, ready)}
-            onClick={() => can && buyUpgrade(u.def.key)}
+            onClick={() => (can ? buyUpgrade(u.def.key) : !u.affordable && sfx("nope"))}
           >
             <span className="shop__well">
               <FleetSprite k={u.def.key} />

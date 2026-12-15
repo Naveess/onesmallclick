@@ -10,6 +10,7 @@ import {
   MAX_TAPS_PER_S,
   RHYTHM_BREAK_MS,
   ROUTE_KM,
+  SIGNAL_FINAL_HOUR_MS,
   SIGNAL_URGENT_S,
   SIGNAL_WINDOW_MS,
   distanceAt,
@@ -43,6 +44,7 @@ import type { Hold, Standing } from "../../shared/moderation";
 const NO_STANDING: Standing = { hold: null, hidden: null, warnings: [] };
 import { UPGRADES, upgradeCost, type UpgradeKey, type UpgradeLevels } from "./rules";
 import { preloadTurnstile, turnstileToken } from "./turnstile";
+import { setProbeWaiting, sfx, soundOn } from "./sound";
 
 // The game's state for the screens.
 //   REAL from phase 4: the shared probe (distance, crew pace, people here, mission day, arrival date)
@@ -368,8 +370,54 @@ const listeners = new Set<() => void>();
 let timer: number | undefined;
 
 function set(next: GameState) {
+  const prev = state;
   state = next;
+  cues(prev, next);
   listeners.forEach((fn) => fn());
+}
+
+// ---------- Phase AU1: the sounds the game's state plays ----------
+
+/** How many upgrades this state can afford. */
+function affordCount(s: GameState): number {
+  let n = 0;
+  for (const u of UPGRADES) if (s.player.credits >= upgradeCost(u.key, s.player.levels[u.key], s.probe.tech.priceCut)) n += 1;
+  return n;
+}
+
+/** Seconds of signal left, or null in safe mode. */
+function signalLeft(s: GameState): number | null {
+  if (s.probe.safeSince !== null) return null;
+  return (s.probe.signalDeadline - probeClock(s.probe, s.now)) / 1000;
+}
+
+const WARN_AT_S = [SIGNAL_FINAL_HOUR_MS / 1000, 600, SIGNAL_URGENT_S];
+const TICK_GAP_MS = 5_000;
+let lastAfford = -1;
+let lastTickAt = 0;
+
+/** Compares the state before and after a change and plays what happened (only while sound is on). */
+function cues(prev: GameState, next: GameState) {
+  setProbeWaiting(next.probe.pausedSince !== null);
+  // Only changes seen while connected count: the first snapshot after loading isn't news.
+  const live = prev.connection === "live" && next.connection === "live";
+  const afford = me ? affordCount(next) : -1;
+  if (!soundOn() || !live) {
+    lastAfford = afford;
+    return;
+  }
+  if (prev.probe.safeSince === null && next.probe.safeSince !== null) sfx("safe");
+  if (prev.probe.vote.round && next.probe.vote.round && prev.probe.vote.round !== next.probe.vote.round) sfx("voteClose");
+  if (prev.player.known && next.player.inbox > prev.player.inbox) sfx("message");
+  const a = signalLeft(prev);
+  const b = signalLeft(next);
+  if (a !== null && b !== null && b > 0 && WARN_AT_S.some((at) => a > at && b <= at)) sfx("warn");
+  // The credits tick: only when an upgrade first becomes affordable (prompt 258), at most every 5 s.
+  if (afford > lastAfford && lastAfford >= 0 && next.player.buying === null && Date.now() - lastTickAt > TICK_GAP_MS) {
+    lastTickAt = Date.now();
+    sfx("tick");
+  }
+  lastAfford = afford;
 }
 
 /** Rebuilds the shown probe and your numbers from the server's, plus auto-thrust since and unconfirmed taps. */
@@ -503,12 +551,19 @@ function onMessage(msg: ServerMessage) {
       vote: msg.vote,
     };
   }
+  const prevMe = me;
   if (msg.t === "hello" || msg.t === "credited" || msg.t === "me") {
     me = msg.me;
     meAt = msg.now;
   }
   if (msg.t === "hello" && msg.welcome) next = { ...next, welcome: msg.welcome };
-  if (msg.t === "me" && msg.seq !== 0 && msg.seq === buyingSeq) next = doneBuying(next);
+  if (msg.t === "me" && msg.seq !== 0 && msg.seq === buyingSeq) {
+    // Phase AU1: a chime for a level bought, a power-up for a handover (a refused one changes nothing, so no sound).
+    const what = next.player.buying;
+    if (what === "prestige" && msg.me.patches > (prevMe?.patches ?? Infinity)) sfx("prestige");
+    else if (what && what !== "prestige" && msg.me.levels[what] > (prevMe?.levels[what] ?? Infinity)) sfx("buy");
+    next = doneBuying(next);
+  }
   if (msg.t === "credited") inFlight.delete(msg.seq);
   if (msg.t !== "me") {
     // Phase Q1a: the crew just reached today's goal while you were here (the toast shows after this update).
@@ -522,6 +577,7 @@ function onMessage(msg: ServerMessage) {
   set(compose(next));
   if (goalJustReached) {
     goalJustReached = false;
+    sfx("goal");
     showToast({
       tier: null,
       title: "Crew goal reached!",
@@ -775,6 +831,7 @@ export async function ping() {
   setPinging(false);
 
   if (result.ok) {
+    sfx("ping");
     serverToday = { ...serverToday, pingedToday: true, pingStreakDays: result.pingStreakDays };
     set(compose(state));
     const tier = TIER_NAME[result.tier];
@@ -923,7 +980,9 @@ export async function collectGift(id: number): Promise<CollectResult> {
       body: JSON.stringify({ id }),
       credentials: "same-origin",
     });
-    return (await res.json()) as CollectResult;
+    const r = (await res.json()) as CollectResult;
+    if (r.ok) sfx("coins");
+    return r;
   } catch {
     return { ok: false, error: "busy" };
   }
@@ -954,6 +1013,7 @@ export async function castVote(index: number) {
   if (result.ok || (result.reason === "already-voted" && result.option !== undefined)) {
     const option = result.ok ? result.option : result.option!;
     serverToday = { ...serverToday, vote: { round, option } };
+    if (result.ok) sfx("vote");
     if (result.ok && server && server.vote.round === round) {
       const tallies = result.tallies;
       server = { ...server, vote: { ...server.vote, options: server.vote.options.map((o, i) => ({ ...o, votes: tallies[i] ?? o.votes })) } };
@@ -1001,7 +1061,10 @@ function ask(what: UpgradeKey | "prestige") {
 
 /** Buys one level. The server checks the credits; a refused purchase just brings back the real balance. */
 export function buyUpgrade(key: UpgradeKey) {
-  if (state.player.credits < upgradeCost(key, state.player.levels[key], state.probe.tech.priceCut)) return;
+  if (state.player.credits < upgradeCost(key, state.player.levels[key], state.probe.tech.priceCut)) {
+    sfx("nope"); // phase AU1
+    return;
+  }
   ask(key);
 }
 
@@ -1012,6 +1075,7 @@ export function handOver() {
 }
 
 export function dismissWelcome() {
+  if (state.welcome) sfx("welcome"); // phase AU1: the coin tally as you collect it
   if (state.welcome) set({ ...state, welcome: null });
 }
 

@@ -1,0 +1,151 @@
+// Phase AU1 (docs/plan.md "AU", decisions 72–76): the sound's rules, checked in headless Edge on the local game.
+// Nothing plays before the first tap; a tap starts the audio and the theme; fast tapping plays THRUST at most every
+// 80 ms; the speaker button mutes everything and is remembered after a reload; the theme stops with the tab hidden and
+// with Music at 0; /kit#sound has every sound. It reads window.__oscSound (src/game/sound.ts), not the speakers.
+// Needs `npm run dev` running.   node scripts/check-sound.mjs [http://localhost:5173]
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
+const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+
+let failures = 0;
+const check = (ok, what) => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${what}`);
+  if (!ok) failures++;
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const prof = mkdtempSync(join(tmpdir(), "osc-sound-"));
+const port = 9400 + Math.floor(Math.random() * 500);
+const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "--no-first-run", "--window-size=390,844", "about:blank"]);
+let targets;
+for (let i = 0; i < 60 && !targets?.some((t) => t.type === "page"); i++) {
+  try {
+    targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+  } catch {}
+  await wait(300);
+}
+const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0;
+const pending = new Map();
+const errors = [];
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  if (pending.has(m.id)) {
+    pending.get(m.id)(m.result ?? m.error);
+    pending.delete(m.id);
+  }
+};
+const cdp = (method, params = {}) =>
+  new Promise((r) => {
+    const i = ++id;
+    pending.set(i, r);
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+const js = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
+const open = async (path) => {
+  await cdp("Page.navigate", { url: base + path });
+  await wait(2500);
+};
+const center = (sel) => js(`(() => { document.querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: "center" }); const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
+const tap = async (x, y) => {
+  await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+  await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+};
+const plays = (name) => js(`window.__oscSound.plays[${JSON.stringify(name)}] ?? 0`);
+
+await cdp("Page.enable");
+await cdp("Runtime.enable");
+await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+
+// 1. Nothing before the first tap.
+await open("/play");
+await js("localStorage.removeItem('osc-sound'); location.reload()");
+await wait(3500);
+check((await js("window.__oscSound.unlocked")) === false, "before any tap the audio hasn't started");
+check((await js("Object.keys(window.__oscSound.plays).length")) === 0 && (await js("window.__oscSound.music")) === false, "before any tap nothing has played, no theme");
+check((await js("document.querySelector('.sound-btn')?.getAttribute('aria-label')")) === "Mute sound", "the speaker button is in the phone header (sound on by default)");
+
+// 2. A tap starts it: THRUST's puff and the theme.
+await js("document.getElementById('thrust')?.scrollIntoView({ block: 'center' })");
+await wait(300);
+const t = await center(".thrust__button");
+check(!!t, "THRUST is on /play");
+await tap(...t);
+await wait(2500);
+check((await js("window.__oscSound.unlocked")) === true, "the first tap starts the audio");
+check((await plays("thrust")) === 1, "the tap plays THRUST once");
+check((await js("window.__oscSound.music")) === true, "the cruise theme starts after the first tap");
+
+// 3. Fast tapping: at most one puff per 80 ms.
+const before = await plays("thrust");
+const t0 = Date.now();
+for (let i = 0; i < 30; i++) await tap(...t);
+const ms = Date.now() - t0;
+const fast = (await plays("thrust")) - before;
+check(fast >= 1 && fast <= Math.ceil(ms / 80) + 1, `30 fast taps in ${ms} ms play THRUST ${fast} times (at most ${Math.ceil(ms / 80) + 1})`);
+
+// 4. The tab hidden: the theme stops; shown again: it comes back.
+await js("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'))");
+await wait(300);
+check((await js("window.__oscSound.music")) === false, "a hidden tab stops the theme");
+await js("delete document.hidden; Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange'))");
+await wait(800);
+check((await js("window.__oscSound.music")) === true, "showing the tab again brings the theme back");
+
+// 5. The speaker mutes everything, and it's remembered.
+await tap(...(await center(".sound-btn")));
+await wait(500);
+check((await js("JSON.parse(localStorage.getItem('osc-sound')).muted")) === true, "the speaker button saves the mute");
+check((await js("window.__oscSound.music")) === false, "muted: the theme stops");
+await wait(200);
+const mutedBefore = await plays("thrust");
+await tap(...t);
+await wait(300);
+check((await plays("thrust")) === mutedBefore, "muted: THRUST is silent");
+await open("/play");
+check((await js("document.querySelector('.sound-btn')?.getAttribute('aria-label')")) === "Turn sound on", "the mute is still on after a reload");
+
+// 6. The profile: unmute, then Music at 0 stops the theme.
+await open("/profile");
+check((await js("!!document.getElementById('sound-sfx') && !!document.getElementById('sound-music')")) === true, "the profile has the Sound and Music sliders");
+await tap(...(await center(".sound__mute .text-size__btn")));
+await wait(1500);
+check((await js("JSON.parse(localStorage.getItem('osc-sound')).muted")) === false, "the profile's On unmutes");
+check((await js("window.__oscSound.music")) === true, "unmuted: the theme plays (on the profile too)");
+await js(`(() => { const el = document.getElementById('sound-music'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '0'); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+await wait(800);
+check((await js("JSON.parse(localStorage.getItem('osc-sound')).music")) === 0, "the Music slider saves 0");
+check((await js("window.__oscSound.music")) === false, "Music at 0 stops the theme");
+await js("localStorage.removeItem('osc-sound')");
+
+// 7. /kit#sound: every sound on the board, and each one plays.
+await open("/kit#sound");
+await tap(...(await center("#sound h2")));
+await wait(300);
+check((await js("!document.querySelector('.sound-board__note')")) === true, "/kit#sound lists every sound in the game");
+check((await js("window.__oscSound.music")) === false, "no theme on /kit until Play theme");
+const n = await js("document.querySelectorAll('.sound-board__btn').length");
+await js("[...document.querySelectorAll('.sound-board__btn')].slice(0, -1).forEach((b) => b.click())");
+await wait(300);
+const heard = await js("Object.keys(window.__oscSound.plays).length");
+check(n === 20 && heard === 17, `the board's ${n - 1} buttons play all ${heard} sounds`);
+await js("document.querySelectorAll('.sound-board__btn')[19].click()");
+await wait(500);
+check((await js("window.__oscSound.music")) === true, "Play theme plays it on /kit");
+
+check(errors.length === 0, `no errors in the page${errors.length ? ": " + errors[0].split(String.fromCharCode(10))[0] : ""}`);
+
+ws.close();
+edge.kill();
+await wait(500);
+try {
+  rmSync(prof, { recursive: true, force: true });
+} catch {}
+console.log(failures ? `\n${failures} failed` : "\nAll passed");
+process.exit(failures ? 1 : 0);

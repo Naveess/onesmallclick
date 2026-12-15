@@ -12,6 +12,7 @@ import { ThrustButton } from "../components/ThrustButton";
 import { ProbeArt } from "../components/ProbeArt";
 import { PROBES } from "../../shared/campaign";
 import { Window } from "../components/Window";
+import { SoundBoard } from "../components/SoundSetting";
 import { MILESTONES, ROUTE_KM } from "../game/rules";
 import { SPRITES, STILLS, type SpriteSheet, type Still } from "../sprites";
 import { useTheme, type Theme } from "../theme";
@@ -48,6 +49,14 @@ export function KitPage() {
           <a href="/play">Back to the game</a>
         </div>
       </header>
+
+      {/* Phase AU1: every sound and the theme, for tuning by ear. */}
+      <Window as="section" className="kit-section kit__sound" id="sound" aria-labelledby="kit-sound">
+        <h2 id="kit-sound" className="label">
+          Sound board
+        </h2>
+        <SoundBoard />
+      </Window>
 
       <div className="kit__sheets">
         <KitSheet theme="dark" title="Dark · the night sky" />

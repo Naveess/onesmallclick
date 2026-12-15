@@ -7,12 +7,16 @@ import "./game/share";
 import { App } from "./App";
 import { CrashScreen, watchErrors } from "./components/CrashScreen";
 import { startApp } from "./game/push";
+import { soundRouteChanged, startSound } from "./game/sound";
+import { watchPath } from "./router";
 import "./styles/fonts.css";
 import "./styles/theme.css";
 import "./styles/base.css";
 
 watchErrors();
 startApp(); // the service worker and the install prompt (phase Q1b-2)
+startSound(); // phase AU1: audio starts at the first tap
+watchPath(soundRouteChanged);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

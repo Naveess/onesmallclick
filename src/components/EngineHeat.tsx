@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { tapWorth } from "../../shared/fairplay";
 import COPY from "../../content/fairplay.json";
 import { notify } from "../game/store";
+import { sfx } from "../game/sound";
 import "./EngineHeat.css";
 
 /** 00:00 UTC tonight in the player's own time: "00:00 UTC" or "00:00 UTC (01:00 your time)". */
@@ -22,7 +23,10 @@ export function useEngineHeatToast(tapsToday: number, now: number) {
   useEffect(() => {
     const before = last.current;
     last.current = worth;
-    if (before !== null && worth < before) notify(COPY.toastTitle, fill(COPY.toastBody, worth, now));
+    if (before !== null && worth < before) {
+      notify(COPY.toastTitle, fill(COPY.toastBody, worth, now));
+      sfx("heat"); // phase AU1: a gentle sizzle
+    }
     // `now` only fills in the time; a new value alone isn't a step down.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [worth]);

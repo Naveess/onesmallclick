@@ -1,0 +1,119 @@
+/* Phase AU1: the speaker button, the profile's Sound setting and /kit's sound board. Palette colours only. */
+
+.sound-btn {
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Phone header: keep the 44px tap areas of the speaker and the envelope apart (as the envelope does). */
+.game-head__side .sound-btn {
+  margin-right: 8px;
+}
+
+.sound {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.sound__mute {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.sound__mute .text-size__btn {
+  font-size: 16px;
+}
+
+.sound__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "label value"
+    "slider slider";
+  align-items: center;
+  column-gap: 12px;
+}
+
+.sound__label {
+  grid-area: label;
+  font-size: calc(16px * var(--ts));
+  color: var(--text);
+}
+
+.sound__value {
+  grid-area: value;
+  min-width: 3.5ch;
+  text-align: right;
+  font-size: calc(20px * var(--ts));
+  color: var(--text-blue);
+}
+
+/* A pixel slider: a 44px tall input with an 8px well for a track and a square blue knob. */
+.sound__slider {
+  grid-area: slider;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sound__slider::-webkit-slider-runnable-track {
+  height: 8px;
+  background: var(--well);
+  border: 2px solid var(--line);
+  outline: 2px solid var(--outline);
+}
+
+.sound__slider::-moz-range-track {
+  height: 8px;
+  background: var(--well);
+  border: 2px solid var(--line);
+  outline: 2px solid var(--outline);
+}
+
+.sound__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 28px;
+  margin-top: -12px;
+  background: var(--blue);
+  border: 2px solid var(--outline);
+  border-radius: 0;
+}
+
+.sound__slider::-moz-range-thumb {
+  width: 16px;
+  height: 24px;
+  background: var(--blue);
+  border: 2px solid var(--outline);
+  border-radius: 0;
+}
+
+.sound__slider:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* /kit#sound */
+.sound-board {
+  display: grid;
+  gap: 16px;
+}
+
+.sound-board__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.sound-board__btn {
+  min-height: 44px;
+}
+
+.sound-board__note {
+  font-size: 16px;
+  color: var(--text-orange);
+}

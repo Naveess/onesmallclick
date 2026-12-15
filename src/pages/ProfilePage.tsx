@@ -4,6 +4,7 @@ import { DISCORD_INVITE, DISCORD_NAME } from "../../shared/community";
 import { SocialLinks } from "../components/SocialLinks";
 import { AlertsPanel } from "../components/Alerts";
 import { TextSizeSetting } from "../components/TextSizeSetting";
+import { SoundSetting } from "../components/SoundSetting";
 import { CosmeticsPicker } from "../components/CosmeticsPicker";
 import { CREW_RULE, crewMissionLine } from "../../shared/crewRewards";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, fillNudge, signInHref } from "../game/nudges";
@@ -290,6 +291,14 @@ export function ProfilePage() {
             </h2>
             <TextSizeSetting />
             <p className="profile__note">Makes the game's text bigger on this device. The pictures stay the same size.</p>
+          </section>
+          {/* Phase AU1: sound, saved in this browser (decision 72). */}
+          <section className="profile__section" aria-labelledby="sound-label">
+            <h2 id="sound-label" className="profile__label">
+              SOUND
+            </h2>
+            <SoundSetting />
+            <p className="profile__note">Saved on this device. Nothing plays until you tap, and the speaker at the top mutes everything.</p>
           </section>
           <section className="profile__section" aria-labelledby="community-label">
             <h2 id="community-label" className="profile__label">

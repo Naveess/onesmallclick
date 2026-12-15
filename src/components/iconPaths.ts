@@ -16,6 +16,9 @@ export const ICON_PATHS = {
   up: "M4 0h1v1h-1zM3 1h3v1h-3zM2 2h5v1h-5zM1 3h7v1h-7zM3 4h3v1h-3zM3 5h3v1h-3zM3 6h3v1h-3zM3 7h3v1h-3z",
   user: "M3 0h3v1h-3zM2 1h5v1h-5zM2 2h5v1h-5zM3 3h3v1h-3zM1 5h7v1h-7zM0 6h9v1h-9zM0 7h9v1h-9z",
   map: "M7 0h1v1h-1zM6 1h3v1h-3zM7 2h1v1h-1zM4 3h1v1h-1zM3 4h3v1h-3zM4 5h1v1h-1zM1 6h1v1h-1zM0 7h3v1h-3zM1 8h1v1h-1z",
+  // Phase AU1: the speaker button, drawn for this game in the same 9×9 style (on, and muted with an ×).
+  sound: "M3 1h1v1h-1zM7 1h1v1h-1zM2 2h2v1h-2zM8 2h1v1h-1zM0 3h4v1h-4zM5 3h1v1h-1zM8 3h1v1h-1zM0 4h4v1h-4zM5 4h1v1h-1zM8 4h1v1h-1zM0 5h4v1h-4zM5 5h1v1h-1zM8 5h1v1h-1zM2 6h2v1h-2zM8 6h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1z",
+  soundOff: "M3 1h1v1h-1zM2 2h2v1h-2zM0 3h4v1h-4zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h4v1h-4zM6 4h1v1h-1zM0 5h4v1h-4zM5 5h1v1h-1zM7 5h1v1h-1zM2 6h2v1h-2zM3 7h1v1h-1z",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

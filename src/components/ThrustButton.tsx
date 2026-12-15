@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { usePrefersReducedMotion } from "../theme";
 import { PixelIcon } from "./PixelIcon";
+import { sfx } from "../game/sound";
 import { LEVELS, emitThrust, useThrustTaps, type ThrustTap } from "./ThrustFx";
 import { StreakHint, ThrustWaves } from "./ThrustFxViews";
 import "./ThrustButton.css";
@@ -125,6 +126,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
   const press = (at: { x: number; y: number } | null = null) => {
     if (frozen) return;
     const km = onThrust();
+    if (km > 0) sfx("thrust"); // phase AU1: a soft puff, at most every 80 ms
     const host = hostRef.current;
     if (!arcade || km <= 0 || !host) {
       burst(km, at);
@@ -138,6 +140,10 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       if (tap.level > 0) host.dataset.level = String(tap.level);
     }
     burst(km, at, tap);
+    if (tap.levelUp) {
+      sfx("level", tap.level);
+      sfx("shock");
+    }
     if (!reduceMotion) {
       // A deeper stepped press, deeper again at each level.
       const d = 6 + tap.level;

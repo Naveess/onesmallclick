@@ -18,6 +18,11 @@ export function navigate(to: string) {
   listeners.forEach((fn) => fn());
 }
 
+/** Phase AU1: told whenever the page changes (the theme stops on /admin and /kit). */
+export function watchPath(fn: () => void) {
+  listeners.add(fn);
+}
+
 export function usePath(): string {
   return useSyncExternalStore(
     (fn) => {

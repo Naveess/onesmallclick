@@ -349,3 +349,9 @@
   align-items: flex-end;
   gap: 4px;
 }
+
+/* Phase AU1: the sound board, above the two theme sheets. */
+.kit__sound {
+  margin: 0 auto 24px;
+  max-width: 1200px;
+}

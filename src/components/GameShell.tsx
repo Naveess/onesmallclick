@@ -1,3 +1,4 @@
+import { SoundButton } from "./SoundSetting";
 import { FeedbackButton } from "./Feedback";
 import { GuestLine } from "./GuestLine";
 import { useEffect, useState, type ReactNode } from "react";
@@ -253,6 +254,8 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
                   How to play
                 </Link>
                 <ThemeLink className="game-nav__item" />
+                {/* Phase AU1: all sound on or off. */}
+                <SoundButton wide />
                 {/* Phase G2: invite crew, from any page. */}
                 <InviteButton />
                 <InboxButton unread={player.inbox} wide />
@@ -264,6 +267,8 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               <div className="game-head__side">
                 {safe ? <SafeChip /> : <HereNow online={probe.online} idling={probe.idling} />}
                 {/* Phase G2: no Invite crew here: at 375px it pushed the guest chip onto two lines and THRUST down (the card has it). */}
+                {/* Phase AU1: all sound on or off, always in reach. */}
+                <SoundButton />
                 {/* Phase A2b-1: messages from mission control. */}
                 <InboxButton unread={player.inbox} />
                 {/* Prompt 42: the profile, one tap away on phones (the name button does this on wide screens). */}
