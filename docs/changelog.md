@@ -219,3 +219,4 @@
 - 2026-12-15 · Backups (prompt 264): full-2026-12-14 deleted from Drive (Nav's OK; local copy kept); Drive keeps the newest two full backups. Nav: the AU2a sounds sound good.
 - 2026-12-15 · AU2b built (prompt 265, not deployed, no migration): adaptive music. The cruise theme has four moods, switched at a bar: calm; busy at 25+ online (calm again below 20); tense on the burn screen, the burn's last 10 minutes and the signal's last minute; celebration once through at the arrival. /kit#sound mood buttons. check-sound.mjs 42 pass, check-sound-moments.mjs 13 pass.
 - 2026-12-15 · Planning (Nav's tester's video): F2, the THRUST input fix, goes first: a held key is one tap, and the screen never shows more taps than the server credits. F3, hold for a slow burn, as a later extra.
+- 2026-12-15 · Saved for a new chat (prompt 266): AU2b built, not deployed; next: deploy AU2b or F2 (Nav decides).
