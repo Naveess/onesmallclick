@@ -50,6 +50,7 @@ Written 2026-11-18 from docs/brief.md, docs/design-brief.md, the design file and
 - [ ] **L: The landing page** (added 2026-12-06, before H1; **L1 LIVE 6 Dec, prompt 180, version cd377975, tag `l1-live`; copy approved by Nav 6 Dec**): / becomes a landing page that says what the game is (a pixel hero scene, one line, Start pushing, live numbers, how it works, the Grand Tour, FAQ, socials), and the game moves to /play. Design group 4 first. Decisions 46–49. See "L: The landing page" below.
 - [ ] **H: Home v3, a readability pass with ideas from Cookie Clicker** (added 2026-11-26): the game home redone from design group 3 (3a phone, 3b desktop): text on solid panels at readable sizes, one big number, THRUST above the fold on phones, the shop always in view (a dock on phones, a Shop column and "Your fleet" on desktop), a news ticker and the lucky comet. Split into H1 (layout), H2 (shop and fleet), H3 (ticker and comet). Decisions 41–44 first. **Order (Nav, 6 Dec): all three straight after L (the landing page), one after another, not split around launch.** See "H: Home v3" below.
 - [ ] **V1: Visibility** (added 2026-12-15): bigger text everywhere, clearer numbers (players say the 2 and the 5 look the same), a text-size setting, a contrast pass. Decisions 59–62. See "V1" below.
+- [ ] **AU: Sound** (added 2026-12-15, after V1): sound effects for every moment (generated in code) and a background theme, with Music and Sound volumes and a mute. AU1: settings, the core sounds and one cruise theme; AU2: the big moments and adaptive music, before the beta probe reaches Mars. Decisions 72–76. See "AU" below.
 - [ ] **A3a: The Stats tab** (added 2026-12-15): sign-ups, activity, play time, retention, sharing and where players come from (source links for the promotion push). Decisions 63–66. See "A3a" below.
 - [ ] **S3: Crew rewards** (added 2026-12-15, after 2c): a bonus for both sides when a recruit signs in and plays on two days, and exclusive cosmetics at 3, 10 and 25. Decisions 67–71. See "S3" below.
 - [ ] **F: Fair play** (added 2026-12-09, before launch): each player's taps on the shared probe taper after a daily allowance (credits and clicks stay full), auto-thrust re-tuned, two new flags (very high taps, machine-steady rhythm), and guests count from their first tap. Decisions 53–58. See "F: Fair play" below.
@@ -1418,6 +1419,44 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 **Step 2b, part 1 built (prompt 242, not deployed): the text-size setting.** Normal / Large / Larger (`--ts` 1, 1.125, 1.25) on the profile (`src/components/TextSizeSetting.tsx`, `src/game/textSize.ts`), saved in the browser (`osc-text-size`) and set before the first paint by the inline scripts in index.html, the content pages and the landing. Every text size under 28px (and its pixel line height) is `calc(Npx * var(--ts))`; 28px and up, the flight view, THRUST, PING, /admin and /kit stay put (at Larger the distance wrapped and the flight view's labels collided). At Large and Larger on a 375 × 812 phone THRUST sits lower: a scroll of 41px (Large) or 76px (Larger) brings it clear of the dock; check-visibility.mjs checks Large and Larger too, and passes. The contrast pass is below.
 
 **Step 2b, part 2 built (prompts 243-244, not deployed): the contrast pass** (decision 62). check-visibility.mjs now measures every piece of text against what's behind it (a window's colour or gradient stops, else the sky's band at that height; THRUST, the landing's Start pushing and disabled buttons excepted) and needs 7:1 under 16px, 4.5:1 otherwise. Nav approved eight new text values (prompt 244; docs/tokens.css and src/styles/theme.css note the old ones): dark Muted #a9b7d6, Faint #8e9abc; light Muted #3f4e73, Faint and Dim #434e6c, Blue #12508c, Blue hover #0c4478, Orange #823909, Soft orange #823d0c. Locked badges fade only their art now (the whole tile was 0.45, its text 2-4:1), and Ranks' ghost-row hint uses Soft orange (dark) or Warm (light). How to play mentions the Text size setting, and the privacy page lists the text size among what the browser keeps. Left as is: Start pushing on the landing (THRUST's fixed colours, about 3:1 on the brightest blue, outlined by its dark shadow). Screenshots in docs/visibility/after-2b/. **V1 step 2b LIVE (prompt 245, version 339afdc8, tag v1-2b-live).** The live check found one more: the pace line's light medal text (gold #7a5000, bronze #8a4620) is 6.6:1 at 14px on the window (local is day 1, so it has no pace line); Nav approved #6d4700 and #7b3e1d (prompt 246), live as 1500e055 (tag v1-2b-medal-live); check-visibility passes on the live site. **V1 is done; next 2c.**
+
+## AU: Sound: effects and a background theme (added 2026-12-15, after V1)
+
+**Why (Nav, 15 Dec):** the site has no sound. It needs a good background theme while players are on the site, sounds for THRUST, and sounds for every other moment. (Sound was pencilled in for Q2 and E5; this phase replaces those parts.)
+
+**How the sounds are made:**
+- **Sound effects are generated in code**, in the style of the classic retro "sfxr" sounds: a small synth in the browser using Web Audio, with each sound defined as a few numbers. It's free, tiny, has no licence worry, and every sound can be tuned in seconds. Any sound Nav would rather replace with a recorded one (e.g. from Layer) can be swapped for a small file later, if its licence allows commercial use.
+- **The background theme** (decision 73) is a chiptune loop, either composed in code or a properly licensed track (CC0 from OpenGameArt, a paid itch.io pack, or an AI music tool whose plan allows commercial use). The licence is saved next to the file, like the fonts'.
+
+**The rules (so it never annoys):**
+1. **Separate Music and Sound volumes, and a mute button that's always visible** on /play (and on the landing page during its launch sequence). Saved per device. Decision 72 sets the defaults.
+2. **Nothing plays before the first tap** (browsers block autoplay anyway). The music fades in, pauses when the tab is hidden, and fades out at a pause.
+3. **THRUST is heard thousands of times,** so it's tiny and soft: a slight random pitch each time, and it never stacks. At high tap rates it plays at most every so often, not on every tap.
+4. **Respect the player:** no sound at all with the mute on; quieter sounds when "reduce motion" is on (decision 75); all sound files load lazily, after the game.
+5. **A /kit sound board** to hear every sound and the theme, for tuning with Nav.
+
+**AU1: settings, the core sounds, one cruise theme:**
+- Settings: Music and Sound volumes and mute, on the profile and as a speaker button on /play.
+- Tapping: THRUST (a soft puff), the arcade streak's levels (a rising tone), the shock wave (a whoosh), engines running hot (a gentle sizzle, fair play).
+- Your own game: a credits tick, an upgrade bought (a two-note chime), can't afford it (a soft "nope" blip), prestige (a power-up), welcome back (a coin tally).
+- The signal: Ping (a sonar ping), the final-hour warning (beeps), safe mode (a power-down whine).
+- The crew: vote cast (a click and chime), the vote closing (a short sting), the crew goal reached (a cheer), a message arriving (a radio blip), collecting a gift (coins).
+- The background: one calm "cruise" theme, looping seamlessly.
+
+**AU2: the big moments and music that changes with the game (before the beta probe reaches Mars, mid-January):**
+- Milestones (a fanfare with fireworks), the postcard reveal (a camera shutter), halfway.
+- The landing burn (a rumble that builds, with countdown ticks), touchdown (a thud and a cheer), the arrival sting, medals (different for Gold, Silver and Bronze), the passport stamp (a rubber-stamp thunk), the new probe reveal.
+- The lucky comet: appearing (a shimmer), caught (a sparkle), the 30 seconds of double power (a faint hum).
+- The landing page's launch sequence: a countdown and lift-off rumble, only after a tap.
+- **Adaptive music** (decision 76): calm while cruising, livelier when lots of crew are tapping, tense in the signal's last minute and the landing burn, celebratory at an arrival. Later, a variation of the theme for each leg (Mars, Jupiter and so on), as content a leg ahead.
+
+### Decisions for AU (added 2026-12-15; recommendations in brackets)
+
+72. **Defaults:** *(sound effects on at 60%, music on at 40%, both after the first tap; the mute is remembered.)*
+73. **The background theme:** *(start with one cruise loop composed in code, so there's no licence question, and replace it with a licensed track only if Nav prefers one; the licence is kept beside any file.)*
+74. **How sounds are made:** *(effects generated in code; recorded files only where Nav picks one and its licence allows commercial use.)*
+75. **Reduce motion:** *(keeps sound, but softer: no rumbles or shakes in the sound either.)*
+76. **Adaptive music:** *(in AU2: calm, busy, tense and celebration layers, switching on the game's own states.)*
 
 ## A3a: The Stats tab (added 2026-12-15, before the promotion push)
 
