@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { LocalTime } from "./LocalTime";
-import { setDrone, sfxAfter } from "../game/sound";
+import { setDrone, setTense, sfxAfter } from "../game/sound";
 import { withMiles } from "../../shared/units";
 import { useUnits } from "../game/units";
 import { stopName } from "../../shared/campaign";
@@ -99,6 +99,11 @@ export function BurnScreen({ burn, wide, online, stop, probeId, probeTag, onThru
   const level = 0.15 + 0.85 * Math.min(1, burn.share);
   useEffect(() => setDrone("burn", level), [level]);
   useEffect(() => () => setDrone("burn", 0), []);
+  // AU2b: the theme turns tense while the burn screen is open.
+  useEffect(() => {
+    setTense("burnScreen", true);
+    return () => setTense("burnScreen", false);
+  }, []);
   const secs = Math.ceil(burn.leftS);
   useEffect(() => (secs > 0 && secs <= 10 ? sfxAfter("countdown", 0) : undefined), [secs]);
   return (

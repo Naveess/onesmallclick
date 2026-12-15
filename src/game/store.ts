@@ -44,7 +44,7 @@ import type { Hold, Standing } from "../../shared/moderation";
 const NO_STANDING: Standing = { hold: null, hidden: null, warnings: [] };
 import { UPGRADES, upgradeCost, type UpgradeKey, type UpgradeLevels } from "./rules";
 import { preloadTurnstile, turnstileToken } from "./turnstile";
-import { setProbeWaiting, sfx, soundOn } from "./sound";
+import { setCrewOnline, setProbeWaiting, setTense, sfx, soundOn } from "./sound";
 
 // The game's state for the screens.
 //   REAL from phase 4: the shared probe (distance, crew pace, people here, mission day, arrival date)
@@ -399,6 +399,12 @@ let lastTickAt = 0;
 /** Compares the state before and after a change and plays what happened (only while sound is on). */
 function cues(prev: GameState, next: GameState) {
   setProbeWaiting(next.probe.pausedSince !== null);
+  // AU2b: the theme's mood. Busy with a big crew online; tense in the signal's last minute and the burn's last 10.
+  setCrewOnline(next.probe.online);
+  const left = signalLeft(next);
+  setTense("signal", left !== null && left > 0 && left <= 60 && next.probe.pausedSince === null);
+  const burn = next.probe.arrivedAt === null ? next.probe.burn : null;
+  setTense("burnEnd", burn !== null && burn.landAt > next.now && burn.landAt - next.now <= 600_000);
   // Only changes seen while connected count: the first snapshot after loading isn't news.
   const live = prev.connection === "live" && next.connection === "live";
   const afford = me ? affordCount(next) : -1;

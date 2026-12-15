@@ -8,7 +8,7 @@ import type { ArrivalInfo } from "../../shared/mission";
 import { StopImage } from "./StopImage";
 import { int } from "../game/format";
 import { castVote, useGame } from "../game/store";
-import { sfxAfter } from "../game/sound";
+import { celebrate, sfxAfter } from "../game/sound";
 import { SPRITES } from "../sprites";
 import { usePrefersReducedMotion } from "../theme";
 import { ArrivalRewards } from "./ArrivalRewards";
@@ -52,6 +52,10 @@ export function ArrivalScreen({ arrival, wide, onClose }: ArrivalScreenProps) {
   const [landed, setLanded] = useState(!arrival.burn);
   // AU2a: the arrival sting, once the landing result (if any) is closed.
   useEffect(() => (landed ? sfxAfter("arrival", 250) : undefined), [landed]);
+  // AU2b: the theme's celebration, once through from the next bar.
+  useEffect(() => {
+    if (landed) celebrate();
+  }, [landed]);
 
   useEffect(() => {
     let alive = true;

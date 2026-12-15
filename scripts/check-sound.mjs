@@ -51,6 +51,9 @@ const cdp = (method, params = {}) =>
 const js = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
 const open = async (path) => {
   await cdp("Page.navigate", { url: base + path });
+  // Headless Edge can report the page hidden (an idle or locked Windows session); the theme rightly stays off then.
+  await cdp("Page.bringToFront");
+  await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
   await wait(2500);
 };
 const center = (sel) => js(`(() => { document.querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: "center" }); const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
@@ -160,6 +163,35 @@ await wait(200);
 check((await js("window.__oscSound.drones.boost")) === 0, "reduce motion: no hum or rumble (decision 75)");
 await cdp("Emulation.setEmulatedMedia", { features: [] });
 await board("Stop comet hum");
+
+// 8. AU2b: the theme's moods. Each switches at the next bar (a bar is ~2.9 s at 84 bpm).
+const moodIs = async (want, ms) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if ((await js("window.__oscSound.mood")) === want) return true;
+    await wait(250);
+  }
+  return false;
+};
+check(await moodIs("calm", 500), "the theme starts calm");
+await board("Busy");
+check(await moodIs("busy", 4000), "Busy: the theme switches to busy at the next bar");
+await board("Tense");
+check(await moodIs("tense", 4000), "Tense: the theme switches to tense");
+await board("Celebration");
+check(await moodIs("celebrate", 4000), "Celebration: the celebration plays");
+check(await moodIs("calm", 30000), "the celebration plays once through (~23 s), then back to calm");
+// The game's inputs, through the same module the app uses: the exact URL the page loaded (Vite may add ?t=).
+const soundUrl = "performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/game/sound.ts'))";
+const want = (code) => js(`import(${soundUrl}).then((m) => { m.previewMood('calm'); m.previewMood(null); ${code}; return window.__oscSound.moodWant; })`);
+check((await want("m.setCrewOnline(24)")) === "calm", "24 crew online: calm");
+check((await want("m.setCrewOnline(25)")) === "busy", "25 crew online: busy");
+check((await want("m.setCrewOnline(21)")) === "busy", "21 online: still busy (no flicker)");
+check((await want("m.setCrewOnline(19)")) === "calm", "below 20: calm again");
+check((await want("m.setCrewOnline(30); m.setTense('signal', true)")) === "tense", "the signal's last minute beats busy: tense");
+check((await want("m.setTense('signal', false)")) === "busy", "the signal pinged: back to busy");
+check((await want("m.setCrewOnline(0); m.celebrate(); m.setTense('burnScreen', true)")) === "celebrate", "the arrival's celebration beats tense");
+await want("m.setTense('burnScreen', false)");
 
 check(errors.length === 0, `no errors in the page${errors.length ? ": " + errors[0].split(String.fromCharCode(10))[0] : ""}`);
 

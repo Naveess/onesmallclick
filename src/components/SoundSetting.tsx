@@ -1,6 +1,19 @@
 import { useEffect, useState } from "react";
 import { PixelIcon } from "./PixelIcon";
-import { SFX_NAMES, setDrone, setSound, setThemeForced, sfx, useSound, type DroneName, type SfxName } from "../game/sound";
+import {
+  MOODS,
+  SFX_NAMES,
+  previewMood,
+  setDrone,
+  setSound,
+  setThemeForced,
+  sfx,
+  useMusicMood,
+  useSound,
+  type DroneName,
+  type Mood,
+  type SfxName,
+} from "../game/sound";
 import "./TextSizeSetting.css";
 import "./SoundSetting.css";
 
@@ -110,13 +123,23 @@ const BOARD: { name: SfxName; label: string; n?: number }[] = [
   { name: "caught", label: "Comet caught" },
 ];
 
+/** AU2b: the theme's moods, heard straight away on /kit (from the next bar). */
+const MOOD_LABEL: Record<Mood, string> = { calm: "Calm", busy: "Busy", tense: "Tense", celebrate: "Celebration" };
+
 /** Phase AU1: /kit#sound, every sound and the theme, for tuning by ear. */
 export function SoundBoard() {
   const [theme, setTheme] = useState(false);
   const [drone, setDroneOn] = useState<DroneName | null>(null);
   // Leaving /kit stops a drone left on.
-  useEffect(() => () => ["burn", "boost"].forEach((d) => setDrone(d as DroneName, 0)), []);
+  useEffect(
+    () => () => {
+      ["burn", "boost"].forEach((d) => setDrone(d as DroneName, 0));
+      previewMood(null);
+    },
+    [],
+  );
   const s = useSound();
+  const mood = useMusicMood();
   // Every sound in the game is on the board (a check that none is forgotten).
   const missing = SFX_NAMES.filter((n) => !BOARD.some((b) => b.name === n));
   return (
@@ -135,10 +158,27 @@ export function SoundBoard() {
           onClick={() => {
             setThemeForced(!theme);
             setTheme(!theme);
+            if (theme) previewMood(null);
           }}
         >
           {theme ? "Stop theme" : "Play theme"}
         </button>
+        {MOODS.map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={`pbtn ${theme && mood === m ? "pbtn--orange" : "pbtn--blue"} sound-board__btn`}
+            aria-pressed={theme && mood === m}
+            data-mood={m}
+            onClick={() => {
+              previewMood(m);
+              setThemeForced(true);
+              setTheme(true);
+            }}
+          >
+            {MOOD_LABEL[m]}
+          </button>
+        ))}
         {([
           ["burn", "Burn rumble"],
           ["boost", "Comet hum"],

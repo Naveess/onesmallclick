@@ -50,6 +50,9 @@ const cdp = (method, params = {}) =>
 const js = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
 const open = async (path) => {
   await cdp("Page.navigate", { url: base + path });
+  // Headless Edge can report the page hidden (an idle or locked Windows session); the music rightly stays off then.
+  await cdp("Page.bringToFront");
+  await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
   await wait(2500);
 };
 const center = (sel) => js(`(() => { document.querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: "center" }); const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
@@ -88,6 +91,9 @@ await wait(800);
 check(await btn("Join the burn"), "Join the burn button");
 await wait(1500);
 check((await js("window.__oscSound.drones.burn")) > 0, `burn rumble ${await js("window.__oscSound.drones.burn")}`);
+// AU2b: the theme turns tense while the burn screen is open (from the next bar, ~2.9 s).
+await wait(3500);
+check((await js("window.__oscSound.mood")) === "tense", `burn screen: the theme is tense (${await js("window.__oscSound.mood")})`);
 await admin("clock", { hours: 0.0125 });
 for (let i = 0; i < 90 && (await plays("touchdown")) + (await plays("roughLanding")) === 0; i++) await wait(500);
 await wait(1000);
@@ -98,6 +104,7 @@ check((await js("window.__oscSound.drones.burn")) === 0, "rumble stops at landin
 await js("document.querySelector('.landing__go')?.click()");
 await wait(6000);
 check((await plays("arrival")) === 1, "arrival sting");
+check((await js("window.__oscSound.mood")) === "celebrate", `arrival: the theme celebrates (${await js("window.__oscSound.mood")})`);
 check((await plays("medalGold")) + (await plays("medalSilver")) + (await plays("medalBronze")) === 1, "a medal sound");
 check((await plays("stamp")) === 1, "stamp (helped)");
 check(errors.length === 0, `no errors in the page${errors.length ? ": " + errors[0].split(String.fromCharCode(10))[0] : ""}`);

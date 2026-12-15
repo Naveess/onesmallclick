@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 // Sound and Music volumes and a mute, saved in this browser like the theme (decision 72: 60% and 40%, both on);
 // "reduce motion" keeps sound but 30% quieter and with no low rumbles (decision 75); THRUST is soft, never stacks and
 // plays at most every 80 ms; the music pauses with the tab hidden and fades out while the probe waits for a tap.
+// AU2b: the theme has four moods (calm, busy, tense, celebration); see "The theme's moods" below.
 
 export type SfxName =
   | "thrust"
@@ -115,6 +116,7 @@ let master: GainNode;
 let sfxBus: GainNode;
 let musicBus: GainNode; // the Music volume
 let musicFade: GainNode; // fades in and out
+let soften: BiquadFilterNode; // the theme's low-pass (AU2b: opens up for the tense mood)
 let unlocked = false;
 let noise: AudioBuffer | null = null;
 const pulses = new Map<number, PeriodicWave>();
@@ -123,7 +125,15 @@ const reduceQuery = typeof window !== "undefined" ? window.matchMedia("(prefers-
 const reduced = () => reduceQuery?.matches === true;
 
 /** Test hook (scripts/check-sound.mjs): what has played, and the music's state. */
-const debug = { unlocked: false, plays: {} as Record<string, number>, music: false, drones: {} as Record<string, number> };
+const debug = {
+  unlocked: false,
+  plays: {} as Record<string, number>,
+  music: false,
+  drones: {} as Record<string, number>,
+  /** AU2b: the mood the theme is playing, and the one the game asks for (it switches at the next bar). */
+  mood: "calm" as string,
+  moodWant: "calm" as string,
+};
 if (typeof window !== "undefined") (window as unknown as { __oscSound: typeof debug }).__oscSound = debug;
 
 function build(): AudioContext | null {
@@ -141,7 +151,7 @@ function build(): AudioContext | null {
   sfxBus = ctx.createGain();
   sfxBus.connect(master);
   // The theme goes through a soft low-pass, so its square waves stay warm.
-  const soften = ctx.createBiquadFilter();
+  soften = ctx.createBiquadFilter();
   soften.type = "lowpass";
   soften.frequency.value = 2600;
   musicFade = ctx.createGain();
@@ -598,6 +608,102 @@ export function setDrone(name: DroneName, level: number) {
   syncDrones();
 }
 
+// ---------- AU2b: the theme's moods ----------
+
+// The same theme in four moods (docs/plan.md "AU2b"), switched only at the start of a bar, never mid-phrase.
+// The strongest wins: celebration, then tense, then busy, then calm.
+export type Mood = "calm" | "busy" | "tense" | "celebrate";
+export const MOODS: Mood[] = ["calm", "busy", "tense", "celebrate"];
+
+/** Busy from 25 crew online; it only drops back below 20, so it doesn't flicker around 25. */
+const BUSY_ON = 25;
+const BUSY_OFF = 20;
+/** The celebration plays once through: 8 bars (about 23 seconds). */
+const JOY_STEPS = 64;
+/** A celebration asked for while the music is off (muted, the tab hidden) is dropped after this. */
+const JOY_WAIT_MS = 20_000;
+
+let busy = false;
+const tenseWhy = new Set<string>();
+let joyUntil = 0; // performance.now() by which a celebration asked for must start
+let joyStep = 0;
+let preview: Mood | null = null; // /kit's mood buttons
+let mood: Mood = "calm"; // what the theme is playing
+const moodListeners = new Set<() => void>();
+
+function wantMood(): Mood {
+  if (mood === "celebrate" && joyStep < JOY_STEPS) return "celebrate";
+  if (performance.now() < joyUntil) return "celebrate";
+  if (preview && preview !== "celebrate") return preview;
+  if (tenseWhy.size > 0) return "tense";
+  return busy ? "busy" : "calm";
+}
+
+function moodInputs() {
+  debug.moodWant = wantMood();
+}
+
+/** The store: how many crew are online (busy at 25 or more, calm again below 20). */
+export function setCrewOnline(n: number) {
+  if (!busy && n >= BUSY_ON) busy = true;
+  else if (busy && n < BUSY_OFF) busy = false;
+  moodInputs();
+}
+
+/** Tense while any reason holds: "signal" (its last minute), "burnEnd" (the burn's last 10 minutes), "burnScreen". */
+export function setTense(why: string, on: boolean) {
+  if (on === tenseWhy.has(why)) return;
+  if (on) tenseWhy.add(why);
+  else tenseWhy.delete(why);
+  moodInputs();
+}
+
+/** The arrival: the celebration, once through from the next bar, then back to the mood before. */
+export function celebrate() {
+  if (mood === "celebrate") return;
+  joyUntil = performance.now() + JOY_WAIT_MS;
+  moodInputs();
+}
+
+/** /kit's mood buttons: hear one mood now (null: back to the game's). Celebration plays once, then calm. */
+export function previewMood(m: Mood | null) {
+  preview = m;
+  if (m === "celebrate") celebrate();
+  else if (m) {
+    // Another mood ends a celebration that's playing.
+    joyStep = JOY_STEPS;
+    joyUntil = 0;
+  }
+  moodInputs();
+}
+
+function useMoodSub(fn: () => void) {
+  moodListeners.add(fn);
+  return () => moodListeners.delete(fn);
+}
+
+/** The mood the theme is playing (for /kit's buttons). */
+export function useMusicMood(): Mood {
+  return useSyncExternalStore(useMoodSub, () => mood);
+}
+
+/** At the start of a bar: switch to the mood the game asks for. */
+function pickMood(at: number) {
+  const next = wantMood();
+  if (next === mood) return;
+  if (mood === "celebrate" && preview === "celebrate") preview = null;
+  if (next === "celebrate") {
+    joyStep = 0;
+    joyUntil = 0;
+  }
+  mood = next;
+  // Tense opens the low-pass (a brighter, edgier sound); the celebration a little.
+  soften.frequency.setTargetAtTime(next === "tense" ? 4000 : next === "celebrate" ? 3200 : 2600, at, 0.3);
+  debug.mood = mood;
+  moodInputs();
+  moodListeners.forEach((fn) => fn());
+}
+
 // ---------- The cruise theme ----------
 
 // 84 bpm, 16 bars of 4/4 in eighth notes (128 steps, about 46 seconds), looping without a gap. Two bars a chord:
@@ -626,6 +732,70 @@ const MELODY: [number, number, number][] = [
 const MELODY_AT = new Map(MELODY.map(([beat, m, len]) => [beat * 2, { m, len }]));
 const ARP = [0, 1, 2, 3, 2, 1, 0, 1]; // chord tones, 3 = the root an octave up
 
+// AU2b. Tense: Am Am F E, two bars each. Celebration: the theme in C major (C F G C) with its own bright tune.
+const TENSE_CHORDS: number[][] = [
+  [57, 60, 64], // Am
+  [57, 60, 64], // Am
+  [53, 57, 60], // F
+  [52, 56, 59], // E
+];
+const JOY_CHORDS: number[][] = [
+  [60, 64, 67], // C
+  [53, 57, 60], // F
+  [55, 59, 62], // G
+  [60, 64, 67], // C
+];
+const JOY_MELODY: [number, number, number][] = [
+  [0, 72, 1], [1, 76, 1], [2, 79, 2], [4, 84, 2], [6, 79, 2],
+  [8, 81, 2], [10, 77, 1], [11, 81, 1], [12, 84, 4],
+  [16, 83, 2], [18, 79, 1], [19, 83, 1], [20, 86, 3], [23, 83, 1],
+  [24, 84, 2], [26, 79, 2], [28, 84, 4],
+];
+const JOY_AT = new Map(JOY_MELODY.map(([beat, m, len]) => [beat * 2, { m, len }]));
+
+const hat = (c: AudioContext, t: number, vol = 0.03) =>
+  play(c, { wave: "noise", f: 0, dur: 0.04, vol, filter: { type: "highpass", f: 7000 } }, t, musicBus);
+// A soft kick: a low drum, so none with reduced motion (decision 75).
+const kick = (c: AudioContext, t: number) => {
+  if (!reduced()) play(c, { wave: "sine", f: 130, f2: 48, dur: 0.18, vol: 0.42 }, t, musicBus);
+};
+const snare = (c: AudioContext, t: number) =>
+  play(c, { wave: "noise", f: 0, dur: 0.1, vol: 0.07, filter: { type: "bandpass", f: 1900, q: 0.8 } }, t, musicBus);
+const arpNote = (chord: number[], k: number) => (k === 3 ? chord[0] + 24 : chord[k] + 12);
+
+function tenseStep(c: AudioContext, i: number, t: number) {
+  const s = i % 8;
+  const chord = TENSE_CHORDS[Math.floor(i / 16) % 4];
+  // Bass pulsing on every half-beat, a little harder on the beat.
+  play(c, { wave: "triangle", f: NOTE(chord[0] - 12), dur: STEP_S * 0.8, vol: s % 2 === 0 ? 0.3 : 0.22 }, t, musicBus);
+  // A faster arpeggio: two notes a step. No melody.
+  for (const half of [0, 1]) {
+    const k = ARP[(s * 2 + half) % 8];
+    play(c, { wave: "pulse", f: NOTE(arpNote(chord, k)), dur: STEP_S * 0.45, vol: 0.05 }, t + (half * STEP_S) / 2, musicBus);
+  }
+  if (s === 0 || s === 4) kick(c, t);
+  if (s % 2 === 1) hat(c, t, 0.025);
+}
+
+function joyStepAt(c: AudioContext, j: number, t: number) {
+  const s = j % 8;
+  const chord = JOY_CHORDS[Math.floor(j / 16) % 4];
+  const root = chord[0];
+  if (s === 0) play(c, { wave: "triangle", f: NOTE(root - 12), dur: STEP_S * 3, vol: 0.3, env: "pad" }, t, musicBus);
+  if (s === 3) play(c, { wave: "triangle", f: NOTE(root), dur: STEP_S, vol: 0.22 }, t, musicBus);
+  if (s === 4) play(c, { wave: "triangle", f: NOTE(chord[2] - 12), dur: STEP_S * 4, vol: 0.28, env: "pad" }, t, musicBus);
+  play(c, { wave: "pulse", f: NOTE(arpNote(chord, ARP[s])), dur: STEP_S * 0.9, vol: 0.055 }, t, musicBus);
+  // A fuller beat: kick, snare and a hi-hat on every half-beat.
+  if (s === 0 || s === 4) kick(c, t);
+  if (s === 2 || s === 6) snare(c, t);
+  hat(c, t, s % 2 === 0 ? 0.02 : 0.03);
+  const note = JOY_AT.get(j);
+  if (note) {
+    play(c, { wave: "triangle", f: NOTE(note.m), dur: STEP_S * 2 * note.len, vol: 0.14, attack: 0.02, env: "pad" }, t, musicBus);
+    play(c, { wave: "pulse", f: NOTE(note.m), dur: STEP_S * 2 * note.len, vol: 0.03, attack: 0.02, env: "pad" }, t, musicBus);
+  }
+}
+
 let musicTimer: number | undefined;
 let step = 0;
 let nextAt = 0;
@@ -633,6 +803,8 @@ let probeWaiting = false;
 let forced = false; // /kit's Play button
 
 function scheduleStep(c: AudioContext, i: number, t: number) {
+  if (mood === "tense") return tenseStep(c, i, t);
+  if (mood === "celebrate") return joyStepAt(c, joyStep, t);
   const bar = Math.floor(i / 8);
   const s = i % 8;
   const chord = CHORDS[Math.floor(bar / 2)];
@@ -645,8 +817,13 @@ function scheduleStep(c: AudioContext, i: number, t: number) {
   const k = ARP[s];
   const m = k === 3 ? root + 24 : chord[k] + 12;
   play(c, { wave: "pulse", f: NOTE(m), dur: STEP_S * 0.9, vol: 0.05 }, t, musicBus);
-  // Hi-hat on the off-beats.
-  if (s === 2 || s === 6) play(c, { wave: "noise", f: 0, dur: 0.04, vol: 0.03, filter: { type: "highpass", f: 7000 } }, t, musicBus);
+  if (mood === "busy") {
+    // AU2b busy: a quicker arpeggio (a second note between), a soft kick on beats 1 and 3, the hi-hat on every half-beat.
+    const k2 = ARP[(s + 5) % 8];
+    play(c, { wave: "pulse", f: NOTE(arpNote(chord, k2)), dur: STEP_S * 0.45, vol: 0.035 }, t + STEP_S / 2, musicBus);
+    if (s === 0 || s === 4) kick(c, t);
+    hat(c, t, s % 2 === 0 ? 0.02 : 0.03);
+  } else if (s === 2 || s === 6) hat(c, t); // Hi-hat on the off-beats.
   // Melody.
   const note = MELODY_AT.get(i);
   if (note) play(c, { wave: "triangle", f: NOTE(note.m), dur: STEP_S * 2 * note.len, vol: 0.13, attack: 0.03, env: "pad" }, t, musicBus);
@@ -656,7 +833,9 @@ function runScheduler() {
   const c = ctx;
   if (!c) return;
   while (nextAt < c.currentTime + 0.3) {
+    if (step % 8 === 0) pickMood(nextAt);
     scheduleStep(c, step, nextAt);
+    if (mood === "celebrate") joyStep += 1;
     step = (step + 1) % STEPS;
     nextAt += STEP_S;
   }
@@ -680,12 +859,16 @@ function syncMusic() {
     !settings.muted && settings.music > 0 && !document.hidden && (forced || (musicPage() && !probeWaiting));
   if (want && musicTimer === undefined) {
     nextAt = ctx.currentTime + 0.1;
+    // Start on a bar, so the mood is picked straight away.
+    step = (Math.ceil(step / 8) * 8) % STEPS;
     musicTimer = window.setInterval(runScheduler, 100);
     runScheduler();
     fadeMusic(1, 2.5);
     debug.music = true;
   } else if (!want && musicTimer !== undefined) {
     fadeMusic(0, probeWaiting ? 3 : 0.4);
+    // A celebration cut short isn't finished later.
+    if (mood === "celebrate") joyStep = JOY_STEPS;
     const t = musicTimer;
     musicTimer = undefined;
     debug.music = false;
