@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -41,7 +41,7 @@
 
 /* Two lines at most, as in the design; the share card and the destination page have the whole fact. */
 .dest__fact {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -62,12 +62,12 @@
 }
 
 .dest__next {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .dest__next .num {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* The design's button is 40px tall; 44px keeps the tap target. */
@@ -105,7 +105,7 @@
   position: absolute;
   left: 16px;
   top: 16px;
-  font: 13px/1.2 var(--font-ui);
+  font: 14px/1.2 var(--font-ui);
   color: var(--space-orange);
 }
 

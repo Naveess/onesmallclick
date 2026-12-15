@@ -207,3 +207,7 @@ The "before" state for V1 (docs/plan.md, "V1: Visibility"). Measured locally on 
 | 13px | Pixelify Sans | text | `admin__tab` | Players | 390 |
 | 16px | VT323 | number | `admin__player-meta` | today | 390, 1440 |
 
+
+## After step 2a (prompt 239)
+
+Screenshots in `after/` (390 dark, 1440 light). `node scripts/check-visibility.mjs` passes on every page above at 375 and 1440: nothing under 14px outside the flight view, no number standing on its own under 20px, no sideways scroll on a phone, and THRUST's label clear of the dock at 375 × 812 (107px; it was 112px before). Digits are Jersey 10 everywhere.

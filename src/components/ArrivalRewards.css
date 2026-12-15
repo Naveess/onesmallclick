@@ -8,13 +8,13 @@
 }
 
 .rewards__kick {
-  font: 400 12px/1.2 var(--font-ui);
+  font: 400 14px/1.2 var(--font-ui);
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
 
 .rewards__label {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -67,7 +67,7 @@
 }
 
 .rewards__together {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-soft);
 }
 
@@ -88,7 +88,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-blue);
 }
@@ -98,7 +98,7 @@
 }
 
 .rewards__body {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -128,7 +128,7 @@
 
 .rewards__tier-name {
   flex: 1;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .rewards__tier-fx {
@@ -172,7 +172,7 @@
 }
 
 .rewards__tier-earned {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
 }
 
@@ -198,7 +198,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.1em;
   color: var(--text-muted);
   border: 2px dashed var(--line-blue);

@@ -157,13 +157,13 @@
 }
 
 .thrust__hint {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.2;
   color: var(--thrust-hint);
 }
 
 .thrust--lg .thrust__hint {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* Particles and the "+km" popup, made in ThrustButton.tsx */

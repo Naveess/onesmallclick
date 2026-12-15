@@ -30,7 +30,7 @@
 }
 
 .welcome__label {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-muted);
   overflow-wrap: anywhere;
@@ -54,7 +54,7 @@
 }
 
 .welcome__sub {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-soft);
 }
 
@@ -93,7 +93,7 @@
 }
 
 .welcome__note {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -116,7 +116,7 @@
 
 .welcome__row dt {
   flex: none;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-soft);
 }
 
@@ -144,7 +144,7 @@
   display: block;
   min-height: 44px;
   padding-top: 12px;
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
   color: var(--text-orange);
   text-decoration: underline;

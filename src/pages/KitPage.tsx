@@ -14,7 +14,6 @@ import { MILESTONES, ROUTE_KM } from "../game/rules";
 import { SPRITES, STILLS, type SpriteSheet, type Still } from "../sprites";
 import { useTheme, type Theme } from "../theme";
 import { useDocumentTitle, useNoIndex } from "./useDocumentTitle";
-import { DigitsTest } from "./kit/DigitsTest";
 import "./KitPage.css";
 
 /** /kit: every piece of the pixel kit, in both themes side by side. Not linked from the site. */
@@ -47,8 +46,6 @@ export function KitPage() {
           <a href="/play">Back to the game</a>
         </div>
       </header>
-
-      <DigitsTest />
 
       <div className="kit__sheets">
         <KitSheet theme="dark" title="Dark · the night sky" />
@@ -120,7 +117,7 @@ function ArtKit() {
       </div>
       <div className="art-kit__type">
         <p className="art-kit__ui">Pixelify Sans · UI &amp; headings</p>
-        <p className="art-kit__num num">VT323 · 14 MARCH 2027 · 04:12:39</p>
+        <p className="art-kit__num num">Jersey 10 digits · 14 March 2027 · 04:12:39</p>
       </div>
       <p className="art-kit__notes">
         Painted nebula sky with two parallax star layers; Earth, Mars and the probe loop on sprite sheets,
@@ -421,10 +418,10 @@ function TypeSection() {
           </p>
         ))}
         <p className="num kit-type__num" style={{ fontSize: 20 }}>
-          VT323 20 · 238,411,906 km
+          Numbers 20 · 238,411,906 km · 2525
         </p>
         <p className="num kit-type__num" style={{ fontSize: 30 }}>
-          VT323 30 · 14 MARCH 2027
+          Numbers 30 · 14 March 2027
         </p>
         <p className="num kit-type__num kit-type__big" style={{ fontSize: 44 }}>
           23:59:07

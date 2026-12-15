@@ -27,7 +27,7 @@
 /* The streak in place of THRUST's hint. */
 .tfx-streak {
   display: inline-block;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;

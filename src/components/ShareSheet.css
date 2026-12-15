@@ -36,7 +36,7 @@
 }
 
 .share-sheet__label {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -94,7 +94,7 @@
 
 .share-sheet__close.pbtn {
   min-height: 44px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-muted);
 }
 
@@ -106,7 +106,7 @@
 }
 
 .share-sheet__note {
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
   overflow-wrap: anywhere;
   color: var(--text-muted);
@@ -132,7 +132,7 @@
 
 .invite__body {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   color: var(--text-soft);
 }

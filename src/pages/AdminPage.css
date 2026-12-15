@@ -113,17 +113,17 @@
   opacity: 0.6;
 }
 .admin__fb-head {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 .admin__fb-msg {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .admin__fb-info {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
@@ -142,7 +142,7 @@
 }
 .admin__tab {
   min-height: 44px;
-  font: 500 15px var(--font-ui);
+  font: 500 16px var(--font-ui);
   color: var(--text-soft);
   background: transparent;
   border: 0;
@@ -207,7 +207,7 @@
   border-color: var(--blue);
 }
 .admin__player-name {
-  font: 500 15px var(--font-ui);
+  font: 500 16px var(--font-ui);
 }
 .admin__player-meta {
   font-size: 16px;
@@ -233,7 +233,7 @@
 .admin__days {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -244,7 +244,7 @@
 }
 .admin__card textarea {
   padding: 8px 10px;
-  font: 15px/1.4 var(--font-ui);
+  font: 16px/1.4 var(--font-ui);
   color: var(--text);
   background: var(--field);
   border: 2px solid var(--line);
@@ -280,7 +280,7 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  font: 15px/1.3 var(--font-ui);
+  font: 16px/1.3 var(--font-ui);
   color: var(--text);
 }
 
@@ -294,7 +294,7 @@
 /* Phase A2a: the Moderation card (src/pages/admin/Moderation.tsx). */
 .admin__h3 {
   margin-top: 14px;
-  font: 700 15px/1.3 var(--font-ui);
+  font: 700 16px/1.3 var(--font-ui);
   color: var(--text);
 }
 
@@ -345,7 +345,7 @@
 }
 @media (max-width: 430px) {
   .admin__tab {
-    font-size: 13px;
+    font-size: 14px;
     padding: 4px 2px;
   }
 }
@@ -358,7 +358,7 @@
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -377,7 +377,7 @@
 }
 
 .admin__msg-to {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-orange);
@@ -402,7 +402,7 @@
   padding: 10px;
   max-height: 260px;
   overflow: auto;
-  font-size: 12px;
+  font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text-soft);
@@ -460,13 +460,13 @@ fieldset.admin__fix {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 12px;
-  font-size: 15px;
+  font-size: 16px;
   margin-bottom: 4px;
 }
 .stats__cap .num,
 .stats__axis {
   font-family: var(--font-num);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--text-soft);
 }
 .stats__svg {
@@ -500,7 +500,7 @@ fieldset.admin__fix {
 .stats__table {
   border-collapse: collapse;
   font-family: var(--font-num);
-  font-size: 18px;
+  font-size: 20px;
   white-space: nowrap;
 }
 .stats__table th,

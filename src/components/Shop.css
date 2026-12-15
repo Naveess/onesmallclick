@@ -123,7 +123,7 @@
 }
 
 .dock__price {
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1;
   color: var(--text-muted);
 }
@@ -136,7 +136,7 @@
   position: absolute;
   right: 3px;
   top: 1px;
-  font-size: 15px;
+  font-size: 20px;
   line-height: 1;
   color: var(--text);
 }
@@ -257,7 +257,7 @@
 .shop__more {
   min-height: 44px;
   padding: 0 12px;
-  font: 500 15px/1.2 var(--font-ui);
+  font: 500 16px/1.2 var(--font-ui);
   color: var(--text-blue);
   background: transparent;
   border: 0;
@@ -325,7 +325,7 @@
 }
 
 .fleet__sub {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-soft);
 }
 
@@ -358,7 +358,7 @@
 
 .fleet__name {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text);
 }
 

@@ -15,7 +15,7 @@
 }
 
 .maint__label {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-orange);
 }
 
@@ -25,7 +25,7 @@
 
 .maint__small {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   color: var(--text-muted);
 }

@@ -248,7 +248,7 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font: 18px/1 var(--font-num);
+  font: 20px/1 var(--font-num);
   color: var(--space-text);
   white-space: nowrap;
 }
@@ -309,7 +309,7 @@
 }
 
 .flight__chip--low .flight__chip-num {
-  font: 18px/1 var(--font-num);
+  font: 20px/1 var(--font-num);
   color: inherit;
 }
 
@@ -335,7 +335,7 @@
 }
 
 .flight__chip--burn .flight__chip-num {
-  font: 18px/1 var(--font-num);
+  font: 20px/1 var(--font-num);
   color: inherit;
 }
 
@@ -367,7 +367,7 @@
 }
 
 .flight__info-num {
-  font: 17px/1 var(--font-num);
+  font: 20px/1 var(--font-num);
   color: var(--space-blue);
 }
 

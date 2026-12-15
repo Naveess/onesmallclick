@@ -36,7 +36,7 @@
 }
 
 .profile__sub {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -55,7 +55,7 @@
 }
 
 .profile__stat-label {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -83,7 +83,7 @@
 }
 
 .profile__label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--text-muted);
@@ -142,12 +142,12 @@
 }
 
 .profile__badge-name {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.2;
 }
 
 .profile__badge-how {
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.3;
   color: var(--text-muted);
 }
@@ -174,7 +174,7 @@
 .profile__legend {
   display: flex;
   gap: 14px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -222,7 +222,7 @@
 }
 
 .profile__note {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -262,7 +262,7 @@
   flex-direction: column;
   gap: 4px;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-soft);
   list-style: square;

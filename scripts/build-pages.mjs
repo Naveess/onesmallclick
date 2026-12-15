@@ -181,7 +181,7 @@ function page({ path, title, description, body, current, image = "default", shar
     <link rel="icon" href="/app/app-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/app/apple-touch-180.png" />
     <link rel="preload" href="/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jersey-10-digits.woff2" as="font" type="font/woff2" crossorigin />
     <!-- The saved theme, else the system setting (same key as the game: src/theme.ts). -->
     <script>
       (function () {
@@ -511,7 +511,7 @@ const termsSections = [
     "Facts and content",
     [
       "Every fact in the game links to the source we checked it against. If you spot a mistake, please tell us and we'll fix it.",
-      "The game's art, text and code belong to OneSmallClick, apart from the parts other people made and licensed: the fonts (Pixelify Sans and VT323, SIL Open Font License) and the pixel flags (from flag-icons, MIT licence).",
+      "The game's art, text and code belong to OneSmallClick, apart from the parts other people made and licensed: the fonts (Pixelify Sans and Jersey 10, SIL Open Font License) and the pixel flags (from flag-icons, MIT licence).",
     ],
   ],
   [

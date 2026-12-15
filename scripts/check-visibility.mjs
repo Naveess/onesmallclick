@@ -1,0 +1,123 @@
+// Phase V1 (docs/plan.md "V1", decision 60): the minimum text sizes, checked in a real browser on the local game.
+// Every page at 375 (dark) and 1440 (light): no text under 14px except the flight view's own labels, no number that
+// stands on its own under 20px (a number inside a sentence follows the text rule), no sideways scroll on a phone,
+// and on /play at 375 × 812 THRUST's label clears the dock. Needs `npm run dev` running and headless Edge
+// (set EDGE if it isn't in the usual place).   node scripts/check-visibility.mjs [http://localhost:5173]
+import { spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const KEY = /^ADMIN_KEY\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(`${ROOT}/.dev.vars`, "utf-8"))[1];
+const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+
+const PAGES = ["/play", "/?about", "/map", "/ranks", "/profile", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin"];
+// [width, height, mobile, theme]
+const VIEWS = [
+  [375, 812, true, "dark"],
+  [1440, 900, false, "light"],
+];
+
+let failures = 0;
+const check = (ok, what) => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${what}`);
+  if (!ok) failures++;
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// One headless Edge for the whole run.
+const prof = mkdtempSync(join(tmpdir(), "osc-vis-"));
+const port = 9400 + Math.floor(Math.random() * 500);
+const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "--no-first-run", "about:blank"]);
+let targets;
+for (let i = 0; i < 60 && !targets?.some((t) => t.type === "page"); i++) {
+  try {
+    targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+  } catch {}
+  await wait(300);
+}
+const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
+await new Promise((r) => (ws.onopen = r));
+let id = 0;
+const pending = new Map();
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (pending.has(m.id)) {
+    pending.get(m.id)(m.result ?? m.error);
+    pending.delete(m.id);
+  }
+};
+const cdp = (method, params = {}) =>
+  new Promise((r) => {
+    const i = ++id;
+    pending.set(i, r);
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+const js = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
+
+await cdp("Network.enable");
+await cdp("Network.setCacheDisabled", { cacheDisabled: true });
+await cdp("Network.setExtraHTTPHeaders", { headers: { Authorization: `Bearer ${KEY}` } });
+await cdp("Page.enable");
+
+// Runs in the page: every visible element that holds text directly, too small for its kind.
+const MEASURE = `(() => {
+  const bad = [];
+  const seen = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const t = walker.currentNode.textContent.trim();
+    if (!t) continue;
+    const el = walker.currentNode.parentElement;
+    if (!el || seen.has(el)) continue;
+    seen.add(el);
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    if (!r.width || !r.height || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+    if (el.closest('[aria-hidden="true"], script, style, noscript')) continue;
+    if (el.closest(".flight")) continue; // the flight view's own labels (decision 60)
+    const size = parseFloat(cs.fontSize);
+    // A number standing on its own: starts with a digit or #, and its parent holds nothing else.
+    const isNum = /^[#\\d][\\d.,:%+\\-×x\\s]*(k|m|km|mi|cr|km\\/s|mph|h|s|d)?$/i.test(t);
+    const parentText = (el.parentElement?.textContent ?? "").trim();
+    const alone = isNum && parentText.length <= t.length + 1;
+    const min = alone ? 20 : 14;
+    if (size < min) bad.push(size + "px " + (alone ? "number" : "text") + " ." + (typeof el.className === "string" && el.className ? el.className.split(" ")[0] : el.tagName.toLowerCase()) + ' "' + t.slice(0, 30) + '"');
+  }
+  const thrust = document.querySelector(".thrust__button")?.getBoundingClientRect();
+  const dock = document.querySelector(".dock")?.getBoundingClientRect();
+  return {
+    bad,
+    overflowX: document.documentElement.scrollWidth > innerWidth,
+    thrustClear: thrust && dock ? Math.round(dock.top - thrust.top) : null,
+  };
+})()`;
+
+for (const [w, h, mobile, theme] of VIEWS) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+  for (const path of PAGES) {
+    await cdp("Page.navigate", { url: base + path });
+    await wait(5000);
+    const r = await js(MEASURE);
+    if (!r) {
+      check(false, `${path} at ${w}: page didn't load`);
+      continue;
+    }
+    check(r.bad.length === 0, `${path} at ${w}: no text under 14px, no number under 20px${r.bad.length ? ": " + [...new Set(r.bad)].slice(0, 8).join("; ") : ""}`);
+    if (mobile) check(!r.overflowX, `${path} at ${w}: no sideways scroll`);
+    // THRUST's label sits about 90px below the button's top; the dock covers the rest of it on a phone.
+    if (path === "/play" && mobile) check(r.thrustClear !== null && r.thrustClear >= 100, `/play at ${w} × ${h}: THRUST's label clears the dock (${r.thrustClear}px, needs 100)`);
+  }
+}
+
+edge.kill();
+await wait(500);
+try {
+  rmSync(prof, { recursive: true, force: true });
+} catch {}
+console.log(failures ? `\n${failures} failed` : "\nAll passed");
+process.exit(failures ? 1 : 0);

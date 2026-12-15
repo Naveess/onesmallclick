@@ -149,7 +149,7 @@
 }
 
 .art-kit__notes {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--text-soft);
 }
@@ -190,12 +190,12 @@
 
 .kit-strong {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text);
 }
 
 .kit-note {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -211,7 +211,7 @@
 }
 
 .kit-caption {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 

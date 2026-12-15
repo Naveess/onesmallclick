@@ -25,7 +25,7 @@
 }
 
 .log__sub {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -86,7 +86,7 @@
 }
 
 .log__kind {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--log-tone);
 }
@@ -96,19 +96,19 @@
 }
 
 .log__body {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
 
 .log__fact {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
 
 .log__fact-label {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
@@ -150,13 +150,13 @@
 
 .log__more {
   align-self: flex-start;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--log-tone);
   text-underline-offset: 3px;
 }
 
 .log__note {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-muted);
 }

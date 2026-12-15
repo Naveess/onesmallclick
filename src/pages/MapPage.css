@@ -30,7 +30,7 @@
 }
 
 .map__kicker {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -44,7 +44,7 @@
 }
 
 .map__sub {
-  font: 400 18px/1 var(--font-num);
+  font: 400 20px/1 var(--font-num);
   color: var(--text-orange);
 }
 
@@ -60,7 +60,7 @@
 
 .map__actions .pbtn {
   min-height: 44px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* ---------- The chart ---------- */
@@ -167,19 +167,19 @@
 }
 
 .map__beyond-title {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-blue);
 }
 
 .map__beyond-line {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .map__region {
   position: absolute;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.3;
   letter-spacing: 0.12em;
   white-space: pre-line;
@@ -306,7 +306,7 @@
 }
 
 .map__name {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.1;
 }
 
@@ -320,12 +320,12 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font: 400 15px/1 var(--font-num);
+  font: 400 20px/1 var(--font-num);
   color: var(--text-blue);
 }
 
 .map__line {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.1em;
   color: var(--text-orange);
 }
@@ -339,7 +339,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-faint);
 }
 
@@ -378,7 +378,7 @@
   top: 14px;
   padding: 3px 7px;
   white-space: nowrap;
-  font: 400 18px/1 var(--font-num);
+  font: 400 20px/1 var(--font-num);
   color: var(--text-orange);
   background: var(--badge-well);
   border: 2px solid var(--orange);
@@ -468,7 +468,7 @@
 }
 
 .map__card-kicker {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
@@ -521,7 +521,7 @@
 }
 
 .map__card-label {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -540,7 +540,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
-  font: 400 18px/1.1 var(--font-num);
+  font: 400 20px/1.1 var(--font-num);
   background: var(--field);
   border: 2px solid var(--line-dim);
 }
@@ -559,7 +559,7 @@
 
 .map__card-stamp {
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   color: var(--text-stamp);
   background: var(--paper);
@@ -581,7 +581,7 @@
 }
 
 .map__card-tech-name {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 
@@ -603,7 +603,7 @@
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr);
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -617,7 +617,7 @@
   min-height: 24px;
   display: inline-flex;
   align-items: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-blue);
 }
 
@@ -640,7 +640,7 @@
 }
 
 .map__card-note {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-muted);
 }
@@ -664,7 +664,7 @@
 }
 
 .map__tech-row-fx {
-  font: 400 19px/1.1 var(--font-num);
+  font: 400 20px/1.1 var(--font-num);
   color: var(--text-blue);
   text-align: right;
 }

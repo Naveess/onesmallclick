@@ -24,7 +24,7 @@
 }
 
 .postcard__soon {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
   padding: 0 64px 0 12px;
   text-align: center;
@@ -54,7 +54,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font: 13px var(--font-ui);
+  font: 14px var(--font-ui);
   color: var(--text-ink);
 }
 

@@ -62,7 +62,7 @@ export async function shareCardPng(f: ShareFact): Promise<Blob> {
   await Promise.all([
     document.fonts.load('400 13px "Pixelify Sans"'),
     document.fonts.load('600 23px "Pixelify Sans"'),
-    document.fonts.load('24px "VT323"'),
+    document.fonts.load('400 13px "OSC Digits"', "0123456789"),
   ]);
   const [stars, planet] = await Promise.all([loadImage("/sprites/stars-near.png"), loadImage(f.planetSrc)]);
 
@@ -99,7 +99,7 @@ export async function shareCardPng(f: ShareFact): Promise<Blob> {
   g.textBaseline = "alphabetic";
 
   // "DESTINATION FILE / MARS · FACT 12"
-  g.font = '400 13px "Pixelify Sans"';
+  g.font = '400 13px "OSC Digits", "Pixelify Sans"';
   spacing(g, 1.56);
   g.fillStyle = C.orange;
   g.fillText("DESTINATION FILE", left, 35);
@@ -114,14 +114,14 @@ export async function shareCardPng(f: ShareFact): Promise<Blob> {
   g.fillStyle = C.text;
   g.textAlign = "left";
   g.fillText("OneSmallClick", left, LAYOUT - 26);
-  g.font = '24px "VT323"';
+  g.font = '500 18px "Pixelify Sans"';
   g.fillStyle = C.blue;
   g.textAlign = "right";
   g.fillText("onesmallclick.io", right, LAYOUT - 26);
   g.textAlign = "left";
 
   // The fact, bottom-aligned above the footer, with the design's hard 2px shadow.
-  g.font = '600 23px "Pixelify Sans"';
+  g.font = '600 23px "OSC Digits", "Pixelify Sans"';
   const lineH = 30;
   const lines = wrap(g, f.fact, right - left);
   const lastBaseline = ruleY - 16;

@@ -28,7 +28,7 @@
 }
 
 .safe__label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -63,7 +63,7 @@
 }
 
 .safe__later {
-  font: 18px var(--font-num);
+  font: 20px var(--font-num);
   color: var(--text-orange);
   border: 2px solid var(--orange);
   padding: 0 5px;
@@ -83,7 +83,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -107,7 +107,7 @@
 .safe__rule {
   max-width: 170px;
   text-align: right;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
@@ -123,7 +123,7 @@
 .safe__note {
   max-width: 300px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }

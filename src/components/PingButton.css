@@ -124,7 +124,7 @@
 }
 
 .ping__hint {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.2;
   color: var(--ping-hint);
 }

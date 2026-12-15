@@ -70,7 +70,7 @@ export function landingPage({ copy, beta, community, postcard, flags, cssVersion
     <link rel="apple-touch-icon" href="/app/apple-touch-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jersey-10-digits.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       (function () {
         // Phase A3a (decision 64): where this browser first came from (?from=, or the referring site's host), kept

@@ -23,7 +23,7 @@
 }
 
 .moment__label {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   color: var(--text-orange);
 }
@@ -47,7 +47,7 @@
 }
 
 .moment__deck-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--text-orange);
@@ -62,7 +62,7 @@
 .moment__more {
   align-self: flex-start;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-orange);
   text-underline-offset: 3px;
 }

@@ -153,12 +153,12 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; backgro
 .frame { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; }
 .sky__stars, .sky__nebula { animation: none !important; }
 .text { position: absolute; left: 56px; top: 50%; transform: translateY(-50%); width: 560px; padding: 36px 36px 40px; }
-.label { margin: 0 0 18px; font: 400 30px/1 "VT323", monospace; letter-spacing: 2px; color: var(--text-orange); }
+.label { margin: 0 0 18px; font: 500 26px/1 "OSC Digits", "Pixelify Sans", monospace; letter-spacing: 2px; color: var(--text-orange); }
 .window--blue .label { color: var(--blue); }
 h1 { margin: 0; font: 700 62px/1.08 "Pixelify Sans", sans-serif; color: var(--text); }
 .sub { margin: 22px 0 0; font: 500 28px/1.3 "Pixelify Sans", sans-serif; color: var(--text-orange-soft); }
 .window--blue .sub, .window--muted .sub { color: var(--text-soft, var(--text)); }
-.brand { position: absolute; right: 40px; bottom: 28px; font: 400 30px/1 "VT323", monospace; color: var(--text-dim); letter-spacing: 2px; }
+.brand { position: absolute; right: 40px; bottom: 28px; font: 500 26px/1 "OSC Digits", "Pixelify Sans", monospace; color: var(--text-dim); letter-spacing: 2px; }
 .art { position: absolute; left: 640px; top: 0; width: 560px; height: ${H}px; }
 .art img, .art span { image-rendering: pixelated; }
 .q { font: 700 220px/1 "Pixelify Sans", sans-serif; color: var(--blue); }

@@ -50,7 +50,7 @@
 
 /* The legal links (phase 9a), small under the card's main link. */
 .launch__legal {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 

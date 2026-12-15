@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -55,7 +55,7 @@
 .branch__here-label {
   left: 0;
   top: 30px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -97,7 +97,7 @@
 .branch__name {
   left: 96px;
   padding: 0 5px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-soft);
   background: var(--field);
 }
@@ -129,7 +129,7 @@
 }
 
 .branch__kick {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-orange);
 }
 
@@ -181,7 +181,7 @@
 }
 
 .branch__box-label {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -190,11 +190,11 @@
 }
 
 .branch__box-name {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .branch__box-text {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -214,7 +214,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -234,13 +234,13 @@
 }
 
 .branch__foot {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 /* Phase Q1a: when the vote closes, in the player's own time. */
 .branch__closes {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }

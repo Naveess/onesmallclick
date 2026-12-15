@@ -55,7 +55,7 @@
   background: var(--window-orange-top);
   border: 2px solid var(--medal-gold-2);
   color: var(--medal-gold-text);
-  font: 600 16px "Pixelify Sans", monospace;
+  font: 600 16px var(--font-ui);
 }
 /* A phone: over the bottom of the flight view (its route strip) for the 30 seconds. */
 .lucky-bar--over {
@@ -66,5 +66,5 @@
   bottom: 2px;
 }
 .lucky-bar__s {
-  font: 24px/1 VT323, monospace;
+  font: 24px/1 var(--font-num);
 }

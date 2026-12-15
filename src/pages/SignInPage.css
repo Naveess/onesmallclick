@@ -48,7 +48,7 @@
 }
 
 .signin__label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--text-muted);
@@ -92,7 +92,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-faint);
 }
 
@@ -128,7 +128,7 @@
 }
 
 .signin__small {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -234,6 +234,6 @@
 .signin__check-small {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
