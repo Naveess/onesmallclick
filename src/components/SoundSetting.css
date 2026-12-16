@@ -5,6 +5,18 @@
   font: inherit;
 }
 
+/* Prompt 292: the wide header's speaker is an 18px icon; its tap area is 44px wide, 13px either side, inside the nav's
+   18px gaps so it never covers "Light mode" or "Invite crew". */
+.sound-btn--wide {
+  position: relative;
+}
+
+.sound-btn--wide::after {
+  content: "";
+  position: absolute;
+  inset: 0 -13px;
+}
+
 .sound {
   display: grid;
   gap: 12px;

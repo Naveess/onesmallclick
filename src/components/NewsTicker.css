@@ -6,13 +6,20 @@
   width: 100%;
   min-height: 34px;
   padding: 0 10px;
-  overflow: hidden;
+  position: relative;
   background: var(--well);
   border: 2px solid var(--line-blue);
   color: var(--text);
   font: calc(14px * var(--ts))/1.2 var(--font-ui);
   text-align: left;
   cursor: pointer;
+}
+/* Prompt 292: drawn 34px tall, tapped 44px: 5px more above and below, into the gaps around it. (The line clips in
+   .news__box, so .news itself no longer hides overflow, which would clip this.) */
+.news::after {
+  content: "";
+  position: absolute;
+  inset: -7px -2px; /* from inside the 2px border: 5px past it */
 }
 .news:focus-visible {
   outline: 2px solid var(--text);

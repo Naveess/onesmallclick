@@ -58,6 +58,9 @@
 }
 
 .game-head__title a {
+  /* Prompt 292: above the probe line, which sat over the bottom of its 44px tap area on phones. */
+  position: relative;
+  z-index: 1;
   display: inline-block;
   /* a 44px tap target without changing the layout */
   padding: 12px 0;
@@ -79,11 +82,14 @@
 }
 
 .game-head__about {
+  /* Prompt 292: above the guest chip's tap area, which took the bottom of About's 44px on phones. */
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin: -14px 0;
-  padding: 0;
+  margin: -14px -2px; /* 2px wider each side to tap, so "About" reaches 44px; the text doesn't move */
+  padding: 0 2px;
   text-decoration: underline;
   font: 400 calc(14px * var(--ts))/1 var(--font-ui);
   letter-spacing: 0;
@@ -117,7 +123,8 @@
 .game-head__guest::after {
   content: "";
   position: absolute;
-  inset: -10px -4px;
+  /* Prompt 292: About now sits over this area's top, so it reaches further down into the gap below the header. */
+  inset: -10px -4px -14px;
 }
 
 .game-head__guest:focus-visible {

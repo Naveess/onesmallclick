@@ -70,6 +70,11 @@
   inset: -12px -8px;
 }
 
+/* Prompt 292: above the chips, which sat over the bottom 5px of that target (they keep 48px of their own). */
+.dock__credits {
+  z-index: 1;
+}
+
 .dock__credits .num {
   font-size: calc(20px * var(--ts));
   color: var(--text-blue);
