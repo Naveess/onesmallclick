@@ -95,7 +95,7 @@
 
 .land-scene__nebula {
   inset: 0;
-  background: url("/sprites/nebula-tile.png") 0 0 / 512px 512px;
+  background: url("/sprites/nebula-tile.webp") 0 0 / 512px 512px;
   opacity: 0.3;
 }
 

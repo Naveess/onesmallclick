@@ -49,10 +49,10 @@
   will-change: transform;
 }
 
-/* nebula-tile.png is 512px, shown at 2×. */
+/* nebula-tile.webp is 512px, shown at 2×: the PNG as lossless WebP, 45 KB not 291 KB (prompt 294). */
 .sky__nebula {
   top: -1024px;
-  background-image: url("/sprites/nebula-tile.png");
+  background-image: url("/sprites/nebula-tile.webp");
   background-size: 1024px 1024px;
   opacity: var(--nebula-opacity);
   filter: var(--nebula-filter);

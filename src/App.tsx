@@ -1,12 +1,7 @@
-import { AdminPage } from "./pages/AdminPage";
 import { GamePage } from "./pages/GamePage";
-import { KitPage } from "./pages/KitPage";
-import { LogPage } from "./pages/LogPage";
-import { MapPage } from "./pages/MapPage";
+import { AdminPage, KitPage, LogPage, MapPage, ProfilePage, RanksPage } from "./pages/lazyPages";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ConfirmPage, SignInPage, UnsubscribePage } from "./pages/SignInPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { RanksPage } from "./pages/RanksPage";
 import { usePath } from "./router";
 
 // The Worker serves index.html for every path (not_found_handling in wrangler.jsonc)

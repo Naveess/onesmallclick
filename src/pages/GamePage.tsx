@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { preloadTabs } from "./lazyPages";
 import { ClickCounter } from "../components/ClickCounter";
 import { FlightView, type FlightHandle } from "../components/FlightView";
 import { AdSlot, ArrivalEstimate, GoalCard, HomeHero, SignalCard, VoteCard } from "../components/GameCards";
@@ -34,6 +35,8 @@ const SIGNAL_ASK_S = 3600;
  * The shared probe is live from phase 4 (store.ts says what is still fake). */
 export function GamePage() {
   useDocumentTitle("OneSmallClick · push one probe to Mars together");
+  // Prompt 294: once the game is up, fetch the tabs' files in the background so they open at once.
+  useEffect(preloadTabs, []);
   const { probe, player, view, connection, now, crewPulse } = useGame();
   const units = useUnits();
   // 3b's three columns start at 1440: the Shop heads the right column. Below that it follows Your fleet.
