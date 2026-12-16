@@ -1,8 +1,8 @@
 {
-  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); waiting for Nav's approval. The Ceres-or-Vesta to Jupiter leg's detours for the daily vote (the faster and steady options are shared, in content/vote-options.json). hours: how much later the arrival. Every fact checked against 'source' on 2026-12-16; 'quote' is the supporting text.",
+  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); approved by Nav on 2026-12-16 (prompt 284). The Ceres-or-Vesta to Jupiter leg's detours for the daily vote (the faster and steady options are shared, in content/vote-options.json). hours: how much later the arrival. Every fact checked against 'source' on 2026-12-16; 'quote' is the supporting text.",
   "stop": "jupiter",
   "checked": "2026-12-16",
-  "approved": null,
+  "approved": "2026-12-16",
   "detours": [
     {
       "id": "trojans",

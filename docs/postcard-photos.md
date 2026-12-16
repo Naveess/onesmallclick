@@ -64,3 +64,15 @@ Only NASA's Dawn has been to Ceres and Vesta, so the close-ups are Dawn Framing 
 | Vesta 2 Halfway, Vesta formed early | PIA14284 possible piece of Vesta (free) | PIA15605 meteorites from Vesta (needs a check) |
 | Vesta 4 Vesta in sight | PIA14117 Dawn's first glimpse (a dot; Dawn) | none |
 | Vesta landing | PIA15678 full view of Vesta (Dawn) | PIA14894 |
+
+## Jupiter (candidates, prompt 284)
+Contact sheet: claude.ai artifact "Jupiter postcard contact sheet" (https://claude.ai/artifact/QtDYZhq8pxeyQHMMtWWKn4). Voyager and Hubble first; JunoCam (MSSS) left out while the MSSS question is open.
+
+| Postcard | Suggested | Alternatives |
+|---|---|---|
+| 1 Out of the asteroid belt | ARC-1969-AC72-1353 Pioneer 10 painting, Don Moore (NASA Ames) | ARC-1973-AC73-9279 Ganymede by Pioneer 10; ARC-1972-AC72-2135 Pioneer 10 and its plaque |
+| 2 Halfway to Jupiter | PIA00454 Jupiter from 83 million km, Voyager 1 (NASA/JPL) | PIA01369 Voyager 2; PIA00144 Jupiter with Io and Europa |
+| 3 Among the Hildas | PIA00011 Voyager 1 cloud map (NASA/JPL) | PIA01261 Hubble's Galilean moons; NHQ202110160009 Lucy launch (NASA/Bill Ingalls); PIA01324 crescent Jupiter |
+| 4 Into the magnetic bubble | PIA03155 Hubble auroras with moon footprints (NASA, Hubble Heritage) | Hubble 2016 auroras (NASA, ESA, J. Nichols: needs a check); PIA01254; PIA21937 Juno UVS (SwRI: needs a check) |
+| 5 Jupiter in sight | PIA02253 Callisto (NASA/JPL) | PIA00012 Galilean moons; PIA01510 Callisto from 8 million km; PIA00600 family portrait (DLR: needs a check) |
+| Landing | PIA00359 Great Red Spot and white ovals, Voyager 1 (NASA/JPL) | PIA00029 first close-up; PIA01593 Hubble montage (Cornell: needs a check); PIA00022 GRS mosaic |

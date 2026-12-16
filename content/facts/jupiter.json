@@ -1,8 +1,8 @@
 {
-  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); waiting for Nav's approval. Jupiter's 30 fun facts for the Destination file card and /destinations/jupiter, one a day, in the same format as mars.json. Every fact was checked on 2026-12-16 against the NASA page in 'source'; 'quote' is the supporting text from that page. None repeats a milestone fact (content/milestones/jupiter.json).",
+  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); approved by Nav on 2026-12-16 (prompt 284). Jupiter's 30 fun facts for the Destination file card and /destinations/jupiter, one a day, in the same format as mars.json. Every fact was checked on 2026-12-16 against the NASA page in 'source'; 'quote' is the supporting text from that page. None repeats a milestone fact (content/milestones/jupiter.json).",
   "destination": "jupiter",
   "checked": "2026-12-16",
-  "approved": null,
+  "approved": "2026-12-16",
   "facts": [
     {
       "n": 1,
