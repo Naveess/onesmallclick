@@ -222,3 +222,4 @@
 - 2026-12-15 · Saved for a new chat (prompt 266): AU2b built, not deployed; next: deploy AU2b or F2 (Nav decides).
 - 2026-12-16 · AU2b deployed (prompt 267): version dec1b296, tag au2b-live, no migration; the live bundle has the four moods. Next: F2 (explain first).
 - 2026-12-16 · F2 built (prompt 268, not deployed, no migration): a held Enter or Space on THRUST is one tap; at most 15 taps a second on screen and in the batches (src/game/tapRate.ts). check-f2.mjs 16 pass (fails on the old code); fair play, flags and sound checks pass.
+- 2026-12-16 · F2 deployed (prompt 269): version 3e45f56b, tag f2-live, no migration; check-f2.mjs passes 16/16 on the live site (it added 33 taps from a test guest).
