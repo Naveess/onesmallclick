@@ -5,11 +5,6 @@
   font: inherit;
 }
 
-/* Phone header: keep the 44px tap areas of the speaker and the envelope apart (as the envelope does). */
-.game-head__side .sound-btn {
-  margin-right: 8px;
-}
-
 .sound {
   display: grid;
   gap: 12px;

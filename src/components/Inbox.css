@@ -121,7 +121,4 @@
   color: var(--text-muted);
 }
 
-/* Phone header: keep the 44px tap areas of the envelope and the profile apart. */
-.game-head__side .inbox-btn {
-  margin-right: 8px;
-}
+/* Phone header: the envelope sits under the speaker in .game-head__stack (GameShell.css), which keeps the tap areas apart. */

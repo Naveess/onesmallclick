@@ -225,3 +225,4 @@
 - 2026-12-16 · F2 deployed (prompt 269): version 3e45f56b, tag f2-live, no migration; check-f2.mjs passes 16/16 on the live site (it added 33 taps from a test guest).
 - 2026-12-16 · 10c built (prompts 270-271, not deployed, no migration): 13 link previews for the Ceres and Vesta legs (milestones, arrival, destination file; make-previews.mjs reads every approved leg), and desktop /map no longer scrolls sideways at ~1400-1500px. Found: a pre-existing 10px sideways scroll at 375px from the phone header.
 - 2026-12-16 · 10c deployed (prompt 272): version 89a286cb, tag 10c-live, no migration; the new previews serve, /destinations/vesta uses its own, live /map has no sideways scroll at 1440 or 1500.
+- 2026-12-16 · Phone header fix built (prompts 273-274, not deployed, no migration): the speaker over the envelope, so the header fits 360-390px phones at every text size (no sideways scroll; THRUST unchanged). Nav: the sounds are tuned (prompt 273).

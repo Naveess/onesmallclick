@@ -140,6 +140,23 @@
   gap: 8px;
 }
 
+/* Prompt 274: the speaker over the envelope. Their 48px tap areas (the 32px boxes' ::after) need 16px between them,
+   as they had side by side; the stack's 80px is under the brand's height, so the header and THRUST don't move. */
+.game-head__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-right: 8px;
+}
+
+/* Prompt 274: at the Larger text size the row is still a little too wide for a 360-375px phone, so there the chip's
+   "here now" may drop under the number (only at Larger: letting it wrap at every size made the name block wider and moved THRUST). */
+html[data-text-size="larger"] .game-head__side .here-now__chip {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 2px;
+}
+
 .game-head__profile {
   position: relative;
   flex: none;

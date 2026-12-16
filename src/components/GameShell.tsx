@@ -267,10 +267,13 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               <div className="game-head__side">
                 {safe ? <SafeChip /> : <HereNow online={probe.online} idling={probe.idling} />}
                 {/* Phase G2: no Invite crew here: at 375px it pushed the guest chip onto two lines and THRUST down (the card has it). */}
-                {/* Phase AU1: all sound on or off, always in reach. */}
-                <SoundButton />
-                {/* Phase A2b-1: messages from mission control. */}
-                <InboxButton unread={player.inbox} />
+                {/* Prompt 274: the speaker over the envelope, so the row fits a 360px phone (side by side it ran 4px off a 375px screen). */}
+                <div className="game-head__stack">
+                  {/* Phase AU1: all sound on or off, always in reach. */}
+                  <SoundButton />
+                  {/* Phase A2b-1: messages from mission control. */}
+                  <InboxButton unread={player.inbox} />
+                </div>
                 {/* Prompt 42: the profile, one tap away on phones (the name button does this on wide screens). */}
                 <Link href="/profile" className="game-head__profile" aria-label="Your profile">
                   <PixelIcon name="user" size={18} tone="blue" />
