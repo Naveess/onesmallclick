@@ -1409,6 +1409,14 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 77. **THRUST's feel past 15 a second:** *(effects follow every real press up to ~25 a second; numbers and the per-tap sound stay at the credited 15; the server's cap and fair play are unchanged. If that's still not enough, the alternative is raising the cap a little, to ~18–20 a second, after a sim run.)*
 78. **Sound's default:** *(off until the player taps the speaker; remembered per device. Nav and Bobby, 16 Dec.)*
 
+### P1d: the crew pulse (added 16 Dec, from Reddit feedback; build before P1 deploys, so they ship together)
+**From a Reddit comment (16 Dec):** "flashing a subtle micro-pulse on the live distance counter whenever another crew member pushes km in real time so solo clickers immediately feel the rest of the crew pushing alongside them." Nav: add it.
+- **What:** when km from **other players** land (the probe's total rose by more than your own credited taps), the live distance counter gives a small pulse: a short light-blue glow or a 1–2 step brightness flash with `steps()` timing (light blue is the probe's colour), no movement of the digits, no layout shift.
+- **Rules:** at most one pulse a second, however busy the crew; never for your own taps (they have THRUST's effects); none while the probe is in safe mode or paused; with `prefers-reduced-motion`, a colour change with no animation; no sound. Optionally a tiny "+N crew" beside it, only if it fits the phone header at every text size (Claude Code to show both).
+- **Check:** extend a local check: a second simulated player's taps make the counter pulse, your own don't, and pulses never exceed 1 a second; check-visibility still passes at 360–1440, every text size, both themes.
+
+79. **The crew pulse:** *(a light-blue pulse on the distance counter when other players' km land, at most once a second, never for your own taps, calm under reduced motion, no sound.)*
+
 **Nav (prompt 278): build P1 as recommended** (decision 77 as recommended, 78 as decided).
 
 ### P1 status (BUILT 2026-12-16, prompt 278, not deployed; no migration, no Worker change)
