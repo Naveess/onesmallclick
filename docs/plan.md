@@ -1402,6 +1402,11 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 3. **Keybinds and macros stay allowed** at up to 15 a second. Fair play's taper and the F1b flags handle the shared probe.
 4. **Checks:** hold Enter and Space for 10 seconds (one tap each); tap fast with mouse, touch and keys (never over 15 a second on screen or in the batches); fair play and the flags unchanged.
 
+### F2 status (BUILT 2026-12-16, prompt 268, not deployed; no migration, no Worker change)
+- **A held key is one tap:** THRUST's button handles Enter and Space itself (`onKeyDown`/`onKeyUp`/`onBlur` in `src/components/ThrustButton.tsx`): one tap on the key going down, `preventDefault` stops the browser's own click, auto-repeat is ignored, and the next tap needs the key up (or focus lost). The page-wide Space shortcut is unchanged.
+- **The screen matches the server:** `src/game/tapRate.ts`, a sliding window of `MAX_TAPS_PER_S` (15) taps in any second. Every THRUST button (game, landing burn, /kit) asks `takeThrustTap()` before anything happens, so a tap over the limit shows nothing (no "+km", streak, effects, sound or haptics). `thrust()` in the store has its own limiter too, so batches never carry more. `window.__oscTaps` counts taps and refusals for the checks.
+- **Checks:** `scripts/check-f2.mjs` (needs `npm run dev`): 16 pass. On the old code it fails (holding Enter for 10 s = 149 taps; 496 sent for 191 shown). check-fairplay, check-fairplay-flags and check-sound all pass.
+
 **Later extra (F3, Nav 15 Dec, after launch or when there's time): hold for a slow burn.** Holding THRUST (key, mouse or finger) gives a slow, steady burn of about 5 taps a second, with its own engine sound and a visible "burn" state. It's clearly below fast tapping, so tappers stay ahead, and holding becomes a feature rather than a bug. It counts as normal taps for fair play and the flags (the machine-steady flag must not fire on it).
 
 ## V1: Visibility: bigger text, clearer numbers, a text-size setting (added 2026-12-15, next)

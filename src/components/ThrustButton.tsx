@@ -1,7 +1,8 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { usePrefersReducedMotion } from "../theme";
 import { PixelIcon } from "./PixelIcon";
 import { sfx } from "../game/sound";
+import { takeThrustTap } from "../game/tapRate";
 import { LEVELS, emitThrust, useThrustTaps, type ThrustTap } from "./ThrustFx";
 import { StreakHint, ThrustWaves } from "./ThrustFxViews";
 import "./ThrustButton.css";
@@ -125,6 +126,8 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
 
   const press = (at: { x: number; y: number } | null = null) => {
     if (frozen) return;
+    // Phase F2: never more than MAX_TAPS_PER_S taps a second on screen; a tap over that does nothing at all.
+    if (!takeThrustTap()) return;
     const km = onThrust();
     if (km > 0) sfx("thrust"); // phase AU1: a soft puff, at most every 80 ms
     const host = hostRef.current;
@@ -165,7 +168,34 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     mousePressed.current = e.pointerType === "mouse" && e.button === 0;
     if (mousePressed.current) press(where(e));
   };
-  // Keyboard clicks (Space/Enter on the focused button) have detail 0 and always count.
+  // Phase F2: Enter and Space on the focused button are THRUST's own: one tap on the key going down, none on its
+  // auto-repeat, and the next only after the key comes up. The browser's own click (Enter repeats ~30 a second) is
+  // stopped by preventDefault.
+  const keyDown = useRef(false);
+  const isThrustKey = (e: ReactKeyboardEvent) => e.key === "Enter" || e.key === " " || e.code === "Space";
+  const flash = () => {
+    const b = buttonRef.current;
+    if (!b) return;
+    b.classList.add("is-pressed");
+    window.setTimeout(() => b.classList.remove("is-pressed"), 90);
+  };
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (!isThrustKey(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (e.repeat || keyDown.current) return;
+    keyDown.current = true;
+    press(null);
+    flash();
+  };
+  const onKeyUp = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (!isThrustKey(e)) return;
+    e.preventDefault(); // Space would otherwise click on release
+    keyDown.current = false;
+  };
+  const onBlur = () => {
+    keyDown.current = false;
+  };
+  // Other clicks with detail 0 (assistive tech) still count, within the same limit.
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (e.detail !== 0 && mousePressed.current) {
       mousePressed.current = false;
@@ -175,9 +205,11 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
   };
 
   // Space presses THRUST anywhere on the page, unless you're typing or on another control.
-  // (On the THRUST button itself, the browser's own Space handling clicks it.)
+  // (On the THRUST button itself, its own onKeyDown handles Space and Enter.)
   const pressRef = useRef(press);
   pressRef.current = press;
+  const flashRef = useRef(flash);
+  flashRef.current = flash;
   useEffect(() => {
     if (!spaceKey) return;
     const onKey = (e: KeyboardEvent) => {
@@ -186,11 +218,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       if (el?.closest("input, textarea, select, button, a, [contenteditable], dialog")) return;
       e.preventDefault(); // don't scroll the page
       pressRef.current();
-      const b = buttonRef.current;
-      if (b) {
-        b.classList.add("is-pressed");
-        window.setTimeout(() => b.classList.remove("is-pressed"), 90);
-      }
+      flashRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -206,6 +234,9 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
         disabled={frozen}
         onPointerDown={onPointerDown}
         onClick={onClick}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
+        onBlur={onBlur}
       >
         <span className="thrust__gap" />
         <span className="thrust__face" />

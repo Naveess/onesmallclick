@@ -3,6 +3,7 @@ import { sharedTaps } from "../../shared/fairplay";
 import type { Announcement } from "../../shared/announce";
 import { burnKmAt, type BurnState } from "../../shared/burn";
 import { useSyncExternalStore } from "react";
+import { makeTapLimiter } from "./tapRate";
 import {
   BASE_TAP_KM,
   BATCH_MS,
@@ -232,6 +233,7 @@ const HANDFUL = 20;
 const BUY_TIMEOUT_MS = 5_000;
 /** Taps held while the socket is down; the server would cap anything beyond this anyway. */
 const MAX_PENDING_TAPS = Math.round(MAX_TAPS_PER_S * (BATCH_MS / 1000) * 1.5);
+const sendLimit = makeTapLimiter();
 
 // ---------- What the server told us ----------
 
@@ -807,6 +809,9 @@ export function thrust(): number {
   if (state.probe.safeSince !== null) return 0; // thrusters asleep
   if (state.probe.maintenance) return 0; // the game is frozen (phase A1c-2)
   if (isHeld()) return 0; // timed out or banned (phase A2a)
+  // Phase F2: the batches never carry more than MAX_TAPS_PER_S taps a second either (THRUST's button already
+  // refuses more; this guards any other caller).
+  if (!sendLimit()) return 0;
   const km = state.player.tapKm;
   if (unconfirmedTaps() < MAX_PENDING_TAPS || state.connection === "live") {
     pendingTaps += 1;
