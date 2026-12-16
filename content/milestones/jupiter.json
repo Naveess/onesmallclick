@@ -1,0 +1,148 @@
+{
+  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); waiting for Nav's approval. The Ceres-or-Vesta to Jupiter leg's milestones: the first leg with two starts, so every 'km' is given per start (J1). The leg is the gap between the average distances of Jupiter (778.5 million km, 5.2 AU) and Ceres (2.77 AU, 414.4 million km) or Vesta (2.36 AU, 353.1 million km) from the Sun, as in content/campaign.json: 364.1 million km from Ceres, 425.4 million km from Vesta. 1 AU = 149.6 million km. Milestone 1 is the main belt's outer edge, about 3.3 AU (JPL). Milestone 3 is 4.0 AU: an asteroid in the 3:2 resonance with Jupiter (NASA NTRS) has an orbit about 3.97 AU across by Kepler's third law (5.2 AU x (2/3)^(2/3)) and a year of about 8 Earth years (2/3 of Jupiter's 12); worked out by Claude, not quoted. Milestone 4 is 3 million km from Jupiter, the far end of the magnetosphere's 1 to 3 million km toward the Sun (NASA); milestone 5 is Callisto's orbit, 1,883,000 km out (NASA). 'halfway' marks the Halfway Crew badge's milestone, half of whichever leg was flown. Facts checked against 'sources' on 2026-12-16. Postcards still to pick (Voyager and Hubble first).",
+  "stop": "jupiter",
+  "checked": "2026-12-16",
+  "approved": null,
+  "milestones": [
+    {
+      "n": 1,
+      "slug": "jupiter-leaving-the-belt",
+      "name": "Leaving the asteroid belt",
+      "km": {
+        "ceres": 79300000,
+        "vesta": 140600000
+      },
+      "title": "Out of the asteroid belt!",
+      "fact": "Pioneer 10 was the first spacecraft to fly through the main asteroid belt. It took about seven months, from July 1972 to February 1973.",
+      "sub": "Nothing ahead now but Jupiter.",
+      "description": "Milestone 1 of the Ceres or Vesta to Jupiter leg of OneSmallClick: leaving the main asteroid belt at about 3.3 AU from the Sun, the way Pioneer 10 went first.",
+      "page": [
+        "The main asteroid belt stretches from 2.2 to about 3.3 astronomical units (AU) from the Sun, so the probe crosses its outer edge about 494 million km from the Sun. From Ceres that's 79 million km into the leg; from Vesta, further in, it's 141 million km.",
+        "NASA's Pioneer 10 showed it could be done. It entered the belt on 15 July 1972 and came out the other side in February 1973, the first spacecraft to fly through it. In December 1973 it became the first spacecraft to fly past Jupiter."
+      ],
+      "sources": [
+        {
+          "label": "NASA JPL: Galileo flyby of Gaspra yields new information (1991)",
+          "url": "https://www.jpl.nasa.gov/news/galileo-flyby-of-gaspra-yields-new-information/"
+        },
+        {
+          "label": "NASA: Pioneer 10",
+          "url": "https://science.nasa.gov/mission/pioneer-10/"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "slug": "jupiter-halfway",
+      "name": "Halfway to Jupiter",
+      "km": {
+        "ceres": 182050000,
+        "vesta": 212700000
+      },
+      "halfway": true,
+      "title": "Halfway to Jupiter!",
+      "fact": "Sunlight takes 43 minutes to reach Jupiter. Out here it already takes over half an hour.",
+      "sub": "Halfway there. Keep pushing.",
+      "description": "Milestone 2 of the Ceres or Vesta to Jupiter leg of OneSmallClick: halfway to Jupiter, where sunlight takes over half an hour to arrive.",
+      "page": [
+        "Halfway depends on where the crew set off. From Ceres the leg is 364.1 million km, so halfway is 182 million km in; from Vesta it's 425.4 million km, and halfway is 212.7 million km in. Either way the probe is now about 3.8 to 4 AU from the Sun.",
+        "Jupiter orbits 5.2 AU from the Sun, an average of 778 million km. Sunlight takes 43 minutes to get there, against about 8 minutes to Earth. At halfway it takes 31 to 33 minutes."
+      ],
+      "sources": [
+        {
+          "label": "NASA: Jupiter facts",
+          "url": "https://science.nasa.gov/jupiter/facts/"
+        },
+        {
+          "label": "NASA: Basics of Space Flight, the Solar System",
+          "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "slug": "jupiter-among-the-hildas",
+      "name": "Among the Hildas",
+      "km": {
+        "ceres": 184000000,
+        "vesta": 245300000
+      },
+      "title": "Among the Hildas",
+      "fact": "The Hilda asteroids move in step with Jupiter: they go round the Sun 3 times for every 2 of Jupiter's orbits.",
+      "sub": "Jupiter's gravity keeps them in step.",
+      "description": "Milestone 3 of the Ceres or Vesta to Jupiter leg of OneSmallClick: 4 AU from the Sun, among the Hilda asteroids, locked in a 3:2 rhythm with Jupiter.",
+      "page": [
+        "About 4 AU from the Sun, beyond the main belt, orbit the Hilda asteroids. JPL's asteroid diagrams show the Hilda group as one of the major groups of asteroids, and a NASA-hosted study of them found their 3:2 coupling to Jupiter is stable.",
+        "3:2 means a Hilda goes round the Sun three times while Jupiter goes round twice. Jupiter's year is about 12 Earth years, so a Hilda's is about 8, and that sets how far from the Sun it orbits: about 4 AU."
+      ],
+      "sources": [
+        {
+          "label": "NASA NTRS: Dynamical study of the Hilda asteroids (Ip, 1976)",
+          "url": "https://ntrs.nasa.gov/citations/19770033109"
+        },
+        {
+          "label": "NASA JPL Solar System Dynamics: asteroid orbit diagrams",
+          "url": "https://ssd.jpl.nasa.gov/diagrams/elem_dist.html"
+        },
+        {
+          "label": "NASA: Jupiter facts",
+          "url": "https://science.nasa.gov/jupiter/facts/"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "slug": "jupiter-magnetic-bubble",
+      "name": "Into Jupiter's magnetic bubble",
+      "km": {
+        "ceres": 361100000,
+        "vesta": 422400000
+      },
+      "title": "Into Jupiter's magnetic bubble",
+      "fact": "Jupiter's magnetic field is 16 to 54 times as powerful as Earth's. Its bubble reaches up to 3 million km toward the Sun.",
+      "sub": "Radiation shields up.",
+      "description": "Milestone 4 of the Ceres or Vesta to Jupiter leg of OneSmallClick: 3 million km from Jupiter, inside its magnetosphere.",
+      "page": [
+        "Jupiter's magnetosphere is the region of space its magnetic field controls. It balloons 1 to 3 million km toward the Sun, so 3 million km out the probe may already be inside it.",
+        "Behind Jupiter it stretches into a tadpole-shaped tail more than 1 billion km long, as far as Saturn's orbit. The field traps particles into intense radiation that can damage spacecraft, and lights up some of the solar system's most spectacular auroras at Jupiter's poles."
+      ],
+      "sources": [
+        {
+          "label": "NASA: Jupiter facts",
+          "url": "https://science.nasa.gov/jupiter/facts/"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "slug": "jupiter-in-sight",
+      "name": "Jupiter in sight",
+      "km": {
+        "ceres": 362217000,
+        "vesta": 423517000
+      },
+      "title": "Jupiter in sight!",
+      "fact": "We've crossed the orbit of Callisto, 1,883,000 km from Jupiter: the most heavily cratered object in our solar system.",
+      "sub": "Get ready for orbit.",
+      "description": "Milestone 5 of the Ceres or Vesta to Jupiter leg of OneSmallClick: crossing the orbit of Callisto, the farthest of Jupiter's four big moons.",
+      "page": [
+        "Callisto orbits 1,883,000 km from Jupiter, the farthest out of the four big moons Galileo Galilei first saw in 1610. Inside its orbit are Ganymede, the largest moon in the solar system, Europa, which may hide a liquid-water ocean under its ice, and Io, the most volcanically active body in the solar system.",
+        "Jupiter itself is 11 times wider than Earth. From here it fills more of the sky every hour."
+      ],
+      "sources": [
+        {
+          "label": "NASA: Callisto facts",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/"
+        },
+        {
+          "label": "NASA: Jupiter's moons",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/"
+        },
+        {
+          "label": "NASA: Jupiter facts",
+          "url": "https://science.nasa.gov/jupiter/facts/"
+        }
+      ]
+    }
+  ]
+}

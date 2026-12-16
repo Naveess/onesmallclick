@@ -1,0 +1,278 @@
+{
+  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); waiting for Nav's approval. Jupiter's 30 fun facts for the Destination file card and /destinations/jupiter, one a day, in the same format as mars.json. Every fact was checked on 2026-12-16 against the NASA page in 'source'; 'quote' is the supporting text from that page. None repeats a milestone fact (content/milestones/jupiter.json).",
+  "destination": "jupiter",
+  "checked": "2026-12-16",
+  "approved": null,
+  "facts": [
+    {
+      "n": 1,
+      "fact": "Jupiter is more than twice as massive as all the other planets put together.",
+      "source": {
+        "label": "NASA: Jupiter",
+        "url": "https://science.nasa.gov/jupiter/"
+      },
+      "quote": "more than twice as massive as the other planets combined."
+    },
+    {
+      "n": 2,
+      "fact": "If Jupiter were a hollow shell, 1,000 Earths could fit inside.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "if it were a hollow shell, 1,000 Earths could fit inside."
+    },
+    {
+      "n": 3,
+      "fact": "Jupiter is 11 times wider than Earth.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Jupiter is 11 times wider than Earth."
+    },
+    {
+      "n": 4,
+      "fact": "If Earth were the size of a grape, Jupiter would be about as big as a basketball.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "If Earth were the size of a grape, Jupiter would be about as big as a basketball."
+    },
+    {
+      "n": 5,
+      "fact": "Jupiter has the shortest day in the solar system: it spins round once in about 9.9 hours.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "taking about 9.9 hours to spin around once on its axis."
+    },
+    {
+      "n": 6,
+      "fact": "A year on Jupiter lasts about 12 Earth years (4,333 Earth days).",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Jupiter makes a complete orbit around the Sun (a year in Jovian time) in about 12 Earth years (4,333 Earth days)."
+    },
+    {
+      "n": 7,
+      "fact": "Jupiter is tilted by just 3 degrees.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Its equator is tilted with respect to its orbital path around the Sun by just 3 degrees."
+    },
+    {
+      "n": 8,
+      "fact": "Jupiter has 115 moons officially recognised by the International Astronomical Union.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Jupiter has 115 moons that are officially recognized by the International Astronomical Union."
+    },
+    {
+      "n": 9,
+      "fact": "Jupiter's moon Io is the most volcanically active body in the solar system.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Io is the most volcanically active body in the solar system."
+    },
+    {
+      "n": 10,
+      "fact": "Jupiter's moon Ganymede is the largest moon in the solar system, bigger even than the planet Mercury.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Ganymede is the largest moon in the solar system (even bigger than the planet Mercury)."
+    },
+    {
+      "n": 11,
+      "fact": "A liquid-water ocean with the ingredients for life may lie under the frozen crust of Jupiter's moon Europa.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "A liquid-water ocean with the ingredients for life may lie beneath the frozen crust of Europa,"
+    },
+    {
+      "n": 12,
+      "fact": "With its four large moons and many small ones, Jupiter is like a miniature solar system.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "With four large moons and many smaller moons, Jupiter forms a kind of miniature solar system."
+    },
+    {
+      "n": 13,
+      "fact": "The Great Red Spot is a storm twice as wide as Earth, and it has been watched for more than 300 years.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "The Great Red Spot, a swirling oval of clouds twice as wide as Earth, … has been observed on the giant planet for more than 300 years."
+    },
+    {
+      "n": 14,
+      "fact": "NASA's Juno found the Great Red Spot reaches about 500 km below Jupiter's cloud tops.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "the Juno team was able to constrain the extent of the Great Red Spot to a depth of about 300 miles"
+    },
+    {
+      "n": 15,
+      "fact": "Some of Jupiter's winds reach 539 km an hour at the equator.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "some reaching up to 335 miles per hour (539 kilometers per hour) at the equator."
+    },
+    {
+      "n": 16,
+      "fact": "Three smaller storms on Jupiter merged to make the Little Red Spot, about half the size of the Great Red Spot.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "More recently, three smaller ovals merged to form the Little Red Spot, about half the size of its larger cousin."
+    },
+    {
+      "n": 17,
+      "fact": "Jupiter has rings. NASA's Voyager 1 discovered them in 1979, and they were a surprise.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Discovered in 1979 by NASA's Voyager 1 spacecraft, Jupiter's rings were a surprise."
+    },
+    {
+      "n": 18,
+      "fact": "Jupiter's rings are made of small, dark particles, and are hard to see unless the Sun is behind them.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "The rings are composed of small, dark particles, and they are difficult to see except when backlit by the Sun."
+    },
+    {
+      "n": 19,
+      "fact": "Jupiter's stripes and swirls are cold, windy clouds of ammonia and water.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Jupiter's signature stripes and swirls are actually cold, windy clouds of ammonia and water,"
+    },
+    {
+      "n": 20,
+      "fact": "Jupiter is made of much the same stuff as the Sun: mostly hydrogen and helium.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "The composition of Jupiter is similar to that of the Sun – mostly hydrogen and helium."
+    },
+    {
+      "n": 21,
+      "fact": "Jupiter's dark orange stripes are called belts, and the lighter ones are called zones.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "The dark orange stripes are called belts, while the lighter bands are called zones,"
+    },
+    {
+      "n": 22,
+      "fact": "Jupiter's jet streams reach about 3,200 km down into the planet.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Juno previously discovered that these winds, or jet streams, reach depths of about 2,000 miles (roughly 3,200 kilometers)."
+    },
+    {
+      "n": 23,
+      "fact": "Juno found that Jupiter's core is much larger than expected, and not solid.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "found data suggesting the core is much larger than expected, and not solid."
+    },
+    {
+      "n": 24,
+      "fact": "Jupiter's poles have clusters of cyclones: eight in an octagon in the north and five in a pentagon in the south.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "eight arranged in an octagonal pattern in the north and five arranged in a pentagonal pattern in the south."
+    },
+    {
+      "n": 25,
+      "fact": "Jupiter is named after the king of the ancient Roman gods.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "Jupiter, being the biggest planet, gets its name from the king of the ancient Roman gods."
+    },
+    {
+      "n": 26,
+      "fact": "Jupiter is the oldest planet. It formed from what was left over after the Sun formed, 4.6 billion years ago.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "It's also the oldest planet, forming from the dust and gases left over from the Sun's formation 4.6 billion years ago."
+    },
+    {
+      "n": 27,
+      "fact": "Jupiter has no true surface. It's mostly swirling gases and liquids.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "As a gas giant, Jupiter doesn’t have a true surface. The planet is mostly swirling gases and liquids."
+    },
+    {
+      "n": 28,
+      "fact": "Galileo Galilei made the first detailed observations of Jupiter in 1610, with a small homemade telescope.",
+      "source": {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      "quote": "The first detailed observations of Jupiter were made by Galileo Galilei in 1610 with a small, homemade telescope."
+    },
+    {
+      "n": 29,
+      "fact": "Juno is the first solar-powered spacecraft NASA designed to work this far from the Sun.",
+      "source": {
+        "label": "NASA: Juno",
+        "url": "https://science.nasa.gov/mission/juno/"
+      },
+      "quote": "Juno is the first solar-powered spacecraft designed by NASA to operate at such a great distance from the Sun."
+    },
+    {
+      "n": 30,
+      "fact": "Each of Juno's three solar arrays reaches about 9 metres out from the spacecraft.",
+      "source": {
+        "label": "NASA: Juno",
+        "url": "https://science.nasa.gov/mission/juno/"
+      },
+      "quote": "each of its three solar arrays extend about 29.5 feet (9 meters) from the main body"
+    }
+  ]
+}

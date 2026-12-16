@@ -95,9 +95,10 @@ async function routeOnScreen() {
         passed: document.querySelectorAll(".flight__tick--passed").length,
       };
     })()`);
-    if (got) return got;
+    // Wait for a laid-out line: the first render can come before its positions are set.
+    if (got && [got.tick, got.probe, got.line, got.passed].every(Number.isFinite)) return got;
   }
-  return null;
+  return { error: String(await evaluate("document.body.innerText")).replace(/\s+/g, " ").slice(0, 160) };
 }
 
 // ---------- One flight: Mars → `via` → Jupiter ----------
@@ -109,7 +110,10 @@ async function fly(via, option) {
   await admin("distance", { km: 480_000_000 });
   await wait(1500);
   let st = await admin("state");
-  for (const v of voters) await v.post("/api/vote", { token: TOKEN, round: st.probe.vote.round, option });
+  for (const v of voters) {
+    const r = await v.post("/api/vote", { token: TOKEN, round: st.probe.vote.round, option });
+    if (!r.ok) throw new Error(`a branch vote was refused (${JSON.stringify(r)}); locally, the network's 50 votes a day may be used up`);
+  }
   await admin("close-vote", {});
   await wait(800);
   st = await admin("state");
@@ -136,8 +140,8 @@ async function fly(via, option) {
       // tens of millions of km further on, about 8% of the line.
       const r = await routeOnScreen();
       check(
-        r !== null && r.passed === m.n - 1 && Math.abs(r.tick - r.probe) <= 2,
-        r ? `on screen from ${via}: ${r.passed} tick passed, the next (halfway) tick at ${r.tick}px and the probe at ${r.probe}px of ${r.line}px` : `on screen from ${via}: the flight view's route line didn't show`,
+        !r.error && r.passed === m.n - 1 && Math.abs(r.tick - r.probe) <= 2,
+        r.error ? `on screen from ${via}: the flight view's route line didn't show; the page says: ${r.error}` : `on screen from ${via}: ${r.passed} tick passed, the next (halfway) tick at ${r.tick}px and the probe at ${r.probe}px of ${r.line}px`,
       );
     }
     await admin("distance", { km: km + 1 });
@@ -163,7 +167,10 @@ try {
     await admin("distance", { km: 480_000_000 });
     await wait(1500);
     let st = await admin("state");
-    for (const v of voters) await v.post("/api/vote", { token: TOKEN, round: st.probe.vote.round, option: 1 });
+    for (const v of voters) {
+      const r = await v.post("/api/vote", { token: TOKEN, round: st.probe.vote.round, option: 1 });
+      if (!r.ok) throw new Error(`a branch vote was refused (${JSON.stringify(r)}); locally, the network's 50 votes a day may be used up`);
+    }
     await admin("close-vote", {});
     await wait(800);
     st = await admin("state");
@@ -172,7 +179,7 @@ try {
     await admin("distance", { km: half.km.ceres + 1 });
     await wait(1200);
     st = await admin("state");
-    check(st.probe.fromStop === "vesta" && !st.probe.milestones.some((r) => r.n === half.n), `from Vesta, Ceres's halfway km (${gb.format(half.km.ceres)}) doesn't count as halfway`);
+    check(st.probe.fromStop === "vesta" && !st.probe.milestones.some((r) => r.n === half.n), `from Vesta, Ceres's halfway km (${gb.format(half.km.ceres)}) doesn't count as halfway (leg ${st.probe.fromStop} → ${st.probe.stop}, at ${gb.format(Math.round(st.probe.distanceKm))} km, reached ${st.probe.milestones.map((r) => r.n).join(",") || "none"})`);
   }
 } finally {
   await admin("reset", {});

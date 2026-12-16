@@ -236,3 +236,4 @@
 - 2026-12-16 · P1d deployed (prompt 281, version c47ef369, tag `p1d-live`, no migration): check-p1d 15/15 against live (it now waits for THRUST on a slow first load).
 - 2026-12-16 · J1 built (prompt 282, not deployed, no migration): a leg with two starts: a milestone's km may be one per start; `milestonesFor(stop, fromStop)` everywhere; check-leg checks halfway per start; Jupiter's previews say "the probe"; scripts/check-j1.mjs flew Mars → Ceres/Vesta → Jupiter on a temporary fixture, 21 pass.
 - 2026-12-16 · J1 deployed (prompt 283, version df867c12, tag `j1-live`, no migration): live pages and bundle checked; nothing changes for players until Jupiter's content. J2 started.
+- 2026-12-16 · J2 drafted (prompt 283, not deployed): Jupiter's 5 milestones (km per start), 30 facts and 10 detours, each checked on a NASA page; registered in shared/content.ts; check-j1 on the real file 21 pass; waiting for Nav's approval, then postcards.

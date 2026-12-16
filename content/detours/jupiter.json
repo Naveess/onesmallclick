@@ -1,0 +1,98 @@
+{
+  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); waiting for Nav's approval. The Ceres-or-Vesta to Jupiter leg's detours for the daily vote (the faster and steady options are shared, in content/vote-options.json). hours: how much later the arrival. Every fact checked against 'source' on 2026-12-16; 'quote' is the supporting text.",
+  "stop": "jupiter",
+  "checked": "2026-12-16",
+  "approved": null,
+  "detours": [
+    {
+      "id": "trojans",
+      "hours": 3,
+      "label": "Wave at the Trojan asteroids that share Jupiter's orbit: about 3 hours later",
+      "result": "Arrival about 3 hours later.",
+      "fact": "Jupiter's Trojan asteroids gather at two points in its orbit, and there may be as many of them as there are asteroids in the main belt.",
+      "source": "https://science.nasa.gov/solar-system/asteroids/facts/",
+      "quote": "they gather around two special places in the orbit (called the L4 and L5 Lagrangian points). … It is thought that they are as numerous as the asteroids in the asteroid belt."
+    },
+    {
+      "id": "pioneer-path",
+      "hours": 2,
+      "label": "Follow Pioneer 10's path: about 2 hours later",
+      "result": "Arrival about 2 hours later.",
+      "fact": "Pioneer 10 was the first spacecraft to fly past Jupiter, on 4 December 1973.",
+      "source": "https://science.nasa.gov/mission/pioneer-10/",
+      "quote": "Dec. 4, 1973: Pioneer 10’s closest approach to Jupiter"
+    },
+    {
+      "id": "voyager-moons",
+      "hours": 1,
+      "label": "Look for the small moons Voyager 1 found: about 1 hour later",
+      "result": "Arrival about 1 hour later.",
+      "fact": "Voyager 1 discovered two new moons of Jupiter in 1979: Thebe and Metis.",
+      "source": "https://science.nasa.gov/mission/voyager/voyager-1/",
+      "quote": "Voyager 1 discovered a thin ring around Jupiter and two new Jovian moons: Thebe and Metis."
+    },
+    {
+      "id": "voyager-route",
+      "hours": 2,
+      "label": "Fly Voyager 1's route in: about 2 hours later",
+      "result": "Arrival about 2 hours later.",
+      "fact": "Voyager 1 passed 280,000 km from Jupiter on 5 March 1979.",
+      "source": "https://science.nasa.gov/mission/voyager/voyager-1/",
+      "quote": "The spacecraft’s closest encounter with Jupiter was at 12:05 UT on March 5, 1979, at a range of 174,000 miles (280,000 km),"
+    },
+    {
+      "id": "io-volcanoes",
+      "hours": 2,
+      "label": "Watch Io's volcanoes from a safe distance: about 2 hours later",
+      "result": "Arrival about 2 hours later.",
+      "fact": "Io has hundreds of volcanoes, some with lava fountains dozens of km high.",
+      "source": "https://science.nasa.gov/jupiter/moons/io/",
+      "quote": "with hundreds of volcanoes … some erupting lava fountains dozens of miles (or kilometers) high."
+    },
+    {
+      "id": "galileo-probe",
+      "hours": 3,
+      "label": "Trace where Galileo's probe dived in: about 3 hours later",
+      "result": "Arrival about 3 hours later.",
+      "fact": "On 7 December 1995 the Galileo mission's probe plunged into Jupiter's atmosphere.",
+      "source": "https://science.nasa.gov/mission/galileo/",
+      "quote": "Probe atmospheric entry and relay: Dec. 7, 1995"
+    },
+    {
+      "id": "galileo-last-dive",
+      "hours": 1,
+      "label": "Remember Galileo's last dive: about 1 hour later",
+      "result": "Arrival about 1 hour later.",
+      "fact": "In 2003 the Galileo spacecraft was crashed into Jupiter on purpose, to protect a possible ocean under Europa's ice.",
+      "source": "https://science.nasa.gov/mission/galileo/",
+      "quote": "Galileo was deliberately destroyed to protect one of its own discoveries"
+    },
+    {
+      "id": "wave-at-juno",
+      "hours": 2,
+      "label": "Wave at Juno: about 2 hours later",
+      "result": "Arrival about 2 hours later.",
+      "fact": "Juno has orbited Jupiter since 4 July 2016, on long, looping orbits that come in from the north.",
+      "source": "https://science.nasa.gov/mission/juno/",
+      "quote": "the Juno spacecraft entered orbit around Jupiter on July 4, 2016 … Juno flies in long, looping orbits that approach the gas giant from the north."
+    },
+    {
+      "id": "europa-clipper",
+      "hours": 4,
+      "label": "Wait for Europa Clipper to catch up: about 4 hours later",
+      "result": "Arrival about 4 hours later.",
+      "fact": "NASA's Europa Clipper launched on 14 October 2024 and reaches Jupiter in April 2030.",
+      "source": "https://science.nasa.gov/mission/europa-clipper/",
+      "quote": "Europa Clipper launched Oct. 14, 2024, on a journey to explore Europa, Jupiter's ocean world. … to reach Jupiter in April 2030."
+    },
+    {
+      "id": "asteroid-gaps",
+      "hours": 1,
+      "label": "Measure the gaps between asteroids: about 1 hour later",
+      "result": "Arrival about 1 hour later.",
+      "fact": "Asteroids in the main belt are so spread out that ones 1.6 km across or bigger are about 3 million km apart: nearly 8 times the distance from Earth to the Moon.",
+      "source": "https://science.nasa.gov/mission/dawn/faq/",
+      "quote": "so the average distance between individual asteroids 1 mile in diameter or larger would be about 1.9 million miles. … That is nearly 8 times the distance between Earth and the Moon."
+    }
+  ]
+}
