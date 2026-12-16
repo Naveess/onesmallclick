@@ -55,6 +55,9 @@ const fromNameOf = (id) => {
   const f = stopOf(id)?.from;
   return Array.isArray(f) ? f.map(nameOf).join(" or ") : nameOf(f ?? "earth");
 };
+/** A milestone's distance for the pages: "1,000,000 km / …", or on a leg with two starts (J1) each start's, "… from Ceres · … from Vesta". */
+const kmLine = (km, upper = false) =>
+  typeof km === "number" ? kmMi(km) : Object.entries(km).map(([f, k]) => `${kmMi(k)} from ${upper ? nameOf(f).toUpperCase() : nameOf(f)}`).join(" · ");
 const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const DRAFT_NOTE = `<p class="page__note">DRAFT · waiting for approval. This page isn't indexed yet.</p>`;
 /** Each leg's postcard stamp (only Mars has one so far; the stamp icons come from PixelLab). */
@@ -258,7 +261,7 @@ function milestoneList(list = milestones) {
   return `<ol class="milestones">
 ${list
   .map(
-    (m) => `          <li><a href="/milestones/${m.slug}"><span class="milestones__n">${m.n}</span><span class="milestones__name">${esc(m.name)}</span><span class="milestones__km">${esc(kmMi(m.km))}</span></a></li>`,
+    (m) => `          <li><a href="/milestones/${m.slug}"><span class="milestones__n">${m.n}</span><span class="milestones__name">${esc(m.name)}</span><span class="milestones__km">${esc(kmLine(m.km))}</span></a></li>`,
   )
   .join("\n")}
         </ol>`;
@@ -347,7 +350,7 @@ function factPage(leg, m, i) {
     noindex: !leg.approved,
     ads: Boolean(leg.approved),
     body: `      <div>${leg.approved ? "" : `\n        ${DRAFT_NOTE}`}
-        <p class="page__label page__label--orange">${leg.stop === "mars" ? "" : `${esc(from.toUpperCase())} → ${esc(dest.toUpperCase())} · `}MILESTONE ${m.n} OF ${list.length} · ${kmMi(m.km).toUpperCase()} FROM ${esc(from.toUpperCase())}</p>
+        <p class="page__label page__label--orange">${leg.stop === "mars" ? "" : `${esc(from.toUpperCase())} → ${esc(dest.toUpperCase())} · `}MILESTONE ${m.n} OF ${list.length} · ${typeof m.km === "number" ? `${kmMi(m.km).toUpperCase()} FROM ${esc(from.toUpperCase())}` : esc(kmLine(m.km, true).toUpperCase())}</p>
         <h1 id="page-title" class="page__title">${esc(m.name)}</h1>
       </div>
       <section class="window window--orange fact" aria-labelledby="fact-label">

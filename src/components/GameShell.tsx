@@ -134,6 +134,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
             <MilestoneMoment
               reached={moment}
               stopId={moment.stop}
+              fromStop={moment.missionId === probe.missionId ? probe.fromStop : undefined}
               wide={wide}
               missionDay={moment.missionId === probe.missionId ? view.missionDayAt(moment.at) : null}
               today={{

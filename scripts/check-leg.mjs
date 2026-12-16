@@ -125,14 +125,25 @@ function check(stopId) {
     const list = msData.milestones ?? [];
     if (msData.stop !== stopId) errors.push(`${msFile}: "stop" should be "${stopId}"`);
     if (list.length < MILESTONES_MIN || list.length > MILESTONES_MAX) errors.push(`${msFile}: ${list.length} milestones (want ${MILESTONES_MIN}–${MILESTONES_MAX})`);
-    const shortest = Math.min(...lengths.map(([, km]) => km ?? Infinity));
-    let lastKm = 0;
+    // J1: a milestone's km is one number, or on a leg with two starts one per start ({"ceres": …, "vesta": …}).
+    // Each start's milestones must go up, and stay inside that start's leg.
+    const nameOfStop = (f) => byId.get(f)?.name ?? f;
+    const kmFrom = (m, f) => (typeof m.km === "number" ? m.km : m.km && typeof m.km === "object" ? m.km[f] : undefined);
+    const lastKm = Object.fromEntries(froms.map((f) => [f, 0]));
     list.forEach((m, i) => {
       const at = `${msFile} milestone ${i + 1}`;
       if (m.n !== i + 1) errors.push(`${at}: n is ${m.n}, should be ${i + 1}`);
-      if (!(typeof m.km === "number" && m.km > lastKm)) errors.push(`${at}: km ${m.km} should be more than the one before (${lastKm})`);
-      if (typeof m.km === "number" && Number.isFinite(shortest) && m.km >= shortest) errors.push(`${at}: km ${gb.format(m.km)} is past the end of the leg (${gb.format(shortest)})`);
-      lastKm = typeof m.km === "number" ? m.km : lastKm;
+      if (m.km && typeof m.km === "object") {
+        if (froms.length < 2) errors.push(`${at}: km is given per start, but this leg has one start; use a number`);
+        for (const k of Object.keys(m.km)) if (!froms.includes(k)) errors.push(`${at}: km has "${k}", which isn't a start of this leg (${froms.join(", ")})`);
+      }
+      for (const [f, legLen] of lengths) {
+        const km = kmFrom(m, f);
+        const where = froms.length > 1 ? ` from ${nameOfStop(f)}` : "";
+        if (!(typeof km === "number" && km > lastKm[f])) errors.push(`${at}: km${where} ${km} should be more than the one before (${lastKm[f]})`);
+        else if (typeof legLen === "number" && km >= legLen) errors.push(`${at}: km${where} ${gb.format(km)} is past the end of the leg (${gb.format(legLen)})`);
+        if (typeof km === "number") lastKm[f] = km;
+      }
       for (const k of ["name", "title", "fact", "sub", "description"]) if (!text(m[k])) errors.push(`${at}: "${k}" is empty`);
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(m.slug ?? "")) errors.push(`${at}: slug "${m.slug}" should be lower-case words and dashes`);
       const twins = allMilestones.filter((f) => f.file !== msFile && f.data.milestones?.some((o) => o.slug === m.slug));
@@ -146,11 +157,18 @@ function check(stopId) {
     });
     const halves = list.filter((m) => m.halfway);
     if (halves.length !== 1) errors.push(`${msFile}: exactly one milestone should be "halfway": true (the Halfway Crew badge), found ${halves.length}`);
-    else if (lengths.length === 1 && typeof lengths[0][1] === "number") {
-      const half = lengths[0][1] / 2;
-      if (Math.abs(halves[0].km - half) > half * 0.02) errors.push(`${msFile}: the halfway milestone is at ${gb.format(halves[0].km)} km, but half the leg is ${gb.format(half)}`);
-    } else warnings.push(`${msFile}: this stop has legs from ${froms.length} stops, so "halfway" can only be right for one of them`);
-    if (list.length >= MILESTONES_MIN) ok.push(`${list.length} milestones, the last at ${gb.format(lastKm)} km`);
+    else
+      // Halfway must be half of the leg actually flown: from each start on a leg with two (J1).
+      for (const [f, legLen] of lengths) {
+        const km = kmFrom(halves[0], f);
+        if (typeof legLen !== "number" || typeof km !== "number") continue;
+        const half = legLen / 2;
+        const where = froms.length > 1 ? ` from ${nameOfStop(f)}` : "";
+        if (Math.abs(km - half) > half * 0.02) errors.push(`${msFile}: the halfway milestone${where} is at ${gb.format(km)} km, but half the leg is ${gb.format(half)}`);
+        else if (froms.length > 1) ok.push(`halfway from ${nameOfStop(f)}: ${gb.format(km)} km (half the leg is ${gb.format(half)})`);
+      }
+    if (list.length >= MILESTONES_MIN)
+      ok.push(`${list.length} milestones, the last at ${froms.map((f) => `${gb.format(lastKm[f])} km${froms.length > 1 ? ` from ${nameOfStop(f)}` : ""}`).join(", ")}`);
   }
 
   // ---------- Facts ----------

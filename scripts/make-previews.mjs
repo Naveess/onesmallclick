@@ -27,9 +27,16 @@ const { milestones } = JSON.parse(read("content/milestones/mars.json"));
 // Phase 10c (prompt 271): every later leg whose milestones are approved gets its own milestone, arrival and
 // destination images, from the stop's sprite and that leg's probe (no new art). Wording approved by Nav, prompt 271.
 const campaign = JSON.parse(read("content/campaign.json"));
+// A leg with two starts (Jupiter, J1) has no probe of its own: it flies on whichever probe reached its start, so its
+// art shows the first start's probe and its line says "the probe".
+const firstFrom = (s) => (Array.isArray(s.from) ? s.from[0] : s.from);
 const LATER_LEGS = campaign.stops
-  .filter((s) => s.probe && existsSync(join(root, `content/milestones/${s.id}.json`)))
-  .map((s) => ({ stop: s, probe: campaign.probes.find((p) => p.id === s.probe), file: JSON.parse(read(`content/milestones/${s.id}.json`)) }))
+  .filter((s) => (s.probe || Array.isArray(s.from)) && existsSync(join(root, `content/milestones/${s.id}.json`)))
+  .map((s) => ({
+    stop: s,
+    probe: campaign.probes.find((p) => p.id === (s.probe ?? campaign.stops.find((f) => f.id === firstFrom(s))?.probe)),
+    file: JSON.parse(read(`content/milestones/${s.id}.json`)),
+  }))
   .filter((l) => l.file.approved && l.probe && existsSync(join(root, `public/sprites/${l.stop.id}.png`)));
 const flagIndex = JSON.parse(read("src/game/flagIndex.json"));
 
@@ -71,7 +78,7 @@ const fit = (src, box) => {
 /** A later leg's images: its milestones (the first one still by Mars), the arrival and the destination file. */
 const laterLeg = ({ stop, probe: p, file }) => {
   const name = stop.name;
-  const probeName = p.name.replace(/^OSC-\d+\s+/, "");
+  const probeName = Array.isArray(stop.from) ? null : p.name.replace(/^OSC-\d+\s+/, "");
   const ship = (box) => fit(`/sprites/probe-${p.id}.png`, box);
   const flagArt = at(400, 400, img("/sprites/milestone-flag.png", 32, 32, 4));
   const big = fit(`/sprites/${stop.id}.png`, 340);
@@ -83,8 +90,9 @@ const laterLeg = ({ stop, probe: p, file }) => {
       tone: "orange",
       label: `MILESTONE ${m.n} OF ${file.milestones.length}`,
       title: m.title,
-      sub: `The crew got the ${probeName} this far. Keep it going.`,
-      art: m.n === 1 ? mars : near,
+      // Wording approved by Nav for the two-start legs: prompt 282.
+      sub: probeName ? `The crew got the ${probeName} this far. Keep it going.` : "The crew got the probe this far. Keep it going.",
+      art: m.n === 1 && stop.from === "mars" ? mars : near,
     };
   const huge = fit(`/sprites/${stop.id}.png`, 384);
   const centre = (w) => Math.round(280 - w / 2);

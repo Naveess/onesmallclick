@@ -1882,7 +1882,7 @@ export class Probe extends DurableObject<Env> {
       const pauseAt = this.pausesAt();
       if (pauseAt !== null) at = Math.min(at, pauseAt);
       // When the probe reaches the next milestone without help (rounded up to the minute, so taps don't rewrite it).
-      const next = milestonesFor(m.stop).find((ms) => !this.reached.some((r) => r.n === ms.n));
+      const next = milestonesFor(m.stop, m.fromStop).find((ms) => !this.reached.some((r) => r.n === ms.n));
       if (next) {
         const now = this.now();
         const left = next.km - distanceAt(this.moving(), now);
@@ -2111,7 +2111,7 @@ export class Probe extends DurableObject<Env> {
   private async checkReached() {
     const now = this.now();
     const d = distanceAt(this.moving(), now);
-    const fresh = milestonesFor(this.mission.stop).filter((ms) => ms.km <= d && !this.reached.some((r) => r.n === ms.n));
+    const fresh = milestonesFor(this.mission.stop, this.mission.fromStop).filter((ms) => ms.km <= d && !this.reached.some((r) => r.n === ms.n));
     if (fresh.length === 0) return;
     const m = this.mission;
     for (const ms of fresh) {
@@ -2145,7 +2145,7 @@ export class Probe extends DurableObject<Env> {
 
   /** When the probe passed halfway in this mission, or null if it hasn't yet. */
   private halfwayAt(): number | null {
-    const half = milestonesFor(this.mission.stop).find((ms) => ms.halfway);
+    const half = milestonesFor(this.mission.stop, this.mission.fromStop).find((ms) => ms.halfway);
     return this.reached.find((r) => r.n === half?.n)?.at ?? null;
   }
 

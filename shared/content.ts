@@ -42,7 +42,8 @@ export interface MilestoneEntry {
   n: number;
   slug: string;
   name: string;
-  km: number;
+  /** Km from the start of the leg: one number, or one per start on a leg with two (J1: `{"ceres": …, "vesta": …}`). */
+  km: number | Record<string, number>;
   title: string;
   fact: string;
   sub: string;

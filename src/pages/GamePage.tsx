@@ -67,7 +67,7 @@ export function GamePage() {
           online: probe.online,
           handful: switches.handful,
           arrivalAt: view.arrivalAt,
-          milestones: milestonesFor(probe.stop),
+          milestones: milestonesFor(probe.stop, probe.fromStop),
           nextMilestone: view.nextMilestone,
           toNextKm: view.toNextKm,
           safe: view.safe,

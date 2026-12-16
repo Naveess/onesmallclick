@@ -1181,7 +1181,7 @@ function derive({ now, probe, player }: GameState) {
   const pace = Math.max(1, probe.paceKmS);
   const toGoKm = Math.max(0, probe.routeKm - probe.distanceKm);
   const signalLeftS = safe ? 0 : Math.max(0, (probe.signalDeadline - clock) / 1000);
-  const next = milestonesFor(probe.stop).find((m) => m.km > probe.distanceKm) ?? null;
+  const next = milestonesFor(probe.stop, probe.fromStop).find((m) => m.km > probe.distanceKm) ?? null;
   // The probe flying this leg (E2), and its names for the five upgrades (effects and prices never change).
   const flying = probeFor(probe.stop, probe.fromStop);
   const upgrades = UPGRADES.map((base) => {

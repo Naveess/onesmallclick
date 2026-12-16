@@ -36,6 +36,8 @@ interface MilestoneMomentProps {
   reached: ReachedMilestone;
   /** The leg's destination (each leg has its own milestones from E3). */
   stopId: string;
+  /** Where the leg started, for a leg with two starts (Jupiter, J1); unknown once the probe has moved on. */
+  fromStop?: string;
   /** The mission day it was reached, or null if the probe has since set off on the next leg. */
   missionDay: number | null;
   /** For the share text. */
@@ -114,12 +116,12 @@ function celebrate(host: HTMLElement) {
 }
 
 /** The milestone moment (1e): postcard, a fact from the flight deck, fireworks, and a result to share. */
-export function MilestoneMoment({ reached, stopId, missionDay, today, wide, onClose }: MilestoneMomentProps) {
+export function MilestoneMoment({ reached, stopId, fromStop, missionDay, today, wide, onClose }: MilestoneMomentProps) {
   const probeTag = useGame().view.probeTag;
   const units = useUnits();
   const fx = useRef<HTMLDivElement>(null);
   const reduceMotion = usePrefersReducedMotion();
-  const all = milestonesFor(stopId);
+  const all = milestonesFor(stopId, fromStop);
   const m = all.find((x) => x.n === reached.n);
   const stamp = STAMPS[stopId];
   const text = shareText(today);
