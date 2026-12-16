@@ -1434,7 +1434,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **P1c, sound (decision 78):** `DEFAULTS.muted` is true (src/game/sound.ts): nothing plays until the speaker or Profile › SOUND turns it on; remembered per device. How to play's note changed (Nav OKed it, prompt 279): "Sound is off until you turn it on with the speaker at the top of the game (or in your profile, which also has separate Sound effects and Music volumes). Your choice is kept on each device." check-sound.mjs updated (43 pass); check-sound-moments.mjs turns sound on first (passes; its arrival-celebration line failed 2 of 4 runs, then passed twice, and passed on the old code: a timing flake to watch).
 - **Checks:** check-visibility, check-f2, check-sound, check-sound-moments, check-fairplay, check-fairplay-flags pass; tsc and the build pass.
 
-## J: Jupiter's content (planned 2026-12-16, prompt 275; Nav OKed all three decisions, prompt 282; J1 BUILT prompt 282; before the Ceres/Vesta arrival, mid-February)
+## J: Jupiter's content (planned 2026-12-16, prompt 275; Nav OKed all three decisions, prompt 282; J1 LIVE prompt 283; before the Ceres/Vesta arrival, mid-February)
 
 **Why it's different:** Jupiter is the first leg with two starts (from Ceres 364.1 million km, from Vesta 425.4 million km; `fromStop` on the mission says which). A milestone's `km` is one number today, so "Halfway to Jupiter!" (the Halfway Crew badge) can only be right for one start.
 
@@ -1443,7 +1443,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **J3:** link previews (milestones, arrival, destination, branch-jupiter "Europa or Ganymede?") with make-previews.mjs; the Storm-band sky drawn in code (new colours need Nav's OK); the two OSC-2 probes' engine strips skipped (the blue flame composite covers them) unless Nav wants PixelLab spent.
 - **Decisions (Nav, prompt 282):** start with J1: yes; "The crew got the probe this far. Keep it going.": yes; the five milestones: yes.
 
-### J1 status (BUILT 2026-12-16, prompt 282; not deployed; no migration; nothing a player sees changes until Jupiter's content exists)
+### J1 status (BUILT 2026-12-16, prompt 282; LIVE prompt 283, version df867c12, tag `j1-live`; no migration; nothing a player sees changes until Jupiter's content exists)
 - **Content:** a milestone's `km` in content/milestones/<stop>.json is a number, or one per start (`"km": {"ceres": 182050000, "vesta": 212700000}`).
 - **Code:** `milestonesFor(stop, fromStop)` and `milestoneOf(stop, n, fromStop)` (shared/milestones.ts) give each milestone the km for that start (`milestoneKm`; the first start listed when the start isn't known, as in a share preview) and keep both in `kmByStart`. Lists are built once per leg and start, so the flight view's `m === next` still works. The Worker (milestones reached, the next-milestone alarm, Halfway Crew), the store (next milestone), the flight view and the milestone moment pass the mission's `fromStop`.
 - **Pages and previews:** a per-start milestone shows "… from Ceres · … from Vesta" on its fact page and in the lists; make-previews.mjs includes a two-start leg (art with the first start's probe) and says "The crew got the probe this far. Keep it going."
