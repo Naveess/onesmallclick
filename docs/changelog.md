@@ -233,3 +233,4 @@
 - 2026-12-16 · Planning (Reddit feedback): P1d, the crew pulse: the live distance counter pulses when other players' km land, at most once a second. Decision 79. Built before P1 deploys.
 - 2026-12-16 · P1 deployed (prompt 279, version 0a57df91, tag `p1-live`, no migration): Nav OKed the How to play sound note; check-f2 20/20 against live. P1d (the crew pulse) next.
 - 2026-12-16 · P1d built (prompt 280, not deployed, no migration): the crew pulse: the home's distance number flashes light blue and "+N crew" shows in a free gap when other players' km land (server-time maths, own taps cancel), at most once a second, calm under reduced motion; /kit#crew-pulse; scripts/check-p1d.mjs (two players) 15 pass.
+- 2026-12-16 · P1d deployed (prompt 281, version c47ef369, tag `p1d-live`, no migration): check-p1d 15/15 against live (it now waits for THRUST on a slow first load).

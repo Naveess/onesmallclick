@@ -57,7 +57,9 @@ async function player(name, { reducedMotion = false } = {}) {
   await cdp("Page.navigate", { url: base + "/play" });
   await cdp("Page.bringToFront");
   await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
-  await wait(4000);
+  await wait(2000);
+  for (let i = 0; i < 50 && !(await js("!!document.querySelector('.thrust__button') && !!window.__oscPulses")); i++) await wait(300);
+  await wait(1000);
   await js("document.getElementById('thrust')?.scrollIntoView({ block: 'center' })");
   await wait(300);
   const t = await js(`(() => { const r = document.querySelector(".thrust__button")?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
