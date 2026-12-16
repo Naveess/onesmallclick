@@ -754,6 +754,29 @@ export function dismissMoment() {
   set({ ...state, moment: null });
 }
 
+// Prompt 287 (Impeccable harden): the session arrives about 0.9 s after first paint, and until then we didn't know
+// guest or signed in, so the guest chip and the guest line popped in and the page jumped 30px (CLS 0.15). This browser
+// remembers the last answer so the first paint matches it. No answer yet means a new browser: almost surely a guest.
+const WHO_KEY = "osc.who";
+
+function writeWho(who: "guest" | "account") {
+  try {
+    localStorage.setItem(WHO_KEY, who);
+  } catch {
+    // storage blocked: every load guesses guest
+  }
+}
+
+/** Guest or not: the server's answer once it's here, until then this browser's last answer (guest if none). */
+export function isGuest(player: { known: boolean; account: unknown }): boolean {
+  if (player.known) return !player.account;
+  try {
+    return localStorage.getItem(WHO_KEY) !== "account";
+  } catch {
+    return true;
+  }
+}
+
 let started = false;
 
 function startServer() {
@@ -765,6 +788,7 @@ function startServer() {
     onConnection: (c) => set(compose(state, c)),
     onSession: (info) => {
       set({ ...state, player: { ...state.player, ...info, standing: info.standing ?? NO_STANDING, inbox: info.inbox ?? 0, known: true } });
+      writeWho(info.account ? "account" : "guest");
       watchHold(info.standing?.hold ?? null);
     },
     onDropped: () => {

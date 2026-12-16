@@ -2,7 +2,7 @@ import { SoundButton } from "./SoundSetting";
 import { FeedbackButton } from "./Feedback";
 import { GuestLine } from "./GuestLine";
 import { useEffect, useState, type ReactNode } from "react";
-import { buyUpgrade, dismissArrival, dismissMoment, dismissWelcome, handOver, nudgeToast, useGame } from "../game/store";
+import { buyUpgrade, dismissArrival, dismissMoment, dismissWelcome, handOver, isGuest, nudgeToast, useGame } from "../game/store";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, dismissedToday, fillNudge, signInHref, toastNudgeUsed, spendToastNudge } from "../game/nudges";
 import { int } from "../game/format";
 import { ArrivalScreen } from "./ArrivalScreen";
@@ -51,7 +51,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
   const safe = view.safe;
   const reveal = useProbeReveal(ready, view.probeId, probe.stop);
   const openUpgrades = () => setUpgradesOpen(true);
-  const guest = player.known && !player.account;
+  const guest = isGuest(player); // prompt 287: from the first paint, so the guest chip and line don't push the page
   // Phase A2a: timed out or banned (until it runs out), and the oldest warning still to acknowledge.
   const hold = player.standing.hold && (player.standing.hold.until === null || player.standing.hold.until > Date.now()) ? player.standing.hold : null;
   const warning = hold?.kind === "ban" ? null : (player.standing.warnings[0] ?? null);
@@ -69,7 +69,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
   const progressed = upgraded || player.badges.length > 0 || player.tapsAll >= 500;
   const quiet = !safe && view.signalLeftS > 60 && !welcome && !arrival && !moment && toast === null;
   useEffect(() => {
-    if (!guest || !progressed || !quiet || toastNudgeUsed() || dismissedToday("progress")) return;
+    if (!guest || !player.known || !progressed || !quiet || toastNudgeUsed() || dismissedToday("progress")) return;
     spendToastNudge();
     void fetch("/api/profile", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
@@ -83,7 +83,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
         });
       })
       .catch(() => {});
-  }, [guest, progressed, quiet]);
+  }, [guest, player.known, progressed, quiet]);
 
   // Phase G2: after 200 taps in a day, one toast offers to share (anyone; the day's one toast nudge, shared with G1's).
   // Never during the landing burn either, and only once the tapping pauses (4 s), so it doesn't land over THRUST mid-tap.
