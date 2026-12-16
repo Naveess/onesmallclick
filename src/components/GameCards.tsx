@@ -6,7 +6,8 @@ import { KEEPER_DAYS, ROMAN, keeperLevel } from "../../shared/badges";
 import { MEDAL_NAMES, type MedalPace } from "../../shared/medals";
 import { MEDAL_H, MEDAL_W, medalArt } from "../game/rewardArt";
 import { hms, int, longDate, minSec } from "../game/format";
-import type { VoteOption } from "../game/store";
+import type { CrewPulse, VoteOption } from "../game/store";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PixelButton } from "./PixelButton";
 import { PixelIcon } from "./PixelIcon";
 import { UnitToggle } from "./UnitToggle";
@@ -58,6 +59,7 @@ export function HomeHero({
   arrivalAt,
   orbit,
   wide = false,
+  pulse = null,
 }: {
   destName: string;
   /** Already formatted in the player's unit ("297,593,600 km"). */
@@ -66,26 +68,91 @@ export function HomeHero({
   arrivalAt: number | null;
   orbit: boolean;
   wide?: boolean;
+  /** Phase P1d (decision 79): the latest crew pulse; the number glows and "+N crew" shows when it's new. */
+  pulse?: CrewPulse | null;
 }) {
+  const units = useUnits();
+  const heroRef = useRef<HTMLElement>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
+  // Only a pulse that just happened shows (not the last one again when the page comes back).
+  const fresh = pulse !== null && !orbit && performance.now() - pulse.at < 1_000;
+  const [spot, setSpot] = useState<{ n: number; top: number; height: number; right: number } | null>(null);
+  // "+N crew" sits at the right end of the first line with room for it: the crew speed's, the arrival date's or the
+  // number's. With none (a narrow phone at a big text size), only the number glows. It never moves anything.
+  useLayoutEffect(() => {
+    const hero = heroRef.current;
+    const tag = tagRef.current;
+    if (!fresh || !hero || !tag) return;
+    const box = hero.getBoundingClientRect();
+    const need = tag.offsetWidth + 14;
+    // Each line's text: the number's <p> is as wide as the hero, so its width is its text's; its height is its line's.
+    const rectOf = (sel: string) => {
+      const el = hero.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0) return null;
+      if (sel !== ".hero__num" && sel !== ".hero__label") return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      const t = text.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, left: t.left, right: t.right };
+    };
+    const all = [".hero__num", ".hero__crew", ".hero__label", ".hero__arrive", ".hero__units"].map(rectOf);
+    // Try the number's line, the crew speed's, the label's (beside KM | MI), then the date's: the first with a gap.
+    for (const line of all.slice(0, 4)) {
+      if (!line) continue;
+      const items = all.filter((o) => o && o.top < line.bottom - 1 && o.bottom > line.top + 1).sort((x, y) => x!.left - y!.left);
+      const textEnd = Math.max(...items.filter((o) => o !== all[4]).map((o) => o!.right));
+      const stop = items.find((o) => o!.left >= textEnd)?.left ?? box.right;
+      if (stop - textEnd >= need) {
+        setSpot({ n: pulse.n, top: line.top - box.top, height: line.bottom - line.top, right: box.right - stop + (stop === box.right ? 2 : 8) });
+        return;
+      }
+    }
+    setSpot(null);
+  }, [fresh, pulse?.n, pulse]);
+  const show = fresh && spot?.n === pulse?.n;
+  // A second after the pulse, draw again so it ends on time even when nothing else changes.
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    if (!fresh) return;
+    const timer = setTimeout(() => redraw((x) => x + 1), Math.max(0, 1_000 - (performance.now() - pulse.at)) + 20);
+    return () => clearTimeout(timer);
+  }, [fresh, pulse]);
+
   return (
-    <section className={wide ? "hero hero--wide" : "hero"} aria-labelledby="hero-label">
+    <section ref={heroRef} className={wide ? "hero hero--wide" : "hero"} aria-labelledby="hero-label">
       <div className="hero__top">
         <h2 id="hero-label" className="hero__label">
           {orbit ? `In orbit at ${destName}` : `Distance to ${destName}`}
         </h2>
         <UnitToggle className="hero__units" />
       </div>
-      <p className="hero__num num">{orbit ? "Arrived" : toGo}</p>
+      <p key={fresh ? `num-${pulse.n}` : "num"} className={fresh ? "hero__num hero__num--pulse num" : "hero__num num"}>
+        {orbit ? "Arrived" : toGo}
+      </p>
       <p className="hero__sub">
-        <span>
+        <span className="hero__crew">
           <span className="hero__speed num">{speed}</span> crew speed
         </span>
         {!wide && !orbit && (
-          <span>
+          <span className="hero__arrive">
             Arrive <span className="hero__date num">{arrivalAt === null ? "on hold" : shortDate.format(new Date(arrivalAt))}</span>
           </span>
         )}
       </p>
+      {fresh && (
+        // Decorative (the number itself says how far): screen readers would hear it every second.
+        <span
+          key={`tag-${pulse.n}`}
+          ref={tagRef}
+          aria-hidden="true"
+          className={show ? "hero__crew-tag hero__crew-tag--on num" : "hero__crew-tag num"}
+          style={show && spot ? { top: spot.top, height: spot.height, right: spot.right } : undefined}
+        >
+          +{units.dist(pulse.km)} crew
+        </span>
+      )}
     </section>
   );
 }

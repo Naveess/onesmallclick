@@ -1,11 +1,12 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ICON_NAMES, type IconName } from "../components/iconPaths";
 import { PixelButton } from "../components/PixelButton";
 import { PixelIcon, type IconTone } from "../components/PixelIcon";
 import { Sky } from "../components/Sky";
 import { Sprite, type PixelScale } from "../components/Sprite";
 import { ThemeToggle } from "../components/ThemeToggle";
-import { AdSlot, HereNow } from "../components/GameCards";
+import { AdSlot, HereNow, HomeHero } from "../components/GameCards";
+import type { CrewPulse } from "../game/store";
 import { ClickCounter } from "../components/ClickCounter";
 import { FlightView, type FlightHandle } from "../components/FlightView";
 import { ThrustButton } from "../components/ThrustButton";
@@ -86,6 +87,36 @@ function KitSheet({ theme, title }: { theme: Theme; title: string }) {
         <PaletteSection />
       </div>
     </section>
+  );
+}
+
+/* Phase P1d (decision 79): the crew pulse on the home's big number, firing every 1.5 s here with growing km. */
+const PULSE_SAMPLE_KM = [12, 38, 204, 1_204, 18_432];
+
+function CrewPulseSample() {
+  const [pulse, setPulse] = useState<CrewPulse | null>(null);
+  useEffect(() => {
+    let n = 0;
+    const fire = () => {
+      n += 1;
+      setPulse({ n, km: PULSE_SAMPLE_KM[(n - 1) % PULSE_SAMPLE_KM.length], at: performance.now() });
+    };
+    const timer = setInterval(fire, 1_500);
+    return () => clearInterval(timer);
+  }, []);
+  const toGo = `${(479_881_615).toLocaleString("en-GB")} km`;
+  return (
+    <div id="crew-pulse" className="kit-crew-pulse">
+      <p className="kit-note">
+        <span className="kit-strong">Crew pulse (P1d).</span> Other players&rsquo; km just landed: the number flashes light blue and
+        &ldquo;+N crew&rdquo; shows for a moment in the first gap that fits it: after the number, after the crew speed, between
+        &ldquo;Distance to&hellip;&rdquo; and KM | MI (where it lands on most phones in the game), then after the date; with no gap (a
+        narrow phone at a big text size) the flash alone. At most once a second, never for your own taps; with reduced motion one
+        colour change. Phone, then wide (this sheet is narrower than the game).
+      </p>
+      <HomeHero destName="Mars" toGo={toGo} speed="21.00 km/s" arrivalAt={Date.UTC(2027, 8, 4)} orbit={false} pulse={pulse} />
+      <HomeHero wide destName="Mars" toGo={toGo} speed="21.00 km/s" arrivalAt={Date.UTC(2027, 8, 4)} orbit={false} pulse={pulse} />
+    </div>
   );
 }
 
@@ -187,6 +218,7 @@ function GamePiecesSection() {
         the wide layout. Taps on this sample: <span className="num kit-blue">{taps}</span>
       </p>
       <ClickCounter today={1_284 + taps} all={48_920 + taps} />
+      <CrewPulseSample />
       <p className="kit-note">
         <span className="kit-strong">FlightView.</span> Deep space in both themes (fixed --space-* colours). THRUST above boosts it.
       </p>

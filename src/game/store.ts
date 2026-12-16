@@ -204,6 +204,16 @@ export interface GameState {
   moment: MomentState | null;
   /** The arrival screen (1k) to show: the latest arrival this browser hasn't seen yet, or one reopened from the home. */
   arrival: ArrivalInfo | null;
+  /** Phase P1d (decision 79): the latest crew pulse (other players' km just landed), or null before the first. */
+  crewPulse: CrewPulse | null;
+}
+
+/** Phase P1d: one crew pulse. `n` counts up so the counter can restart its animation; `km` is what the crew added. */
+export interface CrewPulse {
+  n: number;
+  km: number;
+  /** performance.now() when it fired. */
+  at: number;
 }
 
 /** Test switches, from the URL: ?crew=handful  ?ads=off  ?ads=preview
@@ -364,6 +374,7 @@ function initialState(): GameState {
     welcome: null,
     moment: null,
     arrival: null,
+    crewPulse: null,
   };
 }
 
@@ -546,6 +557,8 @@ function onMessage(msg: ServerMessage) {
     return;
   }
   let next = state;
+  const tapMovedBefore = serverToday.tapMovedToday;
+  let crewKm = 0;
   if (msg.t === "hello" || msg.t === "credited") {
     serverToday = {
       kmToday: msg.kmToday,
@@ -578,11 +591,19 @@ function onMessage(msg: ServerMessage) {
     const was = server?.goal;
     const goal = msg.probe.goal;
     goalJustReached = msg.t !== "hello" && !!goal?.reachedAt && !!was && was.day === goal.day && !was.reachedAt;
+    // Phase P1d: other players' km in this update (state broadcasts and your own credited batches only).
+    if ((msg.t === "state" || msg.t === "credited") && next.connection === "live") {
+      const own = msg.t === "credited" ? serverToday.tapMovedToday - tapMovedBefore : 0;
+      // A new UTC day resets your "moved today": then this update's own km is unknown, so it never pulses.
+      if (own >= 0) crewKm = crewKmIn(server, msg.probe, own);
+    }
     server = msg.probe;
     next = withArrival(withMoment(next, msg.probe), msg.probe);
   }
   if (msg.t === "hello" || msg.t === "state") writeCache(msg.probe);
   set(compose(next));
+  // After the update above (it starts from the state before this message, so a pulse set earlier would be lost).
+  addCrewKm(crewKm);
   if (goalJustReached) {
     goalJustReached = false;
     sfx("goal");
@@ -592,6 +613,55 @@ function onMessage(msg: ServerMessage) {
       body: "Everyone who pushed today gets 10% of their km today as credits at 00:00 UTC. Keep pushing: more km, more bonus.",
     });
   }
+}
+
+// --- Phase P1d (decision 79): the crew pulse ---
+
+/** At most one pulse a second, however busy the crew. */
+const PULSE_GAP_MS = 1_000;
+/** Below this the difference is rounding and rate changes between updates, not anyone's taps (a tap is 4 km or more). */
+const PULSE_MIN_KM = 1;
+let pulseKm = 0;
+let pulseN = 0;
+let lastPulseAt = 0;
+let pulseTimer: ReturnType<typeof setTimeout> | undefined;
+/** For scripts/check-p1d.mjs: when each pulse fired (performance.now()) and its km. */
+const pulseDebug: { at: number; km: number }[] = [];
+(window as unknown as { __oscPulses: typeof pulseDebug }).__oscPulses = pulseDebug;
+
+/**
+ * The km other players added between two of the server's updates: the new distance, less where coasting and
+ * auto-thrust alone would have taken the old one by then (on the server's clock, so no network jitter), less
+ * what your own credited taps moved it. Zero across a leg change, in orbit, during the landing burn, in safe
+ * mode, while paused and in maintenance.
+ */
+function crewKmIn(prev: ProbeSnapshot | null, p: ProbeSnapshot, ownKm: number): number {
+  if (!prev || prev.missionId !== p.missionId || prev.stop !== p.stop || prev.routeKm !== p.routeKm) return 0;
+  if (prev.arrivedAt !== null || p.arrivedAt !== null || prev.burn || p.burn) return 0;
+  if (p.safeSince !== null || p.pausedSince !== null || p.maintenance) return 0;
+  const dt = Math.max(0, p.at - prev.at);
+  const expected = Math.min(prev.routeKm, prev.distanceKm + ((prev.coastKmS + (prev.autoKmS ?? 0)) * dt) / 1000);
+  return p.distanceKm - expected - ownKm;
+}
+
+function addCrewKm(km: number) {
+  if (!(km >= PULSE_MIN_KM)) return;
+  pulseKm += km;
+  const wait = lastPulseAt + PULSE_GAP_MS - performance.now();
+  if (wait <= 0) firePulse();
+  else pulseTimer ??= setTimeout(firePulse, wait);
+}
+
+function firePulse() {
+  pulseTimer = undefined;
+  if (pulseKm <= 0) return;
+  lastPulseAt = performance.now();
+  pulseN += 1;
+  const km = pulseKm;
+  pulseKm = 0;
+  pulseDebug.push({ at: lastPulseAt, km });
+  if (pulseDebug.length > 200) pulseDebug.shift();
+  set({ ...state, crewPulse: { n: pulseN, km, at: lastPulseAt } });
 }
 
 /** Phase Q1a: set by onMessage when a snapshot shows today's goal newly reached. */

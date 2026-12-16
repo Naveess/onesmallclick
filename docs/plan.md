@@ -1417,6 +1417,13 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 
 79. **The crew pulse:** *(a light-blue pulse on the distance counter when other players' km land, at most once a second, never for your own taps, calm under reduced motion, no sound.)*
 
+**Nav (prompt 280): build P1d, with "+N crew".**
+
+### P1d status (BUILT 2026-12-16, prompt 280, not deployed; no migration, no Worker change)
+- **Detection (src/game/store.ts, `crewKmIn`, `addCrewKm`):** for each `state` or `credited` update, the crew's km = the new distance − (the old distance + coasting and auto-thrust over the server's own clock between them) − what your own credited taps moved it (`tapMovedToday`'s change). Server time, so no network jitter; your own taps cancel exactly. Under 1 km is ignored (a tap is 4 km or more). None across a leg change, in orbit, in the landing burn, safe mode, the idle pause or maintenance, nor on a new UTC day's first credited batch. At most one pulse a second (`PULSE_GAP_MS`; km that land sooner wait and join the next). `window.__oscPulses` logs them for the check.
+- **Look (GameCards.tsx `HomeHero`, GameCards.css):** the big number flashes two steps (`--text-blue-bright`, then `--text-blue`, 0.5 s, `steps()`), and "+N crew" (`+193 km crew`, in the player's unit, light blue, 16px × text size, aria-hidden) shows for 0.9 s in the first gap on a line that fits it: after the number, after the crew speed, between "Distance to Mars" and KM | MI (where it lands on most phones), then after the date; no gap (a narrow phone at Large/Larger) = the flash alone. Absolutely placed: nothing moves. Reduced motion (base.css turns animations off): one colour change for the second, the tag shown for that second. Palette colours only. `/kit#crew-pulse`: a sample pulsing every 1.5 s, phone and wide.
+- **Checks:** new `scripts/check-p1d.mjs` (two players in two headless Edges): 15 pass (no pulses while nobody taps; B's taps pulse A, 4 in 7 s, ≥1 s apart; own taps never pulse; the flash and "+N crew" seen, inside the hero and over nothing; reduced motion = colour change, no animation; `SHOT=file.png` saves a real pulse). check-visibility, check-f2 (20) and check-sound (43) all pass; build clean.
+
 **Nav (prompt 278): build P1 as recommended** (decision 77 as recommended, 78 as decided).
 
 ### P1 status (LIVE 2026-12-16, prompt 279, version 0a57df91, tag `p1-live`; built prompt 278; no migration, no Worker change)

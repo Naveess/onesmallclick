@@ -34,7 +34,7 @@ const SIGNAL_ASK_S = 3600;
  * The shared probe is live from phase 4 (store.ts says what is still fake). */
 export function GamePage() {
   useDocumentTitle("OneSmallClick · push one probe to Mars together");
-  const { probe, player, view, connection, now } = useGame();
+  const { probe, player, view, connection, now, crewPulse } = useGame();
   const units = useUnits();
   // 3b's three columns start at 1440: the Shop heads the right column. Below that it follows Your fleet.
   const threeCols = useMediaQuery("(min-width: 1440px)");
@@ -196,6 +196,7 @@ export function GamePage() {
             speed={units.probeSpeed(view.speedKmS, view.moonLeg)}
             arrivalAt={view.arrivalAt}
             orbit={view.orbit}
+            pulse={crewPulse}
           />
         );
         // Prompt 185: the daily visit's three jobs, and "Done for today, crew" once they're done.

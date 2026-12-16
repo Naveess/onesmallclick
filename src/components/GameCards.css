@@ -113,6 +113,62 @@
   }
 }
 
+/* Phase P1d (decision 79): the crew pulse. Other players' km just landed: the number flashes the probe's light blue
+   for two steps and "+N crew" shows for a moment at the end of a line with room (GameCards.tsx). Nothing moves. */
+.hero {
+  position: relative;
+}
+
+.hero__num--pulse {
+  animation: hero-pulse 0.5s steps(1, end);
+}
+
+@keyframes hero-pulse {
+  0% {
+    color: var(--text-blue-bright);
+  }
+  50%,
+  100% {
+    color: var(--text-blue);
+  }
+}
+
+.hero__crew-tag {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  display: flex;
+  align-items: center;
+  visibility: hidden;
+  white-space: nowrap;
+  font: calc(16px * var(--ts))/1 var(--font-ui);
+  color: var(--text-blue);
+  pointer-events: none;
+}
+
+.hero__crew-tag--on {
+  visibility: visible;
+  animation: hero-crew-tag 0.9s steps(1, end) forwards;
+}
+
+@keyframes hero-crew-tag {
+  0%,
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Calm (base.css turns every animation off): one colour change for the pulse's second, no flashing steps; the tag
+   simply shows for that second. */
+@media (prefers-reduced-motion: reduce) {
+  .hero__num--pulse {
+    color: var(--text-blue);
+  }
+}
+
 .hero--wide .hero__label,
 .hero--wide .hero__sub {
   font-size: calc(16px * var(--ts));
