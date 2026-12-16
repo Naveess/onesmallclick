@@ -79,8 +79,11 @@
 }
 
 @media (min-width: 1200px) {
+  /* 10c: bleed up to 48px, never past the window (between ~1400 and ~1500px the column leaves less than 48px
+     beside it). A margin's % is of the column's width, so (100% - 100vw) / 2 is minus the space beside it;
+     + 8px leaves room for half a scrollbar. */
   .map--wide .map__frame {
-    margin: 0 -48px;
+    margin: 0 max(-48px, calc((100% - 100vw) / 2 + 8px));
   }
 }
 

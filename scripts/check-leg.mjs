@@ -219,6 +219,7 @@ function check(stopId) {
   artItem(`${s.name}: map and reveal art`, `public/sprites/${stopId}.png`, `public/sprites/${stopId}-rotating-sheet.png`);
   artItem(`${s.name}: stamp icon, 16×16`, `public/sprites/stamps/${stopId}.png`, `public/sprites/${stopId}-32.png`);
   artItem(`${s.name}: Destination file link preview, 1200×630`, `public/share/destination-${stopId}.png`);
+  artItem(`${s.name}: arrival link preview, 1200×630 (node scripts/make-previews.mjs)`, `public/share/arrival-${stopId}.png`);
   for (const m of msData?.milestones ?? []) artItem(`milestone ${m.n} link preview, 1200×630`, `public/share/milestone-${m.slug}.png`);
   // 2c: each cosmetic the stop gives must be drawable (in shared/cosmetics.ts WIRED; a paint also needs its PAINTS
   // shades, a pattern paint its own art) before its leg arrives, or the arrival shows no unlock.

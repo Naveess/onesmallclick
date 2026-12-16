@@ -160,6 +160,20 @@ export const PREVIEW_IMAGES = [
   "destination-mars",
   "burn",
   "goal",
+  // Phase 10c (prompt 271): the Ceres and Vesta legs.
+  "milestone-ceres-a-million-km",
+  "milestone-ceres-two-au",
+  "milestone-ceres-halfway",
+  "milestone-ceres-vesta-orbit",
+  "milestone-ceres-in-sight",
+  "milestone-vesta-a-million-km",
+  "milestone-vesta-halfway",
+  "milestone-vesta-two-au",
+  "milestone-vesta-in-sight",
+  "arrival-ceres",
+  "arrival-vesta",
+  "destination-ceres",
+  "destination-vesta",
 ] as const;
 
 /** The Wordle-style result line (the design's 1e share card, one line per row), easy to paste anywhere. */
