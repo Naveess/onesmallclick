@@ -65,7 +65,7 @@ Only NASA's Dawn has been to Ceres and Vesta, so the close-ups are Dawn Framing 
 | Vesta 4 Vesta in sight | PIA14117 Dawn's first glimpse (a dot; Dawn) | none |
 | Vesta landing | PIA15678 full view of Vesta (Dawn) | PIA14894 |
 
-## Jupiter (candidates, prompt 284)
+## Jupiter (candidates, prompt 284; picked prompt 285: the suggestions)
 Contact sheet: claude.ai artifact "Jupiter postcard contact sheet" (https://claude.ai/artifact/QtDYZhq8pxeyQHMMtWWKn4). Voyager and Hubble first; JunoCam (MSSS) left out while the MSSS question is open.
 
 | Postcard | Suggested | Alternatives |

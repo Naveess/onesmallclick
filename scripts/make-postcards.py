@@ -4,7 +4,8 @@
 # public/postcards/<nasa id, lower case>.jpg at 596 x 368 (twice the 298 x 184 slot, for sharp phones).
 #   python -I scripts/make-postcards.py [cache folder]      (default: ../onesmallclick-postcard-originals)
 # Per photo: "fit": "contain" shows the whole picture on black (globes); "focusX"/"focusY" (0 to 1, default 0.5)
-# move a "cover" crop. Needs Pillow. The credits and licences are in the content files; docs/postcard-photos.md.
+# move a "cover" crop; "box": [left, top, right, bottom] (0 to 1) first cuts that part out of the original (one image
+# of a set, or a scan without its border; Jupiter, prompt 285). Needs Pillow. The credits and licences are in the content files; docs/postcard-photos.md.
 import glob, json, os, sys, urllib.parse, urllib.request
 from PIL import Image
 
@@ -38,6 +39,9 @@ def original(nasa_id):
 
 def crop(src, card):
     im = Image.open(src).convert("RGB")
+    if card.get("box"):
+        l, t, r_, b = card["box"]
+        im = im.crop((round(im.width * l), round(im.height * t), round(im.width * r_), round(im.height * b)))
     sw, sh = im.size
     if card.get("fit") == "contain":
         scale = min(W / sw, H / sh)

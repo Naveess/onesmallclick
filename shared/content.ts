@@ -85,7 +85,7 @@ export const LEG_LANDING_POSTCARDS: Record<string, PostcardPhoto | undefined> = 
   mars: marsMilestones.landingPostcard,
   ceres: ceresMilestones.landingPostcard,
   vesta: vestaMilestones.landingPostcard,
-  jupiter: undefined, // J2: the landing postcard is still to pick
+  jupiter: jupiterMilestones.landingPostcard,
 };
 
 /** Each destination's 30 facts (the Destination file). */

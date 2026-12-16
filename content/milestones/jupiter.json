@@ -1,5 +1,5 @@
 {
-  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); approved by Nav on 2026-12-16 (prompt 284). The Ceres-or-Vesta to Jupiter leg's milestones: the first leg with two starts, so every 'km' is given per start (J1). The leg is the gap between the average distances of Jupiter (778.5 million km, 5.2 AU) and Ceres (2.77 AU, 414.4 million km) or Vesta (2.36 AU, 353.1 million km) from the Sun, as in content/campaign.json: 364.1 million km from Ceres, 425.4 million km from Vesta. 1 AU = 149.6 million km. Milestone 1 is the main belt's outer edge, about 3.3 AU (JPL). Milestone 3 is 4.0 AU: an asteroid in the 3:2 resonance with Jupiter (NASA NTRS) has an orbit about 3.97 AU across by Kepler's third law (5.2 AU x (2/3)^(2/3)) and a year of about 8 Earth years (2/3 of Jupiter's 12); worked out by Claude, not quoted. Milestone 4 is 3 million km from Jupiter, the far end of the magnetosphere's 1 to 3 million km toward the Sun (NASA); milestone 5 is Callisto's orbit, 1,883,000 km out (NASA). 'halfway' marks the Halfway Crew badge's milestone, half of whichever leg was flown. Facts checked against 'sources' on 2026-12-16. Postcards still to pick (Voyager and Hubble first).",
+  "_about": "Drafted by Claude on 2026-12-16 (J2, prompt 283); approved by Nav on 2026-12-16 (prompt 284). The Ceres-or-Vesta to Jupiter leg's milestones: the first leg with two starts, so every 'km' is given per start (J1). The leg is the gap between the average distances of Jupiter (778.5 million km, 5.2 AU) and Ceres (2.77 AU, 414.4 million km) or Vesta (2.36 AU, 353.1 million km) from the Sun, as in content/campaign.json: 364.1 million km from Ceres, 425.4 million km from Vesta. 1 AU = 149.6 million km. Milestone 1 is the main belt's outer edge, about 3.3 AU (JPL). Milestone 3 is 4.0 AU: an asteroid in the 3:2 resonance with Jupiter (NASA NTRS) has an orbit about 3.97 AU across by Kepler's third law (5.2 AU x (2/3)^(2/3)) and a year of about 8 Earth years (2/3 of Jupiter's 12); worked out by Claude, not quoted. Milestone 4 is 3 million km from Jupiter, the far end of the magnetosphere's 1 to 3 million km toward the Sun (NASA); milestone 5 is Callisto's orbit, 1,883,000 km out (NASA). 'halfway' marks the Halfway Crew badge's milestone, half of whichever leg was flown. Facts checked against 'sources' on 2026-12-16. Postcards picked by Nav from the contact sheet (prompt 285: the suggestions); docs/postcard-photos.md.",
   "stop": "jupiter",
   "checked": "2026-12-16",
   "approved": "2026-12-16",
@@ -29,7 +29,21 @@
           "label": "NASA: Pioneer 10",
           "url": "https://science.nasa.gov/mission/pioneer-10/"
         }
-      ]
+      ],
+      "postcard": {
+        "nasaId": "ARC-1969-AC72-1353",
+        "image": "/postcards/arc-1969-ac72-1353.jpg",
+        "alt": "Painting of Pioneer 10 leaving Earth and passing the Moon on its way to Jupiter",
+        "credit": "NASA Ames/Don Moore",
+        "licence": "NASA photo: not copyrighted; free to use with credit, no endorsement implied (NASA images and media guidelines); painted for NASA Ames's film Jupiter Odyssey",
+        "source": "https://images.nasa.gov/details/ARC-1969-AC72-1353",
+        "box": [
+          0.08,
+          0.01,
+          0.91,
+          0.97
+        ]
+      }
     },
     {
       "n": 2,
@@ -57,7 +71,22 @@
           "label": "NASA: Basics of Space Flight, the Solar System",
           "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/"
         }
-      ]
+      ],
+      "postcard": {
+        "nasaId": "PIA00454",
+        "image": "/postcards/pia00454.jpg",
+        "alt": "Jupiter as Voyager 1 saw it from 83 million km away in December 1978",
+        "credit": "NASA/JPL",
+        "licence": "JPL image use policy: any purpose with credit, no endorsement implied",
+        "source": "https://images.nasa.gov/details/PIA00454",
+        "box": [
+          0,
+          0,
+          0.5,
+          0.5
+        ],
+        "fit": "contain"
+      }
     },
     {
       "n": 3,
@@ -88,7 +117,15 @@
           "label": "NASA: Jupiter facts",
           "url": "https://science.nasa.gov/jupiter/facts/"
         }
-      ]
+      ],
+      "postcard": {
+        "nasaId": "PIA00011",
+        "image": "/postcards/pia00011.jpg",
+        "alt": "A flat map of Jupiter's colourful cloud bands, made from Voyager 1 images",
+        "credit": "NASA/JPL",
+        "licence": "JPL image use policy: any purpose with credit, no endorsement implied",
+        "source": "https://images.nasa.gov/details/PIA00011"
+      }
     },
     {
       "n": 4,
@@ -111,7 +148,15 @@
           "label": "NASA: Jupiter facts",
           "url": "https://science.nasa.gov/jupiter/facts/"
         }
-      ]
+      ],
+      "postcard": {
+        "nasaId": "PIA03155",
+        "image": "/postcards/pia03155.jpg",
+        "alt": "Jupiter's blue aurora over its pole, with glowing spots left by Io, Ganymede and Europa",
+        "credit": "NASA, ESA, J. Clarke (Univ. of Michigan), Hubble Heritage Team (STScI/AURA)",
+        "licence": "Hubble (STScI) image: free to use with the credit, no endorsement implied (STScI copyright notice)",
+        "source": "https://images.nasa.gov/details/PIA03155"
+      }
     },
     {
       "n": 5,
@@ -142,7 +187,24 @@
           "label": "NASA: Jupiter facts",
           "url": "https://science.nasa.gov/jupiter/facts/"
         }
-      ]
+      ],
+      "postcard": {
+        "nasaId": "PIA02253",
+        "image": "/postcards/pia02253.jpg",
+        "alt": "Callisto, a dark moon covered in bright craters",
+        "credit": "NASA/JPL",
+        "licence": "JPL image use policy: any purpose with credit, no endorsement implied",
+        "source": "https://images.nasa.gov/details/PIA02253",
+        "fit": "contain"
+      }
     }
-  ]
+  ],
+  "landingPostcard": {
+    "nasaId": "PIA00359",
+    "image": "/postcards/pia00359.jpg",
+    "alt": "Jupiter's Great Red Spot and white oval storms, Voyager 1, March 1979",
+    "credit": "NASA/JPL",
+    "licence": "JPL image use policy: any purpose with credit, no endorsement implied",
+    "source": "https://images.nasa.gov/details/PIA00359"
+  }
 }
