@@ -1392,6 +1392,23 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **Checks:** `scripts/check-flags.mjs` (25 pass; the tap-cap and Turnstile flags need real hours or a failing bot check, so they're checked by reading the code); check-digest and check-moderation still pass.
 - **Deployed** (prompt 175): encrypted backup pre-a2c (Nav uploads it), migration 0026 `--remote`, `npm run deploy`, version e28f2741. Smoke test: home, /ranks, /admin, /terms and /privacy load (privacy has "Flags and name reports", both dated 6 December 2026); /api/name-report turns away a request with no device; /api/admin/flags refuses anyone not signed in.
 
+## P1: Playtest fixes from Bobby, 16 Dec (next)
+
+**From the playtest (Bobby, 16 Dec, with a phone screenshot from Nav):**
+1. **The flight view's labels are clipped and overlap the art.** On a phone (390px, light theme), "Ceres?" and "Vesta?" sit on top of their sprites and each other, and Mars is drawn over "Vesta?". Labels in the flight view must never overlap a sprite or another label.
+2. **THRUST feels less satisfying since F2.** "I like how you've brought the tapping limit down, but maybe just increase it by a tad, cuz it was more satisfying spamming touch and going into overdrive." And: "The visual feedback of spamming thrust was very nice." F2 stopped everything on screen past 15 taps a second, so fast touch spamming now feels capped.
+3. **Sound stays opt-in.** "Music plays only if you press the sound button which tbh, no one likes sound playing instantly from their phone without prompt." Nav agrees: keep it that way.
+
+**The fixes:**
+- **P1a, the labels:** the flight view's stop labels ("Ceres?", "Vesta?", the next stop, the branch) go on small solid chips (V1's rule), placed beside their sprite, never on it. When two would collide (the branch's two stops), they stack or shorten. Checked at 360, 375, 390, 1024 and 1440, in Normal, Large and Larger, in both themes, with a check that measures overlaps (extend `check-visibility.mjs`).
+- **P1b, THRUST's feel** (decision 77): keep F2's fix for held keys (a held key is still one tap, and the server still credits at most 15 a second). But let **the effects** (the arcade streak, shock waves, the overdrive state, the THRUST button's squash) follow **every real press** (touch, mouse or a key going down, never a key repeat), up to about 25 a second. The **numbers** ("+km", credits) and the per-tap sound stay honest, at 15 a second. So spamming feels like overdrive again, and the screen never claims taps that didn't count.
+- **P1c, sound** (decision 78): nothing plays until the player turns sound on with the speaker (or in Profile › SOUND). Their choice is remembered. This replaces decision 72's "on after the first tap".
+
+### Decisions for P1 (recommendations in brackets)
+
+77. **THRUST's feel past 15 a second:** *(effects follow every real press up to ~25 a second; numbers and the per-tap sound stay at the credited 15; the server's cap and fair play are unchanged. If that's still not enough, the alternative is raising the cap a little, to ~18–20 a second, after a sim run.)*
+78. **Sound's default:** *(off until the player taps the speaker; remembered per device. Nav and Bobby, 16 Dec.)*
+
 ## J: Jupiter's content (planned 2026-12-16, prompt 275; waiting for Nav's OK; before the Ceres/Vesta arrival, mid-February)
 
 **Why it's different:** Jupiter is the first leg with two starts (from Ceres 364.1 million km, from Vesta 425.4 million km; `fromStop` on the mission says which). A milestone's `km` is one number today, so "Halfway to Jupiter!" (the Halfway Crew badge) can only be right for one start.
