@@ -55,6 +55,23 @@
   color: var(--text-muted);
 }
 
+/* Prompts 289-290 (Impeccable harden): on wide screens "+N thrusters idling" arrives with the live count, about 1 s after
+   first paint, and made the nav 14px taller (CLS 0.11). Its line is always there on wide screens, empty when nobody is
+   idling (a hidden sizer holds its width too), so the header never re-wraps or grows. (Hanging it under the chip instead overlapped at 900px with Larger text.) */
+.here-now__slot {
+  display: grid;
+  justify-items: end;
+  white-space: nowrap;
+}
+
+.here-now__slot > * {
+  grid-area: 1 / 1;
+}
+
+.here-now__sizer {
+  visibility: hidden;
+}
+
 /* --- Home v3: the one big number (phase H1) --- */
 .hero {
   display: flex;
