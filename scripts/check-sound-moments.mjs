@@ -68,6 +68,8 @@ await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, devic
 const admin = (action, body) => js(`fetch("/api/admin/${action}", { method: "POST", headers: { Authorization: "Bearer ${KEY}", "Content-Type": "application/json" }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.json())`);
 const btn = (text) => js(`(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim().startsWith(${JSON.stringify(text)})); b?.click(); return !!b; })()`);
 await open("/play");
+// P1c (decision 78): sound is off until the player turns it on: this check turns it on first.
+await js(`localStorage.setItem("osc-sound", JSON.stringify({ sfx: 60, music: 40, muted: false })); location.reload()`);
 await wait(7000);
 await tap(...(await center(".thrust__button")));
 await wait(500);

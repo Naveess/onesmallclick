@@ -214,6 +214,46 @@ for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
   }
 }
 
+// P1a (Bobby's playtest, 16 Dec): in the flight view no label (the stops ahead, the beacon) overlaps a sprite or
+// another label, and none is cut off by the view's edge. /kit#flight-labels shows the view at five points on the
+// Mars and Ceres legs (phone layout, and the wide one from 1024); /play is checked as it stands.
+const OVERLAPS = `(() => {
+  const box = (e) => e.getBoundingClientRect();
+  const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  const out = [];
+  let views = 0;
+  for (const f of document.querySelectorAll(".flight")) {
+    if (!f.offsetParent) continue;
+    views++;
+    const fr = box(f);
+    const name = (e) => (e.textContent || e.className).trim().slice(0, 24);
+    const labels = [...f.querySelectorAll(".flight__far-label, .flight__beacon-label, .flight__branch")].filter((e) => e.offsetParent);
+    // The art, and the view's own text (the head line, the crew line, a status chip), which labels must not cover.
+    const sprites = [...f.querySelectorAll(".flight__far, .flight__planet, .flight__phobos, .flight__probe, .flight__mars-dot, .flight__mini, .flight__head > *, .flight__info > *, .flight__chip")].filter((e) => e.offsetParent);
+    labels.forEach((l, i) => {
+      const a = box(l);
+      if (a.left < fr.left - 0.5 || a.right > fr.right + 0.5 || a.top < fr.top - 0.5) out.push(name(l) + " cut off by the edge");
+      for (const s of sprites) if (hit(a, box(s))) out.push(name(l) + " on " + (s.className.baseVal ?? s.className).split(" ")[0]);
+      for (const m of labels.slice(i + 1)) if (hit(a, box(m))) out.push(name(l) + " on " + name(m));
+    });
+  }
+  return { views, out };
+})()`;
+for (const [w, mobile, theme, ts] of [[360, true, "light", "normal"], [375, true, "dark", "normal"], [390, true, "light", "larger"], [1024, false, "dark", "normal"], [1440, false, "light", "large"]]) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile });
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+  await cdp("Page.navigate", { url: base + "/privacy" });
+  await wait(1200);
+  await js(ts === "normal" ? `localStorage.removeItem("osc-text-size")` : `localStorage.setItem("osc-text-size", "${ts}")`);
+  for (const path of ["/kit", "/play"]) {
+    await cdp("Page.navigate", { url: base + path });
+    await wait(path === "/kit" ? 4000 : 5000);
+    const r = await js(OVERLAPS);
+    check(!!r && r.views > 0 && r.out.length === 0, `${path} at ${w} (${theme}, ${ts}): flight view labels clear of the art and each other (${r?.views ?? 0} views)${r?.out.length ? ": " + [...new Set(r.out)].slice(0, 8).join("; ") : ""}`);
+  }
+}
+await js(`localStorage.removeItem("osc-text-size")`);
+
 edge.kill();
 await wait(500);
 try {

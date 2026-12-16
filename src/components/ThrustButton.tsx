@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type Mouse
 import { usePrefersReducedMotion } from "../theme";
 import { PixelIcon } from "./PixelIcon";
 import { sfx } from "../game/sound";
-import { takeThrustTap } from "../game/tapRate";
+import { takeEffectPress, takeThrustTap } from "../game/tapRate";
 import { LEVELS, emitThrust, useThrustTaps, type ThrustTap } from "./ThrustFx";
 import { StreakHint, ThrustWaves } from "./ThrustFxViews";
 import "./ThrustButton.css";
@@ -47,7 +47,8 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
   );
 
   /** at: where the tap landed, in the host's own pixels (phase H1: the "+km" pops up there); null = the middle (keyboard). */
-  const burst = (km: number, at: { x: number; y: number } | null, tap: ThrustTap | null = null) => {
+  /** number: false for a press past the counted 15 a second (P1b): its sparks, but no "+km". */
+  const burst = (km: number, at: { x: number; y: number } | null, tap: ThrustTap | null = null, number = true) => {
     const host = hostRef.current;
     if (!host || reduceMotion) return;
     const w = host.offsetWidth;
@@ -80,30 +81,32 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     }
 
     // "+12 km" rises and fades (design: 800 ms, steps(8)).
-    if (popups.current.length >= MAX_POPUPS) {
+    if (number && popups.current.length >= MAX_POPUPS) {
       const oldest = popups.current.shift();
       oldest?.anim.cancel();
       oldest?.el.remove();
     }
-    const t = document.createElement("span");
-    t.className = "thrust__popup";
-    t.textContent = `+${km} km`;
-    t.style.left = `${Math.round(x)}px`;
-    t.style.top = `${Math.round(y - 34)}px`;
-    host.appendChild(t);
-    const anim = t.animate(
-      [
-        { transform: "translate(-50%,0)", opacity: 1 },
-        { transform: "translate(-50%,-40px)", opacity: 0 },
-      ],
-      { duration: 800, easing: "steps(8)" },
-    );
-    const entry = { el: t, anim };
-    popups.current.push(entry);
-    anim.onfinish = () => {
-      t.remove();
-      popups.current = popups.current.filter((x) => x !== entry);
-    };
+    if (number) {
+      const t = document.createElement("span");
+      t.className = "thrust__popup";
+      t.textContent = `+${km} km`;
+      t.style.left = `${Math.round(x)}px`;
+      t.style.top = `${Math.round(y - 34)}px`;
+      host.appendChild(t);
+      const anim = t.animate(
+        [
+          { transform: "translate(-50%,0)", opacity: 1 },
+          { transform: "translate(-50%,-40px)", opacity: 0 },
+        ],
+        { duration: 800, easing: "steps(8)" },
+      );
+      const entry = { el: t, anim };
+      popups.current.push(entry);
+      anim.onfinish = () => {
+        t.remove();
+        popups.current = popups.current.filter((x) => x !== entry);
+      };
+    }
 
     // Arcade: reaching Boost, Overdrive or Max Q pops the level's name above THRUST.
     if (tap?.levelUp) {
@@ -124,15 +127,22 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     }
   };
 
+  // P1b: the last counted tap's km, so a press past 15 a second shows effects only while taps are really counting.
+  const lastKm = useRef(1);
   const press = (at: { x: number; y: number } | null = null) => {
     if (frozen) return;
-    // Phase F2: never more than MAX_TAPS_PER_S taps a second on screen; a tap over that does nothing at all.
-    if (!takeThrustTap()) return;
-    const km = onThrust();
+    // P1b (decision 77): every real press up to ~25 a second gets the effects; only MAX_TAPS_PER_S (15) a second
+    // count (F2), and only those show a "+km", play the per-tap sound and buzz. The screen never claims a tap that
+    // didn't count.
+    if (!takeEffectPress()) return;
+    const counted = takeThrustTap();
+    const km = counted ? onThrust() : 0;
+    if (counted) lastKm.current = km;
     if (km > 0) sfx("thrust"); // phase AU1: a soft puff, at most every 80 ms
     const host = hostRef.current;
+    if (!counted && (lastKm.current <= 0 || !arcade || !host)) return;
     if (!arcade || km <= 0 || !host) {
-      burst(km, at);
+      if (counted) burst(km, at);
       return;
     }
     // Arcade (prompt 191): count the streak and tell the dock and the waves, in viewport pixels.
@@ -142,7 +152,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       level.current = tap.level;
       if (tap.level > 0) host.dataset.level = String(tap.level);
     }
-    burst(km, at, tap);
+    burst(km, at, tap, counted);
     if (tap.levelUp) {
       sfx("level", tap.level);
       sfx("shock");
@@ -155,7 +165,7 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
         { duration: 200, easing: "steps(4, end)" },
       );
     }
-    navigator.vibrate?.(tap.levelUp ? [20, 40, 30] : 8);
+    if (counted) navigator.vibrate?.(tap.levelUp ? [20, 40, 30] : 8);
   };
   const where = (e: { clientX: number; clientY: number }) => {
     const r = hostRef.current?.getBoundingClientRect();

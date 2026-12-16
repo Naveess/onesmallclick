@@ -1,5 +1,5 @@
 // Phase AU1 (docs/plan.md "AU", decisions 72–76): the sound's rules, checked in headless Edge on the local game.
-// Nothing plays before the first tap; a tap starts the audio and the theme; fast tapping plays THRUST at most every
+// Nothing plays before the first tap, and from P1c (decision 78) not until the speaker turns sound on; fast tapping plays THRUST at most every
 // 80 ms; the speaker button mutes everything and is remembered after a reload; the theme stops with the tab hidden and
 // with Music at 0; /kit#sound has every sound. It reads window.__oscSound (src/game/sound.ts), not the speakers.
 // Needs `npm run dev` running.   node scripts/check-sound.mjs [http://localhost:5173]
@@ -73,18 +73,24 @@ await js("localStorage.removeItem('osc-sound'); location.reload()");
 await wait(3500);
 check((await js("window.__oscSound.unlocked")) === false, "before any tap the audio hasn't started");
 check((await js("Object.keys(window.__oscSound.plays).length")) === 0 && (await js("window.__oscSound.music")) === false, "before any tap nothing has played, no theme");
-check((await js("document.querySelector('.sound-btn')?.getAttribute('aria-label')")) === "Mute sound", "the speaker button is in the phone header (sound on by default)");
+check((await js("document.querySelector('.sound-btn')?.getAttribute('aria-label')")) === "Turn sound on", "the speaker button is in the phone header (P1c: sound off by default)");
 
-// 2. A tap starts it: THRUST's puff and the theme.
+// 2. P1c (decision 78): a THRUST tap plays nothing until the player turns sound on with the speaker.
 await js("document.getElementById('thrust')?.scrollIntoView({ block: 'center' })");
 await wait(300);
-const t = await center(".thrust__button");
+let t = await center(".thrust__button");
 check(!!t, "THRUST is on /play");
 await tap(...t);
 await wait(2500);
-check((await js("window.__oscSound.unlocked")) === true, "the first tap starts the audio");
-check((await plays("thrust")) === 1, "the tap plays THRUST once");
-check((await js("window.__oscSound.music")) === true, "the cruise theme starts after the first tap");
+check((await plays("thrust")) === 0 && (await js("window.__oscSound.music")) === false, "P1c: the first THRUST tap plays nothing and starts no theme");
+await tap(...(await center(".sound-btn")));
+await wait(2500);
+check((await js("JSON.parse(localStorage.getItem('osc-sound')).muted")) === false, "the speaker turns sound on, and it's saved");
+check((await js("window.__oscSound.unlocked")) === true && (await js("window.__oscSound.music")) === true, "turning sound on starts the audio and the cruise theme");
+t = await center(".thrust__button"); // the speaker's tap scrolled the page
+await tap(...t);
+await wait(500);
+check((await plays("thrust")) === 1, "then a tap plays THRUST once");
 
 // 3. Fast tapping: at most one puff per 80 ms.
 const before = await plays("thrust");
@@ -118,6 +124,7 @@ check((await js("JSON.parse(localStorage.getItem('osc-sound')).muted")) === true
 check((await js("window.__oscSound.music")) === false, "muted: the theme stops");
 await wait(200);
 const mutedBefore = await plays("thrust");
+t = await center(".thrust__button");
 await tap(...t);
 await wait(300);
 check((await plays("thrust")) === mutedBefore, "muted: THRUST is silent");
@@ -135,7 +142,8 @@ await js(`(() => { const el = document.getElementById('sound-music'); Object.get
 await wait(800);
 check((await js("JSON.parse(localStorage.getItem('osc-sound')).music")) === 0, "the Music slider saves 0");
 check((await js("window.__oscSound.music")) === false, "Music at 0 stops the theme");
-await js("localStorage.removeItem('osc-sound')");
+// P1c: with nothing saved, sound is off; the board below needs it on.
+await js(`localStorage.setItem("osc-sound", JSON.stringify({ sfx: 60, music: 40, muted: false }))`);
 
 // 7. /kit#sound: every sound on the board, and each one plays.
 await open("/kit#sound");

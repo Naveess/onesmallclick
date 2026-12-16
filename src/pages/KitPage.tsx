@@ -202,6 +202,40 @@ function GamePiecesSection() {
         (palette colours only: the design's #8a4620 → #3a1e10 → night).
       </p>
       <FlightView {...flightSample} trail="red-dust" />
+      <p className="kit-note">
+        <span className="kit-strong">Flight view labels (P1a).</span> The stops ahead along the top, at five points on a leg, on the
+        Mars leg (the Ceres-or-Vesta vote) and the Ceres leg; phone layout, then the wide one at the game's real narrowest and
+        widest (605px at 1024 and 1440, 813px at 1280). check-visibility.mjs measures that no label overlaps a sprite or another
+        label here.
+      </p>
+      <div id="flight-labels" className="kit-flight-labels">
+        {[0, 605, 813].map((wideW) =>
+          ["mars", "ceres"].map((stop) =>
+            [0.02, 0.5, 0.75, 0.95, 1].map((p) => {
+              const km = p * ROUTE_KM;
+              const next = MILESTONES.find((m) => m.km > km) ?? null;
+              const wide = wideW > 0;
+              return (
+                <div key={`${wideW}-${stop}-${p}`} data-wide={wide ? "1" : "0"} className={wide ? "kit-flight-labels__wide" : undefined}>
+                  <div style={wide ? { width: wideW } : undefined}>
+                    <FlightView
+                      {...flightSample}
+                      wide={wide}
+                      stop={stop}
+                      fromStop={stop === "mars" ? "earth" : "mars"}
+                      progress={p}
+                      distanceKm={km}
+                      nextMilestone={stop === "mars" ? next : null}
+                      toNextKm={next ? next.km - km : 0}
+                      milestones={stop === "mars" ? MILESTONES : []}
+                    />
+                  </div>
+                </div>
+              );
+            }),
+          ),
+        )}
+      </div>
       <p className="kit-note">S3's Crew Leader trail (3 rewarded crewmates), and the Signal Orange sky (25) third below.</p>
       <FlightView {...flightSample} trail="crew-leader" />
       <div className="kit-row kit-cos">

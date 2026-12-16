@@ -55,7 +55,9 @@ export interface SoundSettings {
   muted: boolean;
 }
 
-const DEFAULTS: SoundSettings = { sfx: 60, music: 40, muted: false };
+// P1c (decision 78, replaces 72's "on after the first tap"): nothing plays until the player turns sound on with the
+// speaker or in Profile › SOUND; their choice is remembered in this browser.
+const DEFAULTS: SoundSettings = { sfx: 60, music: 40, muted: true };
 const STORAGE_KEY = "osc-sound";
 const clamp = (n: unknown, d: number) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : d);
 

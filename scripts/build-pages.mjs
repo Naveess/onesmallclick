@@ -316,7 +316,7 @@ ${betaNote()}
       <p class="page__note">Every day the crew has a goal, set at 00:00 UTC from the last week's pace. Reach it together and everyone who pushed that day gets 10% of their km as credits.</p>
       <p class="page__note">${esc(crewRewards.howToPlay)}</p>
       <p class="page__note">Text too small? Your profile has a Text size setting: Normal, Large or Larger. It's kept on each device.</p>
-      <p class="page__note">Sound starts with your first tap. The speaker at the top of the game mutes it, and your profile has separate Sound effects and Music volumes. They're kept on each device too.</p>
+      <p class="page__note">Sound is off until you turn it on with the speaker at the top of the game (or in your profile, which also has separate Sound effects and Music volumes). Your choice is kept on each device.</p>
       <p class="page__note">Chat with the rest of the crew, and follow the big moments (milestones, arrivals, the vote), on <a href="${community.discordInvite}" rel="noopener noreferrer">${community.discordName}</a>.</p>
       <p class="page__note">Find us on ${community.links.filter((l) => l.id !== "discord").map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(", ")}.</p>
       <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Start pushing</a>

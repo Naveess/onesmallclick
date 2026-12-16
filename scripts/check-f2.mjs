@@ -1,7 +1,8 @@
 // Phase F2 (docs/plan.md "F2"): the THRUST input fix, checked in headless Edge on the local game.
 // A held Enter or Space on the focused THRUST button is one tap (the browser's key repeat does nothing); fast taps
 // with the mouse and with keys never show more than MAX_TAPS_PER_S a second (window.__oscTaps, src/game/tapRate.ts),
-// and the tap batches sent to the server never carry more. Run check-fairplay.mjs and check-fairplay-flags.mjs too.
+// and the tap batches sent to the server never carry more. From P1b (decision 77) a real press past 15 a second still
+// gets THRUST's effects (up to 25 a second), never a held key's repeats. Run check-fairplay.mjs and check-fairplay-flags.mjs too.
 // Needs `npm run dev` running.   node scripts/check-f2.mjs [http://localhost:5173]
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -49,6 +50,7 @@ const cdp = (method, params = {}) =>
   });
 const js = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
 const MAX = 15; // shared/mission.ts MAX_TAPS_PER_S
+const FX = 25; // src/game/tapRate.ts MAX_EFFECT_PRESSES_PER_S (P1b)
 
 await cdp("Page.enable");
 await cdp("Runtime.enable");
@@ -91,6 +93,7 @@ for (const k of ["Enter", "Space"]) {
   await wait(1100);
   n0 = await taps();
   const r0 = await js("window.__oscTaps.refused");
+  const e0 = await js("window.__oscTaps.effects");
   await down(k);
   const end = Date.now() + 10_000;
   let repeats = 0;
@@ -103,11 +106,12 @@ for (const k of ["Enter", "Space"]) {
   await wait(300);
   check((await taps()) - n0 === 1, `holding ${k} for 10 s (${repeats} repeats) is one tap (got ${(await taps()) - n0})`);
   check((await js("window.__oscTaps.refused")) === r0, `and the repeats don't even reach the limit`);
+  check((await js("window.__oscTaps.effects")) - e0 === 1, `and get THRUST's effects once, not per repeat (P1b)`);
 }
 
-// The most taps in any one second, from the tap times since `from`.
-const worstSecond = async (from) => {
-  const times = (await js("window.__oscTaps.times")).filter((x) => x >= from);
+// The most taps (or effect presses) in any one second, from the times since `from`.
+const worstSecond = async (from, list = "times") => {
+  const times = (await js(`window.__oscTaps.${list}`)).filter((x) => x >= from);
   let worst = 0;
   for (let i = 0, j = 0; i < times.length; i++) {
     while (times[i] - times[j] >= 1000) j++;
@@ -128,6 +132,9 @@ let shown = (await taps()) - n0;
 let worst = await worstSecond(from);
 check(worst <= MAX, `150 clicks in ${ms} ms: at most ${MAX} in any second on screen (worst ${worst}, ${shown} shown)`);
 check(ms > 3000 || (await js("window.__oscTaps.refused")) > r0, "the clicks over the limit were refused");
+const fxWorst = await worstSecond(from, "effectTimes");
+check(fxWorst > MAX && fxWorst <= FX, `P1b: those clicks still showed THRUST's effects past ${MAX} a second, never over ${FX} (worst ${fxWorst})`);
+check((await js("document.querySelectorAll('.thrust__popup:not(.thrust__popup--level)').length")) <= 6, "and only counted taps made a \"+km\"");
 
 // 4. Very fast key taps (Enter, each released): the same limit.
 await wait(1100);

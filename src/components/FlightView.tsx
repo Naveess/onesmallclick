@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from "react";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import { CREW_TOP_KM_S } from "../../shared/balance";
 import { hms, int, longDate } from "../game/format";
 import { useUnits } from "../game/units";
@@ -135,6 +135,12 @@ export function FlightView({
 }: FlightViewProps) {
   const cosmetics = useCosmetics();
   const [ref, measured] = useWidth<HTMLDivElement>();
+  // P1a: the beacon label's real width (V1's font made the old 7px-a-character guess too small, so it ran off the edge).
+  const beaconRef = useRef<HTMLSpanElement>(null);
+  const [beaconW, setBeaconW] = useState(0);
+  // P1a: the route strip's widest branch name, so "Ceres"/"Vesta" end inside the strip.
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [branchW, setBranchW] = useState(0);
   const reduceMotion = usePrefersReducedMotion();
   const [boost, setBoost] = useState<{ km: number; n: number } | null>(null);
   // Every tap counts here too, for the live sky (FlightFx.tsx), which reacts to each one.
@@ -151,6 +157,13 @@ export function FlightView({
     },
   }));
   useEffect(() => () => window.clearTimeout(boostTimer.current), []);
+  useLayoutEffect(() => {
+    const w = beaconRef.current?.offsetWidth ?? 0;
+    if (w && w !== beaconW) setBeaconW(w);
+    let bw = 0;
+    stripRef.current?.querySelectorAll<HTMLElement>(".flight__branch").forEach((e) => (bw = Math.max(bw, e.offsetWidth)));
+    if (bw && bw !== branchW) setBranchW(bw);
+  });
 
   const size = wide ? "wide" : "phone";
   const W = measured || (wide ? 1300 : 354);
@@ -181,8 +194,20 @@ export function FlightView({
   const bxRaw = next
     ? Math.round(px + 50 + Math.min(1, (nextShare - f) / Math.max(1e-9, nextShare - prevShare)) * Math.max(10, mx - mR - px - 120))
     : 0;
-  // Keep the label inside the window (about 7px a character at 10px with letter-spacing).
-  const bx = Math.max(px + 40, Math.min(bxRaw, W - 8 - (beaconLabel.length * 7 + 14)));
+  // P1a: the beacon (light and pole) stays clear of the destination; its label sits under it, inside the window and
+  // clear of the destination, sliding left of the pole if it must (below the probe's line, so it never meets the probe).
+  const destHalfH = destSprite ? Math.ceil(destSprite.h / 2) : mR + 1;
+  const destHalfW = destSprite ? Math.ceil(destSprite.w / 2) : mR + 1;
+  const destLeft = mx - destHalfW;
+  // The beacon's light sits just above the probe's line, its label beside it, in the band between the stops-ahead row
+  // and the probe (under the line the crew line leaves too little room on a phone); the label flips to the light's
+  // left when the destination is in the way.
+  const BEACON_TOP = cy - 44; // the label's top; it is 19px tall and ends 6px above the probe's sprite
+  const meetsDest = destHalfH > 44 - 22;
+  const bx = Math.max(px + 40, Math.min(bxRaw, meetsDest ? destLeft - 10 : W - 12));
+  const bw = beaconW || beaconLabel.length * 8 + 16;
+  const labelRight = meetsDest ? destLeft - 6 : W - 8;
+  const beaconLeft = bx + 8 + bw <= labelRight ? bx + 8 : Math.max(8, bx - 6 - bw);
 
 
   const trailLook = trailProp !== undefined ? trailProp : shown(cosmetics.inUse, "trail");
@@ -199,21 +224,28 @@ export function FlightView({
   const fork = beyond.length === 2;
   const further = beyond[0] ? nextStop(beyond[0]) : undefined;
   const small = (id: string) => destinationArt(id, 7); // 16×16
+  // P1a (Bobby's playtest): the stops ahead sit in one row along the top, each a label chip with its sprite beside it,
+  // never on the art. The row hugs the top right; once the destination grows up into it, it moves left of it.
   const far = [
-    ...(beyond[0] ? [{ id: beyond[0], x: W - 64, y: wide ? 50 : 44, label: fork ? `${stopName(beyond[0])}?` : stopName(beyond[0]) }] : []),
-    ...(fork ? [{ id: beyond[1], x: W - (wide ? 30 : 26), y: wide ? 96 : 74, label: `${stopName(beyond[1])}?` }] : []),
-    ...(wide && further ? [{ id: further.id, x: W - 190, y: 44, label: further.name }] : []),
+    ...(wide && further ? [{ id: further.id, label: further.name }] : []),
+    ...(beyond[0] ? [{ id: beyond[0], label: fork ? `${stopName(beyond[0])}?` : stopName(beyond[0]) }] : []),
+    ...(fork ? [{ id: beyond[1], label: `${stopName(beyond[1])}?` }] : []),
   ].map((b) => {
     const s = smallStop(b.id);
     return { ...b, img: s ? s.src : small(b.id), w: s ? s.w : 16, h: s ? s.h : 16 };
   });
+  const FAR_TOP = wide ? 38 : 34; // just under the head line (30px, 34px wide)
+  const FAR_H = 22; // a chip: 13px text, 1px padding, 2px border
+  // Hidden while the destination has grown up into the row (the probe is nearly there; the strip still shows the fork).
+  const farHidden = cy - destHalfH < FAR_TOP + FAR_H + 2;
 
   // The route strip along the bottom: Earth, the probe, Mars, then the fork to Ceres or Vesta.
   const SW = W - 24;
-  const xm = Math.round(SW * 0.78);
+  // P1a: the branch names end inside the strip, and the destination's dot moves left if a long name needs the room.
+  const xf = Math.min(Math.round(SW * (wide ? 0.9 : 0.875)), SW - (branchW || 64) - 2);
+  const xm = Math.min(Math.round(SW * 0.78), xf - (fork ? 24 : 16));
   const xp = Math.round(f * xm);
   const xk = xm + 10;
-  const xf = Math.round(SW * (wide ? 0.9 : 0.875));
 
   const pct = `${(f * 100).toFixed(2)}%`;
   const units = useUnits();
@@ -270,14 +302,16 @@ export function FlightView({
           />
         )}
 
-        {far.map((p) => (
-          <Fragment key={p.label}>
-            <img className="flight__far" src={p.img} alt="" width={p.w} height={p.h} style={at(p.x - p.w / 2, p.y - p.h / 2)} />
-            <span className="flight__far-label" style={at(p.x, p.y + 10)}>
-              {p.label}
-            </span>
-          </Fragment>
-        ))}
+        {far.length > 0 && !farHidden && (
+          <div className="flight__far-row" style={{ top: FAR_TOP, right: 8 }}>
+            {far.map((p) => (
+              <span key={p.id} className="flight__far-item">
+                <span className="flight__far-label">{p.label}</span>
+                <img className="flight__far" src={p.img} alt="" width={p.w} height={p.h} />
+              </span>
+            ))}
+          </div>
+        )}
 
         <span className="flight__mars-glow" style={at(mx - mR - 12, cy - mR - 12, { width: mS + 22, height: mS + 22 })} />
         {destSprite ? (
@@ -309,11 +343,12 @@ export function FlightView({
         )}
 
         {next && (
-          <div className="flight__beacon" style={at(bx, cy + 24)}>
-            <span className="flight__beacon-light" />
-            <span className="flight__beacon-pole" />
-            <span className="flight__beacon-label">{beaconLabel}</span>
-          </div>
+          <>
+            <span className="flight__beacon-light" style={at(bx - 3, BEACON_TOP + 7)} />
+            <span ref={beaconRef} className="flight__beacon-label" style={at(beaconLeft, BEACON_TOP)}>
+              {beaconLabel}
+            </span>
+          </>
         )}
 
         {engineOn && probeId === "pathfinder" && (
@@ -416,7 +451,7 @@ export function FlightView({
           </span>
         </div>
 
-        <div className="flight__strip">
+        <div ref={stripRef} className="flight__strip">
           <div className="flight__route">
             <span className="flight__origin" />
             <span className="flight__rest" style={at(xp, 13, { width: Math.max(0, xm - xp) })} />
