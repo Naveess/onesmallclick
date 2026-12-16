@@ -1496,7 +1496,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **Where:** MilestoneMoment (shutter, then fanfare or halfway at 350 ms), BurnScreen in LandingBurn (rumble, countdown), LandingResult (touchdown or rough landing), ArrivalScreen (the sting once the landing result is closed), ArrivalRewards (the medal at 1.2 s, the stamp at 2.3 s if you helped), NewProbeReveal (shimmer), LuckyComet (appears; the hum in LuckyBar), store.ts `catchComet` (caught). Sounds started from a screen use `sfxAfter`, which the screen cancels if it closes first.
 - **Checks:** check-sound.mjs (30: adds the comet's shimmer, catch and hum, the board's 33 sounds, the drones, reduce motion) and the new `scripts/check-sound-moments.mjs` (11, local; RESETS the local mission: a milestone, halfway, the landing burn's rumble and ten ticks, the landing, the arrival sting, the medal, the stamp). The new probe reveal is checked on the board only (it needs a whole branch vote).
 
-### AU2b status (BUILT 2026-12-15, prompt 265, not deployed; no migration, no Worker change)
+### AU2b status (BUILT 2026-12-15, prompt 265; LIVE 2026-12-16, prompt 267, version dec1b296, tag au2b-live; no migration, no Worker change)
 - **The same cruise theme in four moods** (`src/game/sound.ts`, "The theme's moods"), switched only at the start of a bar, never mid-phrase. The strongest wins: celebration, then tense, then busy, then calm.
   - **Calm:** the theme as AU1 built it.
   - **Busy:** 25 or more crew online; back to calm only below 20 (no flicker). A soft kick on beats 1 and 3, the hi-hat on every half-beat, a second arpeggio note between.
