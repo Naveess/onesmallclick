@@ -334,3 +334,12 @@ html[data-text-size="larger"] .game-head__side .here-now__chip {
 .tabbar__item img {
   display: block;
 }
+
+/* Polish (prompt 299): each part of "Guest · Save progress" stays whole. */
+.game-head__guest {
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+}
+.game-head__guest-part {
+  white-space: nowrap;
+}

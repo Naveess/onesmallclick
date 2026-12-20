@@ -395,6 +395,18 @@
   color: var(--space-text-muted);
 }
 
+.fleet__none {
+  padding: 22px 14px;
+}
+
+.fleet__none p {
+  margin: 0;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.4;
+  color: var(--space-text-soft);
+  text-wrap: pretty;
+}
+
 .fleet__ships {
   position: absolute;
   inset: 0 12px;

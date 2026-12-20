@@ -228,7 +228,13 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               </p>
               {guest && !wide && (
                 <Link href={signInHref("chip")} className="game-head__guest">
-                  {NUDGES.chip}
+                  {/* Polish (prompt 299): it breaks as "Guest ·" / "Save progress", never before a lone "progress". */}
+                  {NUDGES.chip.split(" · ").map((part, i, all) => (
+                    <span key={i} className="game-head__guest-part">
+                      {part}
+                      {i < all.length - 1 ? " ·" : ""}
+                    </span>
+                  ))}
                 </Link>
               )}
             </div>

@@ -189,6 +189,7 @@ export function FleetPanel({ items }: { items: Item[] }) {
   // Up to 14 per strip (3b), fewer when the strip is narrower: each ship takes about 32px, "+N more" about 80.
   const [max, setMax] = useState(14);
   const rows = useRef<HTMLUListElement>(null);
+  const none = items.every((u) => u.level === 0);
   useEffect(() => {
     const el = rows.current;
     if (!el) return;
@@ -198,7 +199,7 @@ export function FleetPanel({ items }: { items: Item[] }) {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [none]);
   const total = (u: Item): string => {
     switch (u.def.key) {
       case "cold":
@@ -221,6 +222,12 @@ export function FleetPanel({ items }: { items: Item[] }) {
         </h2>
         <span className="fleet__sub">Everything you've bought, working for the crew</span>
       </div>
+      {none ? (
+        // Polish (prompt 299, wording approved): one line until the first purchase, not five "Nothing yet" rows.
+        <div className="fleet__strip fleet__none">
+          <p>Nothing yet. What you buy in the Shop shows up here, working for the crew.</p>
+        </div>
+      ) : (
       <ul className="fleet__rows" ref={rows}>
         {items.map((u, i) => {
           const shown = Math.min(u.level, max);
@@ -250,6 +257,7 @@ export function FleetPanel({ items }: { items: Item[] }) {
           );
         })}
       </ul>
+      )}
     </Window>
   );
 }

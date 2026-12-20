@@ -208,7 +208,7 @@ export function ArrivalEstimate({
   return (
     <Window as="section" className="arrival" aria-labelledby="arrival-label">
       <h2 id="arrival-label" className="arrival__label">
-        {frozen ? "Paused for maintenance" : arrivalAt === null ? "The probe is idle. Tap THRUST to wake it" : "We arrive at this pace on"}
+        {frozen ? "Paused for maintenance" : arrivalAt === null ? "The probe is idle, so there's no date yet." : "We arrive at this pace on"}
       </h2>
       <p className="arrival__date">{arrivalAt === null ? "On hold" : longDate(arrivalAt)}</p>
       <p className="arrival__saved">

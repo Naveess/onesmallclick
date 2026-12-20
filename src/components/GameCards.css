@@ -114,6 +114,8 @@
 .hero__speed {
   font: calc(20px * var(--ts))/1 var(--font-num);
   color: var(--text-blue);
+  /* Polish (prompt 299): Jersey's narrow "s" and a 1px space read as "km/screw speed"; a real word gap. */
+  margin-right: 0.3em;
 }
 
 .hero__date {
@@ -333,6 +335,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  text-wrap: balance; /* polish (prompt 299): no lone "streak" on the last line */
   font-size: calc(14px * var(--ts));
   color: var(--text-orange-soft);
 }

@@ -16,6 +16,7 @@
 }
 .alerts__text {
   margin: 0;
+  text-wrap: pretty;
   font-size: calc(14px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
@@ -120,6 +121,7 @@
 }
 .alerts__small {
   margin: 0;
+  text-wrap: pretty; /* polish (prompt 299): no one-word last lines ("trail") */
   font-size: calc(14px * var(--ts));
   line-height: 1.4;
   color: var(--text-muted);
