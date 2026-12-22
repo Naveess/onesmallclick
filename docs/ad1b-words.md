@@ -2,7 +2,7 @@
 
 Everything new in AD1b, as it will read on the site. Reply with what's OK (for example "Mars milestones ok", "FAQ ok") or what to change. Nothing here is live until you OK it. Preview it in place with `OSC_DRAFTS=1 npm run dev`.
 
-## Ceres milestones: **waiting for your OK**
+## Ceres milestones: approved 2026-12-22
 
 ### 1. A million km from Mars (/milestones/ceres-a-million-km, 382 words with what's live now)
 
@@ -103,7 +103,7 @@ New sources:
 - [NASA: The Dawn spacecraft](https://science.nasa.gov/mission/dawn/technology/spacecraft/)
 - [NASA JPL: Dawn's mission to the asteroid belt comes to an end (1 November 2018)](https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/)
 
-## Jupiter milestones: **waiting for your OK**
+## Jupiter milestones: approved 2026-12-22
 
 ### 1. Leaving the asteroid belt (/milestones/jupiter-leaving-the-belt, 376 words with what's live now)
 
@@ -332,7 +332,7 @@ New sources:
 - [NASA: Mariner 9](https://science.nasa.gov/mission/mariner-9/)
 - [NASA: Mars Reconnaissance Orbiter](https://science.nasa.gov/mission/mars-reconnaissance-orbiter/)
 
-## Vesta milestones: **waiting for your OK**
+## Vesta milestones: approved 2026-12-22
 
 ### 1. A million km from Mars (/milestones/vesta-a-million-km, 380 words with what's live now)
 
@@ -410,7 +410,7 @@ New sources:
 - [NASA: Dawn at Vesta](https://science.nasa.gov/mission/dawn/science/vesta/)
 - [NASA: Dawn FAQ](https://science.nasa.gov/mission/dawn/faq/)
 
-## Ceres guide (/destinations/ceres): **waiting for your OK**
+## Ceres guide (/destinations/ceres): approved 2026-12-22
 
 **At a glance**
 
@@ -443,7 +443,7 @@ Sources:
 - [NASA JPL: Dawn becomes the first mission to orbit a dwarf planet (6 March 2015)](https://www.jpl.nasa.gov/news/nasa-spacecraft-becomes-first-to-orbit-a-dwarf-planet/)
 - [NASA JPL: Dawn's mission to the asteroid belt comes to an end (1 November 2018)](https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/)
 
-## Jupiter guide (/destinations/jupiter): **waiting for your OK**
+## Jupiter guide (/destinations/jupiter): approved 2026-12-22
 
 **At a glance**
 
@@ -514,7 +514,7 @@ Sources:
 - [NASA: Basics of Space Flight, interplanetary trajectories](https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/)
 - [NASA: Ingenuity Mars Helicopter](https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/)
 
-## Vesta guide (/destinations/vesta): **waiting for your OK**
+## Vesta guide (/destinations/vesta): approved 2026-12-22
 
 **At a glance**
 
