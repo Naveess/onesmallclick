@@ -1415,7 +1415,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 82. **About and FAQ:** *(yes; Claude drafts About from what Nav has said about why he built it, and Nav rewrites it in his own voice.)*
 83. **Order:** *(AD1a now, since it's small; AD1b and AD1c after J3, before launch, so the journal starts on launch day.)*
 
-### AD1a status (BUILT 2026-12-22, prompts 303-304; not deployed; no migration; Worker change)
+### AD1a status (LIVE 2026-12-22, prompt 305, version 0f9ff1ef, tag `ad1a-live`; built prompts 303-304; no migration; Worker change; `node scripts/check-ad1a.mjs https://onesmallclick.io` all passed after the deploy)
 - **Found live (prompt 303):** ads.txt was already right on the apex and www (AdSense's "Not found" was stale); no ad code loads anywhere (ads off); /sitemap.xml and every made-up address answered 200 with the game's index.html (soft 404s); the content pages had no canonical link and the landing's was a relative "/".
 - **Sitemap:** `scripts/build-pages.mjs` writes `public/sitemap.xml` (git-ignored, excluded from `run_worker_first`): the landing, How to play, the approved destination and milestone pages, Privacy, Terms and Contact (29 today), full onesmallclick.io addresses (`SITE_URL` from wrangler.jsonc), each `lastmod` the last git commit day of the file its words come from. Drafts and noindex pages, /play, /kit, /admin and the 404 page stay out. robots.txt has `Sitemap: https://onesmallclick.io/sitemap.xml`.
 - **Canonicals:** every indexable content page and the landing carry `<link rel="canonical" href="https://onesmallclick.io/...">` (noindex pages none).
