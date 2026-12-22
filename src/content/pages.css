@@ -316,6 +316,15 @@
   color: var(--text-muted);
 }
 
+/* AD1a (prompt 304): every approved destination guide, in the footer of each content page and the landing page. */
+.page__foot-dests {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  color: var(--text-muted);
+}
+
 /* --- A destination's facts (/destinations/<stop>, E4b part 1) --- */
 .dest-page__label {
   display: flex;

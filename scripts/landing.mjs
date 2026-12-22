@@ -16,7 +16,7 @@ import { adHead, adSlot } from "./ads.mjs"; // phase 9b
  * @param {(s: unknown) => string} o.esc
  * @param {(name: string, size?: number) => string} o.icon
  */
-export function landingPage({ copy, beta, community, postcard, flags, cssVersion, esc, icon }) {
+export function landingPage({ copy, beta, community, postcard, flags, cssVersion, esc, icon, site = "", destLinks = "" }) {
   const L = copy;
   const betaOpen = Date.now() < Date.parse(beta.endsAt);
   const social = (cls) =>
@@ -53,7 +53,7 @@ export function landingPage({ copy, beta, community, postcard, flags, cssVersion
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>${esc(L.title)}</title>
     <meta name="description" content="${esc(L.description)}" />${L.approved ? "" : '\n    <meta name="robots" content="noindex" />'}
-    <link rel="canonical" href="/" />
+    <link rel="canonical" href="${site}/" />
     <meta name="theme-color" content="#0e1a40" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="OneSmallClick" />
@@ -256,6 +256,8 @@ ${L.faq.items
       </nav>
       <nav class="land-foot__links" aria-label="Site">
         <a href="/how-to-play">How to play</a>
+        <a href="/log">Mission log</a>
+        <span class="page__foot-dests"><span>Destinations:</span> ${destLinks}</span>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/contact">Contact</a>

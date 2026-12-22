@@ -1,4 +1,6 @@
 # OneSmallClick. Everything is open to crawlers except the game's API.
-# (Phase 9a: without this file the game page was served here.) A Sitemap line comes with the domain (9b).
+# (Phase 9a: without this file the game page was served here.) AD1a (prompt 304): the sitemap, built by scripts/build-pages.mjs.
 User-agent: *
 Disallow: /api/
+
+Sitemap: https://onesmallclick.io/sitemap.xml

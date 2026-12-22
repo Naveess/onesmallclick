@@ -78,6 +78,7 @@ import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
 import { sendDigest } from "./digest";
 import { home as landingHome, landingApi } from "./landing";
+import { pageOr404 } from "./notfound";
 import { buildNews, newsRoute } from "./news";
 import { checkFastClimbers, ensureDevice, guestName, noteTurnstileFail, pendingDevice, pruneFlags, reportName } from "./flags";
 
@@ -118,7 +119,11 @@ export default {
     if (path === "/landing" || path === "/landing.html") return Response.redirect(`${url.origin}/`, 301);
     if (path === "/api/landing" && request.method === "GET") return landingApi(env, url, () => probe(env).landingStats());
     if (path.startsWith("/c/") && request.method === "GET") return crewPage(request, env, url);
-    if (/^\/(milestones|destinations)\/|^\/how-to-play\/?$/.test(path)) return contentPage(request, env, url);
+    // AD1a: a missing milestone or destination gets the 404 page (worker/notfound.ts) instead of the game.
+    if (/^\/(milestones|destinations)\/|^\/how-to-play\/?$/.test(path)) {
+      const missing = await pageOr404(request, env, path, await env.ASSETS.fetch(request));
+      return missing.status === 404 ? missing : contentPage(request, env, url);
+    }
 
     if (path === "/api/health") return json({ ok: true });
     if (path === "/api/session" && request.method === "GET") return session(request, env);
@@ -148,8 +153,8 @@ export default {
     if (path.startsWith("/api/admin/")) return admin(request, env, path.slice("/api/admin/".length));
 
     // Prompt 148: every other page reaches the Worker now (run_worker_first "/*"); the static files answer it,
-    // with the single-page app's index.html for unknown paths, as before.
-    if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
+    // with the single-page app's index.html for the game's screens; AD1a: any other unknown path gets a real 404.
+    if (!path.startsWith("/api/")) return pageOr404(request, env, path, await env.ASSETS.fetch(request));
     return json({ error: "Not found" }, 404);
   },
 

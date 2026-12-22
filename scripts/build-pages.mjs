@@ -14,6 +14,7 @@
 import { kmMi, milesInContent } from "../shared/units.ts";
 import { landingPage } from "./landing.mjs";
 import { ADS, ADS_ON, adHead, adSlot } from "./ads.mjs";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -42,6 +43,14 @@ const legs = jsonDir("content/milestones").sort((a, b) => (a.stop === "mars" ? -
 const milestones = legs.find((l) => l.stop === "mars").milestones;
 // Every destination with its facts written.
 const destinations = jsonDir("content/facts");
+// AD1a (prompt 304): the site's own address, for canonical links and the sitemap (wrangler.jsonc SITE_URL).
+const SITE = (read("wrangler.jsonc").match(/"SITE_URL":\s*"([^"]+)"/)?.[1] ?? "https://onesmallclick.io").replace(/\/$/, "");
+// AD1a: every page's footer links each approved destination guide (crawlers reach them all from any page).
+const destLinks = (cls = "") => destinations
+  .filter((d) => d.approved)
+  .sort((a, b) => stops.findIndex((s) => s.id === a.destination) - stops.findIndex((s) => s.id === b.destination)) // tour order
+  .map((d) => `<a${cls ? ` class="${cls}"` : ""} href="/destinations/${d.destination}">${esc(nameOf(d.destination))}</a>`)
+  .join(" ");
 const stopOf = (id) => stops.find((s) => s.id === id);
 const nameOf = (id) => stopOf(id)?.name ?? id;
 /** The probe flying the leg to `id` ("OSC-2"), as shared/campaign.ts probeFor() picks it. */
@@ -168,7 +177,7 @@ function page({ path, title, description, body, current, image = "default", shar
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>${esc(title)}</title>
-    <meta name="description" content="${esc(description)}" />${noindex ? '\n    <meta name="robots" content="noindex" />' : ""}
+    <meta name="description" content="${esc(description)}" />${noindex ? '\n    <meta name="robots" content="noindex" />' : `\n    <link rel="canonical" href="${SITE}${esc(path)}" />`}
     <meta name="theme-color" content="#0e1a40" />
     <!-- Link previews (phase S1). The Worker makes these links absolute for the pages people share (worker/share.ts). -->
     <meta property="og:type" content="article" />
@@ -225,6 +234,7 @@ ${share ? shareRow(share) : ""}
         <a href="/play">Play OneSmallClick</a>
         <a href="/how-to-play">How to play</a>
         <a href="/log">Mission log</a>
+        <span class="page__foot-dests"><span>Destinations:</span> ${destLinks()}</span>
         ${socialLinks}
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
@@ -717,6 +727,46 @@ ${sectionsHtml("privacy", privacySections)}
       <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Back to the mission</a>`,
 });
 
+// AD1a (prompt 304): the page the Worker sends, with a 404 status, for an address that's neither a game screen nor a
+// content page (worker/notfound.ts). Wording approved by Nav, prompt 304.
+const notFound = page({
+  path: "/404",
+  current: null,
+  title: "Lost in space · OneSmallClick",
+  description: "There's nothing at this address.",
+  noindex: true,
+  body: `      <div>
+        <p class="page__label">404</p>
+        <h1 id="page-title" class="page__title">Lost in space</h1>
+      </div>
+      <p class="page__note">There's nothing at this address. The probe is still flying, though.</p>
+      <p><a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Play</a> <a href="/how-to-play">How to play</a></p>`,
+});
+
+/** A source file's last commit day (YYYY-MM-DD), for the sitemap's lastmod; today if git can't say. */
+const lastChanged = (file) => {
+  try {
+    const d = execFileSync("git", ["log", "-1", "--format=%cs", "--", file], { cwd: root, encoding: "utf8" }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+  } catch {}
+  return new Date().toISOString().slice(0, 10);
+};
+// AD1a: every page meant for search (no drafts, no noindex pages, not the game itself), with where its words come from.
+const sitemapPages = [
+  ["/", "content/landing.json"],
+  ["/how-to-play", "scripts/build-pages.mjs"],
+  ...destinations.filter((d) => d.approved).map((d) => [`/destinations/${d.destination}`, `content/facts/${d.destination}.json`]),
+  ...legs.filter((l) => l.approved).flatMap((l) => l.milestones.map((m) => [`/milestones/${m.slug}`, `content/milestones/${l.stop}.json`])),
+  ["/privacy", "scripts/build-pages.mjs"],
+  ["/terms", "scripts/build-pages.mjs"],
+  ["/contact", "scripts/build-pages.mjs"],
+];
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapPages.map(([p, src]) => `  <url><loc>${SITE}${p}</loc><lastmod>${lastChanged(src)}</lastmod></url>`).join("\n")}
+</urlset>
+`;
+
 // ---------- Write ----------
 
 rmSync(join(root, "public", "milestones"), { recursive: true, force: true });
@@ -734,8 +784,12 @@ out(
     cssVersion,
     esc,
     icon,
+    site: SITE,
+    destLinks: destLinks(),
   }),
 );
+out("404.html", notFound);
+out("sitemap.xml", sitemap);
 out("privacy.html", privacy);
 out("terms.html", terms);
 out("contact.html", contact);
@@ -743,5 +797,5 @@ legs.forEach((leg) => leg.milestones.forEach((m, i) => out(`milestones/${m.slug}
 destinations.forEach((d) => out(`destinations/${d.destination}.html`, destinationPage(d)));
 const pageCount = legs.reduce((n, l) => n + l.milestones.length, 0);
 console.log(
-  `build-pages: landing, how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, content.css ${cssVersion}`,
+  `build-pages: landing, how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, 404, sitemap (${sitemapPages.length} pages), content.css ${cssVersion}`,
 );

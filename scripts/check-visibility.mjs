@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const KEY = /^ADMIN_KEY\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(`${ROOT}/.dev.vars`, "utf-8"))[1];
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
-const PAGES = ["/play", "/?about", "/map", "/ranks", "/profile", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin"];
+const PAGES = ["/play", "/?about", "/map", "/ranks", "/profile", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin", "/nonsense-page"]; // AD1a: the 404 page too
 // [width, height, mobile, theme, text size (decision 61)]
 const VIEWS = [
   [375, 812, true, "dark", "normal"],

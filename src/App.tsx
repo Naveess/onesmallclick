@@ -10,6 +10,7 @@ export function App() {
   const path = usePath();
   // A crew link (phase S1) is the game. A good one is already tidied to "/play" by game/share.ts; a mistyped one plays too.
   if (path.startsWith("/c/")) return <GamePage />;
+  // AD1a: worker/notfound.ts APP_ROUTES lists these screens too, so other paths get a real 404; keep the two in step.
   switch (path) {
     // Phase L1: the game lives at /play; / is the landing page (the Worker serves it). main.tsx moves "/" to "/play".
     case "/play":
