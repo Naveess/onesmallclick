@@ -33,7 +33,7 @@ export const BLURBS: Record<string, string> = {
   "crew-leader": "Three crewmates brought aboard: your THRUST trails gold stars.",
   "mission-control": "Ten crewmates brought aboard: your probe in mission control blue and white.",
   "signal-orange": "Twenty-five crewmates brought aboard: a sky lit orange at the horizon.",
-  // J3 (prompt 301): wording waiting for Nav's OK.
+  // J3 (prompt 301): wording approved by Nav, prompt 302.
   "storm-bands": "Swap your night sky for Jupiter's storm bands.",
 };
 
