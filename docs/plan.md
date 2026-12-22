@@ -1392,6 +1392,31 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **Checks:** `scripts/check-flags.mjs` (25 pass; the tap-cap and Turnstile flags need real hours or a failing bot check, so they're checked by reading the code); check-digest and check-moderation still pass.
 - **Deployed** (prompt 175): encrypted backup pre-a2c (Nav uploads it), migration 0026 `--remote`, `npm run deploy`, version e28f2741. Smoke test: home, /ranks, /admin, /terms and /privacy load (privacy has "Flags and name reports", both dated 6 December 2026); /api/name-report turns away a request with no device; /api/admin/flags refuses anyone not signed in.
 
+## AD1: AdSense's "low value content" rejection (added 2026-12-22)
+
+**What happened:** AdSense reviewed onesmallclick.io on 15 Dec: "Needs attention · Low value content", with ads.txt "Not found". guessmyanimal.com got the same verdict on 2 Dec. Google's checklist before re-submitting: authentic, high-quality information, tools or services; "ongoing curation and structural maintenance"; and genuine, sustained user interest. Its ad policies also bar Google ads on screens with no publisher content, or low-value content, or that are under construction or used for navigation.
+
+**Why it probably happened (Claude's read, 22 Dec):**
+1. **There was almost no real traffic.** It was reviewed six weeks before launch, with a handful of players. Code can't fix "genuine user interest": that needs the launch.
+2. **Crawlers see little text.** /play is a JavaScript game. The crawlable pages are the landing, How to play, privacy, terms and contact, plus 4 destination pages and about 25 milestone pages. A milestone page is about two short paragraphs (~90 words), which reads as thin.
+3. **Nothing shows "ongoing curation".** There are no dated pages that change. The mission log lives inside the game.
+4. **There's no sitemap.** robots.txt says "A Sitemap line comes with the domain (9b)", but it never came.
+5. **ads.txt shows "Not found"**, but the file is in `public/ads.txt` and excluded from `run_worker_first`. The status is probably stale from before the domain was connected. Check it live and on www (which 301s to the apex).
+
+**The fixes (AD1, Claude Code; each needs Nav's OK on the wording):**
+- **AD1a, findable:** `build-pages.mjs` writes `/sitemap.xml` (every indexable content page, with lastmod) and robots.txt gets its `Sitemap:` line. Every content page gets the same small header and footer nav: Play, How to play, the Grand Tour guide, Journal, About, FAQ. Check ads.txt live (apex and www) and that no ad code loads on /play, /admin, /kit or the landing. Nav adds onesmallclick.io to Search Console and submits the sitemap.
+- **AD1b, deeper pages:** every milestone page grows to at least ~350 words of original writing: what's really out there, real missions that passed it, and how the crew got there, all from the existing checked sources (new facts need a NASA source, as always), with its postcard and links to the previous and next milestones and the destination. Every destination page becomes a proper guide (overview, distance, the missions that went there, the 30 facts, the leg's milestones). A new **Grand Tour guide** at `/tour` explains the route and links every stop. **About** (who made it and why, in Nav's own words, drafted for him to edit) and **FAQ** pages.
+- **AD1c, ongoing curation:** a public **mission journal** at `/journal`. It has one page per day the probe flew, written from the real numbers (km, crew, Pings, the vote, milestones, with no made-up lines), plus Nav's own dated posts (dev notes, updates). It's built by the Worker or at deploy, it's crawlable, and it links back into the game. A day with nothing worth saying stays out, so it isn't a pile of near-empty pages.
+- **AD1d, re-submit (Nav):** after launch, once there are a few weeks of real players (around late February), and once AD1a–c are live, tick "I confirm I have fixed the issues" and request a review. Then the four steps in "Phase 9b as built".
+
+### Decisions for AD1 (recommendations in brackets)
+80. **When to re-submit:** *(not before launch: wait until AD1a–c are live and the game has had 3–4 weeks of real traffic, around late February. Re-submitting early with the same thin site risks a second rejection.)*
+81. **The mission journal:** *(yes: daily pages from real numbers, only days with something to say, plus Nav's own posts, starting with 2–3 before re-submitting.)*
+82. **About and FAQ:** *(yes; Claude drafts About from what Nav has said about why he built it, and Nav rewrites it in his own voice.)*
+83. **Order:** *(AD1a now, since it's small; AD1b and AD1c after J3, before launch, so the journal starts on launch day.)*
+
+**Same lesson for guessmyanimal.com:** a sitemap, deeper animal pages and something dated. Planned separately in that project.
+
 ## P1: Playtest fixes from Bobby, 16 Dec (next)
 
 **From the playtest (Bobby, 16 Dec, with a phone screenshot from Nav):**
