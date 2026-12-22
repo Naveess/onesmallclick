@@ -26,7 +26,7 @@
 //   GET  /                    the landing page, or /play for anyone who has played (phase L1, worker/landing.ts)
 //   GET  /api/landing         the landing page's live numbers, cached 60 s (phase L1)
 //   GET  /c/<code>            the game with that crew link's link preview (phase S1; run_worker_first in wrangler.jsonc)
-//   GET  /milestones/*, /destinations/*, /how-to-play   content pages with absolute preview links (phase S1)
+//   GET  /milestones/*, /destinations/*, /how-to-play, /tour, /faq, /about   content pages with absolute preview links (phase S1)
 //   GET  /api/admin/state       } /admin's test controls, behind
 //   POST /api/admin/distance    }   Authorization: Bearer <ADMIN_KEY>
 //   POST /api/admin/clock       }
@@ -120,7 +120,7 @@ export default {
     if (path === "/api/landing" && request.method === "GET") return landingApi(env, url, () => probe(env).landingStats());
     if (path.startsWith("/c/") && request.method === "GET") return crewPage(request, env, url);
     // AD1a: a missing milestone or destination gets the 404 page (worker/notfound.ts) instead of the game.
-    if (/^\/(milestones|destinations)\/|^\/how-to-play\/?$/.test(path)) {
+    if (/^\/(milestones|destinations)\/|^\/(how-to-play|tour|faq|about)\/?$/.test(path)) {
       const missing = await pageOr404(request, env, path, await env.ASSETS.fetch(request));
       return missing.status === 404 ? missing : contentPage(request, env, url);
     }

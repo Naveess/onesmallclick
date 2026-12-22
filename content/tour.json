@@ -1,0 +1,18 @@
+{
+  "_note": "AD1b (prompt 307): the Grand Tour guide at /tour. Distances and probe names come from content/campaign.json. Draft until Nav approves (approved: the date). A stop is listed only when its leg's milestones are approved.",
+  "approved": null,
+  "title": "The Grand Tour",
+  "description": "OneSmallClick's route through the Solar System: Earth to Mars, the crew's vote between Ceres and Vesta, then Jupiter, with real distances and a guide to every stop.",
+  "intro": [
+    "OneSmallClick's mission is a Grand Tour of the Solar System, flown one leg at a time by everyone who plays. The probe starts at Earth and flies to Mars. When it arrives, the crew votes on where to go next, and a new probe sets off from there.",
+    "Every leg uses real distances, and every stop has a guide with facts checked against NASA. These are the legs open so far. More open as the crew gets close."
+  ],
+  "stops": {
+    "mars": "The first leg, from Earth: six milestones, from the Moon's orbit to Mars's moon Phobos. The red planet, half the size of Earth, with the biggest volcano in the Solar System.",
+    "ceres": "One of the two choices after Mars. The biggest object in the asteroid belt, and the only dwarf planet in the inner Solar System.",
+    "vesta": "The other choice after Mars. The second most massive body in the asteroid belt, after Ceres.",
+    "jupiter": "The biggest planet, more than twice as massive as all the others put together. The leg starts from whichever belt world the crew chose."
+  },
+  "vote": "At Mars the crew votes: Ceres or Vesta. Only one of them is flown, and the leg to Jupiter starts from there.",
+  "later": "Beyond Jupiter, the campaign map already shows the rest of the route, out past Saturn, Uranus and Neptune to the edge of the Solar System. Each leg opens when the crew gets near it."
+}

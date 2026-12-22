@@ -4,6 +4,8 @@
 //   public/destinations/<stop>.html    → /destinations/<stop> (E4b part 1: a destination's 30 facts, one anchor each)
 //   public/privacy.html, terms.html, contact.html → /privacy, /terms, /contact (8a; terms and contact from phase 9a)
 //   public/landing.html                → / for new visitors (phase L1, scripts/landing.mjs; the Worker picks it)
+//   public/tour.html, faq.html, about.html → /tour, /faq, /about (AD1b: content/tour.json, faq.json, about.json)
+//   public/404.html, sitemap.xml       → the Worker's 404 page and /sitemap.xml (AD1a)
 //   public/content.css                 → their stylesheet (the game's fonts, theme and kit, plus src/content/pages.css)
 // The text is in the HTML itself, so search engines (and AdSense) can read it without running scripts.
 // Content: content/milestones/<stop>.json, content/facts/<stop>.json and content/campaign.json. These outputs
@@ -69,6 +71,32 @@ const kmLine = (km, upper = false) =>
   typeof km === "number" ? kmMi(km) : Object.entries(km).map(([f, k]) => `${kmMi(k)} from ${upper ? nameOf(f).toUpperCase() : nameOf(f)}`).join(" · ");
 const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const DRAFT_NOTE = `<p class="page__note">DRAFT · waiting for approval. This page isn't indexed yet.</p>`;
+// AD1b (prompt 307): `OSC_DRAFTS=1 npm run pages` (or `OSC_DRAFTS=1 npm run dev`) also shows the wording still waiting for
+// Nav's OK, so he can read it in place. Never deploy with it: `npm run deploy` builds without it.
+const SHOW_DRAFTS = process.env.OSC_DRAFTS === "1";
+if (SHOW_DRAFTS && process.env.npm_lifecycle_event === "build") throw new Error("OSC_DRAFTS=1 is for reviewing only: unset it before npm run build or deploy");
+const DRAFT_PART = `<p class="page__note">DRAFT · the sections below wait for approval and aren't live yet.</p>`;
+// AD1b: the Grand Tour guide, the FAQ and About (one content file each, approved: the date Nav OKs it).
+const tourCopy = JSON.parse(read("content/tour.json"));
+const faqCopy = JSON.parse(read("content/faq.json"));
+const aboutCopy = JSON.parse(read("content/about.json"));
+const guidePages = [
+  ["/tour", "Grand Tour", tourCopy, "content/tour.json"],
+  ["/faq", "FAQ", faqCopy, "content/faq.json"],
+  ["/about", "About", aboutCopy, "content/about.json"],
+];
+/** The footer links to the guide pages: only approved ones (all of them while reviewing drafts). */
+const guideLinks = () =>
+  guidePages
+    .filter(([, , c]) => c.approved || SHOW_DRAFTS)
+    .map(([href, label]) => `<a href="${href}">${label}</a>`)
+    .join("\n        ");
+/** One titled window of plain paragraphs (AD1b's extra sections). */
+const proseSection = (id, title, paras) => `      <section class="window prose" aria-labelledby="${id}">
+        <h2 id="${id}" class="page__h2">${esc(title)}</h2>
+${paras.map((p) => `        <p>${esc(p)}</p>`).join("\n")}
+      </section>`;
+const sourceItems = (list) => list.map((s) => `          <li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a></li>`).join("\n");
 /** Each leg's postcard stamp (only Mars has one so far; the stamp icons come from PixelLab). */
 const STAMP = { mars: "/sprites/mars-32.png" };
 const gb = new Intl.NumberFormat("en-GB");
@@ -234,6 +262,7 @@ ${share ? shareRow(share) : ""}
         <a href="/play">Play OneSmallClick</a>
         <a href="/how-to-play">How to play</a>
         <a href="/log">Mission log</a>
+        ${guideLinks()}
         <span class="page__foot-dests"><span>Destinations:</span> ${destLinks()}</span>
         ${socialLinks}
         <a href="/privacy">Privacy</a>
@@ -351,6 +380,10 @@ function factPage(leg, m, i) {
   const from = fromNameOf(leg.stop);
   const stamp = STAMP[leg.stop];
   const count = COUNT_WORDS[list.length] ?? String(list.length);
+  // AD1b: the deeper sections and their sources, once Nav approves the leg's (moreApproved).
+  const showMore = Boolean(m.more?.length) && Boolean(leg.moreApproved || SHOW_DRAFTS);
+  const sources = showMore ? [...m.sources, ...(m.moreSources ?? [])] : m.sources;
+  const guide = destinations.find((d) => d.destination === leg.stop && d.approved);
   return page({
     path: `/milestones/${m.slug}`,
     image: existsSync(join(root, "public", "share", `milestone-${m.slug}.png`)) ? `milestone-${m.slug}` : "default",
@@ -381,11 +414,15 @@ function factPage(leg, m, i) {
       </figure>
       <section class="window prose" aria-label="About this milestone">
 ${m.page.map((p) => `        <p>${esc(p)}</p>`).join("\n")}
-      </section>
+      </section>${
+  showMore
+    ? `${leg.moreApproved ? "" : `\n      ${DRAFT_PART}`}\n${m.more.map((s, k) => proseSection(`more-${k}`, s.h, s.p)).join("\n")}`
+    : ""
+}
       <section class="sources" aria-labelledby="sources-title">
         <h2 id="sources-title">Sources</h2>
         <ul>
-${m.sources.map((s) => `          <li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a></li>`).join("\n")}${
+${sourceItems(sources)}${
   m.postcard ? `\n          <li><a href="${esc(m.postcard.source)}" rel="noopener">The postcard photo: ${esc(m.postcard.credit)}, NASA Image and Video Library</a></li>` : ""
 }
         </ul>
@@ -393,7 +430,7 @@ ${m.sources.map((s) => `          <li><a href="${esc(s.url)}" rel="noopener">${e
       <nav class="page__links" aria-label="Milestones">
         ${prev ? `<a href="/milestones/${prev.slug}">← ${prev.n}. ${esc(prev.name)}</a>` : "<span></span>"}
         ${next ? `<a href="/milestones/${next.slug}">${next.n}. ${esc(next.name)} →</a>` : "<span></span>"}
-      </nav>
+      </nav>${guide ? `\n      <p class="page__note"><a href="/destinations/${leg.stop}">The ${esc(dest)} guide →</a></p>` : ""}
       <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Help push the probe</a>
       <section aria-labelledby="milestones-title">
         <h2 id="milestones-title" class="page__h2">All ${count} milestones${leg.stop === "mars" ? "" : ` to ${esc(dest)}`}</h2>
@@ -411,18 +448,51 @@ function destinationPage(d) {
   const name = nameOf(d.destination);
   const total = d.facts.length;
   const iconSrc = DEST_ICON[d.destination];
+  // AD1b: the guide above the facts (overview, getting there, missions, the leg's milestones), once Nav approves it.
+  const g = d.guide && (d.guideApproved || SHOW_DRAFTS) ? d.guide : null;
+  const leg = legs.find((l) => l.stop === d.destination && l.approved);
+  const guideHtml = g
+    ? `${d.guideApproved ? "" : `\n      ${DRAFT_PART}`}
+${proseSection("guide-overview", `${name} at a glance`, g.overview)}
+${proseSection("guide-getting-there", "Getting there", g.gettingThere)}
+      <section class="window prose" aria-labelledby="guide-missions">
+        <h2 id="guide-missions" class="page__h2">Missions that went there</h2>
+        <ol class="dest-missions">
+${g.missions
+  .map((m) => `          <li><span class="dest-missions__year num">${m.year}</span> <span><a href="${esc(m.source.url)}" rel="noopener">${esc(m.name)}</a>: ${esc(m.text)}</span></li>`)
+  .join("\n")}
+        </ol>
+      </section>${
+        leg
+          ? `
+      <section aria-labelledby="guide-milestones">
+        <h2 id="guide-milestones" class="page__h2">The milestones on the way</h2>
+        ${milestoneList(leg.milestones)}
+      </section>`
+          : ""
+      }
+      <section class="sources" aria-labelledby="guide-sources">
+        <h2 id="guide-sources">Sources for this guide</h2>
+        <ul>
+${sourceItems(g.sources)}
+        </ul>
+      </section>
+      <h2 class="page__h2">${total} facts about ${esc(name)}</h2>`
+    : "";
   return page({
     path: `/destinations/${d.destination}`,
     image: existsSync(join(root, "public", "share", `destination-${d.destination}.png`)) ? `destination-${d.destination}` : "default",
     share: `${total} facts about ${name}, from the crew flying one probe there:`,
-    title: `${total} facts about ${name} · Destination file · OneSmallClick`,
-    description: `${total} fun facts about ${name}, each checked against NASA, from OneSmallClick's Destination file: one a day while the crew flies there.`,
+    title: g ? `${name}: a guide and ${total} facts · OneSmallClick` : `${total} facts about ${name} · Destination file · OneSmallClick`,
+    description: g
+      ? `A guide to ${name}: what it's like, how long it takes to get there, the missions that went there, and ${total} facts checked against NASA.`
+      : `${total} fun facts about ${name}, each checked against NASA, from OneSmallClick's Destination file: one a day while the crew flies there.`,
     noindex: !d.approved,
     ads: Boolean(d.approved),
     body: `      <div>${d.approved ? "" : `\n        ${DRAFT_NOTE}`}
         <p class="page__label page__label--orange dest-page__label">${iconSrc ? `<img src="${iconSrc}" alt="" width="32" height="32" />` : ""}DESTINATION FILE · ${esc(name.toUpperCase())}</p>
-        <h1 id="page-title" class="page__title">${total} facts about ${esc(name)}</h1>
-      </div>
+        <h1 id="page-title" class="page__title">${g ? `${esc(name)}: the guide` : `${total} facts about ${esc(name)}`}</h1>
+      </div>${guideHtml}
       <p class="page__note">While the crew flies ${probeTagOf(d.destination)} to ${esc(name)}, the game home shows one of these each day, with a new one at 00:00 UTC. Every fact was checked against the NASA page linked under it on ${longDate.format(new Date(d.checked))}.</p>
       <ol class="dest-facts">
 ${d.facts
@@ -727,6 +797,91 @@ ${sectionsHtml("privacy", privacySections)}
       <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Back to the mission</a>`,
 });
 
+// ---------- AD1b (prompt 307): the Grand Tour guide, the FAQ and About ----------
+
+const draftHead = (c) => (c.approved ? "" : `\n        ${DRAFT_NOTE}`);
+
+/** The tour's stops: every stop whose leg's milestones are approved, in route order. */
+const tourStops = stops.filter((s) => legs.some((l) => l.stop === s.id && l.approved));
+const tour = page({
+  path: "/tour",
+  current: null,
+  title: `${tourCopy.title} · OneSmallClick`,
+  description: tourCopy.description,
+  noindex: !tourCopy.approved,
+  body: `      <div>${draftHead(tourCopy)}
+        <p class="page__label">THE ROUTE</p>
+        <h1 id="page-title" class="page__title">${esc(tourCopy.title)}</h1>
+      </div>
+      <section class="window prose" aria-label="About the Grand Tour">
+${tourCopy.intro.map((p) => `        <p>${esc(p)}</p>`).join("\n")}
+      </section>
+      <ol class="tour">
+${tourStops
+  .map((s) => {
+    const leg = legs.find((l) => l.stop === s.id);
+    const hasGuide = destinations.some((d) => d.destination === s.id && d.approved);
+    const km = typeof s.distanceKm === "number" ? `${kmMi(s.distanceKm)} from ${fromNameOf(s.id)}` : kmLine(s.distanceKm);
+    return `        <li class="window tour__stop">
+          <p class="page__label page__label--orange">MISSION ${s.mission} · ${esc(probeTagOf(s.id))} · ${esc(km.toUpperCase())}</p>
+          <h2 class="page__h2">${hasGuide ? `<a href="/destinations/${s.id}">${esc(s.name)}</a>` : esc(s.name)}</h2>
+          <p>${esc(tourCopy.stops[s.id] ?? "")}</p>
+          <p><a href="/milestones/${leg.milestones[0].slug}">Its ${COUNT_WORDS[leg.milestones.length] ?? leg.milestones.length} milestones →</a></p>
+        </li>${s.branchVote?.every((id) => tourStops.some((t) => t.id === id)) ? `\n        <li class="tour__vote"><p class="page__note">${esc(tourCopy.vote)}</p></li>` : ""}`;
+  })
+  .join("\n")}
+      </ol>
+      <p class="page__note">${esc(tourCopy.later)}</p>
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Join the crew</a>`,
+});
+
+const LAUNCHED = Date.now() >= Date.parse(beta.endsAt);
+const faqItems = faqCopy.items
+  .filter((it) => !(it.untilLaunch && LAUNCHED))
+  .map((it) => ({ q: it.q, a: it.a.replace("{fairplay}", fairplay.howToText) }));
+// FAQPage structured data, so search can show the answers (escaped for a <script> block).
+const faqLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } })),
+}).replace(/</g, "\\u003c");
+const faq = page({
+  path: "/faq",
+  current: null,
+  title: `${faqCopy.title} · OneSmallClick`,
+  description: faqCopy.description,
+  noindex: !faqCopy.approved,
+  body: `      <div>${draftHead(faqCopy)}
+        <p class="page__label">FAQ</p>
+        <h1 id="page-title" class="page__title">${esc(faqCopy.title)}</h1>
+      </div>
+${faqItems.map((it, i) => proseSection(`faq-${i}`, it.q, [it.a])).join("\n")}
+      <script type="application/ld+json">${faqLd}</script>
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Start pushing</a>`,
+});
+
+/** About's paragraphs, with the studio, the support address and Discord as links. */
+const aboutPara = (p) =>
+  esc(p)
+    .replace("websitesbynavee.co.uk", operatorLink)
+    .replace(SUPPORT_EMAIL, supportMailto)
+    .replace(/\bDiscord\b/, `<a href="${community.discordInvite}" rel="noopener noreferrer">Discord</a>`);
+const about = page({
+  path: "/about",
+  current: null,
+  title: `${aboutCopy.title} · OneSmallClick`,
+  description: aboutCopy.description,
+  noindex: !aboutCopy.approved,
+  body: `      <div>${draftHead(aboutCopy)}
+        <p class="page__label">ABOUT</p>
+        <h1 id="page-title" class="page__title">${esc(aboutCopy.title)}</h1>
+      </div>
+      <section class="window prose" aria-label="About OneSmallClick">
+${aboutCopy.paragraphs.map((p) => `        <p>${aboutPara(p)}</p>`).join("\n")}
+      </section>
+      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Play OneSmallClick</a>`,
+});
+
 // AD1a (prompt 304): the page the Worker sends, with a 404 status, for an address that's neither a game screen nor a
 // content page (worker/notfound.ts). Wording approved by Nav, prompt 304.
 const notFound = page({
@@ -757,6 +912,7 @@ const sitemapPages = [
   ["/how-to-play", "scripts/build-pages.mjs"],
   ...destinations.filter((d) => d.approved).map((d) => [`/destinations/${d.destination}`, `content/facts/${d.destination}.json`]),
   ...legs.filter((l) => l.approved).flatMap((l) => l.milestones.map((m) => [`/milestones/${m.slug}`, `content/milestones/${l.stop}.json`])),
+  ...guidePages.filter(([, , c]) => c.approved).map(([p, , , src]) => [p, src]), // AD1b
   ["/privacy", "scripts/build-pages.mjs"],
   ["/terms", "scripts/build-pages.mjs"],
   ["/contact", "scripts/build-pages.mjs"],
@@ -786,9 +942,13 @@ out(
     icon,
     site: SITE,
     destLinks: destLinks(),
+    guideLinks: guideLinks(),
   }),
 );
 out("404.html", notFound);
+out("tour.html", tour);
+out("faq.html", faq);
+out("about.html", about);
 out("sitemap.xml", sitemap);
 out("privacy.html", privacy);
 out("terms.html", terms);
@@ -797,5 +957,5 @@ legs.forEach((leg) => leg.milestones.forEach((m, i) => out(`milestones/${m.slug}
 destinations.forEach((d) => out(`destinations/${d.destination}.html`, destinationPage(d)));
 const pageCount = legs.reduce((n, l) => n + l.milestones.length, 0);
 console.log(
-  `build-pages: landing, how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, 404, sitemap (${sitemapPages.length} pages), content.css ${cssVersion}`,
+  `build-pages: landing, how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, tour, faq, about${SHOW_DRAFTS ? " (WITH DRAFTS: don't deploy this build)" : ""}, 404, sitemap (${sitemapPages.length} pages), content.css ${cssVersion}`,
 );

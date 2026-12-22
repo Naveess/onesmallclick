@@ -428,3 +428,58 @@
   align-self: flex-start;
   margin-top: 4px;
 }
+
+/* AD1b (prompt 307): a destination guide's missions, year first. */
+.dest-missions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dest-missions li {
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  gap: 8px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.45;
+}
+
+.dest-missions__year {
+  /* A number on its own: 20px minimum (decision 60). */
+  font-size: calc(20px * var(--ts));
+  line-height: 1.2;
+  color: var(--text-orange);
+}
+
+/* AD1b: the Grand Tour guide's stops, with the crew's vote between them. */
+.tour {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour__stop.window {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.tour__stop p {
+  font-size: calc(16px * var(--ts));
+  line-height: 1.45;
+}
+
+.tour__stop .page__label {
+  font-size: calc(14px * var(--ts));
+}
+
+.tour__vote {
+  padding: 0 12px;
+}

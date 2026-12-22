@@ -1,0 +1,20 @@
+{
+  "_note": "AD1b (prompt 307): the FAQ at /faq. Answers are plain text; {fairplay} is replaced with content/fairplay.json howToText. untilLaunch: shown only before content/beta.json endsAt. Draft until Nav approves (approved: the date).",
+  "approved": null,
+  "title": "Questions and answers",
+  "description": "Answers about OneSmallClick: is it free, do you need an account, is the probe real, how long the trip takes, the daily Ping and vote, fair play and your data.",
+  "items": [
+    { "q": "Is OneSmallClick free?", "a": "Yes. It's free to play in your browser, on a phone or a computer, with nothing to download." },
+    { "q": "Do I need an account?", "a": "No. You can play straight away as a guest. Signing in with an email link or Google keeps your progress across devices, and puts your name on the leaderboards and in the mission credits." },
+    { "q": "Is the probe real?", "a": "No. The probe is part of the game, but its route uses real distances, every fact on the site is checked against a NASA page and linked to it, and the postcards are real NASA photos." },
+    { "q": "How long does it take to reach Mars?", "a": "It depends on the crew. The probe coasts on its own, and every tap from every player speeds it up. The date on the home screen shows when it will arrive at today's pace, and it moves as people play." },
+    { "q": "What is the Ping?", "a": "The probe needs to hear from Earth. If the signal timer runs out, it drops into safe mode and the arrival date slips back. Anyone can Ping once a day to reset the timer. It's a setback, never a wipe." },
+    { "q": "What does the daily vote do?", "a": "Once a day the crew picks between options: faster, safer, or a detour for a postcard. The winning choice changes the route or the arrival date." },
+    { "q": "What happens when the probe reaches Mars?", "a": "In the last hour the landing burn starts and every tap counts double. After landing come the mission credits, naming everyone who helped, the crew's medal and planet tech, and a vote on where to fly next: Ceres or Vesta." },
+    { "q": "Why will my progress reset on 30 January?", "a": "OneSmallClick is in early access until launch on 30 January 2027. On launch day the probe starts again from Earth and every reward earned so far is reset. Sign in before then and you keep the Early Beta badge for good.", "untilLaunch": true },
+    { "q": "Is there a limit on tapping?", "a": "{fairplay}" },
+    { "q": "Does my game keep going when I'm away?", "a": "Yes. Upgrade your thrusters and they keep pushing while you're away, for up to 8 hours." },
+    { "q": "What do you keep about me?", "a": "A random id for your device, your game, and your email only if you sign in. The privacy page has the details, and you can delete your account from your profile." },
+    { "q": "How do I report a bug or send an idea?", "a": "Use Report a bug or idea in the game, or email support@onesmallclick.io." }
+  ]
+}

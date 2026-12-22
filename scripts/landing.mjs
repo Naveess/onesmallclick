@@ -16,7 +16,7 @@ import { adHead, adSlot } from "./ads.mjs"; // phase 9b
  * @param {(s: unknown) => string} o.esc
  * @param {(name: string, size?: number) => string} o.icon
  */
-export function landingPage({ copy, beta, community, postcard, flags, cssVersion, esc, icon, site = "", destLinks = "" }) {
+export function landingPage({ copy, beta, community, postcard, flags, cssVersion, esc, icon, site = "", destLinks = "", guideLinks = "" }) {
   const L = copy;
   const betaOpen = Date.now() < Date.parse(beta.endsAt);
   const social = (cls) =>
@@ -257,6 +257,7 @@ ${L.faq.items
       <nav class="land-foot__links" aria-label="Site">
         <a href="/how-to-play">How to play</a>
         <a href="/log">Mission log</a>
+        ${guideLinks}
         <span class="page__foot-dests"><span>Destinations:</span> ${destLinks}</span>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>

@@ -2,6 +2,7 @@
   "_about": "Approved by Nav on 2026-11-19 (phase 7b). The six milestones on the route, in km travelled from Earth. Each fact was checked against the NASA/JPL pages in 'sources' on 2026-11-19 (Product principle 5). 'fact' and 'sub' show in the milestone moment (1e) and the log; 'page' is the fact page at /milestones/<slug>. Milestones 3 and 4 keep the design's names and distances. E3 (prompt 74): moved from content/milestones.json; 'km' is from the start of the leg, and 'halfway' marks the Halfway Crew badge's milestone. Postcards (prompts 95-97): real NASA photos picked by Nav from contact sheets; each 'postcard' (and the stop's 'landingPostcard') has its NASA id, credit, licence note and source; the images are public/postcards/, made by scripts/make-postcards.py; docs/postcard-photos.md.",
   "stop": "mars",
   "approved": "2026-11-19",
+  "moreApproved": null,
   "milestones": [
     {
       "n": 1,
@@ -33,7 +34,41 @@
         "credit": "NASA",
         "licence": "NASA photo: not copyrighted; free to use with credit, no endorsement implied (NASA images and media guidelines)",
         "source": "https://images.nasa.gov/details/as08-14-2383"
-      }
+      },
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "The Moon has a radius of about 1,740 km, less than a third of the width of Earth, and 30 Earth-sized planets could fit in the gap between the two. The Moon turns once in the time it takes to go round Earth, so the same side always faces us: the two are tidally locked. The gap is growing, too. The Moon drifts about 2.5 cm (an inch) farther from Earth every year. If Earth were the size of a coin, the Moon would be about as big as a coffee bean."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "On 21 December 1968 Apollo 8 launched with Frank Borman, Jim Lovell and Bill Anders, the first crew to orbit the Moon. On 24 December, in lunar orbit, Anders took the Earthrise photo: the picture on this postcard. Seven months later, on 20 July 1969, Apollo 11 landed and Neil Armstrong and Buzz Aldrin walked on the surface. In November 2022 NASA's Artemis I sent an uncrewed Orion spacecraft round the Moon and back in just over 25 days, a test flight for the crews who follow."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "OSC-1 is a game probe, but its route and speed come from real numbers. Even with nobody tapping it coasts at 21 km a second, fast enough to cross the width of Earth in about ten minutes. Every THRUST tap from every player adds to that, and the faster the crew pushes, the sooner the arrival date on the home screen gets. The Moon is the first of six milestones on the 480 million km route to Mars. Each one unlocks a postcard, a real NASA photo, and a page like this one. By the time you've read this far, the probe has flown well over a thousand kilometres."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Apollo 8",
+          "url": "https://www.nasa.gov/mission/apollo-8/"
+        },
+        {
+          "label": "NASA: Apollo 11",
+          "url": "https://www.nasa.gov/mission/apollo-11/"
+        },
+        {
+          "label": "NASA: Artemis I",
+          "url": "https://www.nasa.gov/mission/artemis-i/"
+        }
+      ]
     },
     {
       "n": 2,
@@ -61,7 +96,45 @@
         "credit": "NASA/Chris Gunn",
         "licence": "NASA photo: not copyrighted; free to use with credit, no endorsement implied (NASA images and media guidelines)",
         "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000422"
-      }
+      },
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "L2 is one of five Lagrange points: places where the pull of the Sun and Earth balances a spacecraft's motion, so it can keep pace with Earth. Three of them, L1, L2 and L3, lie on the line through the Sun and Earth, and they're unstable. A spacecraft there drifts away in about 23 days unless it makes regular small corrections. L2 suits telescopes well: they can keep the Sun, Earth and Moon behind them, stay close enough to talk to Earth easily, and still look out into deep space."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "Webb launched on 25 December 2021 and reached L2 on 24 January 2022. Its five-layer sunshield blocks the heat of the Sun, Earth and Moon, which NASA compares to sun protection of SPF 1 million. It wasn't the first visitor. NASA's WMAP launched on 30 June 2001 and worked near L2 until 2010, mapping the oldest light in the universe. On the Sun side of Earth, L1 is home to SOHO, the joint ESA and NASA observatory that has watched the Sun since its launch in December 1995."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "At 21 km a second, OSC-1 reaches Webb's neighbourhood less than a day after launch, a trip that took Webb about a month. A radio signal from here gets to Earth in about five seconds. After this the milestones spread out: the next is 120 million km from Earth, so the crew settles in for the long cruise. This is where the daily routine starts to matter. A Ping once a day keeps the signal alive, and one crew vote a day picks the route."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: What is a Lagrange point?",
+          "url": "https://science.nasa.gov/resource/what-is-a-lagrange-point/"
+        },
+        {
+          "label": "NASA: the James Webb Space Telescope",
+          "url": "https://science.nasa.gov/mission/webb/"
+        },
+        {
+          "label": "NASA: WMAP",
+          "url": "https://map.gsfc.nasa.gov/"
+        },
+        {
+          "label": "NASA: SOHO",
+          "url": "https://science.nasa.gov/mission/soho/"
+        }
+      ]
     },
     {
       "n": 3,
@@ -93,7 +166,41 @@
         "credit": "NASA/JPL-Caltech",
         "licence": "JPL image use policy: any purpose with credit, no endorsement implied",
         "source": "https://images.nasa.gov/details/PIA23214"
-      }
+      },
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Space between the planets is close to empty, and nothing out here travels in a straight line. Everything is pulled round the Sun, so the cheapest way to Mars is a Hohmann transfer orbit: a curved path that leaves Earth's orbit on one side of the Sun and meets Mars's orbit on the other. Mars has to be in the right place when the probe gets there, so the best chance to launch comes only about every 25 months. Miss it and you wait for the next one."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "The first spacecraft to make it all the way was Mariner 4. It launched on 28 November 1964, flew past Mars on 14 July 1965 and sent back the first close-up pictures of a planet beyond Earth. Perseverance, in 2020, took a much longer path, because it had to land. It launched on 30 July 2020 and touched down 203 days later, on 18 February 2021, after a journey of 472 million km: almost exactly the length of our route. Its trip took about seven and a half months, and its grainy black-and-white views showed a barren, heavily cratered world."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "OSC-1 is now a quarter of the way to Mars. Coasting alone at 21 km a second, it would take about 66 days to get this far, and the crew's taps cut that down. A message from Earth now takes almost seven minutes to arrive, so real probes this far out carry their instructions ahead of time and carry them out on their own. In the game, the crew's daily vote is our version of a correction burn: each choice nudges the route or moves the arrival date."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Basics of Space Flight, interplanetary trajectories",
+          "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/"
+        },
+        {
+          "label": "NASA: Mariner 4",
+          "url": "https://science.nasa.gov/mission/mariner-4/"
+        },
+        {
+          "label": "NASA: Perseverance lands on Mars",
+          "url": "https://www.nasa.gov/news-release/touchdown-nasas-mars-perseverance-rover-safely-lands-on-red-planet/"
+        }
+      ]
     },
     {
       "n": 4,
@@ -126,7 +233,45 @@
         "credit": "NASA/SDO",
         "licence": "NASA photo: not copyrighted; free to use with credit, no endorsement implied (NASA images and media guidelines)",
         "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002035"
-      }
+      },
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Halfway along the route, the probe is far from both planets, in the gap between Earth's orbit and Mars's. Mars orbits the Sun at an average of 228 million km, 1.5 times as far out as Earth, and both planets keep moving the whole time a probe is in flight. So mission planners aim for where Mars will be on arrival day, not where it is at launch. NASA compares it to leading a moving target: you aim ahead of it by just the right amount. Coasting alone at 21 km a second, the probe would need more than four months to get here."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "NASA's Mars Reconnaissance Orbiter launched on 12 August 2005 and went into orbit round Mars on 10 March 2006, to look for signs that water lasted a long time on the Martian surface. MAVEN launched on 18 November 2013 and reached Mars on 21 September 2014. It was the first mission devoted to the upper atmosphere of Mars, and it kept working for more than 11 years, a decade beyond its one-year plan."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "From here a radio message takes about 13 minutes 20 seconds to reach Earth, close to the time sunlight takes to reach Mars. Halfway is also when the crew email goes out to everyone who signed up for crew emails, with their own numbers and the medal race. The leg's medal depends on how many days the crew takes to arrive, so the second half is where the push counts. Medals go Gold, Silver or Bronze by arrival day, and the medal sets how strong the crew's planet tech is. For Mars that's Martian dust filters, which raise every player's tap credits for good."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Mars facts",
+          "url": "https://science.nasa.gov/mars/facts/"
+        },
+        {
+          "label": "NASA: Basics of Space Flight, interplanetary trajectories",
+          "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/"
+        },
+        {
+          "label": "NASA: Mars Reconnaissance Orbiter",
+          "url": "https://science.nasa.gov/mission/mars-reconnaissance-orbiter/"
+        },
+        {
+          "label": "NASA: MAVEN",
+          "url": "https://science.nasa.gov/mission/maven/"
+        }
+      ]
     },
     {
       "n": 5,
@@ -158,7 +303,45 @@
         "credit": "NASA/JPL-Caltech",
         "licence": "JPL image use policy: any purpose with credit, no endorsement implied",
         "source": "https://images.nasa.gov/details/PIA23202"
-      }
+      },
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "A year on Mars lasts 687 Earth days. Mars is tilted by 25 degrees, close to Earth's 23.4, so it has seasons too, but each one lasts longer than ours because the year is longer. Temperatures run from about 20 °C on a warm day down to about -153 °C. When a dust storm blows up it can cover much of the planet, and the dust can take months to settle. The air is thin, mostly carbon dioxide, nitrogen and argon, and suspended dust would make the sky look hazy and red."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "Living on Mars time began with the rovers. Mars Pathfinder landed on 4 July 1997 and delivered Sojourner, the first rover on Mars. Spirit landed on 3 January 2004, and its twin Opportunity followed on 24 January, 20 days later, on the other side of the planet. Spirit fell silent in March 2010. Opportunity's main mission was planned for 90 sols. It kept going until a planet-wide dust storm in June 2018, by which time it had driven more than 45 km and outlasted its life expectancy 60 times over."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "Three quarters done. A radio message from here takes about 20 minutes each way, so nobody on Earth can drive a rover live: by the time a picture arrives and a reply gets back, 40 minutes have gone. Teams plan a whole sol's work and send it up in one go. In the game it's the other way round: taps reach the probe within seconds, and the whole crew watches it move together. Coasting alone, the probe would need almost 200 days to get this far."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Mars facts",
+          "url": "https://science.nasa.gov/mars/facts/"
+        },
+        {
+          "label": "NASA: Mars Pathfinder",
+          "url": "https://science.nasa.gov/mission/mars-pathfinder/"
+        },
+        {
+          "label": "NASA: Spirit",
+          "url": "https://science.nasa.gov/mission/mer-spirit/"
+        },
+        {
+          "label": "NASA: Opportunity",
+          "url": "https://science.nasa.gov/mission/mer-opportunity/"
+        }
+      ]
     },
     {
       "n": 6,
@@ -190,7 +373,49 @@
         "credit": "NASA/JPL-Caltech/University of Arizona",
         "licence": "HiRISE (University of Arizona): no copyright restriction; credit asked for (uahirise.org/media/usage.php)",
         "source": "https://images.nasa.gov/details/PIA10368"
-      }
+      },
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Phobos is a lumpy moon about 27 km across at its widest, and its biggest feature is Stickney crater, 9 km across. Deimos, the smaller moon, is about 15 km across at its widest and orbits much farther out, taking 30 hours to go round Mars. Both are potato-shaped, too small for their own gravity to pull them round, and they may be asteroids that Mars captured long ago. Phobos orbits so close that from some places on Mars it can't always be seen. Stickney is named after Chloe Angeline Stickney Hall, a mathematician and the wife of Asaph Hall, who discovered both moons in 1877."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "The first close look came from Mariner 9. It launched on 30 May 1971 and went into orbit on 14 November that year, the first spacecraft to orbit another planet. It beat the Soviet Mars 2, which had an 11-day head start. Since then, orbiters such as the Mars Reconnaissance Orbiter have photographed Phobos in sharp detail with their high-resolution cameras."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "With 50 million km to go, the end is close. When the probe is about an hour from Mars at the day's pace, the landing burn starts: for that hour every tap counts double, and the crew tries to fill the burn bar before touchdown. After landing come the mission credits, which name everyone who helped, and the crew vote on where to fly next: Ceres or Vesta. Arriving also settles the leg's medal and the crew's planet tech. Coasting alone, the probe would have needed about 237 days to get here."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Phobos",
+          "url": "https://science.nasa.gov/mars/moons/phobos/"
+        },
+        {
+          "label": "NASA: Deimos",
+          "url": "https://science.nasa.gov/mars/moons/deimos/"
+        },
+        {
+          "label": "NASA: Mars facts",
+          "url": "https://science.nasa.gov/mars/facts/"
+        },
+        {
+          "label": "NASA: Mariner 9",
+          "url": "https://science.nasa.gov/mission/mariner-9/"
+        },
+        {
+          "label": "NASA: Mars Reconnaissance Orbiter",
+          "url": "https://science.nasa.gov/mission/mars-reconnaissance-orbiter/"
+        }
+      ]
     }
   ],
   "landingPostcard": {

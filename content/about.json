@@ -1,0 +1,13 @@
+{
+  "_note": "AD1b (prompt 307): the About page at /about. Drafted by Claude from what Nav has said (the brief's pitch, the early-access note's 'a side project made by one person'); Nav rewrites it in his own voice. Draft until Nav approves (approved: the date).",
+  "approved": null,
+  "title": "About OneSmallClick",
+  "description": "Who makes OneSmallClick, a shared pixel-art space game where the whole world flies one probe, and why everything around the probe is real.",
+  "paragraphs": [
+    "OneSmallClick is a side project made by one person: me, Nav. I run websitesbynavee.co.uk, which is also who runs this site.",
+    "The idea is simple: the whole world flies one probe to Mars, one small click at a time, and when it arrives depends on everyone. Every tap from every player pushes the same probe, a daily Ping keeps its signal alive, and the crew votes on the route together. When it gets there, everyone who helped is in the credits, and the crew picks where to fly next.",
+    "I wanted the space part to be real. The distances are real numbers, every fact on the site is checked against a NASA page and linked to it, and the postcards are real NASA photos. The probe is a game, but everything around it is real.",
+    "The look is 16-bit pixel art with one fixed palette. Sharing uses plain links, with no share buttons from other companies. If ads appear one day, they'll pay for the servers, and they'll never sit on or near the THRUST button.",
+    "Launch is on 30 January 2027. If you're here before then, thank you for flying with us this early. Questions, ideas or bugs: support@onesmallclick.io, or come and chat with the crew on Discord."
+  ]
+}

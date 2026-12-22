@@ -3,6 +3,127 @@
   "destination": "mars",
   "checked": "2026-11-20",
   "approved": "2026-11-20",
+  "guideApproved": null,
+  "guide": {
+    "overview": [
+      "Mars is the fourth planet from the Sun and about half the size of Earth, with a radius of 3,390 km. It orbits at an average of 228 million km, 1.5 times as far out as Earth, so sunlight takes about 13 minutes to get there. Its red colour comes from rusted iron in its rocks and dust.",
+      "Mars is cold and dry today, but its surface shows signs of a warmer past, when water flowed. That's why so many missions have gone there to look for traces of ancient life."
+    ],
+    "gettingThere": [
+      "OSC-1's route to Mars is 480 million km. That's the length of the probe's path, not the straight-line gap between the planets: a real spacecraft curves round the Sun to meet Mars. Perseverance's real journey in 2020 and 2021 was 472 million km and took 203 days, and the best launch chances come only about every 25 months.",
+      "In the game, how long the trip takes depends on the crew. The probe coasts at 21 km a second on its own, every tap speeds it up, and the arrival date on the home screen moves as people play."
+    ],
+    "missions": [
+      {
+        "year": 1965,
+        "name": "Mariner 4",
+        "text": "The first successful mission to Mars: it flew past on 14 July 1965 and sent the first close-up pictures of a planet beyond Earth.",
+        "source": {
+          "label": "NASA: Mariner 4",
+          "url": "https://science.nasa.gov/mission/mariner-4/"
+        }
+      },
+      {
+        "year": 1971,
+        "name": "Mariner 9",
+        "text": "The first spacecraft to orbit another planet, from 14 November 1971.",
+        "source": {
+          "label": "NASA: Mariner 9",
+          "url": "https://science.nasa.gov/mission/mariner-9/"
+        }
+      },
+      {
+        "year": 1976,
+        "name": "Viking 1",
+        "text": "Landed on 20 July 1976 and sent the first pictures from the surface of Mars.",
+        "source": {
+          "label": "NASA: Viking 1",
+          "url": "https://science.nasa.gov/mission/viking-1/"
+        }
+      },
+      {
+        "year": 1997,
+        "name": "Mars Pathfinder",
+        "text": "Landed on 4 July 1997 with Sojourner, the first rover on Mars.",
+        "source": {
+          "label": "NASA: Mars Pathfinder",
+          "url": "https://science.nasa.gov/mission/mars-pathfinder/"
+        }
+      },
+      {
+        "year": 2004,
+        "name": "Spirit and Opportunity",
+        "text": "Twin rovers. Opportunity was planned for 90 sols, worked until June 2018 and drove more than 45 km.",
+        "source": {
+          "label": "NASA: Opportunity",
+          "url": "https://science.nasa.gov/mission/mer-opportunity/"
+        }
+      },
+      {
+        "year": 2006,
+        "name": "Mars Reconnaissance Orbiter",
+        "text": "Went into orbit on 10 March 2006 to study the history of water on Mars.",
+        "source": {
+          "label": "NASA: Mars Reconnaissance Orbiter",
+          "url": "https://science.nasa.gov/mission/mars-reconnaissance-orbiter/"
+        }
+      },
+      {
+        "year": 2012,
+        "name": "Curiosity",
+        "text": "Landed in Gale Crater on 6 August 2012 and has been climbing the slopes of Mount Sharp since.",
+        "source": {
+          "label": "NASA: Curiosity",
+          "url": "https://science.nasa.gov/mission/msl-curiosity/"
+        }
+      },
+      {
+        "year": 2014,
+        "name": "MAVEN",
+        "text": "The first mission devoted to the upper atmosphere of Mars, in orbit for more than 11 years.",
+        "source": {
+          "label": "NASA: MAVEN",
+          "url": "https://science.nasa.gov/mission/maven/"
+        }
+      },
+      {
+        "year": 2018,
+        "name": "InSight",
+        "text": "Landed on 26 November 2018 to study the inside of Mars, and worked until 15 December 2022.",
+        "source": {
+          "label": "NASA: InSight",
+          "url": "https://science.nasa.gov/mission/insight/"
+        }
+      },
+      {
+        "year": 2021,
+        "name": "Perseverance and Ingenuity",
+        "text": "Perseverance landed in Jezero Crater on 18 February 2021 to look for signs of ancient life. On 19 April 2021 its helicopter, Ingenuity, made the first powered flight on another planet.",
+        "source": {
+          "label": "NASA: Perseverance",
+          "url": "https://science.nasa.gov/mission/mars-2020-perseverance/"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": "NASA: Mars facts",
+        "url": "https://science.nasa.gov/mars/facts/"
+      },
+      {
+        "label": "NASA: Perseverance lands on Mars",
+        "url": "https://www.nasa.gov/news-release/touchdown-nasas-mars-perseverance-rover-safely-lands-on-red-planet/"
+      },
+      {
+        "label": "NASA: Basics of Space Flight, interplanetary trajectories",
+        "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/"
+      },
+      {
+        "label": "NASA: Ingenuity Mars Helicopter",
+        "url": "https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/"
+      }
+    ]
+  },
   "facts": [
     {
       "n": 1,
