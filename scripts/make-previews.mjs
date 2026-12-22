@@ -110,6 +110,27 @@ const laterLeg = ({ stop, probe: p, file }) => {
     sub: "From the crew flying one probe there.",
     art: [at(centre(huge.w), 50, huge.html()), at(centre(128), 450, ship(128).html())],
   };
+  // J3 (prompt 301): a stop with a branch vote gets its "A or B?" image, like branch-mars: the stop, the two choices
+  // with a question mark between them, and the probe. Same lines as branch-mars (approved, prompt 63).
+  if (Array.isArray(stop.branchVote) && stop.branchVote.length === 2) {
+    const [a, b] = stop.branchVote.map((id) => campaign.stops.find((s) => s.id === id));
+    const here = fit(`/sprites/${stop.id}.png`, 200);
+    const left = fit(`/sprites/${a.id}.png`, 130);
+    const right = fit(`/sprites/${b.id}.png`, 130);
+    out[`branch-${stop.id}`] = {
+      tone: "blue",
+      label: "CREW VOTE · NEXT STOP",
+      title: `${a.name} or ${b.name}?`,
+      sub: "The crew picks where the probe goes next.",
+      art: [
+        at(30, 40, here.html()),
+        at(40, 300 - Math.round(left.h / 2) + 60, left.html()),
+        at(205, 230, `<span class="q" style="font-size:160px">?</span>`),
+        at(380, 300 - Math.round(right.h / 2) + 60, right.html()),
+        at(110, 470, ship(128).html()),
+      ],
+    };
+  }
   return out;
 };
 

@@ -57,6 +57,15 @@
   --sky-signal-2: #2a1420; /* kf-2a1420 */
   --sky-signal-3: #3a1e10; /* kf-3a1e10 */
   --sky-signal-4: #5a2c12; /* kf-5a2c12 */
+  /* Sky: Storm bands (J3, a cosmetic for everyone who helped on the Jupiter leg): Jupiter's tan zones and rust belts,
+     dimmed to night lower down, then sky-5 and sky-6. Palette colours only. */
+  --sky-storm-1: #3a2a1a; /* kf-3a2a1a, zone */
+  --sky-storm-2: #4a2410; /* kf-4a2410, belt */
+  --sky-storm-3: #543921; /* kf-543921, the bright zone */
+  --sky-storm-4: #3a2414; /* kf-3a2414, zone */
+  --sky-storm-5: #2a170b; /* kf-2a170b, belt */
+  --sky-storm-6: #1f1408; /* kf-1f1408, zone */
+  --sky-storm-spot: #7b3e1d; /* kf-7b3e1d, the Great Red Spot */
 
   /* Windows and surfaces */
   --window-top: #13285a; /* kf-13285a · window gradient top; outline-button hover */
@@ -173,6 +182,13 @@
   --sky-signal-2: #f4e8ee; /* kf-2a1420 */
   --sky-signal-3: #f6e7df; /* kf-3a1e10 */
   --sky-signal-4: #f5dccd; /* kf-5a2c12 */
+  --sky-storm-1: #f3e4d6; /* kf-3a2a1a */
+  --sky-storm-2: #f2ddce; /* kf-4a2410 */
+  --sky-storm-3: #efe6d6; /* kf-543921 */
+  --sky-storm-4: #f4e8df; /* kf-3a2414 */
+  --sky-storm-5: #fbf5ee; /* kf-2a170b */
+  --sky-storm-6: #fcf5f1; /* kf-1f1408 */
+  --sky-storm-spot: #edc8b3; /* kf-7b3e1d */
 
   /* Windows and surfaces */
   --window-top: #ffffff; /* kf-13285a · window gradient top; outline-button hover */

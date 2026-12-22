@@ -33,6 +33,8 @@ export const BLURBS: Record<string, string> = {
   "crew-leader": "Three crewmates brought aboard: your THRUST trails gold stars.",
   "mission-control": "Ten crewmates brought aboard: your probe in mission control blue and white.",
   "signal-orange": "Twenty-five crewmates brought aboard: a sky lit orange at the horizon.",
+  // J3 (prompt 301): wording waiting for Nav's OK.
+  "storm-bands": "Swap your night sky for Jupiter's storm bands.",
 };
 
 /**
@@ -60,7 +62,7 @@ export const COSMETICS: Cosmetic[] = [
 export const FIRST_GOLD: string = campaign.firstGoldCosmetic.id;
 
 /** The ones the game can show so far (their art is in). The rest show as locked teasers, never as choices. */
-export const WIRED = new Set(["mars-dust", "red-dust", "gold-foil", "crew-leader", "mission-control", "signal-orange"]);
+export const WIRED = new Set(["mars-dust", "red-dust", "gold-foil", "crew-leader", "mission-control", "signal-orange", "storm-bands"]);
 
 export function cosmetic(id: string | null | undefined): Cosmetic | undefined {
   return id ? COSMETICS.find((c) => c.id === id) : undefined;

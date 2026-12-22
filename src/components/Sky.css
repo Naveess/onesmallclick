@@ -191,3 +191,34 @@
 .sky--signal-orange .sky__nebula {
   opacity: calc(var(--nebula-opacity) * 0.5);
 }
+
+/* J3 (prompt 301): the Storm-band sky, a cosmetic for everyone who helped on the Jupiter leg. Jupiter's tan zones and
+   rust belts in hard-edged bands (pixel art, no blending), fading to night lower down, with the Great Red Spot in the
+   second belt. Palette colours only (--sky-storm-*, theme.css). The light theme's game pages turn a pale cream. */
+.sky--storm-bands {
+  background:
+    /* the spot: three stepped rows, all 52px wide so they line up, so its edge stays pixel-sharp */
+    linear-gradient(90deg, transparent 0 10px, var(--sky-storm-spot) 10px 42px, transparent 42px) 72% calc(30.5% - 8px) / 52px 6px no-repeat,
+    linear-gradient(var(--sky-storm-spot), var(--sky-storm-spot)) 72% 30.5% / 52px 10px no-repeat,
+    linear-gradient(90deg, transparent 0 10px, var(--sky-storm-spot) 10px 42px, transparent 42px) 72% calc(30.5% + 8px) / 52px 6px no-repeat,
+    linear-gradient(
+      180deg,
+      var(--sky-storm-1) 0 7%,
+      var(--sky-storm-2) 7% 14%,
+      var(--sky-storm-3) 14% 26%,
+      var(--sky-storm-2) 26% 35%,
+      var(--sky-storm-4) 35% 45%,
+      var(--sky-storm-5) 45% 53%,
+      var(--sky-storm-6) 53% 64%,
+      var(--sky-5) 64% 80%,
+      var(--sky-6) 80% 100%
+    );
+}
+
+[data-theme="light"] .sky--plain-light.sky--storm-bands {
+  background: var(--sky-storm-1);
+}
+
+.sky--storm-bands .sky__nebula {
+  opacity: calc(var(--nebula-opacity) * 0.35);
+}

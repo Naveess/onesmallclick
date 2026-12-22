@@ -268,7 +268,7 @@ function GamePiecesSection() {
           ),
         )}
       </div>
-      <p className="kit-note">S3's Crew Leader trail (3 rewarded crewmates), and the Signal Orange sky (25) third below.</p>
+      <p className="kit-note">S3's Crew Leader trail (3 rewarded crewmates), and the Signal Orange sky (25) third below, then J3's Storm-band sky (the Jupiter leg).</p>
       <FlightView {...flightSample} trail="crew-leader" />
       <div className="kit-row kit-cos">
         <div className="kit-cos__sky">
@@ -279,6 +279,9 @@ function GamePiecesSection() {
         </div>
         <div className="kit-cos__sky">
           <Sky look="signal-orange" />
+        </div>
+        <div className="kit-cos__sky">
+          <Sky look="storm-bands" />
         </div>
       </div>
       <p className="kit-note">

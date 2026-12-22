@@ -174,6 +174,15 @@ export const PREVIEW_IMAGES = [
   "arrival-vesta",
   "destination-ceres",
   "destination-vesta",
+  // J3 (prompt 301): the Jupiter leg (two starts) and its Europa or Ganymede vote.
+  "milestone-jupiter-leaving-the-belt",
+  "milestone-jupiter-halfway",
+  "milestone-jupiter-among-the-hildas",
+  "milestone-jupiter-magnetic-bubble",
+  "milestone-jupiter-in-sight",
+  "arrival-jupiter",
+  "destination-jupiter",
+  "branch-jupiter",
 ] as const;
 
 /** The Wordle-style result line (the design's 1e share card, one line per row), easy to paste anywhere. */
