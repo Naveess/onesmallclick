@@ -1,6 +1,6 @@
 {
-  "_note": "AD1b (prompt 307): the About page at /about. Drafted by Claude from what Nav has said (the brief's pitch, the early-access note's 'a side project made by one person'); Nav rewrites it in his own voice. Draft until Nav approves (approved: the date).",
-  "approved": null,
+  "_note": "AD1b (prompt 307): the About page at /about. Drafted by Claude from what Nav has said (the brief's pitch, the early-access note's 'a side project made by one person'); Nav rewrites it in his own voice. Approved by Nav 2026-12-22 (prompt 308).",
+  "approved": "2026-12-22",
   "title": "About OneSmallClick",
   "description": "Who makes OneSmallClick, a shared pixel-art space game where the whole world flies one probe, and why everything around the probe is real.",
   "paragraphs": [

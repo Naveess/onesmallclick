@@ -1,6 +1,6 @@
 {
-  "_note": "AD1b (prompt 307): the FAQ at /faq. Answers are plain text; {fairplay} is replaced with content/fairplay.json howToText. untilLaunch: shown only before content/beta.json endsAt. Draft until Nav approves (approved: the date).",
-  "approved": null,
+  "_note": "AD1b (prompt 307): the FAQ at /faq. Answers are plain text; {fairplay} is replaced with content/fairplay.json howToText. untilLaunch: shown only before content/beta.json endsAt. Approved by Nav 2026-12-22 (prompt 308).",
+  "approved": "2026-12-22",
   "title": "Questions and answers",
   "description": "Answers about OneSmallClick: is it free, do you need an account, is the probe real, how long the trip takes, the daily Ping and vote, fair play and your data.",
   "items": [

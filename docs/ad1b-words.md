@@ -2,7 +2,7 @@
 
 Everything new in AD1b, as it will read on the site. Reply with what's OK (for example "Mars milestones ok", "FAQ ok") or what to change. Nothing here is live until you OK it. Preview it in place with `OSC_DRAFTS=1 npm run dev`.
 
-## Mars milestones: **waiting for your OK**
+## Mars milestones: approved 2026-12-22
 
 ### 1. Past the Moon (/milestones/past-the-moon, 401 words with what's live now)
 
@@ -129,7 +129,7 @@ New sources:
 - [NASA: Mariner 9](https://science.nasa.gov/mission/mariner-9/)
 - [NASA: Mars Reconnaissance Orbiter](https://science.nasa.gov/mission/mars-reconnaissance-orbiter/)
 
-## Mars guide (/destinations/mars): **waiting for your OK**
+## Mars guide (/destinations/mars): approved 2026-12-22
 
 **At a glance**
 
@@ -165,7 +165,7 @@ Sources:
 - [NASA: Basics of Space Flight, interplanetary trajectories](https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/)
 - [NASA: Ingenuity Mars Helicopter](https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/)
 
-## The Grand Tour (/tour): **waiting for your OK**
+## The Grand Tour (/tour): approved 2026-12-22
 
 Title: The Grand Tour
 
@@ -184,7 +184,7 @@ After Mars: At Mars the crew votes: Ceres or Vesta. Only one of them is flown, a
 
 At the end: Beyond Jupiter, the campaign map already shows the rest of the route, out past Saturn, Uranus and Neptune to the edge of the Solar System. Each leg opens when the crew gets near it.
 
-## FAQ (/faq): **waiting for your OK**
+## FAQ (/faq): approved 2026-12-22
 
 Title: Questions and answers
 
@@ -238,7 +238,7 @@ A random id for your device, your game, and your email only if you sign in. The 
 
 Use Report a bug or idea in the game, or email support@onesmallclick.io.
 
-## About (/about): **waiting for your OK**
+## About (/about): approved 2026-12-22
 
 Drafted from what you've said (the brief's pitch, the early-access note's "a side project made by one person"). Rewrite anything in your own words, especially the why.
 

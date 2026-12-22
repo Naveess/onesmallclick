@@ -2,7 +2,7 @@
   "_about": "Approved by Nav on 2026-11-19 (phase 7b). The six milestones on the route, in km travelled from Earth. Each fact was checked against the NASA/JPL pages in 'sources' on 2026-11-19 (Product principle 5). 'fact' and 'sub' show in the milestone moment (1e) and the log; 'page' is the fact page at /milestones/<slug>. Milestones 3 and 4 keep the design's names and distances. E3 (prompt 74): moved from content/milestones.json; 'km' is from the start of the leg, and 'halfway' marks the Halfway Crew badge's milestone. Postcards (prompts 95-97): real NASA photos picked by Nav from contact sheets; each 'postcard' (and the stop's 'landingPostcard') has its NASA id, credit, licence note and source; the images are public/postcards/, made by scripts/make-postcards.py; docs/postcard-photos.md.",
   "stop": "mars",
   "approved": "2026-11-19",
-  "moreApproved": null,
+  "moreApproved": "2026-12-22",
   "milestones": [
     {
       "n": 1,
