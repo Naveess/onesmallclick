@@ -96,7 +96,7 @@ function checkBuilt(drafts) {
   for (const d of dests.filter((x) => x.guide)) {
     const shown = Boolean(d.guideApproved) || drafts;
     const h = html(`destinations/${d.destination}.html`);
-    check(h.includes("Missions that went there") === shown, `${tag}: /destinations/${d.destination} ${shown ? "shows" : "hides"} the guide`);
+    check(h.includes('id="guide-missions"') === shown, `${tag}: /destinations/${d.destination} ${shown ? "shows" : "hides"} the guide`);
     if (shown) check((h.match(/class="dest-fact__text"/g) ?? []).length === d.facts.length, `${tag}: /destinations/${d.destination} still has all ${d.facts.length} facts`);
   }
 }

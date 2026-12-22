@@ -3,6 +3,7 @@
   "stop": "ceres",
   "checked": "2026-11-24",
   "approved": "2026-11-24",
+  "moreApproved": null,
   "milestones": [
     {
       "n": 1,
@@ -29,6 +30,40 @@
         {
           "label": "NASA: Basics of Space Flight, the Solar System",
           "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/"
+        }
+      ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Ahead lies the main asteroid belt, between the orbits of Mars and Jupiter. NASA estimates it holds between 1.1 and 1.9 million asteroids larger than 1 km across, and millions of smaller ones. That sounds crowded, but all the asteroids put together have less mass than Earth's Moon, and they are spread through an enormous amount of space. Most of them follow orbits that are not very stretched out, going round the Sun in the same direction as the planets. Ceres, at the far end of this leg, is the largest object in the belt."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "NASA's Dawn came this way on its journey to the belt. It launched from Cape Canaveral on 27 September 2007 and flew past Mars on 17 February 2009. That flyby was a gravity assist: a spacecraft passing close behind a planet borrows a little of the planet's own motion round the Sun, which changes its speed and direction. Dawn used it to bend its path towards the belt, and reached Vesta in 2011 and Ceres in 2015. To feed its ion engines it carried 425 kg of xenon."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "This is mission 2, and the crew has a new probe: OSC-2 Ceres Hopper, built to hop between the bright salt patches on Ceres. Its upgrades have new names, such as Hop jets and the Brine-cooled ion drive, but they cost and work the same as the Pathfinder's did. The Ceres leg is 186.4 million km long. Arrive within 25 days of launch and the crew earns Gold; within 30, Silver; after that, Bronze."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Asteroid facts",
+          "url": "https://science.nasa.gov/solar-system/asteroids/facts/"
+        },
+        {
+          "label": "NASA: The Dawn spacecraft",
+          "url": "https://science.nasa.gov/mission/dawn/technology/spacecraft/"
+        },
+        {
+          "label": "NASA: Basics of Space Flight, interplanetary trajectories",
+          "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/"
         }
       ],
       "postcard": {
@@ -68,6 +103,44 @@
           "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
         }
       ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "At 2 AU the probe is still short of the main asteroid belt, whose inner edge is about 2.2 AU from the Sun. Once inside, it won't be dodging rocks: the belt's orbits are calm, mostly not very stretched out. Jupiter's gravity keeps changing them, though, and occasional close encounters with Mars or other objects can knock an asteroid out of the belt and send it across the orbits of the other planets. Out here years get longer, too: Mars takes 687 Earth days to go round the Sun, and Ceres takes 4.6 Earth years."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "Out here, running on sunlight gets harder. Dawn had two solar arrays, each 8.3 metres long and covered with 5,740 solar cells. Together they could make more than 10 kilowatts at Earth's distance from the Sun, but only 1.4 kilowatts at Dawn's furthest from the Sun, out at Ceres's distance. That power ran its ion engines, which use an electric charge to fire atoms of xenon out of the back of the spacecraft. The cells could turn about 28% of the sunlight that hit them into electricity, and the arrays could swivel to face the Sun at any angle."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "OSC-2's engine is the crew's taps, so a dimmer Sun doesn't slow it down. The delay keeps growing, though: at 2 AU, sunlight is about 17 minutes old when it reaches the probe. The daily Ping matters as much as it did on the way to Mars. If nobody pings the probe for a day, it drops into safe mode."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA JPL: Galileo flyby of Gaspra yields new information (1991)",
+          "url": "https://www.jpl.nasa.gov/news/galileo-flyby-of-gaspra-yields-new-information/"
+        },
+        {
+          "label": "NASA: Asteroid facts",
+          "url": "https://science.nasa.gov/solar-system/asteroids/facts/"
+        },
+        {
+          "label": "NASA: The Dawn spacecraft",
+          "url": "https://science.nasa.gov/mission/dawn/technology/spacecraft/"
+        },
+        {
+          "label": "NASA: Dawn's ion propulsion",
+          "url": "https://science.nasa.gov/mission/dawn/technology/ion-propulsion/"
+        }
+      ],
       "postcard": {
         "nasaId": "PIA18922",
         "image": "/postcards/pia18922.jpg",
@@ -95,6 +168,32 @@
         {
           "label": "NASA: Ceres facts",
           "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+        }
+      ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Ceres is more like the rocky planets than like its asteroid neighbours, though it is much less dense. It has layers inside, but they aren't as clearly defined as Earth's. Dawn measured Ceres's gravity and shape and found that its density increases with depth. Early in its history, heavy rock sank to form a mantle under a lighter crust rich in water. That kind of layering is typical of small planets like Ceres and Vesta, and it sets them apart from ordinary asteroids. Dawn also found ammonia on Ceres, a hint that its materials, or even Ceres itself, came from the outer solar system, and that the early solar system was reshuffled at least once."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "Telescopes were learning about Ceres long before Dawn arrived. NASA's Hubble Space Telescope watched it rotate in 2003 and 2004 and showed that it is nearly round. Its low density suggested it is about 25% ice by mass, which would make it the most water-rich body in the inner solar system after Earth, counting the total amount of water. In 2012 and 2013, scientists using the Herschel Space Observatory found evidence of water vapour at Ceres. Models before Dawn put Ceres's water in an icy layer wrapped round a rocky mantle, and Hubble's observations backed that up."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "Halfway is a good moment to check the arrival date on the home screen. It's a forecast, worked out from the probe's average speed over the last day, so a burst of taps nudges it rather than swinging it about. Whatever medal the crew earns, Ceres gives everyone salt-brine batteries, which raise the offline cap for the whole crew, forever: 40 extra minutes for Gold, 30 for Silver and 20 for Bronze."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Dawn at Ceres",
+          "url": "https://science.nasa.gov/mission/dawn/science/ceres/"
         }
       ],
       "postcard": {
@@ -133,6 +232,36 @@
           "url": "https://science.nasa.gov/mission/dawn/technology/ion-propulsion/"
         }
       ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Vesta is the second most massive body in the belt, about 530 km across, and it holds almost 9% of the mass of all the asteroids. Its south pole carries a giant scar: Rheasilvia, a crater about 500 km wide. The collision that made it, less than a billion years ago, blasted away about 1% of Vesta's mass, and pieces of it still reach us. Scientists think about 6% of all the meteorites found on Earth came from that ancient impact. It is almost round, so it is very nearly classed as a dwarf planet."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "Dawn's ion engines sounded like science fiction. Each of its three thrusters was 30 cm across, and they ran one at a time, firing charged atoms of xenon out at 7 to 10 times the speed of a chemical rocket's exhaust. The push was tiny, about the force of holding a single sheet of paper in your hand: at full throttle Dawn needed four days to reach motorway speed. But it kept thrusting for years, and in the end its ion engines changed its speed about as much as its whole launch rocket had."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "If the crew had picked Vesta at Mars, this is where they would be landing, with OSC-2 Vesta Surveyor and a Vesta ore smelter that makes upgrades cheaper. The Vesta leg is 125.1 million km, a third shorter than this one. Either way, the next leg goes to Jupiter, so the two routes meet again there. From Vesta's orbit, about 2.36 AU from the Sun, Ceres is still about 61 million km further out."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Dawn at Vesta",
+          "url": "https://science.nasa.gov/mission/dawn/science/vesta/"
+        },
+        {
+          "label": "NASA: Asteroid facts",
+          "url": "https://science.nasa.gov/solar-system/asteroids/facts/"
+        }
+      ],
       "postcard": {
         "nasaId": "PIA14778",
         "image": "/postcards/pia14778.jpg",
@@ -167,6 +296,44 @@
         {
           "label": "NASA: Dawn at Ceres",
           "url": "https://science.nasa.gov/mission/dawn/science/ceres/"
+        }
+      ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "The brightest spots on Ceres are in Occator Crater, and Dawn found that they are deposits of carbonates and other salts. None of Ceres's craters is more than 280 km wide, which surprised scientists: in 4.5 billion years Ceres must have been hit by many large asteroids. Ice, or salt, just below the surface may have slowly smoothed the biggest craters away, or ice volcanoes may have erased some of them. Inside some craters are places that are always in shadow. Without direct sunlight, these cold traps could hold water ice for long periods of time."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "On 6 March 2015 Dawn was about 61,000 km from Ceres when the dwarf planet's gravity captured it, after a journey of 4.9 billion km and 7.5 years. Dawn then spiralled down to lower orbits and kept working until its hydrazine, the fuel that kept it pointed at Earth, ran out on 31 October 2018. It is still circling Ceres: engineers are more than 99% confident its orbit will last at least 50 years. Dawn was left in orbit on purpose: Ceres interests scientists who study the chemistry that leads to life, so NASA follows strict planetary protection rules for the spacecraft."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "An hour before arrival, at today's pace, the landing burn starts. From then the landing time is fixed, and the crew's pushes fill the burn bar, with every THRUST tap counting double. Fill the bar and the landing is stuck, with a gold-framed postcard; miss it and it's a rough landing, which never costs the crew anything. Then the probe settles into orbit round Ceres."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Ceres facts",
+          "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+        },
+        {
+          "label": "NASA JPL: Dawn becomes the first mission to orbit a dwarf planet (6 March 2015)",
+          "url": "https://www.jpl.nasa.gov/news/nasa-spacecraft-becomes-first-to-orbit-a-dwarf-planet/"
+        },
+        {
+          "label": "NASA: The Dawn spacecraft",
+          "url": "https://science.nasa.gov/mission/dawn/technology/spacecraft/"
+        },
+        {
+          "label": "NASA JPL: Dawn's mission to the asteroid belt comes to an end (1 November 2018)",
+          "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/"
         }
       ],
       "postcard": {

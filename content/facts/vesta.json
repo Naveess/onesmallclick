@@ -3,6 +3,92 @@
   "destination": "vesta",
   "checked": "2026-11-24",
   "approved": "2026-11-24",
+  "guideApproved": null,
+  "guide": {
+    "missionsTitle": "How we got to know Vesta",
+    "overview": [
+      "Vesta is the second most massive body in the main asteroid belt, after the dwarf planet Ceres, and the largest asteroid, about 530 km across. It holds almost 9% of the mass of all the asteroids, and orbits about 2.36 times as far from the Sun as Earth. It is almost round, so it is very nearly classed as a dwarf planet.",
+      "Unlike most asteroids, Vesta has a crust, a mantle and an iron core, like a small planet. Its south pole carries Rheasilvia, a crater about 500 km wide with a central peak that rivals Olympus Mons. Debris from that collision still falls to Earth: about 6% of the meteorites found here came from Vesta."
+    ],
+    "gettingThere": [
+      "From Mars, the game's Vesta leg is 125.1 million km: the gap between the two orbits' average distances from the Sun, and the shorter of the two choices at Mars. A real spacecraft flies further, because its path curves round the Sun. NASA's Dawn launched on 27 September 2007, flew past Mars in 2009 and went into orbit around Vesta on 16 July 2011.",
+      "In the game the leg begins when the crew picks Vesta over Ceres at Mars, and how long it takes depends on the crew: arrive within 25 days of launch for Gold, within 30 for Silver. From Vesta, the next leg goes on to Jupiter."
+    ],
+    "missions": [
+      {
+        "year": 1807,
+        "name": "Discovery",
+        "text": "Heinrich Wilhelm Olbers found Vesta at Bremen, in Germany, on 29 March 1807: the fourth asteroid ever discovered.",
+        "source": {
+          "label": "NASA: Vesta",
+          "url": "https://science.nasa.gov/solar-system/asteroids/4-vesta/"
+        }
+      },
+      {
+        "year": 1994,
+        "name": "Hubble's first look",
+        "text": "Hubble Space Telescope pictures showed that one side of Vesta looked flattened.",
+        "source": {
+          "label": "NASA: Hubble reveals huge crater on the surface of the asteroid Vesta (1997)",
+          "url": "https://science.nasa.gov/missions/hubble/hubble-reveals-huge-crater-on-the-surface-of-the-asteroid-vesta/"
+        }
+      },
+      {
+        "year": 1996,
+        "name": "Hubble finds the crater",
+        "text": "Hubble took 78 pictures when Vesta came close in May 1996, revealing a giant crater at its south pole.",
+        "source": {
+          "label": "NASA: Hubble reveals huge crater on the surface of the asteroid Vesta (1997)",
+          "url": "https://science.nasa.gov/missions/hubble/hubble-reveals-huge-crater-on-the-surface-of-the-asteroid-vesta/"
+        }
+      },
+      {
+        "year": 2007,
+        "name": "Dawn launches",
+        "text": "NASA's Dawn left Cape Canaveral on 27 September 2007, bound for Vesta and then Ceres.",
+        "source": {
+          "label": "NASA: The Dawn spacecraft",
+          "url": "https://science.nasa.gov/mission/dawn/technology/spacecraft/"
+        }
+      },
+      {
+        "year": 2011,
+        "name": "Dawn arrives",
+        "text": "On 16 July 2011 Dawn became the first spacecraft to orbit a body in the asteroid belt.",
+        "source": {
+          "label": "NASA JPL: Dawn's mission to the asteroid belt comes to an end (1 November 2018)",
+          "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/"
+        }
+      },
+      {
+        "year": 2012,
+        "name": "Dawn leaves",
+        "text": "Dawn left Vesta on 5 September 2012 and set off for Ceres.",
+        "source": {
+          "label": "NASA: Vesta",
+          "url": "https://science.nasa.gov/solar-system/asteroids/4-vesta/"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": "NASA: Vesta",
+        "url": "https://science.nasa.gov/solar-system/asteroids/4-vesta/"
+      },
+      {
+        "label": "NASA: Dawn at Vesta",
+        "url": "https://science.nasa.gov/mission/dawn/science/vesta/"
+      },
+      {
+        "label": "NASA: Hubble reveals huge crater on the surface of the asteroid Vesta (1997)",
+        "url": "https://science.nasa.gov/missions/hubble/hubble-reveals-huge-crater-on-the-surface-of-the-asteroid-vesta/"
+      },
+      {
+        "label": "NASA JPL: Dawn's mission to the asteroid belt comes to an end (1 November 2018)",
+        "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/"
+      }
+    ]
+  },
   "facts": [
     {
       "n": 1,

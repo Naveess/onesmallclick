@@ -3,6 +3,118 @@
   "destination": "jupiter",
   "checked": "2026-12-16",
   "approved": "2026-12-16",
+  "guideApproved": null,
+  "guide": {
+    "overview": [
+      "Jupiter is the fifth planet from the Sun and by far the biggest: more than twice as massive as all the other planets put together, and 11 times wider than Earth. It orbits an average of 778 million km from the Sun, 5.2 times as far out as Earth, so sunlight takes 43 minutes to get there, and a year lasts about 12 Earth years.",
+      "Jupiter has no solid surface. It is mostly hydrogen and helium, like the Sun, under stripes of cold, windy ammonia and water clouds. Its Great Red Spot is a storm twice as wide as Earth. With four big moons, Io, Europa, Ganymede and Callisto, and many small ones, it is like a miniature solar system."
+    ],
+    "gettingThere": [
+      "The game's leg to Jupiter is 364.1 million km from Ceres, or 425.4 million km from Vesta, depending on the crew's choice at Mars. Real missions take years, because they curve round the Sun and often swing past other planets for speed. Pioneer 10 launched on 2 March 1972 and flew past Jupiter 21 months later. Juno took five years and 2.8 billion km to reach orbit, and Europa Clipper, launched in October 2024, is travelling 2.9 billion km to arrive in April 2030.",
+      "In the game, how long it takes depends on the crew: arrive within 25 days of launch for Gold, within 30 for Silver. At Jupiter the crew votes on the next stop, Europa or Ganymede, and mission 3 begins."
+    ],
+    "missions": [
+      {
+        "year": 1973,
+        "name": "Pioneer 10",
+        "text": "The first spacecraft to fly past Jupiter, on 4 December 1973, 130,354 km from the planet.",
+        "source": {
+          "label": "NASA: Pioneer 10",
+          "url": "https://science.nasa.gov/mission/pioneer-10/"
+        }
+      },
+      {
+        "year": 1974,
+        "name": "Pioneer 11",
+        "text": "Flew three times closer than Pioneer 10, on 3 December 1974, and sent the first pictures of Jupiter's polar regions.",
+        "source": {
+          "label": "NASA: Pioneer 11",
+          "url": "https://science.nasa.gov/mission/pioneer-11/"
+        }
+      },
+      {
+        "year": 1979,
+        "name": "Voyager 1",
+        "text": "Closest approach on 5 March 1979. It discovered Jupiter's faint rings.",
+        "source": {
+          "label": "NASA: Voyager 1",
+          "url": "https://science.nasa.gov/mission/voyager/voyager-1/"
+        }
+      },
+      {
+        "year": 1979,
+        "name": "Voyager 2",
+        "text": "Flew past on 9 July 1979, then went on to Saturn, Uranus and Neptune.",
+        "source": {
+          "label": "NASA: Voyager 2",
+          "url": "https://science.nasa.gov/mission/voyager/voyager-2/"
+        }
+      },
+      {
+        "year": 1992,
+        "name": "Ulysses",
+        "text": "Used Jupiter's gravity on 8 February 1992 to leave the plane of the planets and fly over the Sun's poles.",
+        "source": {
+          "label": "NASA: Ulysses",
+          "url": "https://science.nasa.gov/mission/ulysses/"
+        }
+      },
+      {
+        "year": 1995,
+        "name": "Galileo",
+        "text": "The first spacecraft to orbit an outer planet, from 7 December 1995, and the first to send a probe into one's atmosphere.",
+        "source": {
+          "label": "NASA: Galileo",
+          "url": "https://science.nasa.gov/mission/galileo/"
+        }
+      },
+      {
+        "year": 2007,
+        "name": "New Horizons",
+        "text": "Swung past Jupiter on 28 February 2007, gaining about 14,000 km an hour on its way to Pluto.",
+        "source": {
+          "label": "NASA: New Horizons",
+          "url": "https://science.nasa.gov/mission/new-horizons/"
+        }
+      },
+      {
+        "year": 2016,
+        "name": "Juno",
+        "text": "In orbit since 4 July 2016: the first solar-powered spacecraft at Jupiter, flying over its poles.",
+        "source": {
+          "label": "NASA: Juno",
+          "url": "https://science.nasa.gov/mission/juno/"
+        }
+      },
+      {
+        "year": 2030,
+        "name": "Europa Clipper",
+        "text": "Launched on 14 October 2024 and due in April 2030, to study whether Europa could support life.",
+        "source": {
+          "label": "NASA: Europa Clipper",
+          "url": "https://science.nasa.gov/mission/europa-clipper/"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": "NASA: Jupiter facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      {
+        "label": "NASA: Pioneer 10",
+        "url": "https://science.nasa.gov/mission/pioneer-10/"
+      },
+      {
+        "label": "NASA: Juno",
+        "url": "https://science.nasa.gov/mission/juno/"
+      },
+      {
+        "label": "NASA: Europa Clipper",
+        "url": "https://science.nasa.gov/mission/europa-clipper/"
+      }
+    ]
+  },
   "facts": [
     {
       "n": 1,

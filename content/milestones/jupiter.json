@@ -3,6 +3,7 @@
   "stop": "jupiter",
   "checked": "2026-12-16",
   "approved": "2026-12-16",
+  "moreApproved": null,
   "milestones": [
     {
       "n": 1,
@@ -28,6 +29,36 @@
         {
           "label": "NASA: Pioneer 10",
           "url": "https://science.nasa.gov/mission/pioneer-10/"
+        }
+      ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Behind the probe, the belt's asteroids range from Vesta, the largest at about 530 km across, down to rocks less than 10 metres wide. Jupiter's gravity, and occasional close passes by Mars, can knock asteroids out of the belt and send them across the other planets' orbits. Stray asteroids have hit Earth and the other planets in the past, playing a major part in their geological history and in the evolution of life on Earth. All of them put together have less mass than Earth's Moon."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "The first close-up pictures of an asteroid came from NASA's Galileo on its way to Jupiter. It flew past Gaspra on 29 October 1991, 1,601 km away, and past Ida on 28 August 1993, at 2,400 km. Pioneer 10, which crossed the belt first, also had another first: it was the first spacecraft to run entirely on nuclear electrical power, two generators that made about 140 watts during its Jupiter flyby. It was also the first spacecraft sent on a path that will take it out of the solar system into interstellar space."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "Where this leg starts depends on the crew's choice at Mars: from Ceres, or from Vesta further in. Either way, the probe crosses the belt's outer edge here and flies the same route from now on. Jupiter's planet tech is a gravity slingshot: more credits from auto-thrust for the whole crew, forever, 5% for Gold, 3% for Silver and 2% for Bronze."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Asteroid facts",
+          "url": "https://science.nasa.gov/solar-system/asteroids/facts/"
+        },
+        {
+          "label": "NASA: Galileo",
+          "url": "https://science.nasa.gov/mission/galileo/"
         }
       ],
       "postcard": {
@@ -70,6 +101,44 @@
         {
           "label": "NASA: Basics of Space Flight, the Solar System",
           "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/"
+        }
+      ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Jupiter doesn't travel alone. Two swarms of Trojan asteroids share its orbit round the Sun without ever colliding with it, because they gather around two special places in the orbit, called L4 and L5, where the pull of the Sun and of Jupiter balance. NASA's Lucy, launched on 16 October 2021, is the first mission to explore them. It will fly past eight Trojans and three asteroids in the main belt, remnants of the early solar system. They are trapped in stable orbits that go with Jupiter but never come close to it. Lucy's next flyby is due on 11 August 2027."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "The first spacecraft to cross this gap took 21 months. Pioneer 10 launched on 2 March 1972 and flew past Jupiter on 4 December 1973, 130,354 km from the planet, at about 126,000 km an hour. New Horizons, on its way to Pluto, did it in 13 months: launched on 19 January 2006, it flew past Jupiter on 28 February 2007, and Jupiter's gravity sped it up by about 14,000 km an hour. Around its flyby, Pioneer 10 took about 500 pictures of Jupiter's atmosphere, clearly showing landmarks such as the Great Red Spot."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "Everyone who has pushed on this leg so far earns the Halfway Crew badge, if they don't have it already. The arrival date on the home screen is a forecast from the probe's average speed over the last day. As on every leg, arriving within 25 days of launch earns Gold and within 30 Silver, and every medal earns the gravity slingshot."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Asteroid facts",
+          "url": "https://science.nasa.gov/solar-system/asteroids/facts/"
+        },
+        {
+          "label": "NASA: Lucy",
+          "url": "https://science.nasa.gov/mission/lucy/"
+        },
+        {
+          "label": "NASA: Pioneer 10",
+          "url": "https://science.nasa.gov/mission/pioneer-10/"
+        },
+        {
+          "label": "NASA: New Horizons",
+          "url": "https://science.nasa.gov/mission/new-horizons/"
         }
       ],
       "postcard": {
@@ -118,6 +187,36 @@
           "url": "https://science.nasa.gov/jupiter/facts/"
         }
       ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Jupiter is more than twice as massive as all the other planets put together, and its gravity shapes everything out here, from the Hildas to the spacecraft that fly past. Voyager 2 was timed to pass behind Jupiter in its orbit round the Sun. Falling towards the planet it sped up, and Jupiter's pull flung it onwards faster than before, while Jupiter lost a tiny bit of its own orbital energy. Without Jupiter there, Voyager would have fallen back towards the Sun. Navigators call this a gravity assist."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "Ulysses, a joint mission of the European Space Agency and NASA, used Jupiter to go somewhere no spacecraft had gone: over the poles of the Sun. It left the Space Shuttle Discovery on 6 October 1990 at 15.4 km a second, the fastest any human-made object had gone at the time. On 8 February 1992 it passed 378,400 km from Jupiter, the fifth spacecraft to get there, and Jupiter's gravity swung it out of the plane of the planets. After 17 days passing through and studying the Jupiter system it headed down and back towards the Sun, and it went on working for more than four times as long as expected."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "Some days the crew's vote on this leg includes a detour: wave at the Trojan asteroids, follow Pioneer 10's path, or watch Io's volcanoes from a safe distance. Each one shows a fact about Jupiter's neighbourhood and costs the probe an hour or a few. The faster option wins time back."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Basics of Space Flight, interplanetary trajectories",
+          "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/"
+        },
+        {
+          "label": "NASA: Ulysses",
+          "url": "https://science.nasa.gov/mission/ulysses/"
+        }
+      ],
       "postcard": {
         "nasaId": "PIA00011",
         "image": "/postcards/pia00011.jpg",
@@ -147,6 +246,40 @@
         {
           "label": "NASA: Jupiter facts",
           "url": "https://science.nasa.gov/jupiter/facts/"
+        }
+      ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Deep inside the bubble orbits Io, the most volcanically active world in the solar system. It has hundreds of volcanoes, some throwing up lava fountains dozens of kilometres high, and even lakes of molten lava. Io is caught in a tug-of-war between Jupiter's massive gravity and the smaller, precisely timed pulls of two neighbouring moons further out, Europa and Ganymede. Its eruptions are sometimes so powerful that large telescopes on Earth can see them. Only slightly larger than our Moon, Io is about a quarter of Earth's width."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "NASA's Juno flies right through Jupiter's radiation belts. To survive, it carries the first electronics vault of its kind: a titanium box about the size of a large car's boot, weighing 180 kg, that shields its sensitive electronics. Juno reached orbit on 4 July 2016, after a five-year, 2.8 billion km journey. Pioneer 10 showed how far Jupiter's bubble reaches: when it crossed Saturn's orbit in 1976, Jupiter's magnetic tail, almost 800 million km long, covered the whole distance between the two planets. Juno completed its main mission by mid-2021, and NASA gave it 42 more orbits, which took it past Ganymede, Europa and Io. On 7 June 2021 it flew within about 1,050 km of Ganymede."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "From here the end of the leg comes quickly: the last milestone is only about 1.1 million km ahead. Everyone who helps on this leg gets the Storm-band sky when the probe arrives, which swaps the night sky behind the game for Jupiter's storm bands. It's only a look, so it never changes the game."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Io",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/"
+        },
+        {
+          "label": "NASA: Juno",
+          "url": "https://science.nasa.gov/mission/juno/"
+        },
+        {
+          "label": "NASA: Pioneer 10",
+          "url": "https://science.nasa.gov/mission/pioneer-10/"
         }
       ],
       "postcard": {
@@ -186,6 +319,44 @@
         {
           "label": "NASA: Jupiter facts",
           "url": "https://science.nasa.gov/jupiter/facts/"
+        }
+      ],
+      "more": [
+        {
+          "h": "What's out there",
+          "p": [
+            "Two of the moons inside Callisto's orbit may hide oceans. Ganymede, the largest moon in the solar system and bigger than the planet Mercury, is the only moon known to have its own magnetic field, which makes auroras, and there is strong evidence that it has an underground saltwater ocean that may hold more water than all the water on Earth's surface. Europa has strong evidence of a saltwater ocean too, and it may be one of the best places to look for somewhere life could exist beyond Earth. Callisto, the outermost of the four, has very few small craters, a sign of only a little activity on its surface."
+          ]
+        },
+        {
+          "h": "Who's been here",
+          "p": [
+            "NASA's Galileo was the first spacecraft to orbit an outer planet. It arrived on 7 December 1995, and its probe, released five months earlier, dived into Jupiter's atmosphere at 47.6 km a second. Over 34 orbits Galileo made 35 close passes of Jupiter's big moons, 11 of them at Europa. On 21 September 2003 it was steered into Jupiter on purpose, so it could never crash into Europa. NASA's Europa Clipper, launched on 14 October 2024, is due at Jupiter in April 2030. Galileo travelled about 4.6 billion km from launch to its final plunge. Europa Clipper will make dozens of flybys of Europa to find out whether the ocean under its icy shell has the ingredients for life."
+          ]
+        },
+        {
+          "h": "On the flight deck",
+          "p": [
+            "Next come the landing burn and orbit. Then the crew votes on mission 3's first stop: Europa or Ganymede. Whichever wins, a new probe sets off, OSC-3 Europa Lander or OSC-3 Ganymede Orbiter, with new names for every upgrade."
+          ]
+        }
+      ],
+      "moreSources": [
+        {
+          "label": "NASA: Ganymede",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/"
+        },
+        {
+          "label": "NASA: Europa",
+          "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/"
+        },
+        {
+          "label": "NASA: Galileo",
+          "url": "https://science.nasa.gov/mission/galileo/"
+        },
+        {
+          "label": "NASA: Europa Clipper",
+          "url": "https://science.nasa.gov/mission/europa-clipper/"
         }
       ],
       "postcard": {

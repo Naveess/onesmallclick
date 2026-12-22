@@ -456,7 +456,7 @@ function destinationPage(d) {
 ${proseSection("guide-overview", `${name} at a glance`, g.overview)}
 ${proseSection("guide-getting-there", "Getting there", g.gettingThere)}
       <section class="window prose" aria-labelledby="guide-missions">
-        <h2 id="guide-missions" class="page__h2">Missions that went there</h2>
+        <h2 id="guide-missions" class="page__h2">${esc(g.missionsTitle ?? "Missions that went there")}</h2>
         <ol class="dest-missions">
 ${g.missions
   .map((m) => `          <li><span class="dest-missions__year num">${m.year}</span> <span><a href="${esc(m.source.url)}" rel="noopener">${esc(m.name)}</a>: ${esc(m.text)}</span></li>`)

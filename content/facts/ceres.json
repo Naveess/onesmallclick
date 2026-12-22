@@ -3,6 +3,101 @@
   "destination": "ceres",
   "checked": "2026-11-24",
   "approved": "2026-11-24",
+  "guideApproved": null,
+  "guide": {
+    "missionsTitle": "How we got to know Ceres",
+    "overview": [
+      "Ceres is the largest object in the asteroid belt between Mars and Jupiter, and the only dwarf planet in the inner solar system. It is about 940 km across and orbits an average of 413 million km from the Sun, 2.8 times as far out as Earth, so sunlight takes 22 minutes to get there. A day on Ceres lasts about 9 hours, and a year 4.6 Earth years.",
+      "Ceres may be as much as a quarter water, most of it ice. Its bright spots, the brightest in Occator Crater, are deposits of carbonates and other salts, and NASA's Dawn found signs of recent, maybe still ongoing, activity. That makes Ceres one of the few places where scientists would like to search for signs of life."
+    ],
+    "gettingThere": [
+      "From Mars, the game's Ceres leg is 186.4 million km: the gap between the two orbits' average distances from the Sun. A real spacecraft flies further, because its path curves round the Sun. NASA's Dawn launched on 27 September 2007, flew past Mars in 2009, spent 2011 and 2012 at Vesta, and went into orbit around Ceres on 6 March 2015, after 4.9 billion km and 7.5 years.",
+      "In the game the leg begins when the crew picks Ceres over Vesta at Mars, and how long it takes depends on the crew. The arrival date on the home screen moves as people play: arrive within 25 days of launch for Gold, within 30 for Silver."
+    ],
+    "missions": [
+      {
+        "year": 1801,
+        "name": "Discovery",
+        "text": "Giuseppe Piazzi spotted Ceres, the first object ever found in the main asteroid belt. It was called a planet, then an asteroid.",
+        "source": {
+          "label": "NASA: Dawn at Ceres",
+          "url": "https://science.nasa.gov/mission/dawn/science/ceres/"
+        }
+      },
+      {
+        "year": 2003,
+        "name": "Hubble",
+        "text": "NASA's Hubble Space Telescope watched Ceres rotate in 2003 and 2004 and showed it is nearly round.",
+        "source": {
+          "label": "NASA: Dawn at Ceres",
+          "url": "https://science.nasa.gov/mission/dawn/science/ceres/"
+        }
+      },
+      {
+        "year": 2006,
+        "name": "Dwarf planet",
+        "text": "Ceres was named a dwarf planet, along with Pluto and Eris, in recognition of its planet-like qualities.",
+        "source": {
+          "label": "NASA: Dawn at Ceres",
+          "url": "https://science.nasa.gov/mission/dawn/science/ceres/"
+        }
+      },
+      {
+        "year": 2007,
+        "name": "Dawn launches",
+        "text": "NASA's Dawn left Cape Canaveral on 27 September 2007, bound for Vesta and then Ceres.",
+        "source": {
+          "label": "NASA: The Dawn spacecraft",
+          "url": "https://science.nasa.gov/mission/dawn/technology/spacecraft/"
+        }
+      },
+      {
+        "year": 2012,
+        "name": "Herschel",
+        "text": "Scientists using the Herschel Space Observatory found evidence of water vapour at Ceres, in 2012 and 2013.",
+        "source": {
+          "label": "NASA: Dawn at Ceres",
+          "url": "https://science.nasa.gov/mission/dawn/science/ceres/"
+        }
+      },
+      {
+        "year": 2015,
+        "name": "Dawn arrives",
+        "text": "On 6 March 2015 Dawn became the first spacecraft to orbit a dwarf planet, and the first to orbit two worlds beyond Earth.",
+        "source": {
+          "label": "NASA JPL: Dawn becomes the first mission to orbit a dwarf planet (6 March 2015)",
+          "url": "https://www.jpl.nasa.gov/news/nasa-spacecraft-becomes-first-to-orbit-a-dwarf-planet/"
+        }
+      },
+      {
+        "year": 2018,
+        "name": "Dawn's last days",
+        "text": "Dawn ran out of hydrazine and fell silent on 1 November 2018. It is still in orbit, and will be for decades.",
+        "source": {
+          "label": "NASA JPL: Dawn's mission to the asteroid belt comes to an end (1 November 2018)",
+          "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "label": "NASA: Ceres facts",
+        "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+      },
+      {
+        "label": "NASA: Dawn at Ceres",
+        "url": "https://science.nasa.gov/mission/dawn/science/ceres/"
+      },
+      {
+        "label": "NASA JPL: Dawn becomes the first mission to orbit a dwarf planet (6 March 2015)",
+        "url": "https://www.jpl.nasa.gov/news/nasa-spacecraft-becomes-first-to-orbit-a-dwarf-planet/"
+      },
+      {
+        "label": "NASA JPL: Dawn's mission to the asteroid belt comes to an end (1 November 2018)",
+        "url": "https://www.jpl.nasa.gov/news/nasas-dawn-mission-to-asteroid-belt-comes-to-end/"
+      }
+    ]
+  },
   "facts": [
     {
       "n": 1,
