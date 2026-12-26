@@ -303,7 +303,9 @@
   gap: 18px;
 }
 
-/* Start pushing: styled like THRUST (its fixed colours, the same in both themes). */
+/* Start pushing: styled like THRUST (its fixed colours, the same in both themes). Prompt 314 (Nav's OK): its face is
+   THRUST's ramp from --thrust-3 to --thrust-5, so the label is at least 6.3:1 on every stop (it was
+   4.3:1 on --thrust-2); no new colours. */
 .land-cta {
   display: inline-flex;
   align-items: center;
@@ -312,7 +314,7 @@
   min-height: 64px;
   padding: 0 26px;
   box-sizing: border-box;
-  background: radial-gradient(circle at 50% 18%, var(--thrust-1) 0 22%, var(--thrust-2) 22% 46%, var(--thrust-3) 46% 74%, var(--thrust-4) 74%);
+  background: radial-gradient(circle at 50% 18%, var(--thrust-3) 0 46%, var(--thrust-4) 46% 74%, var(--thrust-5) 74%);
   border: 4px solid var(--thrust-gap);
   outline: 4px solid var(--thrust-rim);
   box-shadow: 0 6px 0 4px var(--thrust-6), 0 0 26px 4px rgb(140 207 255 / 0.35);

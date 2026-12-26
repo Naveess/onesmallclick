@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const KEY = /^ADMIN_KEY\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(`${ROOT}/.dev.vars`, "utf-8"))[1];
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
-const PAGES = ["/play", "/?about", "/map", "/ranks", "/profile", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin", "/nonsense-page", "/tour", "/faq", "/about", "/milestones/halfway"]; // AD1a: the 404 page too; AD1b: the new pages (run the dev server with OSC_DRAFTS=1 to check the drafts too)
+const PAGES = ["/play", "/?about", "/map", "/ranks", "/profile", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin", "/nonsense-page", "/tour", "/faq", "/about", "/milestones/halfway", "/journal"]; // AD1a: the 404 page too; AD1b: the new pages; AD1c: the journal (run the dev server with OSC_DRAFTS=1 to check the drafts too)
 // [width, height, mobile, theme, text size (decision 61)]
 const VIEWS = [
   [375, 812, true, "dark", "normal"],
@@ -132,9 +132,9 @@ const MEASURE = `(() => {
     let op = 1;
     for (let a = el; a; a = a.parentElement) op *= +getComputedStyle(a).opacity;
     const bgs = backdrop(el);
-    // THRUST and the landing's Start pushing keep THRUST's fixed colours, outlined by a dark shadow (agreed
-    // 2026-11-18); a disabled control isn't held to a contrast minimum.
-    const fixed = el.closest(".thrust, .land-cta, :disabled, [aria-disabled='true']");
+    // THRUST keeps its fixed colours, outlined by a dark shadow (agreed 2026-11-18); a disabled control isn't held to a
+    // contrast minimum. The landing's Start pushing is checked since prompt 314 (its face went two steps darker).
+    const fixed = el.closest(".thrust, :disabled, [aria-disabled='true']");
     if (fg && bgs && !fixed) {
       const need = size < 16 ? 7 : 4.5;
       const scored = bgs.map((b) => [ratio(mix(fg, b, fg[3] * op), b), b]).sort((x, y) => x[0] - y[0]);
@@ -189,7 +189,7 @@ for (const [w, h, mobile, theme, textSize] of VIEWS) {
 }
 
 // E4b part 2c: the cosmetic skies behind the game pages (each is drawn on the page's own sky, as if it were on).
-const COSMETIC_SKIES = ["mars-dust", "signal-orange", "storm-bands"];
+const COSMETIC_SKIES = ["mars-dust", "signal-orange", "storm-bands", "salt-glow"];
 const GAME_PAGES = ["/play", "/map", "/ranks", "/profile", "/log"];
 for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });

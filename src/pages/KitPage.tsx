@@ -283,9 +283,12 @@ function GamePiecesSection() {
         <div className="kit-cos__sky">
           <Sky look="storm-bands" />
         </div>
+        <div className="kit-cos__sky">
+          <Sky look="salt-glow" />
+        </div>
       </div>
       <p className="kit-note">
-        <span className="kit-strong">Probe paint (2c part 2).</span> Every probe plain, in Gold foil (the medal golds) and in S3's Mission Control (palette blues;
+        <span className="kit-strong">Probe paint (2c part 2).</span> Every probe plain, in Gold foil (the medal golds) and in S3's Mission Control (palette blues) and in Vesta's Basalt grey (palette greys;
         outlines, blue panels and flames kept). Flying, Gold foil shines now and then.
       </p>
       <div className="kit-row kit-paint">
@@ -294,6 +297,7 @@ function GamePiecesSection() {
             <ProbeArt id={p.id} engine={false} bob={false} paint={null} />
             <ProbeArt id={p.id} engine={false} bob={false} paint="gold-foil" />
             <ProbeArt id={p.id} engine={false} bob={false} paint="mission-control" />
+            <ProbeArt id={p.id} engine={false} bob={false} paint="basalt" />
           </span>
         ))}
       </div>

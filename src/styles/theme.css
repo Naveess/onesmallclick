@@ -66,6 +66,10 @@
   --sky-storm-5: #2a170b; /* kf-2a170b, belt */
   --sky-storm-6: #1f1408; /* kf-1f1408, zone */
   --sky-storm-spot: #7b3e1d; /* kf-7b3e1d, the Great Red Spot */
+  /* Prompt 314: the Salt-glow sky (Ceres): cool grey glow at the horizon, palette colours only. */
+  --sky-salt-1: #121522; /* kf-121522 */
+  --sky-salt-2: #1a1f30; /* kf-1a1f30, the glow */
+  --sky-salt-glint: #3c4560; /* kf-3c4560, the salt spots */
 
   /* Windows and surfaces */
   --window-top: #13285a; /* kf-13285a · window gradient top; outline-button hover */
@@ -189,6 +193,9 @@
   --sky-storm-5: #fbf5ee; /* kf-2a170b */
   --sky-storm-6: #fcf5f1; /* kf-1f1408 */
   --sky-storm-spot: #edc8b3; /* kf-7b3e1d */
+  --sky-salt-1: #eceef5; /* kf-121522 */
+  --sky-salt-2: #e5e7f1; /* kf-1a1f30 */
+  --sky-salt-glint: #cacfde; /* kf-3c4560 */
 
   /* Windows and surfaces */
   --window-top: #ffffff; /* kf-13285a · window gradient top; outline-button hover */

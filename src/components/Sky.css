@@ -222,3 +222,31 @@
 .sky--storm-bands .sky__nebula {
   opacity: calc(var(--nebula-opacity) * 0.35);
 }
+
+/* Prompt 314: the Salt-glow sky, a cosmetic for everyone who helped on the Ceres leg. The night fading to a cool grey
+   glow low down, like the light off Ceres's bright salt deposits, with three salt spots as small pixel squares (the
+   biggest has a stepped edge). Palette colours only (--sky-salt-*, theme.css); kept dark enough that small text keeps
+   7:1. The light theme's game pages turn a pale grey. */
+.sky--salt-glow {
+  background:
+    linear-gradient(var(--sky-salt-glint), var(--sky-salt-glint)) 30% 78% / 12px 8px no-repeat,
+    linear-gradient(90deg, transparent 0 4px, var(--sky-salt-glint) 4px 16px, transparent 16px) 30% calc(78% - 6px) / 20px 4px no-repeat,
+    linear-gradient(var(--sky-salt-glint), var(--sky-salt-glint)) 64% 84% / 8px 4px no-repeat,
+    linear-gradient(var(--sky-salt-glint), var(--sky-salt-glint)) 80% 74% / 4px 4px no-repeat,
+    linear-gradient(
+      180deg,
+      var(--sky-1) 0 12%,
+      var(--sky-2) 12% 26%,
+      var(--sky-3) 26% 40%,
+      var(--sky-salt-1) 40% 58%,
+      var(--sky-salt-2) 58% 100%
+    );
+}
+
+[data-theme="light"] .sky--plain-light.sky--salt-glow {
+  background: var(--sky-salt-1);
+}
+
+.sky--salt-glow .sky__nebula {
+  opacity: calc(var(--nebula-opacity) * 0.5);
+}

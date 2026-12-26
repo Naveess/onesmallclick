@@ -35,6 +35,9 @@ export const BLURBS: Record<string, string> = {
   "signal-orange": "Twenty-five crewmates brought aboard: a sky lit orange at the horizon.",
   // J3 (prompt 301): wording approved by Nav, prompt 302.
   "storm-bands": "Swap your night sky for Jupiter's storm bands.",
+  // Prompt 314 (Nav: "go with everything else"): drafted to match the others.
+  "salt-glow": "Swap your night sky for the glow of Ceres's bright salt.",
+  "basalt": "Your probe in Vesta's basalt grey.",
 };
 
 /**
@@ -46,6 +49,8 @@ export const PAINTS: Record<string, string[]> = {
   "gold-foil": ["#4a2c0a", "#9a6418", "#e0a83a", "#ffd27a", "#fff1b0"],
   // S3: palette blues (kf-1b2a55, kf-3c5a8e, kf-7fb0e6, the silver text #c9d4ee, kf-eef3ff)
   "mission-control": ["#1b2a55", "#3c5a8e", "#7fb0e6", "#c9d4ee", "#eef3ff"],
+  // Prompt 314: Vesta's basalt, palette greys (kf-1a1f30, kf-3c4560, kf-4a5170, kf-6a7aa0, the muted text #a9b7d6).
+  basalt: ["#1a1f30", "#3c4560", "#4a5170", "#6a7aa0", "#a9b7d6"],
 };
 
 type RawStop = { id: string; cosmetics?: { slot: string; id: string; name: string }[] };
@@ -62,7 +67,7 @@ export const COSMETICS: Cosmetic[] = [
 export const FIRST_GOLD: string = campaign.firstGoldCosmetic.id;
 
 /** The ones the game can show so far (their art is in). The rest show as locked teasers, never as choices. */
-export const WIRED = new Set(["mars-dust", "red-dust", "gold-foil", "crew-leader", "mission-control", "signal-orange", "storm-bands"]);
+export const WIRED = new Set(["mars-dust", "red-dust", "gold-foil", "crew-leader", "mission-control", "signal-orange", "storm-bands", "salt-glow", "basalt"]);
 
 export function cosmetic(id: string | null | undefined): Cosmetic | undefined {
   return id ? COSMETICS.find((c) => c.id === id) : undefined;
