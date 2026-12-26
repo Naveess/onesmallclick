@@ -1,6 +1,6 @@
 {
-  "_note": "AD1c (prompt 312): the mission journal at /journal (worker/journal.ts renders it live from D1; scripts/build-pages.mjs writes its page shell). `approved` is the date Nav OKs the journal's own wording below; until then /journal is a noindex DRAFT, out of the sitemap and the menus. Each post has its own `approved`: a post shows only once approved (drafts show on localhost only). In the day lines, {crew}, {km}, {taps}, {pings} and {date} are filled from the game's real numbers.",
-  "approved": null,
+  "_note": "AD1c (prompt 312): the mission journal at /journal (worker/journal.ts renders it live from D1; scripts/build-pages.mjs writes its page shell). `approved` is the date Nav OKs the journal's own wording below; until then /journal is a noindex DRAFT, out of the sitemap and the menus. Approved by Nav 2026-12-26 (prompt 313), with the first post. Each post has its own `approved`: a post shows only once approved (drafts show on localhost only). In the day lines, {crew}, {km}, {taps}, {pings} and {date} are filled from the game's real numbers.",
+  "approved": "2026-12-26",
   "title": "Mission journal",
   "description": "The OneSmallClick mission journal: a page for each day the crew made something happen on the flight, written from the game's real numbers, plus notes from the person who makes the game.",
   "intro": [
@@ -21,7 +21,7 @@
     {
       "date": "2026-12-26",
       "slug": "why-i-built-onesmallclick",
-      "approved": null,
+      "approved": "2026-12-26",
       "title": "Why I built OneSmallClick",
       "description": "Nav, who makes OneSmallClick, on why the whole world flies one probe, why everything around it is real, and what this journal is for.",
       "paragraphs": [
