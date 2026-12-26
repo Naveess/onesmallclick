@@ -1,0 +1,36 @@
+{
+  "_note": "AD1c (prompt 312): the mission journal at /journal (worker/journal.ts renders it live from D1; scripts/build-pages.mjs writes its page shell). `approved` is the date Nav OKs the journal's own wording below; until then /journal is a noindex DRAFT, out of the sitemap and the menus. Each post has its own `approved`: a post shows only once approved (drafts show on localhost only). In the day lines, {crew}, {km}, {taps}, {pings} and {date} are filled from the game's real numbers.",
+  "approved": null,
+  "title": "Mission journal",
+  "description": "The OneSmallClick mission journal: a page for each day the crew made something happen on the flight, written from the game's real numbers, plus notes from the person who makes the game.",
+  "intro": [
+    "This is the probe's journal. When something happens on the flight (a milestone passed, the crew goal reached, a landing burn, an arrival, a new leg), that day gets a page here, made from the game's own numbers and its mission log. Nothing on a day page is made up.",
+    "Quiet days get one line. My own notes, from the person who builds OneSmallClick, sit in between."
+  ],
+  "beforeLaunch": "Daily pages start on launch day, 30 January 2027, when the probe sets off from Earth again.",
+  "dayTitle": "Mission journal: {date}",
+  "dayDescription": "What happened on the OneSmallClick flight on {date}, from the game's real numbers: {summary}.",
+  "dayLine": "{crew} crew pushed the probe {km}, with {taps} taps on THRUST.",
+  "pingLine": "{pings} crew answered the daily Ping to keep the signal alive.",
+  "quietLine": "{crew} crew pushed the probe {km}.",
+  "momentsTitle": "From the mission log",
+  "voteTitle": "The day's vote",
+  "numbersTitle": "The day in numbers",
+  "postLabel": "A NOTE FROM NAV",
+  "posts": [
+    {
+      "date": "2026-12-26",
+      "slug": "why-i-built-onesmallclick",
+      "approved": null,
+      "title": "Why I built OneSmallClick",
+      "description": "Nav, who makes OneSmallClick, on why the whole world flies one probe, why everything around it is real, and what this journal is for.",
+      "paragraphs": [
+        "I'm Nav, and I make OneSmallClick on my own, as a side project. This is the first note in the mission journal, so here's why the game exists.",
+        "Most clicker games are played alone, and the number you grow means nothing outside your own screen. I wanted one number that everybody shares: one probe, flown by the whole world, where every tap from every player pushes the same craft and when it arrives depends on all of us.",
+        "I also wanted the space part to be real. The distance to Mars is the real distance, every fact on the site is checked against a NASA page and linked to it, and the postcards the crew collects are real NASA photos. The probe is a game, but everything around it is real, and I hope a few people learn something about the solar system on the way.",
+        "There's a daily Ping because a real probe needs someone to listen for it. There's a daily vote because a crew should decide together. And there's a landing burn at the end of every leg, an hour where every tap counts double, because arriving somewhere should feel like an event.",
+        "This journal is where the flight gets written down. From launch day, every day something happens gets its own page, made from the game's real numbers, and I'll add notes like this one along the way: what's changed, what's next, and what the crew has done. If you have ideas or find a bug, write to support@onesmallclick.io or come and chat on Discord."
+      ]
+    }
+  ]
+}

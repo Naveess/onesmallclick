@@ -17,6 +17,11 @@ export async function pageOr404(request: Request, env: Env, path: string, res: R
   // A HEAD answer has no body to look at, so ask for the same path with GET.
   const look = request.method === "HEAD" ? await env.ASSETS.fetch(new Request(request.url, { method: "GET" })) : res.clone();
   if (!(await look.text()).includes(SPA_MARK)) return res;
+  return notFoundPage(request, env);
+}
+
+/** The 404 page with a 404 status (AD1c: also for a journal day with no page). */
+export async function notFoundPage(request: Request, env: Env): Promise<Response> {
   const page = await env.ASSETS.fetch(new Request(new URL("/404", request.url), { method: "GET" }));
   const headers = new Headers(page.headers);
   headers.set("Cache-Control", "no-store");

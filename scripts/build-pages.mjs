@@ -6,6 +6,7 @@
 //   public/landing.html                → / for new visitors (phase L1, scripts/landing.mjs; the Worker picks it)
 //   public/tour.html, faq.html, about.html → /tour, /faq, /about (AD1b: content/tour.json, faq.json, about.json)
 //   public/404.html, sitemap.xml       → the Worker's 404 page and /sitemap.xml (AD1a)
+//   public/_journal.html               → the journal's page shell, filled in by worker/journal.ts (AD1c)
 //   public/content.css                 → their stylesheet (the game's fonts, theme and kit, plus src/content/pages.css)
 // The text is in the HTML itself, so search engines (and AdSense) can read it without running scripts.
 // Content: content/milestones/<stop>.json, content/facts/<stop>.json and content/campaign.json. These outputs
@@ -80,6 +81,8 @@ const DRAFT_PART = `<p class="page__note">DRAFT · the sections below wait for a
 const tourCopy = JSON.parse(read("content/tour.json"));
 const faqCopy = JSON.parse(read("content/faq.json"));
 const aboutCopy = JSON.parse(read("content/about.json"));
+// AD1c (prompt 312): the mission journal (worker/journal.ts renders it; this script writes only its page shell).
+const journalCopy = JSON.parse(read("content/journal.json"));
 const guidePages = [
   ["/tour", "Grand Tour", tourCopy, "content/tour.json"],
   ["/faq", "FAQ", faqCopy, "content/faq.json"],
@@ -90,6 +93,7 @@ const guideLinks = () =>
   guidePages
     .filter(([, , c]) => c.approved || SHOW_DRAFTS)
     .map(([href, label]) => `<a href="${href}">${label}</a>`)
+    .concat(journalCopy.approved || SHOW_DRAFTS ? [`<a href="/journal">Journal</a>`] : [])
     .join("\n        ");
 /** One titled window of plain paragraphs (AD1b's extra sections). */
 const proseSection = (id, title, paras) => `      <section class="window prose" aria-labelledby="${id}">
@@ -898,6 +902,16 @@ const notFound = page({
       <p><a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Play</a> <a href="/how-to-play">How to play</a></p>`,
 });
 
+// AD1c (prompt 312): the journal's page shell. The Worker (worker/journal.ts) fills in the path, title, description and
+// body for /journal, each day page and each of Nav's posts; the file itself is never served (it 404s).
+const journalShell = page({
+  path: "__J_PATH__",
+  current: null,
+  title: "__J_TITLE__",
+  description: "__J_DESC__",
+  body: "<!--J_BODY-->",
+});
+
 /** A source file's last commit day (YYYY-MM-DD), for the sitemap's lastmod; today if git can't say. */
 const lastChanged = (file) => {
   try {
@@ -950,6 +964,7 @@ out("tour.html", tour);
 out("faq.html", faq);
 out("about.html", about);
 out("sitemap.xml", sitemap);
+out("_journal.html", journalShell);
 out("privacy.html", privacy);
 out("terms.html", terms);
 out("contact.html", contact);
@@ -957,5 +972,5 @@ legs.forEach((leg) => leg.milestones.forEach((m, i) => out(`milestones/${m.slug}
 destinations.forEach((d) => out(`destinations/${d.destination}.html`, destinationPage(d)));
 const pageCount = legs.reduce((n, l) => n + l.milestones.length, 0);
 console.log(
-  `build-pages: landing, how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, tour, faq, about${SHOW_DRAFTS ? " (WITH DRAFTS: don't deploy this build)" : ""}, 404, sitemap (${sitemapPages.length} pages), content.css ${cssVersion}`,
+  `build-pages: landing, how-to-play, privacy, terms, contact + ${pageCount} milestone pages (${legs.length} legs) + ${destinations.length} destination pages, tour, faq, about, the journal's shell${SHOW_DRAFTS ? " (WITH DRAFTS: don't deploy this build)" : ""}, 404, sitemap (${sitemapPages.length} pages), content.css ${cssVersion}`,
 );

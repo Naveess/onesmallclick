@@ -1,6 +1,7 @@
 # OneSmallClick. Everything is open to crawlers except the game's API.
-# (Phase 9a: without this file the game page was served here.) AD1a (prompt 304): the sitemap, built by scripts/build-pages.mjs.
+# (Phase 9a: without this file the game page was served here.) AD1a (prompt 304): the sitemap, built by scripts/build-pages.mjs; AD1c (prompt 312): the journal's, made live by the Worker.
 User-agent: *
 Disallow: /api/
 
 Sitemap: https://onesmallclick.io/sitemap.xml
+Sitemap: https://onesmallclick.io/journal/sitemap.xml

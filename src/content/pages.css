@@ -268,6 +268,85 @@
   font: 500 calc(18px * var(--ts)) var(--font-ui);
 }
 
+/* --- AD1c (prompt 312): the mission journal (worker/journal.ts) --- */
+.journal.window {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.journal__list,
+.journal__moments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journal__row {
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.journal__row a {
+  color: var(--text);
+}
+
+.journal__row a:hover {
+  color: var(--text-orange);
+}
+
+.journal__date {
+  flex: none;
+  min-width: 11ch;
+  font-size: calc(14px * var(--ts));
+  color: var(--text-muted);
+}
+
+.journal__moment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--line);
+}
+
+.journal__moment:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.journal__moment p {
+  font-size: calc(16px * var(--ts));
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.journal__moment p.journal__time {
+  font-size: calc(14px * var(--ts));
+  color: var(--text-muted);
+}
+
+.journal__h3 {
+  font: 500 calc(16px * var(--ts)) var(--font-ui);
+  color: var(--text-orange);
+}
+
+.journal__photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 /* --- The one ad slot (phase 9b; scripts/ads.mjs). Only in the page while ads are on. ---
    The unit is Google's responsive display ad; the reserved height keeps the page from jumping when it fills. */
 .ad-slot {

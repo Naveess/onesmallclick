@@ -27,6 +27,7 @@
 //   GET  /api/landing         the landing page's live numbers, cached 60 s (phase L1)
 //   GET  /c/<code>            the game with that crew link's link preview (phase S1; run_worker_first in wrangler.jsonc)
 //   GET  /milestones/*, /destinations/*, /how-to-play, /tour, /faq, /about   content pages with absolute preview links (phase S1)
+//   GET  /journal, /journal/<day or post>, /journal/sitemap.xml   the mission journal, live from D1 (AD1c, worker/journal.ts)
 //   GET  /api/admin/state       } /admin's test controls, behind
 //   POST /api/admin/distance    }   Authorization: Bearer <ADMIN_KEY>
 //   POST /api/admin/clock       }
@@ -78,7 +79,8 @@ import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
 import { sendDigest } from "./digest";
 import { home as landingHome, landingApi } from "./landing";
-import { pageOr404 } from "./notfound";
+import { notFoundPage, pageOr404 } from "./notfound";
+import { journalRoute } from "./journal";
 import { buildNews, newsRoute } from "./news";
 import { checkFastClimbers, ensureDevice, guestName, noteTurnstileFail, pendingDevice, pruneFlags, reportName } from "./flags";
 
@@ -119,6 +121,11 @@ export default {
     if (path === "/landing" || path === "/landing.html") return Response.redirect(`${url.origin}/`, 301);
     if (path === "/api/landing" && request.method === "GET") return landingApi(env, url, () => probe(env).landingStats());
     if (path.startsWith("/c/") && request.method === "GET") return crewPage(request, env, url);
+    // AD1c (prompt 312): the mission journal, made live from D1 (worker/journal.ts); its page shell is never served.
+    if (path === "/journal" || path === "/journal/" || path.startsWith("/journal/") || path.startsWith("/_journal")) {
+      const page = path.startsWith("/_journal") ? null : await journalRoute(request, env, url, ctx);
+      return page ?? notFoundPage(request, env);
+    }
     // AD1a: a missing milestone or destination gets the 404 page (worker/notfound.ts) instead of the game.
     if (/^\/(milestones|destinations)\/|^\/(how-to-play|tour|faq|about)\/?$/.test(path)) {
       const missing = await pageOr404(request, env, path, await env.ASSETS.fetch(request));
