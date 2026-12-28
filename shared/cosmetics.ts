@@ -38,6 +38,11 @@ export const BLURBS: Record<string, string> = {
   // Prompt 314 (Nav: "go with everything else"): drafted to match the others.
   "salt-glow": "Swap your night sky for the glow of Ceres's bright salt.",
   "basalt": "Your probe in Vesta's basalt grey.",
+  // Prompt 317 (Nav: "work your way through the pixel art stuff"): drafted to match the others.
+  aurora: "Your THRUST trails Ganymede's aurora glow.",
+  "ring-dust": "Your THRUST trails icy dust from Saturn's rings.",
+  geyser: "Your THRUST trails an Enceladus ice plume.",
+  "fairy-lights": "Your THRUST trails a string of fairy lights.",
 };
 
 /**
@@ -67,7 +72,7 @@ export const COSMETICS: Cosmetic[] = [
 export const FIRST_GOLD: string = campaign.firstGoldCosmetic.id;
 
 /** The ones the game can show so far (their art is in). The rest show as locked teasers, never as choices. */
-export const WIRED = new Set(["mars-dust", "red-dust", "gold-foil", "crew-leader", "mission-control", "signal-orange", "storm-bands", "salt-glow", "basalt"]);
+export const WIRED = new Set(["mars-dust", "red-dust", "gold-foil", "crew-leader", "mission-control", "signal-orange", "storm-bands", "salt-glow", "basalt", "aurora", "ring-dust", "geyser", "fairy-lights"]);
 
 export function cosmetic(id: string | null | undefined): Cosmetic | undefined {
   return id ? COSMETICS.find((c) => c.id === id) : undefined;

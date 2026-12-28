@@ -270,6 +270,11 @@ function GamePiecesSection() {
       </div>
       <p className="kit-note">S3's Crew Leader trail (3 rewarded crewmates), and the Signal Orange sky (25) third below, then J3's Storm-band sky (the Jupiter leg).</p>
       <FlightView {...flightSample} trail="crew-leader" />
+      <p className="kit-note">Prompt 317: the later legs' trails: Ganymede's Aurora, Saturn's Ring dust, Enceladus's Geyser plume, Titania's Fairy lights.</p>
+      <FlightView {...flightSample} trail="aurora" />
+      <FlightView {...flightSample} trail="ring-dust" />
+      <FlightView {...flightSample} trail="geyser" />
+      <FlightView {...flightSample} trail="fairy-lights" />
       <div className="kit-row kit-cos">
         <div className="kit-cos__sky">
           <Sky />

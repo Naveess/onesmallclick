@@ -549,6 +549,48 @@
   background: var(--medal-gold-1);
 }
 
+/* Prompt 317: the later legs' trails. Aurora: Ganymede's glow (kf-8ccfff, kf-7fb0e6). Ring dust: Saturn's icy rings
+   (ki-c9d4ee, kf-8ccfff). Geyser: Enceladus's ice plume (ki-eef3ff, ki-a8b6d6). Fairy lights: Titania (kf-ffb37a,
+   kf-8ccfff, alternating like a string of lights). */
+.flight__trail--aurora {
+  background: var(--space-blue);
+  box-shadow: 0 0 4px rgb(var(--glow-blue) / 0.6);
+}
+
+.flight__trail--aurora.flight__trail--alt {
+  background: var(--space-border);
+}
+
+.flight__trail--ring-dust {
+  background: var(--space-text-soft);
+}
+
+.flight__trail--ring-dust.flight__trail--alt {
+  background: var(--space-blue);
+}
+
+.flight__trail--geyser {
+  background: var(--space-text);
+}
+
+.flight__trail--geyser.flight__trail--alt {
+  background: var(--space-text-muted);
+}
+
+.flight__trail--fairy-lights {
+  background: var(--space-orange);
+  box-shadow: 0 0 3px var(--space-text-warm);
+}
+
+.flight__trail--fairy-lights.flight__trail--alt {
+  background: var(--space-blue);
+  box-shadow: 0 0 3px var(--space-border);
+}
+
+.flight__trail-art--flip {
+  scale: -1 1;
+}
+
 .flight__trail-art {
   position: absolute;
   z-index: 1;

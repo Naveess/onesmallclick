@@ -1,4 +1,18 @@
-# Pixel art: what's made, what's left (28 Dec 2026, prompt 316)
+# Pixel art: what's made, what's left (28 Dec 2026, prompts 316-317)
+
+**Update, prompt 317 (built, not deployed):**
+- **Engine strips: tried, dropped.** `animate_image` got Ceres Hopper (with the blue flame placed at its nozzle by hand) twice, 1 generation each.
+  - The first try turned the flame into a puff that drifted off.
+  - The second, pinned to loop, still lost the flame in one frame and shifted the solar panel.
+  - Neither beats the free blue flame the game already draws at each nozzle, so the other 9 weren't spent and nothing went into the game.
+  - `check-leg` now counts the nozzle flame as made, and the Titan Glider as "no engine (it glides)". Ceres, Vesta and Jupiter are all 100% art now.
+- **The four made trails are in the game:** Aurora (Ganymede), Ring dust (Saturn), Geyser plume (Enceladus, mirrored so the narrow end is at the engine) and Fairy lights (Titania).
+  - Their dot colours come from the palette.
+  - Each has a drafted arrival line in `BLURBS`, which Nav can change.
+  - They're on /kit.
+- **PixelLab: 18 generations left**, nothing needs them.
+- **Still to draw (free, in code):** the eight later skies and paints in section 2 below, the trails excepted. Three of them are pattern paints (Ice-crack, Patchwork, Heart), which need a small addition to src/game/paint.ts. Several need colours outside the palette (teal, the orange haze), which need Nav's OK. Only Ice-crack (Europa) is needed by ~end of April; the rest are for legs months later.
+
 
 Taken from `npm run check-leg <stop>` for every stop, plus `public/sprites/`. Replaces the old "PixelLab art still to make" list.
 

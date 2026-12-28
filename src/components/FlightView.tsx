@@ -83,6 +83,17 @@ interface FlightViewProps {
 /** E4b part 2c: how far a cosmetic trail's strip tucks under the engine flame's tail. */
 const TRAIL_OVERLAP = 8;
 
+/** Each trail's PixelLab strip in public/sprites/trails/ and its size (shown at 2×). The geyser plume is mirrored
+ *  so its narrow end sits at the engine (prompt 317). */
+const TRAIL_ART: Record<string, { file: string; w: number; h: number; flip?: boolean }> = {
+  "red-dust": { file: "red-dust", w: 28, h: 13 },
+  "crew-leader": { file: "crew-leader", w: 28, h: 13 },
+  aurora: { file: "aurora", w: 28, h: 14 },
+  "ring-dust": { file: "ring-dust", w: 28, h: 16 },
+  geyser: { file: "geyser-plume", w: 21, h: 22, flip: true },
+  "fairy-lights": { file: "fairy-light", w: 28, h: 12 },
+};
+
 /** Width of an element in whole pixels, kept up to date. */
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -371,16 +382,19 @@ export function FlightView({
           />
         ))}
         {/* E4b part 2c: a cosmetic trail's PixelLab strip (28 px wide) at 2×, just behind the engine. */}
-        {trailLook && !safe && (
-          <img
-            className={engineOn ? "flight__trail-art flight__trail-art--on" : "flight__trail-art"}
-            src={`/sprites/trails/${trailLook}.png`}
-            alt=""
-            width={56}
-            height={26}
-            style={at(px - 18 - FLAME.frameWidth * fl + shift - 56 + TRAIL_OVERLAP, cy - 13)}
-          />
-        )}
+        {trailLook && TRAIL_ART[trailLook] && !safe && (() => {
+          const t = TRAIL_ART[trailLook];
+          return (
+            <img
+              className={["flight__trail-art", engineOn && "flight__trail-art--on", t.flip && "flight__trail-art--flip"].filter(Boolean).join(" ")}
+              src={`/sprites/trails/${t.file}.png`}
+              alt=""
+              width={t.w * 2}
+              height={t.h * 2}
+              style={at(px - 18 - FLAME.frameWidth * fl + shift - t.w * 2 + TRAIL_OVERLAP, cy - t.h)}
+            />
+          );
+        })()}
 
         <div
           className={safe ? "flight__probe flight__probe--off" : "flight__probe"}

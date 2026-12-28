@@ -228,11 +228,16 @@ function check(stopId) {
   }
 
   // ---------- Art (listed, doesn't fail the leg unless --strict) ----------
+  const nozzles = new Set([...(read("src/components/ProbeArt.tsx").match(/const NOZZLE[^{]*\{([^}]*)\}/)?.[1] ?? "").matchAll(/"([a-z-]+)":/g)].map((x) => x[1]));
   const artItem = (label, path, alt) => art.push({ label, path, ok: has(path) || (alt ? has(alt) : false) });
   for (const p of legProbes.filter(Boolean)) {
     const pathfinder = p.id === "pathfinder";
     artItem(`${p.name}: still`, pathfinder ? "public/sprites/probe.png" : `public/sprites/probe-${p.id}.png`);
-    artItem(`${p.name}: engine strip, 5 frames`, pathfinder ? "public/sprites/thruster-sheet.png" : `public/sprites/thruster-${p.id}-sheet.png`);
+    // Prompt 317: the later probes show the blue flame sheet at their own nozzle (NOZZLE in src/components/ProbeArt.tsx);
+    // PixelLab's animate_image couldn't make a clean loop (prompts 227, 317). The Titan Glider glides: no engine.
+    if (pathfinder) artItem(`${p.name}: engine strip, 5 frames`, "public/sprites/thruster-sheet.png");
+    else if (p.id === "titan-glider") art.push({ label: `${p.name}: no engine (it glides)`, path: "-", ok: true });
+    else art.push({ label: `${p.name}: engine flame at its nozzle`, path: "src/components/ProbeArt.tsx NOZZLE", ok: nozzles.has(p.id) || has(`public/sprites/thruster-${p.id}-sheet.png`) });
   }
   artItem(`${s.name}: map and reveal art`, `public/sprites/${stopId}.png`, `public/sprites/${stopId}-rotating-sheet.png`);
   artItem(`${s.name}: stamp icon, 16×16`, `public/sprites/stamps/${stopId}.png`, `public/sprites/${stopId}-32.png`);
