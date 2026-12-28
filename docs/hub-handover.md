@@ -1,0 +1,102 @@
+# OneSmallClick: handover for a new plan (28 Dec 2026, prompt 316)
+
+For the claude.ai hub chat. Paste or upload this file, plus docs/art.md, to plan the next stretch. The details live in the repo: docs/todo.md (the list), docs/plan.md (every phase and decision), docs/changelog.md (history) and docs/rehearsal.md (16 Jan).
+
+## Where things stand
+
+- **Live:** https://onesmallclick.io, version 5d335547, tag `p314-live`, deployed 26 Dec. Everything built is live. The newest migration is 0029, so the next one is 0030.
+- **Launch:** Saturday 30 January 2027. The launch wipe runs at 00:00 UTC and puts the probe back at Earth. Steps: docs/todo.md "Launch day".
+- **Full backup:** `../onesmallclick-backups/full-2026-12-28/`, also on Drive › "OneSmallClick full backups". It holds:
+  - the encrypted D1 database
+  - the newest game and player save states
+  - a git bundle of every branch and tag
+  - the art zip and the PixelLab masters
+  - a README
+- **Prompts:** the next one is 317.
+
+## Done since the last hub plan ("Plan to launch", prompt 300, 22 Dec)
+
+- **J3:** Jupiter's link previews and the Storm-band sky (prompt 302).
+- **AD1a:** the sitemap, canonical links, the footer's destination links and real 404s (prompt 305). Search Console is set up and the sitemap submitted (Nav).
+- **AD1b:** deeper pages for every milestone and destination, plus /tour, /faq and /about (prompts 308 and 310).
+- **AD1c:** the mission journal at /journal (prompt 313). Its daily pages fill in by themselves from launch day, and the first post, "Why I built OneSmallClick", is live.
+- **The beta's Mars arrival:** the beta probe won't reach Mars before launch on its own (forecast 12 Feb). So it becomes a **live rehearsal on Sat 16 Jan, 19:00–20:00 UK**, using "Start the landing burn now" in /admin. The run sheet is docs/rehearsal.md.
+- **Prompt 314** (live in prompt 315):
+  - The landing page's Start pushing button is darker, for contrast.
+  - The /play speed line no longer wraps on phones.
+  - Ceres's Salt-glow sky and Vesta's Basalt-grey paint are drawn and in the game.
+
+## Dates already fixed
+
+| When | What | Who |
+|---|---|---|
+| 11–15 Jan | Rehearsal prep: run check-burn, check-arrival, check-rewards, check-crew-sends and check-sound-moments, plus `npm run backup -- pre-rehearsal`. | Claude |
+| 11–15 Jan | Announce the rehearsal (8pm UK = 3pm New York, 12pm Los Angeles, 9pm Paris). | Nav |
+| Sat 16 Jan, 19:00 UK | Live rehearsal: a 60-minute landing burn, then landing, the Bronze medal, the Mars-dust sky and Red dust trail, the Ceres-or-Vesta vote and OSC-2. | Nav and Claude |
+| After 16 Jan | Journal post "The dress rehearsal": Claude drafts, Nav approves. | Claude, Nav |
+| 25–29 Jan | Fresh full backup, the live load test (Nav's OK), the launch checklist (docs/launch-checklist.md). | Claude, Nav |
+| Sat 30 Jan, 00:00 UTC | `npm run backup -- pre-launch`, then the launch wipe in /admin. | Nav (or Claude when asked) |
+| After launch | Redeploy once after `endsAt`, so How to play drops its early-access box. Check the 00:05 UTC daily save state. | Claude |
+| ~late Feb | AD1d: Nav re-submits to AdSense after a few weeks of real traffic. | Nav |
+
+## After launch, the probe's route sets the deadlines
+
+At the current pace, from the wipe:
+
+| When | Arrival | What it needs |
+|---|---|---|
+| ~1 Mar | Mars | All ready (art 14 of 14). |
+| ~end of Mar | Ceres or Vesta | Content and cosmetics ready. The only stand-in art is the engine strips. |
+| ~end of Apr | Jupiter | Content, postcards, previews and the Storm-band sky ready. |
+
+**Jupiter's branch vote (Europa or Ganymede) needs both legs' content before ~end of April.** That is the next big content phase, like J: per stop, milestones, 30 facts, 8 or more detours, NASA postcards with credits, link previews, upgrade names and planet tech.
+
+- Europa's cosmetic is the Ice-crack paint, drawn in code.
+- Ganymede's is the Aurora trail. The art is made; it only needs wiring.
+- Ganymede's planet tech (`safeAuto`) isn't wired yet.
+
+Saturn and Titan come after that.
+
+## Still open: Nav to do
+
+- **rclone needs its own Google client id** before rclone's shared one stops working "during 2026", or the backups' Drive upload fails. About 15 minutes; Claude can walk you through it (docs/todo.md "Nav to do").
+- **AdSense:** waiting for the review. Once it's approved, do the four dashboard steps in docs/plan.md "Phase 9b as built", approve the wording in content/ads.json, and Claude turns ads on.
+- **The crew-email opt-in wording:** check it against the ICO's direct marketing checklist (PECR/GDPR).
+- **The O1 phone checks:** the social links, /admin sign-in as onesmallclick@gmail.com, and mail forwarding.
+- **Still waiting on:** the MSSS and Dawn replies about two postcard photos.
+
+## Build ideas not yet planned (each needs its own plan and OK)
+
+- **Content:** Europa and Ganymede before ~end of April, then Saturn and Titan.
+- **Engine strips** for the later probes: optional, about 20 PixelLab generations. See docs/art.md.
+- **F3:** hold THRUST for a slow burn.
+- **A3:** the /admin Game, Health and Log tabs (after launch).
+- **Q2–Q6**, the 25 Nov ideas:
+  - Q2: settings, a first-visit guide, haptics
+  - Q3: random space events, a daily quiz, a postcard album, a seasonal cosmetic
+  - Q4: a live crew ticker and emoji cheers
+  - Q5: retention numbers and error alerts
+  - Q6 (after launch): science objectives, Season 2, a supporter tip jar
+- **E5:** later ideas from the brief. The 1080×1080 map share card.
+- **Known quirks** (fix only if they bite): docs/todo.md "Known quirks". One to do before many legs exist: load only the current leg's content (each leg adds ~6 kB gzipped).
+
+## Pixel art (PixelLab has 20 generations ready)
+
+- **Needed before launch:** nothing. Mars has all 14 of its 14 pieces.
+- **The only PixelLab spend left:** 5-frame engine strips for the 10 later probes that have engines. They show a shared blue flame for free today.
+  - All 10: about 20 generations, one night's full bank.
+  - Just Ceres Hopper and Vesta Surveyor (flown from ~1 Mar): about 12.
+  - Risky: this was tried once before and failed. The new method is untested.
+- **Free:** every later cosmetic (skies and paints drawn in code; four trails already made) and every later link preview (made by a script).
+- **Already made:** all 17 stops, the 12 probes, the stamps, the medals, the belts, the Sun, the comets and the fleet ships.
+- Full list and prices: docs/art.md.
+
+## Standing rules the plan should keep
+
+- Claude explains first and waits for Nav's OK, then works in small phases.
+- After each phase: a changelog line, commit and push.
+- Deploy only when Nav says "deploy". Run `npm run backup` before any deploy that changes data.
+- Every new fact needs a checked NASA source.
+- The palette is locked: new colours need Nav's OK.
+- Pixel art: whole-number scaling and `steps()` timing.
+- Contrast at least 4.5:1, and 7:1 for text under 16px.

@@ -21,7 +21,10 @@ public/              served as-is: sprites, icons, self-hosted fonts (+ the gene
 docs/brief.md        what we're building
 docs/plan.md         phase plan, with what was actually built and every decision
 docs/changelog.md    one line per finished phase
-docs/todo.md         what's left: launch day, payday, phases, the PixelLab art still to make
+docs/todo.md         what's left, in order (start here, Nav's checks, the build list, launch day)
+docs/art.md          the pixel art: made, still to make, PixelLab prices
+docs/hub-handover.md the handover for planning in the claude.ai hub
+docs/rehearsal.md    the live Mars rehearsal's run sheet (16 Jan 2027)
 docs/expansion.md    the Grand Tour plan (route, rewards, facts)
 docs/launch-checklist.md  phone checks before launch, and where to look once it's live
 docs/runbook.md      what to do when something goes wrong
