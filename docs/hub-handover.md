@@ -4,7 +4,7 @@ For the claude.ai hub chat. Paste or upload this file, plus docs/art.md, to plan
 
 ## Where things stand
 
-- **Live:** https://onesmallclick.io, version 5d335547, tag `p314-live`, deployed 26 Dec. Everything built is live. The newest migration is 0029, so the next one is 0030.
+- **Live:** https://onesmallclick.io, version e1486d9e, tag `p317-live`, deployed 28 Dec (prompt 318: the four later trails wired in; engine strips tried and dropped, docs/art.md). Everything built is live. The newest migration is 0029, so the next one is 0030.
 - **Launch:** Saturday 30 January 2027. The launch wipe runs at 00:00 UTC and puts the probe back at Earth. Steps: docs/todo.md "Launch day".
 - **Full backup:** `../onesmallclick-backups/full-2026-12-28/`, also on Drive › "OneSmallClick full backups". It holds:
   - the encrypted D1 database
@@ -12,7 +12,7 @@ For the claude.ai hub chat. Paste or upload this file, plus docs/art.md, to plan
   - a git bundle of every branch and tag
   - the art zip and the PixelLab masters
   - a README
-- **Prompts:** the next one is 317.
+- **Prompts:** the next one is 319.
 
 ## Done since the last hub plan ("Plan to launch", prompt 300, 22 Dec)
 

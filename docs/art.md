@@ -1,6 +1,6 @@
 # Pixel art: what's made, what's left (28 Dec 2026, prompts 316-317)
 
-**Update, prompt 317 (built, not deployed):**
+**Update, prompt 317 (LIVE prompt 318, version e1486d9e):**
 - **Engine strips: tried, dropped.** `animate_image` got Ceres Hopper (with the blue flame placed at its nozzle by hand) twice, 1 generation each.
   - The first try turned the flame into a puff that drifted off.
   - The second, pinned to loop, still lost the flame in one frame and shifted the solar panel.
