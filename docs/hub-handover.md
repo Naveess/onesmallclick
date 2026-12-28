@@ -1,6 +1,17 @@
-# OneSmallClick: handover for a new plan (28 Dec 2026, prompt 316)
+# OneSmallClick: handover for a new plan (updated 28 Dec 2026, prompt 319)
 
-For the claude.ai hub chat. Paste or upload this file, plus docs/art.md, to plan the next stretch. The details live in the repo: docs/todo.md (the list), docs/plan.md (every phase and decision), docs/changelog.md (history) and docs/rehearsal.md (16 Jan).
+For Claude on claude.ai (the hub chat), to plan the next stretch. **Read it from GitHub:** repository `Naveess/onesmallclick` (private), branch `main`, file `docs/hub-handover.md`. Read docs/art.md next. Every file below is in the same repository, so nothing needs uploading:
+
+| File | What it is |
+|---|---|
+| docs/todo.md | The list |
+| docs/plan.md | Every phase and decision |
+| docs/changelog.md | One line per change, newest last |
+| docs/rehearsal.md | The 16 Jan run sheet |
+| docs/brief.md | What the game is |
+| CLAUDE.md | The standing rules and what's live |
+
+**After planning:** give Nav the new plan as text, for Claude Code to copy into docs/plan.md and docs/todo.md. Nobody edits the repository from claude.ai.
 
 ## Where things stand
 
@@ -15,6 +26,8 @@ For the claude.ai hub chat. Paste or upload this file, plus docs/art.md, to plan
 - **Prompts:** the next one is 319.
 
 ## Done since the last hub plan ("Plan to launch", prompt 300, 22 Dec)
+
+- **28 Dec (prompts 316-318):** this handover, a full backup (full-2026-12-28), and the pixel art pass (live as e1486d9e).
 
 - **J3:** Jupiter's link previews and the Storm-band sky (prompt 302).
 - **AD1a:** the sitemap, canonical links, the footer's destination links and real 404s (prompt 305). Search Console is set up and the sitemap submitted (Nav).
@@ -80,16 +93,16 @@ Saturn and Titan come after that.
 - **E5:** later ideas from the brief. The 1080×1080 map share card.
 - **Known quirks** (fix only if they bite): docs/todo.md "Known quirks". One to do before many legs exist: load only the current leg's content (each leg adds ~6 kB gzipped).
 
-## Pixel art (PixelLab has 20 generations ready)
+## Pixel art (done for now; PixelLab has 18 generations left)
 
-- **Needed before launch:** nothing. Mars has all 14 of its 14 pieces.
-- **The only PixelLab spend left:** 5-frame engine strips for the 10 later probes that have engines. They show a shared blue flame for free today.
-  - All 10: about 20 generations, one night's full bank.
-  - Just Ceres Hopper and Vesta Surveyor (flown from ~1 Mar): about 12.
-  - Risky: this was tried once before and failed. The new method is untested.
-- **Free:** every later cosmetic (skies and paints drawn in code; four trails already made) and every later link preview (made by a script).
-- **Already made:** all 17 stops, the 12 probes, the stamps, the medals, the belts, the Sun, the comets and the fleet ships.
-- Full list and prices: docs/art.md.
+- **Needed before launch:** nothing. Mars has all 14 of its 14 pieces, and Ceres, Vesta and Jupiter show all their art as made too.
+- **Engine strips:** tried on Ceres Hopper in prompt 317 (2 generations) and dropped. PixelLab's flame drifted off the engine. The free blue flame at each probe's nozzle stays, and the leg check counts it.
+- **The four ready-made trails** (Aurora, Ring dust, Geyser plume, Fairy lights) are in the game since prompt 318. Their arrival lines are drafted, waiting for Nav's OK.
+- **Left:** the eight later skies and paints, drawn in code (no PixelLab).
+  - Only Europa's Ice-crack paint is needed by ~end of April.
+  - Ice-crack, Patchwork and Heart are patterns, which need a small addition to the paint code.
+  - Some later colours (teal, the orange haze) aren't in the palette and need Nav's OK.
+- Full list: docs/art.md.
 
 ## Standing rules the plan should keep
 

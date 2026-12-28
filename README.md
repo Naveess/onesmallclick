@@ -4,6 +4,8 @@ The whole world flies one real probe to Mars, one small click at a time.
 
 A shared global clicker on Cloudflare Workers. Started from the [site-starter](https://github.com/Naveess/site-starter) template.
 
+**Planning in claude.ai:** start with [docs/hub-handover.md](docs/hub-handover.md) (where things stand, dates, what's open), then [docs/art.md](docs/art.md). The live list is [docs/todo.md](docs/todo.md).
+
 ## What's inside
 
 ```
