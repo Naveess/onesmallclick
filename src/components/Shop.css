@@ -418,8 +418,22 @@
 .fleet__ship {
   display: block;
   flex: none;
-  line-height: 0;
+  position: relative;
   animation: fleet-bob 1.4s steps(2) infinite;
+}
+
+.fleet__frames {
+  position: absolute;
+  top: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation: fleet-frames 0.72s steps(4) infinite;
+}
+
+@keyframes fleet-frames {
+  to {
+    background-position-x: var(--fleet-end);
+  }
 }
 
 .fleet__more {
@@ -451,6 +465,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fleet__strip,
   .fleet__ship,
+  .fleet__frames,
   .dock__chip[aria-busy="true"],
   .shop__row[aria-busy="true"] {
     animation: none;

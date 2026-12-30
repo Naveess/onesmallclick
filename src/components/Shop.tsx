@@ -1,7 +1,7 @@
 // Phase H2 (docs/plan.md "H", decision 44): the shop dock (phone), the Shop panel and Your fleet (desktop).
 // The same upgrades, prices and per-leg names as the upgrades sheet (store.ts derive()); the server checks every buy.
 import { sfx } from "../game/sound";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { buyUpgrade, type useGame } from "../game/store";
 import { int, shortNum } from "../game/format";
 import { useUnits } from "../game/units";
@@ -39,6 +39,34 @@ interface ShopProps {
 function FleetSprite({ k, className }: { k: UpgradeKey; className?: string }) {
   const a = FLEET_ART[k];
   return <img className={className} src={a.src} alt="" width={a.w} height={a.h} draggable={false} />;
+}
+
+/** Your fleet's 4-frame loops (PixelLab, prompt 324). Frame 0 is the still sprite; `dx` is how far the sheet starts
+    left of it (the megaphone leans out by 1px). Shown in Your fleet only: the Shop and dock keep the stills. */
+const FLEET_ANIM: Record<UpgradeKey, { w: number; dx: number }> = {
+  cold: { w: 29, dx: 0 },
+  ion: { w: 26, dx: 0 },
+  sail: { w: 21, dx: 0 },
+  hands: { w: 24, dx: 0 },
+  chant: { w: 24, dx: -1 },
+};
+
+function FleetShip({ k, delay }: { k: UpgradeKey; delay: string }) {
+  const a = FLEET_ART[k];
+  const { w, dx } = FLEET_ANIM[k];
+  const sheet = {
+    width: w,
+    height: a.h,
+    left: dx,
+    backgroundImage: `url("/sprites/fleet/${k}-sheet.png")`,
+    animationDelay: delay,
+    "--fleet-end": `${-4 * w}px`,
+  } as CSSProperties;
+  return (
+    <span className="fleet__ship" style={{ width: a.w, height: a.h, animationDelay: delay }}>
+      <span className="fleet__frames" style={sheet} />
+    </span>
+  );
 }
 
 function buyLabel(u: Item, ready: boolean): string {
@@ -245,9 +273,7 @@ export function FleetPanel({ items }: { items: Item[] }) {
                 ) : (
                   <div className="fleet__ships">
                     {Array.from({ length: shown }, (_, j) => (
-                      <span key={j} className="fleet__ship" style={{ animationDelay: `${(j * 0.23).toFixed(2)}s` }}>
-                        <FleetSprite k={u.def.key} />
-                      </span>
+                      <FleetShip key={j} k={u.def.key} delay={`${(j * 0.23).toFixed(2)}s`} />
                     ))}
                     {u.level > shown && <span className="fleet__more num">+{u.level - shown} more</span>}
                   </div>

@@ -263,3 +263,4 @@
 - 2026-12-28 · Prompt 318: deployed prompt 317 (version e1486d9e, tag p317-live): the four later trails and check-leg's nozzle flame; live check-ad1a, check-ad1b, check-ad1c pass.
 - 2026-12-28 · Prompt 319: hub handover updated for Claude on claude.ai to read from GitHub (Naveess/onesmallclick, main); its pixel art section now matches prompt 317's result; README points to it.
 - 2026-12-30 · Prompts 320–321 (docs only, no deploy): development moved to a Claude Code cloud session; todo.md, plan.md (AD1 note, EG placeholder), hub-handover.md and CLAUDE.md synced with the hub's 29 Dec plan.
+- 2026-12-30 · Prompts 324–325 (not deployed): the five Your fleet icons animated (PixelLab, 5 generations, 4 frames each; sheets in public/sprites/fleet/); the Shop and dock keep the stills; reduced motion shows the still.

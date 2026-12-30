@@ -16,6 +16,8 @@
 
 Taken from `npm run check-leg <stop>` for every stop, plus `public/sprites/`. Replaces the old "PixelLab art still to make" list.
 
+**Update, prompt 325 (30 Dec, not deployed):** the five fleet icons have 4-frame loops in Your fleet (public/sprites/fleet/*-sheet.png, uncropped in design/sprites/fleet-anim/). It used 5 generations.
+
 ## PixelLab balance today
 
 - **20 generations ready** (the daily bonus, banked to its 20 maximum). The trial plan's own 40 are used up (87 used in all), and there are no paid credits.
