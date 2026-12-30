@@ -614,3 +614,28 @@
     animation: none;
   }
 }
+
+/* Polish (prompt 327): between 900px and about 1300px the column is too narrow for the whole header (it wrapped to
+   three lines and cut the year off), so it drops "FLIGHT VIEW" and writes the date as the phone does. */
+.flight__head {
+  container-type: inline-size;
+}
+
+.flight__eta-short {
+  display: none;
+}
+
+.flight__id {
+  white-space: nowrap;
+}
+
+@container (max-width: 629px) {
+  .flight__view,
+  .flight__eta-long {
+    display: none;
+  }
+
+  .flight__eta-short {
+    display: inline;
+  }
+}

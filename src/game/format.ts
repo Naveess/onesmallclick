@@ -26,6 +26,14 @@ export function longDate(ms: number): string {
   return dateFmt.format(new Date(ms));
 }
 
+const dayMonthFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const shortDateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/** Prompt 314: the arrival date without its year when it's under 300 days away (it can't be mistaken then). */
+export function arriveDate(ms: number): string {
+  return (ms - Date.now() < 300 * 86_400_000 ? dayMonthFmt : shortDateFmt).format(new Date(ms));
+}
+
 /** 57593689 → "57.59M km". */
 export function millionsKm(km: number): string {
   return `${(Math.max(0, km) / 1e6).toFixed(2)}M km`;

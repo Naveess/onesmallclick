@@ -61,3 +61,22 @@
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }
+
+/* Polish (prompt 327): on wide screens the line and "How to play" share a row, so the game starts higher. */
+.game--wide .guest-line {
+  align-items: center;
+  margin-bottom: -10px;
+  padding-block: 6px;
+}
+
+.game--wide .guest-line__body {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.game--wide .guest-line__how {
+  align-self: center;
+  margin-block: 0;
+}

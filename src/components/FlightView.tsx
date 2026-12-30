@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import { CREW_TOP_KM_S } from "../../shared/balance";
-import { hms, int, longDate } from "../game/format";
+import { arriveDate, hms, int, longDate } from "../game/format";
 import { useUnits } from "../game/units";
 import { UnitToggle } from "./UnitToggle";
 import {
@@ -410,7 +410,8 @@ export function FlightView({
 
         <div className="flight__head">
           <span className="flight__id">
-            {wide ? `FLIGHT VIEW · ${probeTag}` : probeTag}
+            {wide && <span className="flight__view">FLIGHT VIEW ·</span>}
+            {probeTag}
             <span className="flight__pct">{pct}</span>
           </span>
           <span className="flight__speed">
@@ -420,7 +421,15 @@ export function FlightView({
             {speed}
             {wide && (
               <>
-                <span className="flight__eta-label">ETA</span> {arrivalAt === null ? "On hold" : longDate(arrivalAt)}
+                <span className="flight__eta-label">ETA</span>{" "}
+                {arrivalAt === null ? (
+                  "On hold"
+                ) : (
+                  <>
+                    <span className="flight__eta-long">{longDate(arrivalAt)}</span>
+                    <span className="flight__eta-short">{arriveDate(arrivalAt)}</span>
+                  </>
+                )}
               </>
             )}
           </span>

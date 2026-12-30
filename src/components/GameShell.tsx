@@ -238,9 +238,9 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
                 </Link>
               )}
             </div>
+            {wide && (safe ? <SafeChip /> : <HereNow online={probe.online} idling={probe.idling} wide />)}
             {wide ? (
               <nav className="game-nav" aria-label="Game">
-                {safe ? <SafeChip /> : <HereNow online={probe.online} idling={probe.idling} wide />}
                 <Link href="/map" className="game-nav__item" aria-current={tab === "map" ? "page" : undefined}>
                   <PixelIcon name="map" size={18} tone={tab === "map" ? "blue" : "muted"} />
                   Map

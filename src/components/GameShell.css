@@ -343,3 +343,66 @@ html[data-text-size="larger"] .game-head__side .here-now__chip {
 .game-head__guest-part {
   white-space: nowrap;
 }
+
+/* Polish (prompt 327): under 360px the profile button ran off the screen, so the speaker and envelope sit side by
+   side under "here now" and the number may stack over its words. */
+@media (max-width: 359px) {
+  .game-head__side {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: end;
+    justify-items: end;
+    row-gap: 16px;
+    margin-left: auto;
+  }
+
+  .game-head__side > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .game-head__stack {
+    flex-direction: row;
+  }
+
+  .game-head__side .here-now__chip {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 2px;
+  }
+}
+
+/* Polish (prompt 327): on phones about 812px tall the dock covered "tap to push"; tighter gaps win back 20px. */
+@media (max-width: 899px) and (min-height: 700px) and (max-height: 840px) {
+  .game:not(.game--wide) .game__main {
+    padding-top: 10px;
+    gap: 10px;
+  }
+
+  .game:not(.game--wide) .home {
+    gap: 8px;
+  }
+}
+
+/* Polish (prompt 327): "here now" sits beside the name, not in the menu, where its second line lifted it above the
+   other items and pushed the sign-in button onto a row of its own. */
+.game-head--wide {
+  gap: 24px;
+}
+
+.game-head--wide .game-head__brand {
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.game-head--wide .here-now {
+  flex: none;
+  align-items: flex-start;
+}
+
+.game-head--wide .game-nav {
+  flex: 1;
+  min-width: 0;
+  column-gap: 14px;
+}

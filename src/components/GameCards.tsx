@@ -5,7 +5,7 @@ import { LocalTime } from "./LocalTime";
 import { KEEPER_DAYS, ROMAN, keeperLevel } from "../../shared/badges";
 import { MEDAL_NAMES, type MedalPace } from "../../shared/medals";
 import { MEDAL_H, MEDAL_W, medalArt } from "../game/rewardArt";
-import { hms, int, longDate, minSec } from "../game/format";
+import { arriveDate, hms, int, longDate, minSec } from "../game/format";
 import type { CrewPulse, VoteOption } from "../game/store";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PixelButton } from "./PixelButton";
@@ -60,11 +60,6 @@ export function SafeChip() {
 }
 
 /* ---------- Home v3: the one big number (phase H1, design 3a/3b) ---------- */
-
-const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-/** Prompt 314: the arrival date without its year when it's under 300 days away (it can't be mistaken then), so
- * "21.00 km/s crew speed Arrive 13 Sept" stays on one line on a 375px phone and THRUST stays clear of the dock. */
-const arriveDate = (at: number) => (at - Date.now() < 300 * 86_400_000 ? dayMonth : shortDate).format(new Date(at)); // dayMonth: with the medal box below
 
 /**
  * "Distance to Mars" in VT323 46px (phone) or 48px (desktop), with the crew speed under it and, on a phone, the

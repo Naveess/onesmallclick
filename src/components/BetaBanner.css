@@ -73,3 +73,7 @@
   align-self: flex-start;
   margin-top: 4px;
 }
+
+.game--wide .beta {
+  margin-bottom: -10px;
+}

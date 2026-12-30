@@ -29,6 +29,7 @@
 
 .dest__label img {
   flex: none;
+  margin-left: -3px; /* the sprite's own empty edge: the planet lines up with the fact under it */
   image-rendering: pixelated;
 }
 
