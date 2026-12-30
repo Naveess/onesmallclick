@@ -1,4 +1,4 @@
-# OneSmallClick: handover for a new plan (updated 28 Dec 2026, prompt 319)
+# OneSmallClick: handover for a new plan (synced with the hub's 29 Dec plan, prompt 321)
 
 For Claude on claude.ai (the hub chat), to plan the next stretch. **Read it from GitHub:** repository `Naveess/onesmallclick` (private), branch `main`, file `docs/hub-handover.md`. Read docs/art.md next. Every file below is in the same repository, so nothing needs uploading:
 
@@ -23,7 +23,8 @@ For Claude on claude.ai (the hub chat), to plan the next stretch. **Read it from
   - a git bundle of every branch and tag
   - the art zip and the PixelLab masters
   - a README
-- **Prompts:** the next one is 319.
+- **AdSense:** a new review was requested on 29 Dec.
+- **Prompts:** the next one is 322.
 
 ## Done since the last hub plan ("Plan to launch", prompt 300, 22 Dec)
 
@@ -43,14 +44,16 @@ For Claude on claude.ai (the hub chat), to plan the next stretch. **Read it from
 
 | When | What | Who |
 |---|---|---|
-| 11–15 Jan | Rehearsal prep: run check-burn, check-arrival, check-rewards, check-crew-sends and check-sound-moments, plus `npm run backup -- pre-rehearsal`. | Claude |
+| To 10 Jan | Nothing to build. Trail arrival lines, rclone's own Google client id, the ICO check, phone checks, journal posts, launch clips. | Nav |
+| 11–15 Jan | Rehearsal prep: the big-moment checks, one local landing run to OSC-2, a read-only look at the live /admin, `npm run backup -- pre-rehearsal`. | Claude |
 | 11–15 Jan | Announce the rehearsal (8pm UK = 3pm New York, 12pm Los Angeles, 9pm Paris). | Nav |
 | Sat 16 Jan, 19:00 UK | Live rehearsal: a 60-minute landing burn, then landing, the Bronze medal, the Mars-dust sky and Red dust trail, the Ceres-or-Vesta vote and OSC-2. | Nav and Claude |
-| After 16 Jan | Journal post "The dress rehearsal": Claude drafts, Nav approves. | Claude, Nav |
-| 25–29 Jan | Fresh full backup, the live load test (Nav's OK), the launch checklist (docs/launch-checklist.md). | Claude, Nav |
-| Sat 30 Jan, 00:00 UTC | `npm run backup -- pre-launch`, then the launch wipe in /admin. | Nav (or Claude when asked) |
-| After launch | Redeploy once after `endsAt`, so How to play drops its early-access box. Check the 00:05 UTC daily save state. | Claude |
-| ~late Feb | AD1d: Nav re-submits to AdSense after a few weeks of real traffic. | Nav |
+| 17–24 Jan | Fixes, and the journal post "The dress rehearsal": Claude drafts, Nav approves. | Claude, Nav |
+| 25–29 Jan | No new features: fresh full backup, live load test (Nav's OK), launch checklist, launch posts. | Claude, Nav |
+| Sat 30 Jan, 00:00 UTC | `npm run backup -- pre-launch`, the launch wipe in /admin, then a "Launch day" journal post. | Nav (or Claude when asked) |
+| After launch | Redeploy once after `endsAt`. Check the 00:05 UTC daily save state. | Claude |
+| Mid-February | Check Search Console's indexed pages. | Nav |
+| February, March | Plan, then build, Europa and Ganymede (docs/plan.md "EG"). | Claude, Nav |
 
 ## After launch, the probe's route sets the deadlines
 
@@ -73,7 +76,7 @@ Saturn and Titan come after that.
 ## Still open: Nav to do
 
 - **rclone needs its own Google client id** before rclone's shared one stops working "during 2026", or the backups' Drive upload fails. About 15 minutes; Claude can walk you through it (docs/todo.md "Nav to do").
-- **AdSense:** waiting for the review. Once it's approved, do the four dashboard steps in docs/plan.md "Phase 9b as built", approve the wording in content/ads.json, and Claude turns ads on.
+- **AdSense:** review requested again 29 Dec (if turned down, ask again around late February). Once it's approved, do the four dashboard steps in docs/plan.md "Phase 9b as built", approve the wording in content/ads.json, and Claude turns ads on.
 - **The crew-email opt-in wording:** check it against the ICO's direct marketing checklist (PECR/GDPR).
 - **The O1 phone checks:** the social links, /admin sign-in as onesmallclick@gmail.com, and mail forwarding.
 - **Still waiting on:** the MSSS and Dawn replies about two postcard photos.

@@ -1412,6 +1412,7 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 
 ### Decisions for AD1 (recommendations in brackets)
 80. **When to re-submit:** *(not before launch: wait until AD1a–c are live and the game has had 3–4 weeks of real traffic, around late February. Re-submitting early with the same thin site risks a second rejection.)*
+    - *Note, 29 Dec (from the hub): Nav requested the review on 29 Dec, earlier than "late February". If approved: "Phase 9b as built". If turned down again: keep the journal going and re-submit around late February, after 3–4 weeks of launch traffic; Nav writes 1–2 more posts in his own words ("The dress rehearsal", "Launch day") and checks Search Console's indexed pages in mid-February.*
 81. **The mission journal:** *(yes: daily pages from real numbers, only days with something to say, plus Nav's own posts, starting with 2–3 before re-submitting.)*
 82. **About and FAQ:** *(yes; Claude drafts About from what Nav has said about why he built it, and Nav rewrites it in his own voice.)*
 83. **Order:** *(AD1a now, since it's small; AD1b and AD1c after J3, before launch, so the journal starts on launch day.)*
@@ -1523,6 +1524,15 @@ Nav's answers (prompt 174, "go with the recommendations"): no "perfectly even in
 - **The Storm-band sky (`storm-bands`):** Jupiter's tan zones and rust belts in hard-edged bands fading to night, with the Great Red Spot drawn as three stepped pixel rows in the second belt (src/components/Sky.css). **Palette colours only, so no new colours after all** (`--sky-storm-1…6` and `--sky-storm-spot` in theme.css, each a docs/tokens.css colour; the light theme's game pages turn pale cream, #f3e4d6). In `WIRED`, on /kit next to Mars dust and Signal Orange, and in check-visibility's cosmetic skies. Its arrival line, "Swap your night sky for Jupiter's storm bands." (`BLURBS`), approved by Nav (prompt 302).
 - **Skipped as planned:** the two OSC-2 engine strips (the blue flame covers them); check-leg jupiter: content PASS, art 12 of 14.
 - **Checked:** check-visibility all pass (the Storm-band sky on /play, /map, /ranks, /profile and /log, dark and light: text contrast); check-cosmetics all pass; tsc and the build clean.
+
+## EG: Europa and Ganymede (placeholder, added 29 Dec from the hub; nothing decided)
+
+Plan it in February (Opus), build it in March. It must be live before the crew reaches Jupiter (around the end of April after the launch wipe; work out the real date from the live pace), because Jupiter's arrival vote is "Europa or Ganymede?".
+
+- **Per stop:** milestones, 30 facts, 8+ detours (each checked against a NASA page), NASA postcards with credits, link previews, upgrade names, planet tech, AD1b-style deeper pages and a destination guide.
+- **Europa:** the Ice-crack paint, a pattern, so the paint code needs a small addition.
+- **Ganymede:** the Aurora trail (made and wired); its planet tech `safeAuto` is not wired.
+- Then Saturn and Titan.
 
 ## 10c: the other legs' link previews and the desktop /map scroll (BUILT 2026-12-16, prompts 270-271; LIVE prompt 272, version 89a286cb, tag 10c-live; no migration, no Worker change)
 - **Link previews:** `scripts/make-previews.mjs` now makes every approved later leg's images too (`LATER_LEGS`: a stop with a probe, an approved `content/milestones/<stop>.json` and a sprite), from the stop's sprite and that leg's probe at whole-number scales (no new art): one per milestone (the first by Mars), `arrival-<stop>` and `destination-<stop>`. 13 new images for Ceres and Vesta, listed in `PREVIEW_IMAGES` (shared/share.ts); the content pages pick theirs up at build. Wording approved by Nav (prompt 271): milestones "The crew got the Ceres Hopper (Vesta Surveyor) this far. Keep it going."; "We made it to Ceres/Vesta" with "A whole crew of strangers flew one probe there."; "A fact a day about Ceres/Vesta" with "From the crew flying one probe there." `branch-jupiter` waits for Jupiter's content (item 11). check-leg now also lists the arrival preview.
