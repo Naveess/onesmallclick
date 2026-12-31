@@ -19,6 +19,9 @@ export const ICON_PATHS = {
   // Phase AU1: the speaker button, drawn for this game in the same 9×9 style (on, and muted with an ×).
   sound: "M3 1h1v1h-1zM7 1h1v1h-1zM2 2h2v1h-2zM8 2h1v1h-1zM0 3h4v1h-4zM5 3h1v1h-1zM8 3h1v1h-1zM0 4h4v1h-4zM5 4h1v1h-1zM8 4h1v1h-1zM0 5h4v1h-4zM5 5h1v1h-1zM8 5h1v1h-1zM2 6h2v1h-2zM8 6h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1z",
   soundOff: "M3 1h1v1h-1zM2 2h2v1h-2zM0 3h4v1h-4zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h4v1h-4zM6 4h1v1h-1zM0 5h4v1h-4zM5 5h1v1h-1zM7 5h1v1h-1zM2 6h2v1h-2zM3 7h1v1h-1z",
+  // Prompt 330: the desktop header's theme button (the theme it switches to), drawn for this game.
+  sun: "M4 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM3 2h3v1h-3zM2 3h5v1h-5zM0 4h1v1h-1zM2 4h5v1h-5zM8 4h1v1h-1zM2 5h5v1h-5zM3 6h3v1h-3zM1 7h1v1h-1zM7 7h1v1h-1zM4 8h1v1h-1z",
+  moon: "M3 0h3v1h-3zM1 1h3v1h-3zM1 2h2v1h-2zM0 3h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM8 5h1v1h-1zM1 6h3v1h-3zM7 6h2v1h-2zM1 7h7v1h-7zM3 8h3v1h-3z",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

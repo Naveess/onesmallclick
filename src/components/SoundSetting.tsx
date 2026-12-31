@@ -19,7 +19,7 @@ import "./SoundSetting.css";
 
 /**
  * Phase AU1: the speaker in the game's header: all sound on or off (decision 72: remembered in this browser).
- * `wide`: the desktop header's text style.
+ * `wide`: the desktop header's icon button.
  */
 export function SoundButton({ wide }: { wide?: boolean }) {
   const { muted } = useSound();
@@ -27,7 +27,7 @@ export function SoundButton({ wide }: { wide?: boolean }) {
   return (
     <button
       type="button"
-      className={wide ? "game-nav__item sound-btn sound-btn--wide" : "game-head__profile sound-btn"}
+      className={wide ? "game-tools__btn sound-btn" : "game-head__profile sound-btn"}
       aria-label={label}
       title={label}
       onClick={() => {
@@ -36,7 +36,7 @@ export function SoundButton({ wide }: { wide?: boolean }) {
         if (muted) window.setTimeout(() => sfx("tick"), 30);
       }}
     >
-      <PixelIcon name={muted ? "soundOff" : "sound"} size={18} tone={muted ? "muted" : wide ? "muted" : "blue"} />
+      <PixelIcon name={muted ? "soundOff" : "sound"} size={18} tone={muted ? "muted" : "blue"} />
     </button>
   );
 }

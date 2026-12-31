@@ -24,17 +24,16 @@ export function InboxButton({ unread, wide }: { unread: number; wide?: boolean }
     <>
       <button
         type="button"
-        className={wide ? "game-nav__item inbox-btn inbox-btn--wide" : "game-head__profile inbox-btn"}
+        className={wide ? "game-tools__btn inbox-btn inbox-btn--wide" : "game-head__profile inbox-btn"}
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={wide ? undefined : label}
+        aria-label={label}
+        title={wide ? label : undefined}
       >
-        <PixelIcon name="mail" size={18} tone={unread > 0 ? "orange" : wide ? "muted" : "blue"} />
-        {wide && <span>Messages</span>}
+        <PixelIcon name="mail" size={18} tone={unread > 0 ? "orange" : "blue"} />
         {unread > 0 && (
-          <span className="inbox-btn__count" aria-hidden={wide ? undefined : true}>
+          <span className="inbox-btn__count" aria-hidden="true">
             {unread > 9 ? "9+" : unread}
-            {wide && <span className="visually-hidden"> new</span>}
           </span>
         )}
       </button>

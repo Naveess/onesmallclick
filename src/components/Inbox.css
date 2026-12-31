@@ -23,10 +23,13 @@
   pointer-events: none;
 }
 
-/* Desktop header: the count sits after the word, not on the icon. */
+/* Desktop header: the count sits beside the icon, so it never covers the envelope. */
+.inbox-btn--wide {
+  gap: 3px;
+}
+
 .inbox-btn--wide .inbox-btn__count {
   position: static;
-  margin-left: 2px;
 }
 
 .inbox.share-sheet {
