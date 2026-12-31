@@ -16,6 +16,8 @@
 
 Taken from `npm run check-leg <stop>` for every stop, plus `public/sprites/`. Replaces the old "PixelLab art still to make" list.
 
+**Update, prompt 342 (31 Dec, not deployed):** 16 menu icons at 24px in one `create_1_direction_object` call (10 generations, 64 candidates; all of them in design/sprites/menu/candidates-5x.png, the 16 kept in menu-icons-24.png). **10 generations left**, plus 5 a night up to 20.
+
 **Update, prompt 325 (30 Dec, not deployed):** the five fleet icons have 4-frame loops in Your fleet (public/sprites/fleet/*-sheet.png, uncropped in design/sprites/fleet-anim/). It used 5 generations.
 
 ## PixelLab balance today

@@ -16,7 +16,7 @@ import { countShare, crewCard } from "../game/share";
 import { useGame } from "../game/store";
 import { useUnits } from "../game/units";
 import { PixelButton } from "./PixelButton";
-import { PixelIcon } from "./PixelIcon";
+import { MenuIcon } from "./MenuIcon";
 import { ShareSheet } from "./ShareSheet";
 import { Window } from "./Window";
 import "./Alerts.css";
@@ -131,7 +131,7 @@ export function InviteButton() {
   return (
     <>
       <button type="button" className="game-tools__btn" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={T.invite} title={T.invite}>
-        <PixelIcon name="share" size={18} tone="blue" />
+        <MenuIcon name="crew" />
         <span className="game-tools__word">{T.invite}</span>
       </button>
       {open && (

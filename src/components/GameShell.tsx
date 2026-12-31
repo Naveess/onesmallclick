@@ -16,11 +16,10 @@ import { MaintenanceBanner } from "./MaintenanceBanner";
 import { BanScreen, PausedBanner, WarningDialog } from "./Standing";
 import { Link } from "../router";
 import { SocialLinks } from "./SocialLinks";
-import { STILLS } from "../sprites";
 import { useTheme } from "../theme";
 import { WIDE_QUERY, useMediaQuery } from "../useMediaQuery";
 import { HereNow, SafeChip } from "./GameCards";
-import { PixelIcon } from "./PixelIcon";
+import { MenuIcon } from "./MenuIcon";
 import { Sky } from "./Sky";
 import { shown, useCosmetics } from "../game/cosmetics";
 import { Toast } from "./Toast";
@@ -219,23 +218,23 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               <>
                 <nav className="game-nav" aria-label="Game">
                   <Link href="/play" className="game-nav__item" aria-current={tab === "mission" ? "page" : undefined}>
-                    <img src={STILLS.earthSmall.src} alt="" width={16} height={16} />
+                    <MenuIcon name="earth" />
                     Mission
                   </Link>
                   <Link href="/map" className="game-nav__item" aria-current={tab === "map" ? "page" : undefined}>
-                    <PixelIcon name="map" size={18} tone="blue" />
+                    <MenuIcon name="map" />
                     Map
                   </Link>
                   <button type="button" className="game-nav__item" onClick={openUpgrades} aria-haspopup="dialog">
-                    <PixelIcon name="bolt" size={18} tone="blue" />
+                    <MenuIcon name="rocket" />
                     Upgrades
                   </button>
                   <Link href="/log" className="game-nav__item" aria-current={tab === "log" ? "page" : undefined}>
-                    <PixelIcon name="log" size={18} tone="blue" />
+                    <MenuIcon name="log" />
                     Log
                   </Link>
                   <Link href="/ranks" className="game-nav__item" aria-current={tab === "ranks" ? "page" : undefined}>
-                    <PixelIcon name="trophy" size={18} tone="blue" />
+                    <MenuIcon name="trophy" />
                     Ranks
                   </Link>
                 </nav>
@@ -254,7 +253,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
                   aria-label={player.account ? `${player.name}, your profile` : undefined}
                   title={player.account ? "Your profile" : undefined}
                 >
-                  {player.account && <PixelIcon name="user" size={18} tone="blue" />}
+                  {player.account && <MenuIcon name="helmet" />}
                   {player.account ? (
                     <span className="game-nav__name">{player.name}</span>
                   ) : guest ? (
@@ -279,7 +278,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
                   <InboxButton unread={player.inbox} />
                   <Link href="/profile" className="game-tools__btn game-head__profile" aria-label="Your profile">
                     <span>
-                      <PixelIcon name="user" size={18} tone="blue" />
+                      <MenuIcon name="helmet" />
                     </span>
                   </Link>
                 </div>
@@ -337,23 +336,23 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
         {!wide && (
           <nav className="tabbar" aria-label="Game">
             <Link href="/play" className="tabbar__item" aria-current={tab === "mission" ? "page" : undefined}>
-              <img src={STILLS.earthSmall.src} alt="" width={16} height={16} />
+              <MenuIcon name="earth" />
               Mission
             </Link>
             <Link href="/map" className="tabbar__item" aria-current={tab === "map" ? "page" : undefined}>
-              <PixelIcon name="map" size={18} tone={tab === "map" ? "blue" : "muted"} />
+              <MenuIcon name="map" />
               Map
             </Link>
             <button type="button" className="tabbar__item" onClick={openUpgrades} aria-haspopup="dialog">
-              <PixelIcon name="bolt" size={18} tone="muted" />
+              <MenuIcon name="rocket" />
               Upgrades
             </button>
             <Link href="/log" className="tabbar__item" aria-current={tab === "log" ? "page" : undefined}>
-              <PixelIcon name="log" size={18} tone={tab === "log" ? "blue" : "muted"} />
+              <MenuIcon name="log" />
               Log
             </Link>
             <Link href="/ranks" className="tabbar__item" aria-current={tab === "ranks" ? "page" : undefined}>
-              <PixelIcon name="trophy" size={18} tone={tab === "ranks" ? "blue" : "muted"} />
+              <MenuIcon name="trophy" />
               Ranks
             </Link>
           </nav>
@@ -382,7 +381,7 @@ function ThemeLink({ icon }: { icon?: boolean }) {
   const label = `Switch to ${next} mode`;
   return (
     <button type="button" className={icon ? "game-tools__btn" : undefined} onClick={toggle} aria-label={label} title={icon ? label : undefined}>
-      {icon ? <PixelIcon name={next === "light" ? "sun" : "moon"} size={18} tone="blue" /> : next === "light" ? "Light mode" : "Dark mode"}
+      {icon ? <MenuIcon name={next === "light" ? "sun" : "moon"} /> : next === "light" ? "Light mode" : "Dark mode"}
     </button>
   );
 }

@@ -5,6 +5,7 @@ import type { CollectResult, Gift, InboxItem } from "../../shared/messages";
 import { collectGift, loadInbox, markRead } from "../game/store";
 import { LocalTime } from "./LocalTime";
 import { PixelButton } from "./PixelButton";
+import { MenuIcon } from "./MenuIcon";
 import { PixelIcon } from "./PixelIcon";
 import "./ShareSheet.css";
 import "./Inbox.css";
@@ -30,7 +31,7 @@ export function InboxButton({ unread }: { unread: number }) {
         aria-label={label}
         title={label}
       >
-        <PixelIcon name="mail" size={18} tone={unread > 0 ? "orange" : "blue"} />
+        <MenuIcon name="mail" />
         {unread > 0 && (
           <span className="inbox-btn__count" aria-hidden="true">
             {unread > 9 ? "9+" : unread}

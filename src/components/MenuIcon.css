@@ -1,0 +1,9 @@
+/* The menu's colour pixel icons (prompt 342), one 24px-high sheet, always 1:1. */
+.menu-icon {
+  flex: none;
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: url("/sprites/menu-icons-24.png") 0 0 / 384px 24px no-repeat;
+  image-rendering: pixelated;
+}

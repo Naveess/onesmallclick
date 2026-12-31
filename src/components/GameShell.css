@@ -101,7 +101,7 @@
   margin-right: -5px;
 }
 
-.game-head__profile span {
+.game-head__profile > span {
   width: 34px;
   height: 34px;
   display: grid;
@@ -279,9 +279,9 @@ html:is([data-text-size="large"], [data-text-size="larger"]) .game-tools__word {
   display: none;
 }
 
-@media (max-width: 1279px) {
-  .game-nav__item > :is(svg, img) {
-    display: none !important; /* PixelIcon sets its display inline */
+@media (max-width: 1339px) {
+  .game-nav__item > .menu-icon {
+    display: none;
   }
 }
 
@@ -293,9 +293,9 @@ html:is([data-text-size="large"], [data-text-size="larger"]) .game-tools__word {
 }
 
 /* The same steps, sooner, at the bigger text sizes. */
-@media (max-width: 1439px) {
-  html[data-text-size="large"] .game-nav__item > :is(svg, img) {
-    display: none !important; /* PixelIcon sets its display inline */
+@media (max-width: 1499px) {
+  html[data-text-size="large"] .game-nav__item > .menu-icon {
+    display: none;
   }
 }
 
@@ -306,9 +306,9 @@ html:is([data-text-size="large"], [data-text-size="larger"]) .game-tools__word {
   }
 }
 
-@media (max-width: 1579px) {
-  html[data-text-size="larger"] .game-nav__item > :is(svg, img) {
-    display: none !important; /* PixelIcon sets its display inline */
+@media (max-width: 1859px) {
+  html[data-text-size="larger"] .game-nav__item > .menu-icon {
+    display: none;
   }
 }
 
@@ -450,10 +450,6 @@ html:is([data-text-size="large"], [data-text-size="larger"]) .game-tools__word {
 .tabbar__item[aria-current="page"] {
   color: var(--text-blue);
   box-shadow: inset 0 2px 0 var(--blue);
-}
-
-.tabbar__item img {
-  display: block;
 }
 
 /* Polish (prompt 327): on phones about 812px tall the dock covered "tap to push"; tighter gaps win back 20px. */

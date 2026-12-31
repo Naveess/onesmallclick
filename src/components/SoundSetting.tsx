@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PixelIcon } from "./PixelIcon";
+import { MenuIcon } from "./MenuIcon";
 import {
   MOODS,
   SFX_NAMES,
@@ -35,7 +35,7 @@ export function SoundButton() {
         if (muted) window.setTimeout(() => sfx("tick"), 30);
       }}
     >
-      <PixelIcon name={muted ? "soundOff" : "sound"} size={18} tone={muted ? "muted" : "blue"} />
+      <MenuIcon name={muted ? "soundOff" : "sound"} />
     </button>
   );
 }
