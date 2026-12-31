@@ -3,11 +3,11 @@
 One flat list, in order. Tick items off or delete them when done; history lives in docs/changelog.md and docs/plan.md. Rewritten 2026-12-06 (prompt 169) to cut sub-tasks: finished items and the payday checklist are gone.
 
 ## Start here
-(Synced with the hub's 29 Dec plan, prompt 321.)
+(Synced with the hub's 29 Dec plan, prompt 321; the hub was updated with the 31 Dec release, prompt 338.)
 - **Live:** https://onesmallclick.io, version `7336acc9` (tag `polish-play-live`, prompt 334, 31 Dec). Everything built is live and nothing is waiting to deploy; newest migration 0029 (next 0030). `git pull` first: other sessions push here too.
 - **Newest full backup:** `full-2026-12-28` (prompt 316), on onesmallclick@gmail.com › Drive › "OneSmallClick full backups" (Drive keeps the newest two).
 - **AdSense:** Nav requested a new review on 29 Dec (docs/plan.md "AD1"). Waiting for the reply.
-- **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 337.
+- **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 339.
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do
