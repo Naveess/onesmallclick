@@ -1,16 +1,13 @@
 /* Phase A2b-1: the envelope in the game's header and the inbox (Inbox.tsx). Built from the pixel kit (no design screen). */
 
-.inbox-btn {
-  position: relative;
+.inbox-btn.game-tools__btn {
+  gap: 3px;
   cursor: pointer;
   font: inherit;
 }
 
-/* The unopened count: an orange chip on the envelope's corner (orange = signal, news). */
+/* The unopened count: an orange chip beside the envelope, so it never covers it (orange = signal, news). */
 .inbox-btn__count {
-  position: absolute;
-  top: -8px;
-  right: -9px;
   min-width: 18px;
   height: 18px;
   padding: 0 3px;
@@ -21,15 +18,6 @@
   background: var(--orange);
   border: 2px solid var(--outline);
   pointer-events: none;
-}
-
-/* Desktop header: the count sits beside the icon, so it never covers the envelope. */
-.inbox-btn--wide {
-  gap: 3px;
-}
-
-.inbox-btn--wide .inbox-btn__count {
-  position: static;
 }
 
 .inbox.share-sheet {
@@ -123,5 +111,3 @@
   line-height: 1.4;
   color: var(--text-muted);
 }
-
-/* Phone header: the envelope sits under the speaker in .game-head__stack (GameShell.css), which keeps the tap areas apart. */

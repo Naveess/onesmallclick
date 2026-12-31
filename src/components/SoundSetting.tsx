@@ -19,15 +19,14 @@ import "./SoundSetting.css";
 
 /**
  * Phase AU1: the speaker in the game's header: all sound on or off (decision 72: remembered in this browser).
- * `wide`: the desktop header's icon button.
  */
-export function SoundButton({ wide }: { wide?: boolean }) {
+export function SoundButton() {
   const { muted } = useSound();
   const label = muted ? "Turn sound on" : "Mute sound";
   return (
     <button
       type="button"
-      className={wide ? "game-tools__btn sound-btn" : "game-head__profile sound-btn"}
+      className="game-tools__btn sound-btn"
       aria-label={label}
       title={label}
       onClick={() => {

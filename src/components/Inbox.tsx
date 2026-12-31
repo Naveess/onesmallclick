@@ -17,18 +17,18 @@ const credits = (n: number) => n.toLocaleString("en-GB");
 const giftText = (g: Gift) => ("credits" in g ? `${credits(g.credits)} credits` : `the ${BADGE_INFO[g.badge]?.name ?? g.badge} badge`);
 
 /** The envelope. `wide`: the desktop header's text style (icon and "Messages"). */
-export function InboxButton({ unread, wide }: { unread: number; wide?: boolean }) {
+export function InboxButton({ unread }: { unread: number }) {
   const [open, setOpen] = useState(false);
   const label = unread > 0 ? `Messages, ${unread} new` : "Messages";
   return (
     <>
       <button
         type="button"
-        className={wide ? "game-tools__btn inbox-btn inbox-btn--wide" : "game-head__profile inbox-btn"}
+        className="game-tools__btn inbox-btn"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={label}
-        title={wide ? label : undefined}
+        title={label}
       >
         <PixelIcon name="mail" size={18} tone={unread > 0 ? "orange" : "blue"} />
         {unread > 0 && (

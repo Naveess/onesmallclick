@@ -40,7 +40,7 @@ export function HereNow({ online, idling, wide = false }: { online: number; idli
       ) : (
         idling !== null && (
           <div className="here-now__idling">
-            + {int(idling)} thruster{idling === 1 ? "" : "s"} idling
+            · +{int(idling)} idling
           </div>
         )
       )}
