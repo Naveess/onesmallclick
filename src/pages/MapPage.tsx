@@ -1,6 +1,6 @@
 import { distCompact } from "../../shared/units";
 import { currentUnit, useUnit } from "../game/units";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { branchStopId, legKm, probeFor, stopName, type Stop } from "../../shared/campaign";
 import type { TourInfo, TourLeg } from "../../shared/boards";
 import { MEDAL_NAMES, SILVER_DAYS, type Medal } from "../../shared/medals";
@@ -10,12 +10,14 @@ import { PixelIcon } from "../components/PixelIcon";
 import { ShareNudge } from "../components/ShareNudge";
 import { Sprite } from "../components/Sprite";
 import { factCount, firstFact } from "../game/facts";
-import { beltArt, stopArt } from "../game/mapArt";
-import { layout, mapModel, phoneGeometry, rowOf, wideGeometry, type StopState, type StopView } from "../game/mapLayout";
+import { stopArt } from "../game/mapArt";
+import { NODE_STOPS, mapModel, type MapModel, type StopState, type StopView } from "../game/mapLayout";
+import { PHONE_H, coloursOf, drawRoute, drawSky, solarMap, type Spot } from "../game/solarMap";
 import { MEDAL_H, MEDAL_W, medalArt } from "../game/rewardArt";
 import { castVote, useGame } from "../game/store";
 import { Link } from "../router";
 import { probeStill } from "../sprites";
+import { usePrefersReducedMotion } from "../theme";
 import { useDocumentTitle } from "./useDocumentTitle";
 import "./MapPage.css";
 
@@ -102,262 +104,234 @@ export function MapPage() {
   const tech = [...model.stops.values()].filter((v) => v.state === "visited" && v.stop.tech && v.medal);
 
   const subline = view.orbit
-    ? `${flyingProbe?.name.split(" ")[0] ?? "OSC-1"} · in orbit at ${view.destName}${probe.vote.kind === "branch" ? " · crew vote open" : ""}`
-    : `${flyingProbe?.name.split(" ")[0] ?? "OSC-1"} · Day ${legDay} of ~${SILVER_DAYS} to ${view.destName}`;
+    ? `In orbit at ${view.destName}${probe.vote.kind === "branch" ? " · crew vote open" : ""}`
+    : `Day ${legDay} to ${view.destName} · ${pct}%`;
 
   const close = () => {
     setSelected(null);
     setTechOpen(false);
   };
+  // Desktop's details bar always shows a stop: the one picked, or where the crew is headed (or voting).
+  const shown = selected ?? voteStops.find((id) => model.stops.has(id)) ?? probe.stop;
+  const card = (id: string, bar: boolean) => (
+    <StopCard
+      bar={bar}
+      v={model.stops.get(id)!}
+      legDay={legDay}
+      pct={id === probe.stop && !view.orbit ? pct : null}
+      probe={id === probe.stop ? flyingProbe : undefined}
+      fact={id === "mars" && probe.stop === "mars" ? (view.fact?.fact ?? null) : null}
+      vote={
+        voteStops.includes(id)
+          ? {
+              index: voteStops.indexOf(id),
+              pct: view.voteTotal ? Math.round((probe.vote.options[voteStops.indexOf(id)].votes / view.voteTotal) * 100) : 0,
+              mine: player.voteChoice,
+              busy: player.voting,
+            }
+          : null
+      }
+      onClose={close}
+      onStep={(by) => {
+        const ids = NODE_STOPS.map((s) => s.id);
+        setSelected(ids[(ids.indexOf(id) + by + ids.length) % ids.length]);
+      }}
+    />
+  );
 
   return (
     <GameShell tab="map">
       {({ wide }) => (
         <main className={wide ? "map map--wide" : "map"} aria-labelledby="map-title">
-          <header className="map__head">
-            <div className="map__titles">
-              <p className="map__kicker">{wide ? "STAR CHART · THE WHOLE JOURNEY" : "STAR CHART"}</p>
-              <h1 id="map-title" className="map__title">
-                Campaign map
-              </h1>
-              <p className="map__sub num">{subline}</p>
-            </div>
-            <div className="map__actions">
-              <ShareNudge
-                moment="map"
-                detail={String(pct)}
-                fill={{ pct, dest: view.destName }}
-                alt={view.orbit}
-                label="Share the map"
-                title="Share the map"
-                block={false}
-              />
-              <PixelButton
-                variant="outline"
-                className="map__tech-btn"
-                aria-haspopup="dialog"
-                aria-expanded={techOpen}
-                onClick={() => {
-                  setSelected(null);
-                  setTechOpen((o) => !o);
-                }}
-                icon={<PixelIcon name="bolt" size={18} tone="blue" />}
-              >
-                Crew tech · {tech.length}
-              </PixelButton>
-            </div>
-          </header>
-
-          <Chart
+          <Stage
             wide={wide}
             model={model}
-            selected={selected}
+            selected={wide ? shown : selected}
             onPick={(id) => {
               setTechOpen(false);
-              setSelected((s) => (s === id ? null : id));
+              setSelected((s) => (s === id && !wide ? null : id));
             }}
             probeSrc={probeStill(flyingProbe?.id ?? "pathfinder")}
             probeLabel={`${flyingProbe?.name ?? "Probe OSC-1"}, ${view.orbit ? `in orbit at ${view.destName}` : `${pct}% of the way to ${view.destName}`}`}
-            dayChip={view.orbit ? "In orbit" : `Day ${legDay} of ~${SILVER_DAYS}`}
             voteShare={(id) => {
               const i = voteStops.indexOf(id);
               const total = view.voteTotal;
               return i < 0 || total === 0 ? 0 : Math.round((probe.vote.options[i].votes / total) * 100);
             }}
-          />
-
-          {selected && model.stops.get(selected) && (
-            <StopCard
-              wide={wide}
-              v={model.stops.get(selected)!}
-              legDay={legDay}
-              fact={selected === "mars" && probe.stop === "mars" ? (view.fact?.fact ?? null) : null}
-              vote={
-                voteStops.includes(selected)
-                  ? {
-                      index: voteStops.indexOf(selected),
-                      pct: view.voteTotal ? Math.round((probe.vote.options[voteStops.indexOf(selected)].votes / view.voteTotal) * 100) : 0,
-                      mine: player.voteChoice,
-                      busy: player.voting,
-                    }
-                  : null
-              }
-              onClose={close}
-            />
-          )}
-          {techOpen && <CrewTech wide={wide} tech={tech} onClose={close} />}
+          >
+            <header className="map__head">
+              <div className="map__titles">
+                <h1 id="map-title" className="map__title">
+                  Campaign map
+                </h1>
+                <p className="map__sub num">{subline}</p>
+              </div>
+              <div className="map__actions">
+                <ShareNudge
+                  moment="map"
+                  detail={String(pct)}
+                  fill={{ pct, dest: view.destName }}
+                  alt={view.orbit}
+                  label={wide ? "Share the map" : "Share"}
+                  title="Share the map"
+                  block={false}
+                />
+                <PixelButton
+                  variant="outline"
+                  className="map__tech-btn"
+                  aria-haspopup="dialog"
+                  aria-expanded={techOpen}
+                  onClick={() => {
+                    setSelected(null);
+                    setTechOpen((o) => !o);
+                  }}
+                  icon={<PixelIcon name="bolt" size={18} tone="blue" />}
+                >
+                  Crew tech · {tech.length}
+                </PixelButton>
+              </div>
+            </header>
+            {techOpen && <CrewTech wide={wide} tech={tech} onClose={close} />}
+          </Stage>
+          {wide ? card(shown, true) : selected && model.stops.get(selected) && card(selected, false)}
         </main>
       )}
     </GameShell>
   );
 }
 
-interface ChartProps {
+interface StageProps {
   wide: boolean;
-  model: ReturnType<typeof mapModel>;
+  model: MapModel;
   selected: string | null;
   onPick: (id: string) => void;
   probeSrc: { src: string; width: number; height: number };
   probeLabel: string;
-  dayChip: string;
   voteShare: (id: string) => number;
+  /** The title, the buttons and the Crew tech panel, over the chart. */
+  children: ReactNode;
 }
 
-const WIDE_H = 600;
+/** The desktop details bar's height at the normal text size (MapPage.css), kept free under the chart. */
+const BAR_H = 144;
+const MIN_WIDE_H = 480;
 
-function Chart({ wide, model, selected, onPick, probeSrc, probeLabel, dayChip, voteShare }: ChartProps) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(390);
-  const [thumb, setThumb] = useState({ at: 0, size: 1 });
+/** The solar system, edge to edge: on desktop it fills the window above the details bar, on phones it scrolls with the page. */
+function Stage({ wide, model, selected, onPick, probeSrc, probeLabel, voteShare, children }: StageProps) {
+  const stage = useRef<HTMLDivElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
+  const route = useRef<HTMLCanvasElement>(null);
+  const live = useRef<HTMLCanvasElement>(null);
+  const reduceMotion = usePrefersReducedMotion();
+  const [size, setSize] = useState({ w: 0, h: 0, bleed: 0, ts: 1 });
 
+  // The window's width (without its scrollbar) and the height left under the header.
   useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el || wide) return;
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
-    ro.observe(el);
-    setWidth(el.clientWidth);
-    return () => ro.disconnect();
+    const measure = () => {
+      const el = stage.current;
+      const parent = el?.parentElement;
+      if (!el || !parent) return;
+      const w = document.documentElement.clientWidth;
+      const ts = parseFloat(getComputedStyle(el).getPropertyValue("--ts")) || 1;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const h = wide ? Math.max(MIN_WIDE_H, Math.round(window.innerHeight - top - BAR_H * ts)) : PHONE_H;
+      const bleed = parent.getBoundingClientRect().left;
+      setSize((s) => (s.w === w && s.h === h && s.bleed === bleed && s.ts === ts ? s : { w, h, bleed, ts }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [wide]);
 
-  const g = wide ? wideGeometry(WIDE_H) : phoneGeometry(width);
-  const L = layout(model, g);
+  const map = useMemo(() => (size.w ? solarMap(model, size.w, size.h, !wide, size.ts) : null), [model, size.w, size.h, size.ts, wide]);
 
-  // Open centred on the probe (once per layout direction).
-  const centred = useRef<string>("");
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el || centred.current === String(wide)) return;
-    centred.current = String(wide);
-    if (wide) el.scrollLeft = L.probe.x - el.clientWidth / 2;
-    else el.scrollTop = L.probe.y - el.clientHeight / 2;
-  });
+  useEffect(() => {
+    if (map && sky.current && stage.current) drawSky(sky.current, map, coloursOf(stage.current));
+  }, [map?.w, map?.h, wide]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onScroll = () => {
-    const el = scroller.current;
-    if (!el) return;
-    const total = wide ? el.scrollWidth : el.scrollHeight;
-    const seen = wide ? el.clientWidth : el.clientHeight;
-    const pos = wide ? el.scrollLeft : el.scrollTop;
-    setThumb({ at: total > seen ? pos / (total - seen) : 0, size: Math.min(1, seen / total) });
-  };
-  useEffect(onScroll, [wide, width]);
+  // The leg being flown (or the open vote) has dashes that run towards the stop, one art pixel at a time.
+  useEffect(() => {
+    if (!map || !route.current || !live.current || !stage.current) return;
+    const colour = coloursOf(stage.current);
+    drawRoute(route.current, map, model, colour, false);
+    drawRoute(live.current, map, model, colour, true);
+    if (reduceMotion) return;
+    let phase = 0;
+    const id = setInterval(() => {
+      if (document.hidden || !live.current) return;
+      phase = (phase + 2) % 16;
+      drawRoute(live.current, map, model, colour, true, phase);
+    }, 160);
+    return () => clearInterval(id);
+  }, [map, model, reduceMotion]);
 
-  // Desktop: drag the chart to pan (a click on a stop still works).
-  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
-  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!wide || e.pointerType !== "mouse" || !scroller.current) return;
-    drag.current = { x: e.clientX, left: scroller.current.scrollLeft, moved: false };
-  };
-  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d || !scroller.current) return;
-    const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 4) d.moved = true;
-    scroller.current.scrollLeft = d.left - dx;
-  };
-  const up = () => {
-    setTimeout(() => (drag.current = null), 0);
-  };
-
-  const helio = L.band(rowOf("heliopause"), 70);
-  const belt = L.band(rowOf("ceres"), 26);
-  const kuiper = L.band(rowOf("pluto"), 26);
+  // Phones: once the crew is past the first screen, open the page at the probe.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!map || wide || opened.current || !stage.current) return;
+    opened.current = true;
+    const y = stage.current.getBoundingClientRect().top + window.scrollY + map.probe.y;
+    if (y > window.innerHeight * 0.6) window.scrollTo(0, y - window.innerHeight * 0.45);
+  }, [map, wide]);
 
   return (
-    <div className="map__frame">
-      <div
-        ref={scroller}
-        className={wide ? "map__scroll map__scroll--wide" : "map__scroll"}
-        onScroll={onScroll}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerLeave={up}
-        onClickCapture={(e) => {
-          if (drag.current?.moved) {
-            e.stopPropagation();
-            e.preventDefault();
-          }
-        }}
-        tabIndex={0}
-        aria-label="The star chart: scroll to see the whole route"
-      >
-        <div className="map__chart" style={{ width: g.w, height: g.h }}>
-          <div className="map__belt" style={{ ...belt, ...beltArt("asteroid", g.vertical) }} />
-          <div className="map__belt" style={{ ...kuiper, ...beltArt("kuiper", g.vertical) }} />
-          <div className={g.vertical ? "map__helio" : "map__helio map__helio--wide"} style={helio} />
-          <div className={g.vertical ? "map__beyond" : "map__beyond map__beyond--wide"}>
-            <p className="map__beyond-title">INTERSTELLAR SPACE</p>
-            <p className="map__beyond-line">Past the heliopause, only stars.</p>
-          </div>
-          {L.regions.map((r) => (
-            <p key={r.label} className="map__region" style={{ left: r.x, top: r.y }} aria-hidden="true">
-              {r.label}
-            </p>
-          ))}
-          {L.segments.map((s, i) => (
-            <span
-              key={i}
-              className={`map__path map__path--${s.state}${s.across ? " map__path--across" : ""}`}
-              style={{ left: s.left, top: s.top, width: s.width, height: s.height }}
-            />
-          ))}
-          {L.nodes.map((n) => {
-            const v = model.stops.get(n.id)!;
-            return (
-              <StopNode key={n.id} v={v} x={n.x} y={n.y} on={selected === n.id} pct={v.state === "vote" ? voteShare(n.id) : null} onPick={onPick} />
-            );
-          })}
-          <div className="map__probe" style={{ left: L.probe.x, top: L.probe.y }} role="img" aria-label={probeLabel}>
-            <img className="map__ring" src="/sprites/probe-ring.png" alt="" width={54} height={54} />
-            <img
-              className="map__probe-art"
-              src={probeSrc.src}
-              alt=""
-              width={probeSrc.width}
-              height={probeSrc.height}
-              style={{ left: -probeSrc.width / 2, top: -probeSrc.height / 2 }}
-            />
-            <span className="map__day num">{dayChip}</span>
-          </div>
+    <div
+      ref={stage}
+      className="map__stage"
+      style={{ width: size.w || undefined, height: size.h || undefined, marginLeft: -size.bleed }}
+    >
+      <canvas ref={sky} className="map__canvas" aria-hidden="true" />
+      <span className="map__glow" aria-hidden="true" />
+      <span className="map__comet" aria-hidden="true" />
+      <canvas ref={route} className="map__canvas" aria-hidden="true" />
+      <canvas ref={live} className="map__canvas" aria-hidden="true" />
+      {children}
+      {map &&
+        NODE_STOPS.map((s) => {
+          const v = model.stops.get(s.id)!;
+          return (
+            <StopNode key={s.id} v={v} spot={map.spots.get(s.id)!} on={selected === s.id} pct={v.state === "vote" ? voteShare(s.id) : null} onPick={onPick} />
+          );
+        })}
+      {map && (
+        <div className="map__probe" style={{ left: map.probe.x, top: map.probe.y }} role="img" aria-label={probeLabel}>
+          <img className="map__ring" src="/sprites/probe-ring.png" alt="" width={54} height={54} />
+          <img
+            className="map__probe-art"
+            src={probeSrc.src}
+            alt=""
+            width={probeSrc.width}
+            height={probeSrc.height}
+            style={{ left: -probeSrc.width / 2, top: -probeSrc.height / 2 }}
+          />
         </div>
-      </div>
-      <div className={wide ? "map__bar map__bar--wide" : "map__bar"} aria-hidden="true">
-        <span
-          className="map__thumb"
-          style={
-            wide
-              ? { left: `${thumb.at * (1 - thumb.size) * 100}%`, width: `${thumb.size * 100}%` }
-              : { top: `${thumb.at * (1 - thumb.size) * 100}%`, height: `${thumb.size * 100}%` }
-          }
-        />
-      </div>
+      )}
     </div>
   );
 }
 
-function StopNode({ v, x, y, on, pct, onPick }: { v: StopView; x: number; y: number; on: boolean; pct: number | null; onPick: (id: string) => void }) {
+function StopNode({ v, spot, on, pct, onPick }: { v: StopView; spot: Spot; on: boolean; pct: number | null; onPick: (id: string) => void }) {
   const art = stopArt(v.stop.id);
-  const h = art.kind === "still" ? art.still.height : art.kind === "sheet" ? art.sheet.frameHeight : art.h;
-  const line =
-    v.state === "next" ? "NEXT STOP" : v.state === "vote" ? `VOTE · ${pct ?? 0}%` : v.state === "skip" ? "not taken" : v.state === "teaser" ? "VOTE ON ARRIVAL" : "";
-  const techOn = v.state === "visited" && v.medal;
+  const line = v.state === "next" ? "Next stop" : v.state === "vote" ? `Vote · ${pct ?? 0}%` : v.state === "skip" ? "Not taken" : v.state === "teaser" ? "Vote on arrival" : "";
   return (
     <button
       type="button"
-      className={`map__node map__node--${v.state}${on ? " map__node--on" : ""}`}
-      style={{ left: x, top: y - h / 2 - 6 }}
+      className={["map__node", `map__node--${v.state}`, on && "map__node--on"].filter(Boolean).join(" ")}
+      style={{ left: spot.x, top: spot.y, "--art-w": `${spot.w}px`, "--art-h": `${spot.h}px` } as CSSProperties}
       onClick={() => onPick(v.stop.id)}
       aria-label={`${v.stop.name}, ${KICKER[v.state].toLowerCase()}`}
       aria-pressed={on}
     >
       <span className="map__art">
         {art.kind === "sheet" ? (
-          <Sprite sprite={art.sheet} scale={1} />
-        ) : art.kind === "still" ? (
-          <img src={art.still.src} alt="" width={art.still.width} height={art.still.height} />
+          <Sprite sprite={art.sheet} scale={spot.scale} />
         ) : (
-          <img src={art.src} alt="" width={art.w} height={art.h} />
+          <img src={art.kind === "still" ? art.still.src : art.src} alt="" width={spot.w} height={spot.h} />
         )}
       </span>
       <span className="map__chip">
@@ -369,36 +343,39 @@ function StopNode({ v, x, y, on, pct, onPick }: { v: StopView; x: number; y: num
           </span>
         )}
         {line && <span className="map__line">{line}</span>}
-        {v.stop.tech && v.state !== "skip" && (
-          <span className={techOn ? "map__tech map__tech--on" : "map__tech"}>
-            <PixelIcon name="bolt" size={9} tone={techOn ? "blue" : "muted"} />
-            {v.stop.tech.short}
-          </span>
-        )}
       </span>
     </button>
   );
 }
 
 interface CardProps {
-  wide: boolean;
+  /** Desktop: the bar along the bottom, always there. Phones: a card over the chart, with a Close button. */
+  bar: boolean;
   v: StopView;
   legDay: number;
+  /** How far along the leg to this stop the crew is, when it's the one being flown. */
+  pct: number | null;
+  /** The probe flying there now, when it's the leg's destination. */
+  probe: ReturnType<typeof probeFor>;
   /** Today's Destination file fact, when this is the leg's destination. */
   fact: string | null;
   vote: { index: number; pct: number; mine: number | null; busy: boolean } | null;
   onClose: () => void;
+  /** To the stop before or after this one. */
+  onStep: (by: 1 | -1) => void;
 }
 
-function StopCard({ wide, v, legDay, fact, vote, onClose }: CardProps) {
+function StopCard({ bar, v, legDay, pct, probe: flying, fact, vote, onClose, onStep }: CardProps) {
   const s = v.stop;
   const ref = useRef<HTMLElement>(null);
-  useEffect(() => ref.current?.focus(), [s.id]);
+  useEffect(() => {
+    if (!bar) ref.current?.focus();
+  }, [s.id, bar]);
   const flownFrom = v.leg?.fromStop ?? null;
-  const probe = s.kind === "start" ? null : s.probe ? probeFor(s.id, "") : flownFrom ? probeFor(s.id, flownFrom) : null;
+  const probe = s.kind === "start" ? null : flying ? flying : s.probe ? probeFor(s.id, "") : flownFrom ? probeFor(s.id, flownFrom) : null;
   const probeLine = s.kind === "start" ? "Where every tap starts" : (probe?.name ?? "Chosen by the crew vote before this stop");
   const kicker =
-    v.state === "visited" && v.leg ? `VISITED · ${dateOf(v.leg.arrivedAt)}` : v.state === "next" ? `NEXT STOP · DAY ${legDay} OF ~${SILVER_DAYS}` : KICKER[v.state];
+    v.state === "visited" && v.leg ? `VISITED · ${dateOf(v.leg.arrivedAt)}` : v.state === "next" ? `NEXT STOP · DAY ${legDay}` : KICKER[v.state];
   const medal: Medal | null = v.state === "visited" ? v.medal : null;
   const techLabel = v.state === "visited" ? "PLANET TECH UNLOCKED" : v.state === "skip" ? "PLANET TECH · MISSED" : "PLANET TECH · TEASER";
   const techFx = s.tech ? (medal ? `${s.tech[medal]} (${MEDAL_NAMES[medal]})` : `${s.tech.gold} with Gold`) : "";
@@ -409,7 +386,13 @@ function StopCard({ wide, v, legDay, fact, vote, onClose }: CardProps) {
   const voteName = vote && vote.mine !== null && vote.mine !== vote.index ? "You voted for the other branch" : null;
 
   return (
-    <section ref={ref} tabIndex={-1} className={wide ? "map__card map__card--wide" : "map__card"} aria-labelledby="map-card-title">
+    <section
+      ref={ref}
+      tabIndex={bar ? undefined : -1}
+      className={bar ? "map__card map__card--bar" : "map__card"}
+      aria-labelledby="map-card-title"
+      aria-live={bar ? "polite" : undefined}
+    >
       <div className="map__card-top">
         <div>
           <p className={`map__card-kicker map__card-kicker--${v.state}`}>{kicker}</p>
@@ -417,10 +400,26 @@ function StopCard({ wide, v, legDay, fact, vote, onClose }: CardProps) {
             {s.name}
           </h2>
         </div>
-        <button type="button" className="map__close" onClick={onClose} aria-label="Close">
-          ×
-        </button>
+        {bar ? (
+          <div className="map__steps">
+            <button type="button" className="map__close" onClick={() => onStep(-1)} aria-label="The stop before">
+              ‹
+            </button>
+            <button type="button" className="map__close" onClick={() => onStep(1)} aria-label="The next stop along">
+              ›
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="map__close" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        )}
       </div>
+      {pct !== null && (
+        <div className="map__way" role="progressbar" aria-label={`The way to ${s.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <span style={{ width: `${pct}%` }} />
+        </div>
+      )}
       <div className="map__card-probe">
         <span className="map__probe-box">
           {probe ? (
@@ -440,24 +439,6 @@ function StopCard({ wide, v, legDay, fact, vote, onClose }: CardProps) {
           <p className="map__card-dist num">{distanceLine(s, flownFrom)}</p>
         </div>
       </div>
-      {medal && v.day !== null && (
-        <p className={`map__card-medal map__card-medal--${medal} num`}>
-          <img src={medalArt(medal)} alt="" width={MEDAL_W} height={MEDAL_H} />
-          {MEDAL_NAMES[medal].toUpperCase()} · arrived on day {v.day} of {SILVER_DAYS}
-        </p>
-      )}
-      {v.leg?.helped && <p className="map__card-stamp">YOUR STAMP · you pushed on this leg</p>}
-      {s.tech && (
-        <div className={v.state === "visited" ? "map__card-tech map__card-tech--on" : "map__card-tech"}>
-          <PixelIcon name="bolt" size={18} tone={v.state === "visited" ? "blue" : "muted"} />
-          <div>
-            <p className="map__card-label">{techLabel}</p>
-            <p className="map__card-tech-name">
-              {s.tech.name} · <span>{techFx}</span>
-            </p>
-          </div>
-        </div>
-      )}
       {text && (
         <div className="map__card-fact">
           <p className="map__card-label">{fact ? "TODAY'S FACT" : v.state === "visited" || v.state === "next" ? "FACT" : "FACT · TEASER"}</p>
@@ -472,20 +453,40 @@ function StopCard({ wide, v, legDay, fact, vote, onClose }: CardProps) {
           )}
         </div>
       )}
-      {vote && (
-        <div className="map__card-vote">
-          <PixelButton
-            variant="outline"
-            block
-            className="map__vote"
-            disabled={vote.busy || (vote.mine !== null && vote.mine !== vote.index)}
-            onClick={() => void castVote(vote.index)}
-          >
-            {vote.mine === vote.index ? "Your vote ✓" : (voteName ?? `Vote ${s.name}`)}
-          </PixelButton>
-          <span className="map__card-pct num">{vote.pct}%</span>
-        </div>
-      )}
+      <div className="map__card-extra">
+        {medal && v.day !== null && (
+          <p className={`map__card-medal map__card-medal--${medal} num`}>
+            <img src={medalArt(medal)} alt="" width={MEDAL_W} height={MEDAL_H} />
+            {MEDAL_NAMES[medal].toUpperCase()} · arrived on day {v.day} of {SILVER_DAYS}
+          </p>
+        )}
+        {v.leg?.helped && <p className="map__card-stamp">YOUR STAMP · you pushed on this leg</p>}
+        {s.tech && (
+          <div className={v.state === "visited" ? "map__card-tech map__card-tech--on" : "map__card-tech"}>
+            <PixelIcon name="bolt" size={18} tone={v.state === "visited" ? "blue" : "muted"} />
+            <div>
+              <p className="map__card-label">{techLabel}</p>
+              <p className="map__card-tech-name">
+                {s.tech.name} · <span>{techFx}</span>
+              </p>
+            </div>
+          </div>
+        )}
+        {vote && (
+          <div className="map__card-vote">
+            <PixelButton
+              variant="outline"
+              block
+              className="map__vote"
+              disabled={vote.busy || (vote.mine !== null && vote.mine !== vote.index)}
+              onClick={() => void castVote(vote.index)}
+            >
+              {vote.mine === vote.index ? "Your vote ✓" : (voteName ?? `Vote ${s.name}`)}
+            </PixelButton>
+            <span className="map__card-pct num">{vote.pct}%</span>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

@@ -5,7 +5,13 @@ const ORDER = ["earth", "map", "rocket", "log", "trophy", "crew", "sound", "soun
 
 export type MenuIconName = (typeof ORDER)[number];
 
-/** A 24px colour pixel-art icon, for the header and the tab bar. Decoration only: the button carries the label. */
-export function MenuIcon({ name }: { name: MenuIconName }) {
-  return <span className="menu-icon" aria-hidden="true" style={{ backgroundPositionX: -24 * ORDER.indexOf(name) }} />;
+/** A colour pixel-art icon, for the header, the tab bar and the log (`big`: 48px). Decoration only: the text beside it says it. */
+export function MenuIcon({ name, big = false }: { name: MenuIconName; big?: boolean }) {
+  return (
+    <span
+      className={big ? "menu-icon menu-icon--big" : "menu-icon"}
+      aria-hidden="true"
+      style={{ backgroundPositionX: (big ? -48 : -24) * ORDER.indexOf(name) }}
+    />
+  );
 }
