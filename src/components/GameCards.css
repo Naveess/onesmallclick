@@ -17,7 +17,7 @@
   border: 2px solid var(--line-blue);
 }
 
-/* Prompt 330: in the wide header it's plain text on the bar, its two lines level with the name's. */
+/* Prompt 337: in the wide header it's plain text on the bar, its two lines level with the name's. */
 .here-now--wide {
   align-items: flex-start;
 }
@@ -79,7 +79,7 @@
   visibility: hidden;
 }
 
-/* Prompt 330: nobody idling: keep the width only, so "here now" sits in the middle of the bar (whose height is fixed). */
+/* Prompt 337: nobody idling: keep the width only, so "here now" sits in the middle of the bar (whose height is fixed). */
 .here-now__slot--empty {
   height: 0;
   margin-top: -3px;

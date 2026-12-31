@@ -205,7 +205,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               <p className="game-head__title">
                 <Link href="/play">OneSmallClick</Link>
               </p>
-              {/* Prompt 330: on wide screens safe mode takes the probe line's place, so the bar never changes width. */}
+              {/* Prompt 337: on wide screens safe mode takes the probe line's place, so the bar never changes width. */}
               {wide && safe ? (
                 <SafeChip />
               ) : (
@@ -244,7 +244,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               )}
             </div>
             {wide ? (
-              // Prompt 330: a solid full-width bar: the phone's five tabs, then the tools as icons, who's here, and you.
+              // Prompt 337: a solid full-width bar: the phone's five tabs, then the tools as icons, who's here, and you.
               <>
                 <nav className="game-nav" aria-label="Game">
                   <Link href="/play" className="game-nav__item" aria-current={tab === "mission" ? "page" : undefined}>

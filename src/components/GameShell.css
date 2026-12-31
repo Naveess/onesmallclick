@@ -193,7 +193,7 @@ html[data-text-size="larger"] .game-head__side .here-now__chip {
   }
 }
 
-/* --- Wide header (prompt 330): a solid bar across the whole window, its contents on the page's own margins --- */
+/* --- Wide header (prompt 337): a solid bar across the whole window, its contents on the page's own margins --- */
 .game-head--wide {
   flex-wrap: wrap; /* only the biggest text in the narrowest window needs it: two rows, never cut off */
   align-items: stretch;
