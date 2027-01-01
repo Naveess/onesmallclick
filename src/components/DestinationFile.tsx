@@ -6,6 +6,7 @@ import { hms } from "../game/format";
 import { shareCardPng } from "../game/shareCard";
 import { PixelButton } from "./PixelButton";
 import { PixelIcon } from "./PixelIcon";
+import { ShareIcon } from "./ShareIcon";
 import { ShareSheet } from "./ShareSheet";
 import { Window } from "./Window";
 import "./DestinationFile.css";
@@ -104,7 +105,7 @@ function ShareFactDialog({ stop, destName, fact, planet, onClose }: ShareFactDia
       note={status}
       onClose={onClose}
       extra={
-        <PixelButton onClick={() => void save()} disabled={saving || !planet} aria-busy={saving}>
+        <PixelButton block className="share-kit__phone" icon={<ShareIcon name="save" />} onClick={() => void save()} disabled={saving || !planet} aria-busy={saving}>
           {saving ? "Saving…" : "Save image"}
         </PixelButton>
       }

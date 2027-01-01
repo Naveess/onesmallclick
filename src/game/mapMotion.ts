@@ -1,4 +1,4 @@
-// The campaign map's motion (prompts 358-359), drawn on canvases at half size like the rest of the chart:
+// The campaign map's motion (prompts 361-362), drawn on canvases at half size like the rest of the chart:
 //   A · the flight since you last looked (the stretch flown burns white, then cools to the path's blue)
 //   B · crew sparks: a crew pulse (src/game/store.ts) runs up the line from the stop behind to the probe
 //   C · the living sky: both belts drift around their orbits, and the Sun throws flares

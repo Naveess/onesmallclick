@@ -22,6 +22,7 @@ function player() {
   const jar = new Map();
   const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
   const req = async (path, body, raw = false) => {
+    await new Promise((r) => setTimeout(r, 50)); // a blocking D1 read above can leave a closed connection in the pool
     const res = await fetch(base + path, { method: body ? "POST" : "GET", headers: { Cookie: cookie(), Origin: base, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
     for (const c of res.headers.getSetCookie()) {
       const [kv] = c.split(";");

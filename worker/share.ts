@@ -21,16 +21,15 @@ import {
   CODE_LENGTH,
   CODE_PATTERN,
   DETAIL_PATTERN,
-  PREVIEW_IMAGES,
   RECRUIT_NEW_MS,
   isChannel,
   isMoment,
   type CrewCardInfo,
-  previewImage,
   previewText,
   sentence,
   type Moment,
 } from "../shared/share";
+import { previewPath } from "../shared/sharePreview";
 import { LEG_FACTS } from "../shared/content";
 import { readSession } from "./auth";
 import { readDevice } from "./device";
@@ -218,19 +217,18 @@ async function currentStop(env: Env): Promise<string> {
   return row?.stop ?? "mars";
 }
 
-/** The fill-ins the preview needs for a moment and its detail. */
+/** The fill-ins the preview's words need for a moment and its detail (the picture: shared/sharePreview.ts). */
 function detailFill(moment: Moment, detail: string | null, stopNow: string): Record<string, string> {
   const d = detail && DETAIL_PATTERN.test(detail) ? detail : "";
-  const fill: Record<string, string> = { stop: stopNow, dest: stopName(stopNow) };
+  const fill: Record<string, string> = { dest: stopName(stopNow) };
   if (moment === "milestone") {
     // "3" on the Mars leg, "ceres-3" on the others (E3).
     const at = parseMilestoneDetail(d);
     const m = at ? milestoneOf(at[0], at[1]) : undefined;
-    if (m && at) Object.assign(fill, { milestone: sentence(m.title), slug: m.slug, stop: at[0], dest: stopName(at[0]) });
+    if (m && at) Object.assign(fill, { milestone: sentence(m.title), dest: stopName(at[0]) });
   } else if (moment === "arrival" || moment === "branch") {
     const s = campaignStop(d);
     if (s) {
-      fill.stop = d;
       fill.dest = s.name;
       const [a, b] = s.branchVote ?? [];
       if (a && b) Object.assign(fill, { a: stopName(a), b: stopName(b) });
@@ -241,7 +239,7 @@ function detailFill(moment: Moment, detail: string | null, stopNow: string): Rec
   } else if (moment === "fact") {
     const [stop, n] = d.split("-");
     const f = FACTS[stop]?.find((x) => String(x.n) === n);
-    if (f) Object.assign(fill, { fact: f.fact, stop });
+    if (f) fill.fact = f.fact;
   }
   return fill;
 }
@@ -271,10 +269,11 @@ export async function crewPage(request: Request, env: Env, url: URL): Promise<Re
   if (who) {
     const m = url.searchParams.get("m");
     const moment: Moment = isMoment(m) ? m : "invite";
-    const fill = { ...detailFill(moment, url.searchParams.get("d"), await currentStop(env)), name: who.name, km: who.km.toLocaleString("en-GB") };
+    const detail = url.searchParams.get("d");
+    const stopNow = await currentStop(env);
+    const fill = { ...detailFill(moment, detail, stopNow), name: who.name, km: who.km.toLocaleString("en-GB") };
     const { title, description } = previewText(moment, fill, who.km);
-    const image = previewImage(moment, fill);
-    const imagePath = `/share/${(PREVIEW_IMAGES as readonly string[]).includes(image) ? image : "default"}.png`;
+    const imagePath = previewPath(moment, detail, stopNow);
     const linkPath = `/c/${code}${url.search}`;
     const set = (selector: string, value: string) =>
       rewriter.on(selector, {

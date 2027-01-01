@@ -133,8 +133,11 @@ export function shareMessage(moment: Exclude<Moment, "page">, fill: Fill, alt = 
 export function previewText(moment: Moment, fill: Fill, pushedKm: number): { title: string; description: string } {
   const t = MOMENT_TEXT[moment === "page" ? "invite" : moment] ?? MOMENT_TEXT.invite;
   const template = pushedKm < 1 && t.preview.includes("{km}") ? content.previewNew : t.preview;
-  return { title: fillIn(content.previewTitle, fill), description: fillIn(template, fill) };
+  return { title: previewTitle(String(fill.name ?? "")), description: fillIn(template, fill) };
 }
+
+/** The preview's title: who invited you. */
+export const previewTitle = (name: string): string => fillIn(content.previewTitle, { name });
 
 /** The preview image's name in public/share/ (without .png), from the moment's template; the Worker checks it exists. */
 export function previewImage(moment: Moment, fill: Fill): string {
@@ -157,6 +160,7 @@ export const PREVIEW_IMAGES = [
   "safe",
   "badge",
   "countries",
+  "rank",
   "destination-mars",
   "burn",
   "goal",

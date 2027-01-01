@@ -1,4 +1,4 @@
-// The campaign map's motion (prompts 358-359), checked with two players in two headless Edges.
+// The campaign map's motion (prompts 361-362), checked with two players in two headless Edges.
 // A: the first look flies the probe from the last stop to where it is, counting the % up; the next look doesn't.
 // B: another player's taps send sparks that kick the engine; nobody tapping, nothing. D: a pick lights the way and
 // locks on; a stop's dashes are left alone without one. Idle: the dashes stop and the map says so. Reduced motion:
@@ -90,6 +90,9 @@ const pick = (name) => `document.querySelector('.map__node[aria-label^="${name}"
 await admin("reset", {});
 await admin("distance", { km: 211_000_000 });
 const [a, calm, phone] = await Promise.all([player("/map"), player("/map", { reducedMotion: true }), player("/map", { width: 390, height: 844 })]);
+
+// A cold dev server starts the page late, and leaving before the landing flies it again (on purpose): wait for it.
+for (const p of [a, phone]) for (let i = 0; i < 50 && !(await p.js(`localStorage.getItem("osc.mapSeen")`)); i++) await wait(200);
 
 // A
 for (const [p, where] of [
