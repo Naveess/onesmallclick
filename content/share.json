@@ -50,13 +50,13 @@
       "image": "badge"
     },
     "rank": {
-      "message": "I'm #{rank} on today's OneSmallClick board. Can you beat me?",
+      "message": "I'm #{rank} on {when} OneSmallClick board. Can you beat me?",
       "preview": "{name} has pushed {km} km toward {dest}. Can you beat them?",
       "image": "default"
     },
     "country": {
-      "message": "{flag} {country} is #{rank} on today's countries board. Help us pass {rivalFlag} {rival}!",
-      "messageAlt": "{flag} {country} is #1 on today's countries board. Help us stay there!",
+      "message": "{flag} {country} is #{rank} on {when} countries board. Help us pass {rivalFlag} {rival}!",
+      "messageAlt": "{flag} {country} is #1 on {when} countries board. Help us stay there!",
       "preview": "Every tap counts for your country. Help push one probe to {dest}.",
       "image": "countries"
     },

@@ -248,6 +248,7 @@ const gsess = await G.req("/api/session");
 const gcrew = played(G.cookie(), gsess.name);
 const gk = sqlJson(`SELECT id FROM devices WHERE rowid = ${gcrew}`)[0]?.id;
 check(!!gk, "a guest to time out");
+await wait(50); // the D1 read above blocks: let a connection the server closed meanwhile be noticed
 r = await admin("moderate", { key: gk, kind: "timeout", days: 3, reason: "check guest" });
 const gs = await G.req("/api/session");
 check(r.status === 200 && gs.standing.hold?.kind === "timeout", "a guest can be timed out (by device)");

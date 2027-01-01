@@ -16,7 +16,7 @@
 
 Taken from `npm run check-leg <stop>` for every stop, plus `public/sprites/`. Replaces the old "PixelLab art still to make" list.
 
-**Update, prompt 355 (1 Jan 2027, mock-ups only):** 16 sprites at 64px for the ranks page in one `create_1_direction_object` call (10 generations): nine astronauts in gold, silver and bronze, five little ships, a trophy and a crown, all in design/sprites/ranks/. **5 generations left**, plus 5 a night up to 20.
+**Update, prompt 355 (1 Jan 2027, mock-ups only):** 16 sprites at 64px for the ranks page in one `create_1_direction_object` call (10 generations): nine astronauts in gold, silver and bronze, five little ships, a trophy and a crown, all in design/sprites/ranks/. Prompt 356 uses five of them (gold, silver and bronze astronauts, trophy, crown; public/sprites/ranks/); the ships and the other poses are spare. **5 generations left**, plus 5 a night up to 20.
 
 **Update, prompt 342 (31 Dec, not deployed):** 16 menu icons at 24px in one `create_1_direction_object` call (10 generations, 64 candidates; all of them in design/sprites/menu/candidates-5x.png, the 16 kept in menu-icons-24.png). **10 generations left**, plus 5 a night up to 20.
 

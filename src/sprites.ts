@@ -104,6 +104,12 @@ export const STILLS = {
   jupiter: { name: "Jupiter", src: "/sprites/jupiter.png", width: 96, height: 96 },
   saturn: { name: "Saturn", src: "/sprites/saturn.png", width: 128, height: 80 },
   europa: { name: "Europa", src: "/sprites/europa.png", width: 64, height: 64 },
+  // The leaderboards' podium (prompt 356, PixelLab 1 Jan; the rest of the set is in design/sprites/ranks/)
+  trophy: { name: "Ranks trophy", src: "/sprites/ranks/trophy.png", width: 64, height: 64 },
+  crown: { name: "Ranks crown", src: "/sprites/ranks/crown.png", width: 64, height: 64 },
+  astroGold: { name: "Podium, first", src: "/sprites/ranks/astro-gold.png", width: 64, height: 64 },
+  astroSilver: { name: "Podium, second", src: "/sprites/ranks/astro-silver.png", width: 64, height: 64 },
+  astroBronze: { name: "Podium, third", src: "/sprites/ranks/astro-bronze.png", width: 64, height: 64 },
 } satisfies Record<string, Still>;
 
 /** Each probe's still (content/campaign.json probe ids). OSC-1 is the original 64×40; the rest are 64×64 (PixelLab, 19 and 24 Nov). */

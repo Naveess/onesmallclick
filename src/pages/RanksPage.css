@@ -1,118 +1,395 @@
-/* The leaderboards (1g, phase 8b). Sizes and colours are the design's. */
+/* The leaderboards (1g, redrawn as a podium in prompt 356: A). The podium is a night scene in both themes, like the
+   flight view, so its colours are the fixed --space-* and --medal-* ones. */
 
 .ranks {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  /* room for your pinned row above the tab bar */
-  padding-bottom: 64px;
+  gap: 14px;
 }
 
-/* The design only shows the phone; wide screens get the same board in a centred column. */
 .ranks--wide {
-  width: min(100%, 560px);
+  gap: 18px;
+  width: 100%;
+  max-width: 1344px;
   margin: 0 auto;
-  padding-top: 8px;
-  padding-bottom: 0;
 }
 
+.ranks img {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+/* --- Heading and the two switches --- */
 .ranks__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding-top: 4px;
+  gap: 10px 14px;
+  padding: 10px 12px 12px;
+  background: var(--tabbar);
+  border: 2px solid var(--line-blue);
 }
 
-.ranks__title {
-  font: 500 calc(24px * var(--ts))/1.2 var(--font-ui);
+.ranks--wide .ranks__head {
+  padding: 12px 16px;
 }
 
-.ranks__sub {
-  font-size: calc(14px * var(--ts));
-  color: var(--text-muted);
+.ranks__titles {
+  flex: 1;
+  min-width: 0;
 }
 
-.ranks__tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.ranks--wide .ranks__titles {
+  min-width: 300px;
+}
+
+.ranks__titles h1 {
+  font: 500 calc(26px * var(--ts))/1.15 var(--font-ui);
+}
+
+.ranks--wide .ranks__titles h1 {
+  font-size: calc(30px * var(--ts));
+}
+
+.ranks__titles p {
+  font-size: calc(16px * var(--ts));
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.ranks__titles p span {
+  white-space: nowrap;
+}
+
+.ranks__switch {
+  display: flex;
+  background: var(--well);
   border: 2px solid var(--line);
-  outline: 2px solid var(--outline);
 }
 
-.ranks__tab {
+.ranks:not(.ranks--wide) .ranks__switch {
+  flex: 1 0 100%;
+}
+
+.ranks__switch button {
+  flex: 1 1 auto;
   min-height: 44px;
+  padding: 0 6px;
   font: 500 calc(16px * var(--ts)) var(--font-ui);
   color: var(--text-soft);
-  background: transparent;
+  background: none;
   border: 0;
   cursor: pointer;
 }
 
-.ranks__tab + .ranks__tab {
+.ranks--wide .ranks__switch button {
+  padding: 0 18px;
+}
+
+.ranks__switch button + button {
   border-left: 2px solid var(--line);
 }
 
-.ranks__tab--on {
+.ranks__switch button[aria-pressed="true"] {
   color: var(--text-on-blue);
   background: var(--blue);
 }
 
-.ranks__tab:focus-visible {
+.ranks button:focus-visible,
+.place__name:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
-.ranks__list {
+.podium button:focus-visible {
+  outline-color: var(--space-blue);
+}
+
+/* --- Layout: phones read podium, your place, last winner, the rest --- */
+.ranks__board {
   display: flex;
   flex-direction: column;
+  gap: 14px;
+}
+
+.ranks:not(.ranks--wide) :is(.ranks__left, .ranks__right) {
+  display: contents;
+}
+
+.ranks:not(.ranks--wide) .winner {
+  order: 1;
+}
+
+.ranks:not(.ranks--wide) .rest {
+  order: 2;
+}
+
+.ranks--wide .ranks__board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.ranks--wide :is(.ranks__left, .ranks__right) {
+  display: grid;
+  gap: 18px;
+}
+
+/* --- The podium --- */
+.podium {
+  position: relative;
+  overflow: hidden;
+  color: var(--space-text);
+  background: linear-gradient(180deg, var(--space-3), var(--space-2) 55%, var(--space-1));
+  border: 2px solid var(--space-border);
+  outline: 2px solid var(--space-outline);
+}
+
+.podium__stars {
+  position: absolute;
+  inset: 0;
+  background: url("/sprites/stars-far.png");
+  image-rendering: pixelated;
+  opacity: 0.8;
+}
+
+/* Two shared rows, so the three labels line up whatever wraps. The markup runs 1, 2, 3; the columns put 1 in the middle. */
+.podium__steps {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
-  padding: 0;
+  padding: 24px 2px 0;
   list-style: none;
 }
 
-.ranks__row,
-.ranks__me {
+.ranks--wide .podium__steps {
+  padding: 36px 8px 0;
+}
+
+@media (min-width: 1200px) {
+  .ranks--wide .podium__steps {
+    padding: 36px 40px 0;
+  }
+}
+
+.podium__step {
   display: grid;
-  grid-template-columns: 36px 36px minmax(0, 1fr) auto;
-  gap: 8px;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr); /* first's astronaut may be wider than its step */
+}
+
+.podium__step--gold {
+  grid-column: 2;
+  --m-light: var(--medal-gold-1);
+  --m-km: var(--medal-gold-2);
+  --m-edge: var(--medal-gold-3);
+  --m-face: var(--medal-gold-4);
+  --m-dark: var(--medal-gold-5);
+  --step: 84px;
+}
+
+.podium__step--silver {
+  grid-column: 1;
+  --m-light: var(--medal-silver-1);
+  --m-km: var(--medal-silver-2);
+  --m-edge: var(--medal-silver-3);
+  --m-face: var(--medal-silver-4);
+  --m-dark: var(--medal-silver-5);
+  --step: 60px;
+}
+
+.podium__step--bronze {
+  grid-column: 3;
+  --m-light: var(--medal-bronze-1);
+  --m-km: var(--medal-bronze-1);
+  --m-edge: var(--medal-bronze-2);
+  --m-face: var(--medal-bronze-3);
+  --m-dark: var(--medal-bronze-4);
+  --step: 44px;
+}
+
+.ranks--wide .podium__step--gold {
+  --step: 150px;
+}
+.ranks--wide .podium__step--silver {
+  --step: 104px;
+}
+.ranks--wide .podium__step--bronze {
+  --step: 70px;
+}
+
+.podium__figure {
+  align-self: end;
+}
+
+/* The scene keeps its height while a board loads or first place is open: crown and astronaut above the gold step. */
+.podium__step--gold .podium__figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 246px;
+}
+
+.ranks--wide .podium__step--gold .podium__figure {
+  min-height: 312px;
+}
+
+.podium__who {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
 }
 
-.ranks__row {
-  min-height: 46px;
-  background: linear-gradient(90deg, transparent, var(--row-me) 48px, var(--row-me) calc(100% - 48px), transparent) bottom / 100% 2px
-    no-repeat;
+/* Each sprite's empty pixels overlap what's below it: feet on the step, crown on the helmet. */
+.podium__astro {
+  position: relative;
+  margin-bottom: -2px;
 }
 
-.ranks__rank {
-  font: calc(26px * var(--ts)) var(--font-num);
-  color: var(--text-muted);
+.podium__astro[width="128"] {
+  margin-bottom: -4px;
 }
 
-.ranks__rank--top {
-  color: var(--text-blue);
+.podium__crown {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -26px;
 }
 
-.ranks__rank--gold {
-  color: var(--text-orange);
+.podium__step--gold :is(.podium__astro, .podium__crown) {
+  animation: podium-hop 1.6s steps(1) infinite;
 }
 
-.ranks__name {
+@keyframes podium-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-4px);
+  }
+}
+
+.podium__pole {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + 24px);
+  height: 72px;
+  border-left: 2px solid var(--medal-silver-2);
+}
+
+.podium__step--gold .podium__pole {
+  left: calc(50% + 26px);
+  z-index: 1;
+  height: 126px;
+}
+
+.ranks--wide .podium__pole {
+  left: calc(50% + 46px);
+  height: 126px;
+  border-left-width: 4px;
+}
+
+.podium__pole .flag {
+  display: block;
+}
+
+.podium__block {
+  display: grid;
+  place-items: center;
+  height: var(--step);
+  font: 44px/1 var(--font-num);
+  color: var(--m-light);
+  text-shadow: 3px 3px 0 var(--m-dark);
+  background: linear-gradient(180deg, var(--m-edge) 0 8px, var(--m-face) 8px);
+  border-top: 4px solid var(--m-light);
+  box-shadow:
+    inset 4px 0 0 var(--m-edge),
+    inset -4px 0 0 var(--m-dark);
+}
+
+.podium__step--bronze .podium__block {
+  font-size: 34px;
+}
+
+.ranks--wide .podium__block {
+  font-size: 64px;
+  border-top-width: 6px;
+}
+
+.ranks--wide .podium__step--bronze .podium__block {
+  font-size: 52px;
+}
+
+.podium__label {
   display: flex;
   flex-direction: column;
-  font-size: calc(16px * var(--ts));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 2px 12px;
+  text-align: center;
+  background: var(--space-strip);
 }
 
-/* Phase A2c: a name you can tap to report it, and the line that opens under the row. */
+/* The flag is part of the name's button, so together they're a 44px tap target. */
+.podium .ranks__name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  max-width: 100%;
+  overflow: visible;
+  font-size: calc(14px * var(--ts));
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+.ranks--wide .podium__label {
+  padding: 8px 4px 14px;
+}
+
+.podium__km {
+  margin-top: auto;
+  font-size: calc(20px * var(--ts));
+  line-height: 1.1;
+  color: var(--m-km);
+}
+
+@media (min-width: 1200px) {
+  .podium .ranks__name {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 44px;
+    font-size: calc(18px * var(--ts));
+  }
+  .podium__km {
+    font-size: calc(24px * var(--ts));
+  }
+}
+
+.podium__open {
+  font-size: calc(16px * var(--ts));
+  color: var(--space-text);
+}
+
+/* --- Names, and reporting one (phase A2c) --- */
+.ranks__name {
+  min-width: 0;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
 .ranks__name-btn {
-  justify-content: center;
   min-height: 44px;
   padding: 0;
-  font: inherit;
-  font-size: calc(16px * var(--ts));
+  font-family: inherit;
   color: inherit;
   text-align: left;
   background: none;
@@ -120,42 +397,36 @@
   cursor: pointer;
 }
 
-.ranks__name-btn:focus-visible,
-.ranks__report-btn:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
-.ranks__row--open {
-  padding-bottom: 8px;
-}
-
 .ranks__report {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
+  grid-column: 1 / -1;
   gap: 8px 12px;
   align-items: center;
-  justify-content: flex-end;
-  font-size: calc(14px * var(--ts));
-  color: var(--text-muted);
+  justify-content: center;
+  padding: 8px;
+  font-size: calc(16px * var(--ts));
 }
 
-.ranks__report-said {
-  margin: 0;
-  width: 100%;
-  text-align: right;
+.podium .ranks__report {
+  position: relative;
+  background: var(--space-strip);
+  border-top: 2px solid var(--space-line-dim);
 }
 
 .ranks__report-btn {
   min-height: 44px;
   padding: 0 14px;
   font: inherit;
-  font-size: calc(14px * var(--ts));
   color: var(--text-orange);
   background: none;
   border: 2px solid var(--orange);
   cursor: pointer;
+}
+
+.podium .ranks__report-btn {
+  color: var(--space-orange);
+  border-color: var(--space-orange);
 }
 
 .ranks__report-btn:disabled {
@@ -163,80 +434,217 @@
   cursor: default;
 }
 
-.ranks__km {
-  font-size: calc(22px * var(--ts));
+/* --- Your place --- */
+.place {
+  display: grid;
+  gap: 10px;
+}
+
+.place__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+
+.place__rank {
+  font-size: calc(34px * var(--ts));
+  line-height: 1;
+  color: var(--text-blue);
+}
+
+.place__name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: calc(18px * var(--ts));
+  color: var(--text);
+  text-decoration: none;
+}
+
+.place__km {
+  font-size: calc(24px * var(--ts));
+  color: var(--text-blue);
   white-space: nowrap;
 }
 
-/* Your row, pinned above the tab bar (phone) or to the bottom of the screen (wide). */
-.ranks__me {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
-  z-index: 5;
-  max-width: 496px;
-  min-height: 52px;
-  margin: 0 auto;
-  padding: 0 10px;
-  grid-template-columns: auto 36px minmax(0, 1fr) auto;
+@media (max-width: 1199px) {
+  .place__km {
+    flex-basis: 100%;
+  }
+}
+
+.place__bar {
+  height: 16px;
+  background: var(--field);
+  border: 2px solid var(--line);
+}
+
+.place__bar span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--blue) 0 8px, var(--blue-deep) 8px 12px);
+}
+
+.place__line {
+  font-size: calc(16px * var(--ts));
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.place__line strong {
+  font-weight: 500;
   color: var(--text);
-  text-decoration: none;
-  background: linear-gradient(180deg, var(--window-active-top), var(--window-active-bottom));
-  border: 2px solid var(--blue);
-  outline: 2px solid var(--outline);
-  box-shadow: 0 0 18px rgb(var(--glow-blue) / 0.25);
 }
 
-.ranks--wide .ranks__me {
-  position: sticky;
-  left: auto;
-  right: auto;
-  bottom: 16px;
-  max-width: none;
-  margin: 8px 0 0;
+.place__all {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.ranks__me .ranks__km,
-.ranks__me-rank {
-  color: var(--text-blue);
+.place__all button {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 6px 2px;
+  font: inherit;
+  color: var(--text);
+  background: var(--field);
+  border: 2px solid var(--line);
+  cursor: pointer;
 }
 
-.ranks__me-rank {
-  font: calc(24px * var(--ts)) var(--font-num);
+.place__all button[aria-pressed="true"] {
+  border-color: var(--blue);
 }
 
-.ranks__me-hint {
+.place__all small {
   font-size: calc(14px * var(--ts));
-  color: var(--text-blue);
+  color: var(--text-soft);
 }
 
-.ranks__note {
+.place__all .num {
+  font-size: calc(24px * var(--ts));
+  line-height: 1.1;
+}
+
+.place__small {
   font-size: calc(14px * var(--ts));
-  line-height: 1.5;
-  color: var(--text-muted);
+  line-height: 1.4;
+  color: var(--text-soft);
 }
 
-.ranks__note a {
-  color: var(--text-blue);
+/* --- 4th and below --- */
+.rest h2 {
+  margin-bottom: 4px;
+  font: 500 calc(18px * var(--ts)) var(--font-ui);
 }
 
-/* Phase G1: the ghost row, where a guest would rank if they signed in. */
-.ranks__me--ghost {
-  outline: 2px dashed var(--orange);
-  outline-offset: -2px;
+.rest ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.ranks__me--ghost .ranks__me-hint {
-  color: var(--text-orange-soft); /* V1 decision 62: 8.7:1 on your row; --text-orange was 6.6 */
-}
-[data-theme="light"] .ranks__me--ghost .ranks__me-hint {
-  color: var(--text-warm); /* light: 8.3:1 on your row (the orange is 5.2) */
+.rest p {
+  padding-top: 10px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.4;
+  color: var(--text-soft);
 }
 
-/* The ghost row's hint is the point: let it wrap rather than cut off. */
-.ranks__me--ghost .ranks__me-hint {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
+.rest__row {
+  display: grid;
+  grid-template-columns: minmax(34px, auto) 32px minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: center;
+  min-height: 48px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--line-dim);
+}
+
+.rest__row--me {
+  background: var(--row-me);
+  box-shadow:
+    -8px 0 0 var(--row-me),
+    8px 0 0 var(--row-me);
+}
+
+.rest__rank {
+  font-size: calc(26px * var(--ts));
+  line-height: 1;
+  color: var(--text-soft);
+}
+
+.rest__km {
+  font-size: calc(20px * var(--ts));
+  white-space: nowrap;
+}
+
+.rest__bar {
+  grid-column: 3 / -1;
+  height: 6px;
+  background: var(--field);
+}
+
+.rest__bar span {
+  display: block;
+  height: 100%;
+  background: var(--blue-deep);
+}
+
+.rest__row--open {
+  padding-bottom: 0;
+  color: var(--text-soft);
+}
+
+.rest__slot {
+  width: 32px;
+  height: 24px;
+  border: 2px dashed var(--line);
+}
+
+/* --- The last winner --- */
+.winner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.winner > div {
+  display: grid;
+  flex: 1;
+  gap: 4px 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ranks--wide .winner > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.winner h2 {
+  grid-column: 1 / -1;
+  font: 400 calc(14px * var(--ts)) var(--font-ui);
+  letter-spacing: 0.08em;
+  color: var(--text-orange);
+  text-transform: uppercase;
+}
+
+.winner p {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: calc(18px * var(--ts));
+  color: var(--text-warm);
+}
+
+.winner .num {
+  font-size: calc(22px * var(--ts));
+  color: var(--text-warm);
 }

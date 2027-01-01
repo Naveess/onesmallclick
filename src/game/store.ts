@@ -795,7 +795,7 @@ function startServer() {
     onMessage,
     onConnection: (c) => set(compose(state, c)),
     onSession: (info) => {
-      set({ ...state, player: { ...state.player, ...info, standing: info.standing ?? NO_STANDING, inbox: info.inbox ?? 0, known: true } });
+      set({ ...state, player: { ...state.player, ...info, emailSignIn: info.emailSignIn ?? false, standing: info.standing ?? NO_STANDING, inbox: info.inbox ?? 0, known: true } });
       writeWho(info.account ? "account" : "guest");
       watchHold(info.standing?.hold ?? null);
     },
