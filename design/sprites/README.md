@@ -83,6 +83,10 @@ The Claude Design file (`../OneSmallClick.dc.html`) loads its sprites from `../a
 
 Sixteen 64×64 stills made on 2027-01-01 for the leaderboards' podium: nine astronauts in gold, silver and bronze, five little ships, a trophy and a crown. Five ship (public/sprites/ranks/); the rest are spare.
 
+## The share icons (`share/`)
+
+Eight 24×24 icons drawn by hand on 2027-01-01 for the share sheet (prompt 358, mock-ups): WhatsApp, X, Facebook, Reddit, Telegram, copy link, phone and save image. Shown at 2×. The app logos keep their real colours, like the flags. Not shipped yet.
+
 ## Not here yet
 
 The milestone flag and signal badge were made on 2026-11-18 (see Stills). Still missing:
