@@ -1,7 +1,7 @@
-// Phase L1: the landing page at / (design group 4: 4a phone, 4b desktop). Built by scripts/build-pages.mjs into
+// Phase L1, redrawn as a title screen in prompt 375: the landing page at /. Built by scripts/build-pages.mjs into
 // public/landing.html; the Worker serves it at / to anyone who hasn't played yet (worker/index.ts landing()).
-// Every word is in content/landing.json. The live line and the countries rows come from /api/landing (real
-// numbers only, cached for 60 seconds); if that fails they stay hidden. Styles: src/content/landing.css.
+// Every word is in content/landing.json. The three live numbers and the countries podium come from /api/landing
+// (real numbers only, cached for 60 seconds); if that fails the numbers stay hidden and the podium stays empty. Styles: src/content/landing.css.
 
 import { adHead, adSlot } from "./ads.mjs"; // phase 9b
 
@@ -10,41 +10,48 @@ import { adHead, adSlot } from "./ads.mjs"; // phase 9b
  * @param {object} o.copy        content/landing.json
  * @param {object} o.beta        content/beta.json
  * @param {object} o.community   content/community.json
- * @param {object} o.postcard    the Mars leg's first milestone (its postcard is the "Real space" example)
+ * @param {object[]} o.postcards three of the Mars leg's milestones (their postcards are the "Real space" examples; phones show one)
  * @param {Record<string, number>} o.flags  src/game/flagIndex.json
  * @param {string} o.cssVersion
  * @param {(s: unknown) => string} o.esc
  * @param {(name: string, size?: number) => string} o.icon
  */
-export function landingPage({ copy, beta, community, postcard, flags, cssVersion, esc, icon, site = "", destLinks = "", guideLinks = "" }) {
+export function landingPage({ copy, beta, community, postcards, flags, cssVersion, esc, icon, site = "", destLinks = "", guideLinks = "" }) {
   const L = copy;
   const betaOpen = Date.now() < Date.parse(beta.endsAt);
   const social = (cls) =>
     community.links
       .map((l) => `<a class="${cls}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="OneSmallClick on ${esc(l.name)} (opens in a new tab)">${esc(l.name)}</a>`)
       .join("\n          ");
+  // The menu's pixel icons (public/sprites/menu-icons-24.png, same order as src/components/MenuIcon.tsx).
+  const MENU = ["earth", "map", "rocket", "log", "trophy", "crew", "sound", "soundOff", "sun", "moon", "mail", "helmet", "ballot", "dish", "probe", "star"];
+  const menuIcon = (name, scale = 1, cls = "") => `<span class="land-mi land-mi--${scale}${cls && ` ${cls}`}" aria-hidden="true" style="background-position-x:${-24 * scale * MENU.indexOf(name)}px"></span>`;
+  const sprite = (src, w, h, scale = 1, cls = "") => `<img${cls && ` class="${cls}"`} src="/sprites/${src}.png" alt="" width="${w * scale}" height="${h * scale}" />`;
+  // The fleet's four-frame sheets, at 2x: file, name, one frame's size.
   const fleet = [
-    ["cold", "Cold-gas jets", 26, 12],
+    ["cold", "Cold-gas jets", 29, 12],
     ["ion", "Ion drive", 26, 14],
     ["sail", "Solar sail", 21, 28],
     ["hands", "Steady hands", 24, 17],
-    ["chant", "Crew chant", 22, 16],
+    ["chant", "Crew chant", 24, 16],
   ];
-  // The Grand Tour's art: only sprites we have, at whole-number sizes. Mars is the 64px turning sheet's first frame.
-  const tourArt = [
-    `<span class="land-tour__mars" aria-hidden="true"></span>`,
-    `<span class="land-tour__pair" aria-hidden="true"><img src="/sprites/ceres.png" alt="" width="37" height="37" /><span class="land-tour__or">or</span><img src="/sprites/vesta.png" alt="" width="56" height="44" /></span>`,
-    `<img src="/sprites/jupiter.png" alt="" width="96" height="96" />`,
-    `<img src="/sprites/saturn.png" alt="" width="128" height="80" />`,
-    `<span class="land-tour__dots" aria-hidden="true"></span>`,
-    `<img src="/sprites/heliopause-ring.png" alt="" width="48" height="48" />`,
+  const badges = ["first-ping", "halfway", "clicks-3", "night-shift"];
+  // The Grand Tour's sprites and how big each is drawn (whole-number scales only).
+  const TOUR_ART = {
+    ceres: [37, 37], vesta: [56, 44], jupiter: [96, 96], europa: [64, 64], ganymede: [56, 56], saturn: [128, 80], titan: [50, 50],
+    enceladus: [37, 37], uranus: [38, 64], neptune: [37, 37, 2], pluto: [50, 50], heliopause: [38, 58],
+  };
+  const tourArt = (ids) => ids.map((id) => (id === "mars" ? '<span class="land-tour__mars"></span>' : sprite(id, ...TOUR_ART[id]))).join("");
+  // What each of the three steps looks like, in the order of copy.how.steps. Decoration: the words below say it.
+  const stepScenes = [
+    `<span class="land-sc__trail"></span><span class="land-sc__probe"><span class="land-sheet land-sheet--probe"></span></span><span class="land-sc__pop">+1 click</span>${sprite("badges/badge-clicks-1", 32, 32, 2, "land-sc__tap")}`,
+    `${menuIcon("dish", 4, "land-sc__dish")}<span class="land-sc__wave"></span><span class="land-sc__wave"></span><span class="land-sc__wave"></span>${sprite("probe", 64, 40, 1, "land-sc__far")}<span class="land-sc__signal"><span></span></span>`,
+    `${sprite("ceres", 37, 37, 2, "land-sc__pick")}${sprite("stamps/branch", 32, 32, 2)}${sprite("vesta", 56, 44, 2, "land-sc__pick")}`,
   ];
+  const medals = ["gold", "silver", "bronze"];
   const thrustIcon = icon("up", 18).replace("<svg", '<svg class="land-cta__icon"');
   const startPushing = (label, id) =>
     `<a class="land-cta" href="/play"${id ? ` id="${id}"` : ""}>${thrustIcon}<span>${esc(label)}</span></a>`;
-
-  // The live line's and the guest line's words, for the script (filled in only with real numbers).
-  const scriptCopy = { live: L.hero.live, liveNoDate: L.hero.liveNoDate };
 
   return `<!doctype html>
 <html lang="en">
@@ -115,143 +122,143 @@ export function landingPage({ copy, beta, community, postcard, flags, cssVersion
   </head>
   <body class="land-body">
     <header class="land-head">
-      <a class="land-head__brand" href="/?about">OneSmallClick</a>
+      <a class="land-head__brand" href="/?about"><span class="land-head__probe" aria-hidden="true"></span>OneSmallClick</a>
+      <nav class="land-head__nav" aria-label="About the game">
+        <a href="/how-to-play">${menuIcon("log")}How to play</a>
+        <a href="/tour">${menuIcon("map")}Grand Tour</a>
+        <a href="/faq">${menuIcon("star")}FAQ</a>
+      </nav>
       <div class="land-head__side">
-        <button type="button" class="land-head__theme" id="theme-toggle" aria-label="Switch to light mode">${icon("star", 18)}</button>
+        <button type="button" class="land-head__theme" id="theme-toggle" aria-label="Switch to light mode">${menuIcon("sun", 1, "land-head__sun")}${menuIcon("moon", 1, "land-head__moon")}</button>
         <a class="land-head__play" href="/play">Play</a>
       </div>
     </header>
     <main>
       <section class="land-hero" aria-labelledby="land-title">
-        <div class="land-scene" role="img" aria-label="OSC-1 flying from Earth to Mars, pushed by the crew">
-          <div class="land-scene__nebula"></div>
-          <div class="land-scene__stars land-scene__stars--far"></div>
-          <div class="land-scene__stars land-scene__stars--near"></div>
-          <span class="land-scene__glow"></span>
-          <svg class="land-scene__path land-scene__path--phone" viewBox="0 0 390 232" preserveAspectRatio="none" aria-hidden="true">
-            <path class="land-scene__trail" d="M60 146 L 90 118 L 120 97 L 150 82 L 160 78" />
-            <path class="land-scene__ahead" d="M197 69 L 230 66 L 262 69 L 295 77 L 318 86" />
+        <div class="land-hero__stars land-hero__stars--far" aria-hidden="true"></div>
+        <div class="land-hero__stars" aria-hidden="true"></div>
+        <h1 id="land-title" class="land-hero__title"><span>OneSmall</span><span>Click</span></h1>
+        <p class="land-hero__line">${esc(L.hero.line)}</p>
+        <div class="land-sky" role="img" aria-label="An astronaut on Earth waves off OSC-1, on its way to Mars">
+          <svg class="land-sky__path" viewBox="0 0 1000 280" preserveAspectRatio="none" aria-hidden="true">
+            <path class="land-sky__trail" d="M190 205 Q 250 70 425 58" />
+            <path class="land-sky__ahead" d="M575 52 Q 690 50 770 78" />
           </svg>
-          <svg class="land-scene__path land-scene__path--wide" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true">
-            <path class="land-scene__trail" d="M206 372 L 300 300 L 400 228 L 500 176 L 590 146" />
-            <path class="land-scene__ahead" d="M712 140 L 820 132 L 930 140 L 1040 168 L 1140 214" />
-          </svg>
-          <div class="land-scene__mars"></div>
-          <div class="land-scene__earth"></div>
-          <div class="land-scene__probe"><div class="land-scene__probe-sheet"></div></div>
-          <span class="land-scene__tag land-scene__tag--probe">OSC-1</span>
-          <span class="land-scene__tag land-scene__tag--earth">Earth</span>
-          <span class="land-scene__tag land-scene__tag--mars">Mars</span>
+          <span class="land-sky__mars"></span>
+          <span class="land-sky__probe"><span class="land-sheet land-sheet--probe"></span></span>
         </div>
-        <div class="land-panel">
-          <h1 id="land-title" class="land-panel__title">OneSmallClick</h1>
-          <p class="land-panel__line">${esc(L.hero.line)}</p>
-          <p class="land-panel__sub">${esc(L.hero.sub)}</p>
-          <div class="land-panel__ctas">
-            ${startPushing(L.hero.cta, "start")}
-            <a class="land-discord" href="${esc(community.discordInvite)}" target="_blank" rel="noopener noreferrer">${esc(L.hero.discord)}</a>
+        <div class="land-ground">
+          ${sprite("ranks/astro-gold", 64, 64, 2, "land-ground__astro")}
+          ${startPushing(L.hero.cta, "start")}
+          <p class="land-ground__free">${esc(L.hero.free)}</p>
+          <div class="land-stats-room">
+            <dl class="land-stats" id="land-live" hidden>
+              <div><dt>${esc(L.hero.crew)}</dt><dd id="land-crew"></dd></div>
+              <div><dt>${esc(L.hero.toGo)}</dt><dd id="land-togo"></dd></div>
+              <div id="land-date-box"><dt>${esc(L.hero.arriving)}</dt><dd id="land-date" class="land-stats__date"></dd></div>
+            </dl>
           </div>
-          <p class="land-live" id="land-live" hidden><span class="land-live__dot" aria-hidden="true"></span><span id="land-live-text"></span></p>
         </div>
       </section>
 
-      <div class="land-under">
-        ${betaOpen ? `<p class="land-beta">Early access: sign in before ${esc(beta.launchShort)} for the ${esc(beta.badgeName)} badge</p>` : ""}
-        <nav class="land-social" aria-label="OneSmallClick on social media">
-          ${social("land-social__link")}
-        </nav>
-      </div>
-
+      <div class="land-page">
       <div class="land-main">
+        ${betaOpen ? `<p class="land-beta">${sprite("badges/badge-early-beta", 32, 32)}<span>Early access: sign in before ${esc(beta.launchShort)} for the ${esc(beta.badgeName)} badge</span></p>` : ""}
         <section class="land-section" aria-labelledby="land-how">
-          <h2 id="land-how" class="land-h2">${esc(L.how.title)}</h2>
+          <h2 id="land-how" class="land-h2">${menuIcon("rocket", 2)}${esc(L.how.title)}</h2>
           <ol class="land-steps">
 ${L.how.steps
   .map(
     (s, i) => `            <li class="land-card land-step">
-              <div class="land-step__head">
-                <span class="land-step__icon${s.orange ? " land-step__icon--orange" : ""}">${icon(s.icon, 27)}</span>
-                <span class="land-step__n${s.orange ? " land-step__n--orange" : ""}">${i + 1}</span>
-                <h3 class="land-step__title">${esc(s.title)}</h3>
+              <div class="land-sc land-sc--${i + 1}" aria-hidden="true">${stepScenes[i]}</div>
+              <div class="land-step__words">
+                <h3 class="land-step__title"><span class="land-step__n${s.orange ? " land-step__n--orange" : ""}">${i + 1}</span>${esc(s.title)}</h3>
+                <p class="land-text">${esc(s.text)}</p>
               </div>
-              <p class="land-text">${esc(s.text)}</p>
             </li>`,
   )
   .join("\n")}
           </ol>
         </section>
 
-        <div class="land-pair">
-          <section class="land-card land-section" aria-labelledby="land-mission">
-            <h2 id="land-mission" class="land-h3">${esc(L.mission.title)}</h2>
-            <p class="land-text">${esc(L.mission.text)}</p>
-            <ul class="land-fleet">
-${fleet.map(([k, name, w, h]) => `              <li><img src="/sprites/fleet/${k}.png" alt="" width="${w}" height="${h}" /><span>${esc(name)}</span></li>`).join("\n")}
-            </ul>
-            <p class="land-text land-text--small">${esc(L.mission.foot)}</p>
-          </section>
-
-          <section class="land-card land-section" aria-labelledby="land-countries" id="land-board">
-            <h2 id="land-countries" class="land-h3">${esc(L.countries.title)}</h2>
-            <p class="land-text">${esc(L.countries.text)}</p>
-            <ol class="land-board" id="land-board-rows" aria-label="${esc(L.countries.label)}" hidden></ol>
-            <p class="land-text land-text--small" id="land-board-empty" hidden>${esc(L.countries.empty)}</p>
-          </section>
-        </div>
-
-        <section class="land-card land-section" aria-labelledby="land-tour">
-          <h2 id="land-tour" class="land-h3">${esc(L.tour.title)}</h2>
+        <section class="land-section" aria-labelledby="land-tour">
+          <h2 id="land-tour" class="land-h2">${menuIcon("map", 2)}${esc(L.tour.title)}</h2>
           <p class="land-text">${esc(L.tour.text)}</p>
           <ol class="land-tour">
-${L.tour.stops
-  .map(
-    (s, i) => `            <li class="land-tour__stop${i === 0 ? " land-tour__stop--first" : ""}"><span class="land-tour__art">${tourArt[i]}</span><span class="land-tour__name">${esc(s.name)}</span>${s.note ? `<span class="land-tour__note">${esc(s.note)}</span>` : ""}</li>`,
-  )
-  .join("\n")}
+${L.tour.stops.map((s) => `            <li class="land-tour__stop" data-stop="${esc(s.name)}"><span class="land-tour__art${s.art.length > 1 ? " land-tour__art--two" : ""}" aria-hidden="true">${tourArt(s.art)}</span><span>${esc(s.name)}</span></li>`).join("\n")}
           </ol>
         </section>
 
-        <div class="land-pair land-pair--space">
-          <section class="land-card land-section" aria-labelledby="land-space">
-            <h2 id="land-space" class="land-h3">${esc(L.space.title)}</h2>
-            <p class="land-text">${esc(L.space.text)}</p>
-            <a class="land-postcard" href="/milestones/${esc(postcard.slug)}">
-              <figure class="postcard">
-                <div class="postcard__photo">
-                  <img class="postcard__img" src="${esc(postcard.postcard.image)}" alt="${esc(postcard.postcard.alt)}" width="596" height="368" loading="lazy" decoding="async" /><span class="postcard__credit">${esc(postcard.postcard.credit)}</span>
-                </div>
-                <figcaption class="postcard__caption"><span>${esc(postcard.name)}</span><span class="postcard__no num">POSTCARD ${String(postcard.n).padStart(2, "0")}</span></figcaption>
-              </figure>
-            </a>
+        <div class="land-pair">
+          <section class="land-card land-section" aria-labelledby="land-countries" id="land-board">
+            <h2 id="land-countries" class="land-h3">${menuIcon("trophy")}${esc(L.countries.title)}</h2>
+            <p class="land-text">${esc(L.countries.text)}</p>
+            <p class="land-text" id="land-board-empty" hidden>${esc(L.countries.empty)}</p>
+            <div class="land-podium">
+              <ol class="land-podium__steps" id="land-podium" aria-label="${esc(L.countries.label)}">
+${medals.map((m, i) => `                <li class="land-podium__step land-podium__step--${m}">${sprite(`ranks/astro-${m}`, 64, 64)}<div class="land-podium__block"><span class="land-podium__n">${i + 1}</span></div></li>`).join("\n")}
+              </ol>
+            </div>
+            <ol class="land-board" id="land-board-rows" start="4" aria-label="${esc(L.countries.label)}, fourth and fifth" hidden></ol>
           </section>
 
-          <!-- Phase 9b's one ad slot (scripts/ads.mjs; empty until ads are on): between Real space and Questions, far from both Start pushing buttons. -->
-${adSlot("ad-slot land-ad", "          ")}
-
-          <section class="land-section" aria-labelledby="land-faq">
-            <h2 id="land-faq" class="land-h2">${esc(L.faq.title)}</h2>
-            <div class="land-faq">
-${L.faq.items
-  .map(
-    (f) => `              <div class="land-faq__item">
-                <h3 class="land-faq__q">${esc(f.q)}</h3>
-                <p class="land-faq__a">${esc(f.a)}</p>
-              </div>`,
-  )
-  .join("\n")}
-            </div>
+          <section class="land-card land-section" aria-labelledby="land-mission">
+            <h2 id="land-mission" class="land-h3">${menuIcon("star")}${esc(L.mission.title)}</h2>
+            <p class="land-text">${esc(L.mission.text)}</p>
+            <ul class="land-fleet">
+${fleet.map(([k, name, w, h]) => `              <li><span class="land-fleet__art" aria-hidden="true"><span class="land-sheet" style="--frames:4;--dur:1s;--sheet-w:${w * 8}px;width:${w * 2}px;height:${h * 2}px;background-image:url(/sprites/fleet/${k}-sheet.png);background-size:${w * 8}px ${h * 2}px"></span></span>${esc(name)}</li>`).join("\n")}
+            </ul>
+            <div class="land-badges" aria-hidden="true">${badges.map((b) => sprite(`badges/badge-${b}`, 32, 32, 2)).join("")}</div>
+            <p class="land-text">${esc(L.mission.foot)}</p>
           </section>
         </div>
 
-        <section class="land-end" aria-labelledby="land-end">
-          <img class="land-end__probe" src="/sprites/probe.png" alt="" width="64" height="40" />
-          <h2 id="land-end" class="land-end__title">${esc(L.end.title)}</h2>
-          ${startPushing(L.end.cta)}
+        <section class="land-section" aria-labelledby="land-space">
+          <h2 id="land-space" class="land-h2">${menuIcon("earth", 2)}${esc(L.space.title)}</h2>
+          <p class="land-text">${esc(L.space.text)}</p>
+          <div class="land-photos">
+${postcards
+  .map(
+    (m) => `            <a class="land-postcard" href="/milestones/${esc(m.slug)}">
+              <figure class="postcard">
+                <div class="postcard__photo">
+                  <img class="postcard__img" src="${esc(m.postcard.image)}" alt="${esc(m.postcard.alt)}" width="596" height="368" loading="lazy" decoding="async" /><span class="postcard__credit">${esc(m.postcard.credit)}</span>
+                </div>
+                <figcaption class="postcard__caption"><span>${esc(m.name)}</span><span class="postcard__no num">POSTCARD ${String(m.n).padStart(2, "0")}</span></figcaption>
+              </figure>
+            </a>`,
+  )
+  .join("\n")}
+          </div>
+        </section>
+
+        <!-- Phase 9b's one ad slot (scripts/ads.mjs; empty until ads are on): between Real space and Questions, far from both Start pushing buttons. -->
+${adSlot("ad-slot land-ad", "        ")}
+
+        <section class="land-section" aria-labelledby="land-faq">
+          <h2 id="land-faq" class="land-h2">${menuIcon("mail", 2)}${esc(L.faq.title)}</h2>
+          <div class="land-faq">
+${L.faq.items
+  .map(
+    (f) => `            <div class="land-faq__item">
+              <h3 class="land-faq__q">${esc(f.q)}</h3>
+              <p class="land-faq__a">${esc(f.a)}</p>
+            </div>`,
+  )
+  .join("\n")}
+          </div>
         </section>
       </div>
+      </div>
+
+      <section class="land-end" aria-labelledby="land-end">
+        <span class="land-end__probe" aria-hidden="true"><span class="land-sheet land-sheet--probe"></span></span>
+        <h2 id="land-end" class="land-end__title">${esc(L.end.title)}</h2>
+        ${startPushing(L.end.cta)}
+      </section>
     </main>
     <footer class="land-foot">
-      <nav class="land-social" aria-label="OneSmallClick on social media, again">
+      <nav class="land-social" aria-label="OneSmallClick on social media">
         ${social("land-social__link")}
       </nav>
       <nav class="land-foot__links" aria-label="Site">
@@ -282,10 +289,10 @@ ${L.faq.items
           label();
         });
 
-        // The live line and the countries board: real numbers from /api/landing, or nothing at all.
-        var COPY = ${JSON.stringify(scriptCopy)};
+        // The live numbers and the countries podium: real numbers from /api/landing, or nothing at all.
         var FLAGS = ${JSON.stringify(flags)};
         var FLAG_ROWS = Math.ceil(Object.keys(FLAGS).length / 16);
+        var $ = function (id) { return document.getElementById(id); };
         var gb = function (n) { return Math.round(n).toLocaleString("en-GB"); };
         var mi = false;
         try { mi = localStorage.getItem("osc-units") === "mi"; } catch (e) {}
@@ -293,31 +300,40 @@ ${L.faq.items
         var names = null;
         try { names = new Intl.DisplayNames(["en-GB"], { type: "region" }); } catch (e) {}
         var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-        var fill = function (tpl, v) {
-          return esc(tpl).replace(/\\{(\\w+)\\}/g, function (_, k) { return v[k] === undefined ? "" : '<span class="land-live__' + (k === "date" ? "date" : "num") + '">' + esc(v[k]) + "</span>"; });
+        // One country: its flag, name and distance.
+        var country = function (c, cls) {
+          var cc = String(c.cc || "").toUpperCase();
+          var name = (names && cc && names.of(cc)) || cc;
+          var at = FLAGS[cc];
+          var flag = at === undefined
+            ? '<span class="land-flag land-flag--code">' + esc(cc) + "</span>"
+            : '<span class="land-flag" aria-hidden="true" style="background-size:512px ' + FLAG_ROWS * 24 + "px;background-position:-" + (at % 16) * 32 + "px -" + Math.floor(at / 16) * 24 + 'px"></span>';
+          return flag + '<span class="' + cls + '__name">' + esc(name) + '</span><span class="' + cls + '__km">' + esc(dist(c.km)) + "</span>";
         };
         fetch("/api/landing", { headers: { Accept: "application/json" } })
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
           .then(function (d) {
             if (typeof d.crew === "number" && typeof d.toGoKm === "number" && d.dest) {
-              var date = d.arrivalAt ? new Date(d.arrivalAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
-              var v = { crew: gb(d.crew), km: dist(d.toGoKm), dest: d.dest, date: date };
-              document.getElementById("land-live-text").innerHTML = fill(date ? COPY.live : COPY.liveNoDate, v);
-              document.getElementById("land-live").hidden = false;
+              $("land-crew").textContent = gb(d.crew);
+              $("land-togo").textContent = dist(d.toGoKm);
+              if (d.arrivalAt) $("land-date").textContent = new Date(d.arrivalAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+              else $("land-date-box").hidden = true;
+              $("land-live").hidden = false;
+              // Where the probe is heading, on the Grand Tour ("Ceres or Vesta" holds both).
+              document.querySelectorAll("[data-stop]").forEach(function (li) {
+                if (li.dataset.stop.split(" or ").indexOf(d.dest) >= 0) li.setAttribute("aria-current", "step");
+              });
             }
             if (Array.isArray(d.countries)) {
-              var ol = document.getElementById("land-board-rows");
-              if (!d.countries.length) { document.getElementById("land-board-empty").hidden = false; return; }
-              ol.innerHTML = d.countries.slice(0, 5).map(function (c, i) {
-                var cc = String(c.cc || "").toUpperCase();
-                var name = (names && cc && names.of(cc)) || cc;
-                var at = FLAGS[cc];
-                var flag = at === undefined
-                  ? '<span class="land-flag land-flag--code">' + esc(cc) + "</span>"
-                  : '<span class="land-flag" aria-hidden="true" style="background-size:512px ' + FLAG_ROWS * 24 + "px;background-position:-" + (at % 16) * 32 + "px -" + Math.floor(at / 16) * 24 + 'px"></span>';
-                return '<li class="land-board__row"><span class="land-board__rank">' + (i + 1) + "</span>" + flag + '<span class="land-board__name">' + esc(name) + '</span><span class="land-board__km">' + esc(dist(c.km)) + "</span></li>";
+              if (!d.countries.length) { $("land-board-empty").hidden = false; return; }
+              var steps = $("land-podium").children;
+              d.countries.slice(0, 3).forEach(function (c, i) { steps[i].lastElementChild.innerHTML = country(c, "land-podium"); });
+              var rest = d.countries.slice(3, 5);
+              if (!rest.length) return;
+              $("land-board-rows").innerHTML = rest.map(function (c, i) {
+                return '<li class="land-board__row"><span class="land-board__rank">' + (i + 4) + "</span>" + country(c, "land-board") + "</li>";
               }).join("");
-              ol.hidden = false;
+              $("land-board-rows").hidden = false;
             }
           })
           .catch(function () {});
