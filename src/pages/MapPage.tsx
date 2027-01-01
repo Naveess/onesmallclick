@@ -8,13 +8,15 @@ import { GameShell } from "../components/GameShell";
 import { PixelButton } from "../components/PixelButton";
 import { PixelIcon } from "../components/PixelIcon";
 import { ShareNudge } from "../components/ShareNudge";
+import { ProbeArt, nozzleOf, probeHeight } from "../components/ProbeArt";
 import { Sprite } from "../components/Sprite";
 import { factCount, firstFact } from "../game/facts";
 import { stopArt } from "../game/mapArt";
+import { COOL_MS, TICK_MS, beltRocks, drawAir, drawFresh, drawSpark, drawWay, lastSeen, saveSeen, sparkStep, sparksFor, wayMs, wayTo, type Spark } from "../game/mapMotion";
 import { NODE_STOPS, mapModel, type MapModel, type StopState, type StopView } from "../game/mapLayout";
-import { PHONE_H, coloursOf, drawRoute, drawSky, solarMap, type Spot } from "../game/solarMap";
+import { PHONE_H, coloursOf, drawRoute, drawSky, solarMap, start, type Spot } from "../game/solarMap";
 import { MEDAL_H, MEDAL_W, medalArt } from "../game/rewardArt";
-import { castVote, useGame } from "../game/store";
+import { castVote, useGame, type CrewPulse } from "../game/store";
 import { Link } from "../router";
 import { probeStill } from "../sprites";
 import { usePrefersReducedMotion } from "../theme";
@@ -82,30 +84,99 @@ const KICKER: Record<StopState, string> = {
   skip: "NOT TAKEN",
 };
 
+/** A flight shorter than this (of the leg) isn't worth the wait. */
+const MIN_FLIGHT = 0.01;
+const FLIGHT_WAIT_MS = 400;
+const FLIGHT_MS = 1_300;
+/** Opened offline: show the last known place after this, without a flight. */
+const GIVE_UP_MS = 2_500;
+
+interface Flight {
+  /** How far along the leg to draw the probe now, 0..1. */
+  t: number;
+  /** Where it was when this browser last looked. */
+  from: number;
+  phase: "wait" | "fly" | "done";
+  /** It flew this time, so the ring closes in on it at the end. */
+  flew: boolean;
+}
+
+/** The map opens where you last saw the probe and flies it to where it is now, once each time it's opened. */
+function useFlight(leg: string, progress: number, orbit: boolean, live: boolean, still: boolean): Flight {
+  const [from] = useState(() => (still ? progress : lastSeen(leg)));
+  const [flight, setFlight] = useState<Flight>(() => ({ t: from, from, phase: still || orbit ? "done" : "wait", flew: false }));
+  const target = useRef(progress);
+  const at = useRef(leg);
+  useEffect(() => {
+    target.current = progress;
+  }, [progress]);
+
+  useEffect(() => {
+    if (flight.phase === "done") return;
+    if (still) {
+      setFlight((f) => ({ ...f, phase: "done" }));
+      return;
+    }
+    if (!live) {
+      const id = setTimeout(() => setFlight((f) => ({ ...f, phase: "done" })), GIVE_UP_MS);
+      return () => clearTimeout(id);
+    }
+    // What the page opened with may have been another leg (an old copy): then it's this leg from its start.
+    const begin = at.current === leg ? from : lastSeen(leg);
+    if (orbit || target.current - begin < MIN_FLIGHT) {
+      setFlight((f) => ({ ...f, phase: "done" }));
+      return;
+    }
+    const takeoff = performance.now() + FLIGHT_WAIT_MS;
+    const id = setInterval(() => {
+      const u = (performance.now() - takeoff) / FLIGHT_MS;
+      if (u < 0) return;
+      if (u >= 1) clearInterval(id);
+      const eased = 1 - (1 - Math.min(1, u)) ** 3;
+      setFlight({ t: begin + (target.current - begin) * eased, from: begin, phase: u >= 1 ? "done" : "fly", flew: true });
+    }, TICK_MS);
+    return () => clearInterval(id);
+  }, [live, still, orbit, leg]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Remember the place only once it's been shown: leaving mid-flight flies it again.
+  const seen = Math.round(progress * 1000) / 1000;
+  useEffect(() => {
+    if (flight.phase === "done" && live) saveSeen(leg, seen);
+  }, [flight.phase, live, leg, seen]);
+
+  if (flight.phase === "done") return { ...flight, t: progress };
+  return { ...flight, t: Math.min(flight.t, progress) };
+}
+
 export function MapPage() {
   useDocumentTitle("Campaign map · OneSmallClick");
-  const { probe, player, view } = useGame();
+  const { probe, player, view, connection, crewPulse } = useGame();
+  const reduceMotion = usePrefersReducedMotion();
   useUnit(); // re-render when the unit changes
   const legs = thisTour(useTour(probe.lastArrival?.missionId ?? 0), probe.missionId, probe.fromStop, probe.arrivedAt !== null);
   const [selected, setSelected] = useState<string | null>(null);
   const [techOpen, setTechOpen] = useState(false);
 
   const voteStops = probe.vote.kind === "branch" ? probe.vote.options.map((o) => branchStopId(o.id) ?? "") : [];
+  const flight = useFlight(`${probe.missionId}:${probe.stop}`, view.progress, view.orbit, connection === "live", reduceMotion);
   const model = useMemo(
-    () => mapModel(legs, { stop: probe.stop, fromStop: probe.fromStop, progress: view.progress, orbit: view.orbit, voteStops }),
+    () => mapModel(legs, { stop: probe.stop, fromStop: probe.fromStop, progress: flight.t, orbit: view.orbit, voteStops }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [legs, probe.stop, probe.fromStop, Math.round(view.progress * 400), view.orbit, voteStops.join()],
+    [legs, probe.stop, probe.fromStop, Math.round(flight.t * 400), view.orbit, voteStops.join()],
   );
   const flyingProbe = probeFor(probe.stop, probe.fromStop);
   const legDay = Math.max(1, view.missionDay);
   const pct = Math.min(99, Math.floor(view.progress * 100));
+  const shownPct = Math.min(99, Math.floor(flight.t * 100)); // counts up with the flight
+  // Why the probe isn't moving, in the flight view's words.
+  const waiting = probe.maintenance ? "Paused" : view.orbit ? null : view.safe ? "Safe mode" : view.paused ? "Probe idle" : null;
 
   // Crew tech: every planet tech unlocked by an arrival, at its medal.
   const tech = [...model.stops.values()].filter((v) => v.state === "visited" && v.stop.tech && v.medal);
 
   const subline = view.orbit
     ? `In orbit at ${view.destName}${probe.vote.kind === "branch" ? " · crew vote open" : ""}`
-    : `Day ${legDay} to ${view.destName} · ${pct}%`;
+    : `Day ${legDay} to ${view.destName} · ${shownPct}%`;
 
   const close = () => {
     setSelected(null);
@@ -118,7 +189,7 @@ export function MapPage() {
       bar={bar}
       v={model.stops.get(id)!}
       legDay={legDay}
-      pct={id === probe.stop && !view.orbit ? pct : null}
+      pct={id === probe.stop && !view.orbit ? shownPct : null}
       probe={id === probe.stop ? flyingProbe : undefined}
       fact={id === "mars" && probe.stop === "mars" ? (view.fact?.fact ?? null) : null}
       vote={
@@ -147,12 +218,16 @@ export function MapPage() {
             wide={wide}
             model={model}
             selected={wide ? shown : selected}
+            picked={selected}
+            flight={flight}
+            pulse={crewPulse}
+            waiting={waiting}
             onPick={(id) => {
               setTechOpen(false);
               setSelected((s) => (s === id && !wide ? null : id));
             }}
-            probeSrc={probeStill(flyingProbe?.id ?? "pathfinder")}
-            probeLabel={`${flyingProbe?.name ?? "Probe OSC-1"}, ${view.orbit ? `in orbit at ${view.destName}` : `${pct}% of the way to ${view.destName}`}`}
+            probeId={flyingProbe?.id ?? "pathfinder"}
+            probeLabel={`${flyingProbe?.name ?? "Probe OSC-1"}, ${view.orbit ? `in orbit at ${view.destName}` : `${pct}% of the way to ${view.destName}`}${waiting ? `. ${waiting}` : ""}`}
             voteShare={(id) => {
               const i = voteStops.indexOf(id);
               const total = view.voteTotal;
@@ -204,8 +279,15 @@ interface StageProps {
   wide: boolean;
   model: MapModel;
   selected: string | null;
+  /** The stop the player picked, if any: the way there lights up. */
+  picked: string | null;
   onPick: (id: string) => void;
-  probeSrc: { src: string; width: number; height: number };
+  flight: Flight;
+  /** Other players' km just landed. */
+  pulse: CrewPulse | null;
+  /** Why the probe isn't moving, or null while it is. */
+  waiting: string | null;
+  probeId: string;
   probeLabel: string;
   voteShare: (id: string) => number;
   /** The title, the buttons and the Crew tech panel, over the chart. */
@@ -215,13 +297,19 @@ interface StageProps {
 /** The desktop details bar's height at the normal text size (MapPage.css), kept free under the chart. */
 const BAR_H = 144;
 const MIN_WIDE_H = 480;
+/** The engine kick: the flame sheet's 27×14 frames at 2×. */
+const KICK_W = 54;
+const KICK_H = 28;
 
 /** The solar system, edge to edge: on desktop it fills the window above the details bar, on phones it scrolls with the page. */
-function Stage({ wide, model, selected, onPick, probeSrc, probeLabel, voteShare, children }: StageProps) {
+function Stage({ wide, model, selected, picked, onPick, flight, pulse, waiting, probeId, probeLabel, voteShare, children }: StageProps) {
   const stage = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
   const route = useRef<HTMLCanvasElement>(null);
   const live = useRef<HTMLCanvasElement>(null);
+  const air = useRef<HTMLCanvasElement>(null);
+  const fx = useRef<HTMLCanvasElement>(null);
+  const probe = useRef<HTMLDivElement>(null);
   const reduceMotion = usePrefersReducedMotion();
   const [size, setSize] = useState({ w: 0, h: 0, bleed: 0, ts: 1 });
 
@@ -250,25 +338,136 @@ function Stage({ wide, model, selected, onPick, probeSrc, probeLabel, voteShare,
 
   const map = useMemo(() => (size.w ? solarMap(model, size.w, size.h, !wide, size.ts) : null), [model, size.w, size.h, size.ts, wide]);
 
+  const rocks = useMemo(() => (map && stage.current ? beltRocks(map, coloursOf(stage.current)) : []), [map?.w, map?.h, wide]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (map && sky.current && stage.current) drawSky(sky.current, map, coloursOf(stage.current));
   }, [map?.w, map?.h, wide]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The leg being flown (or the open vote) has dashes that run towards the stop, one art pixel at a time.
+  // What the clock below draws from: one clock for the whole chart, so nothing restarts when the probe moves on.
+  const still = waiting !== null;
+  const now = useRef({ map, model, rocks, flight, still, picked });
+  const motion = useRef({ tick: 0, phase: 0, sparks: [] as Spark[], queued: 0, kick: 0, landedAt: 0, pickedAt: 0, painted: false });
+
+  /** Everything over the route: the way to the picked stop, the fresh stretch and the sparks. True while it's moving. */
+  const paint = useRef((t: number): boolean => {
+    const { map, model, flight, picked } = now.current;
+    const m = motion.current;
+    const g = map && fx.current && start(fx.current, map);
+    if (!map || !g || !stage.current) return false;
+    const colour = coloursOf(stage.current);
+    let moving = false;
+    if (picked) {
+      const way = wayTo(map, model, picked);
+      const ms = wayMs(way);
+      const u = m.pickedAt && ms ? Math.min(1, (t - m.pickedAt) / ms) : 1;
+      drawWay(g, map, model, colour, way, way.length * (1 - (1 - u) ** 2));
+      moving = u < 1;
+    }
+    const cool = flight.phase === "fly" ? 0 : m.landedAt ? (t - m.landedAt) / COOL_MS : 1;
+    if (cool < 1 && !model.orbit) {
+      drawFresh(g, map, model, colour, flight.from, cool);
+      moving = true;
+    }
+    for (const spark of m.sparks) drawSpark(g, map, model, colour, spark);
+    return moving || m.sparks.length > 0;
+  });
+
   useEffect(() => {
+    now.current = { map, model, rocks, flight, still, picked };
     if (!map || !route.current || !live.current || !stage.current) return;
     const colour = coloursOf(stage.current);
     drawRoute(route.current, map, model, colour, false);
-    drawRoute(live.current, map, model, colour, true);
+    drawRoute(live.current, map, model, colour, true, motion.current.phase);
+    paint.current(performance.now());
+  }, [map, model]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    now.current = { map, model, rocks, flight, still, picked };
+  });
+
+  // D: a pick sends the light on its way (or, with reduced motion, is simply lit).
+  useEffect(() => {
+    motion.current.pickedAt = picked && !reduceMotion ? performance.now() : 0;
+    motion.current.painted = true;
+    paint.current(performance.now());
+  }, [picked, reduceMotion]);
+
+  // Phones: the card covers the bottom of the screen, so bring the picked stop (and its name) up clear of it.
+  useEffect(() => {
+    if (wide || !picked) return;
+    const card = document.querySelector(".map__card")?.getBoundingClientRect();
+    const node = stage.current?.querySelector(".map__node--on");
+    const chip = node?.querySelector(".map__chip")?.getBoundingClientRect();
+    if (!card || !node || !chip) return;
+    const over = Math.min(chip.bottom + 12 - card.top, node.getBoundingClientRect().top - 16);
+    if (over > 0) window.scrollBy({ top: over, behavior: reduceMotion ? "auto" : "smooth" });
+  }, [picked, wide, reduceMotion]);
+
+  // A: the probe has just arrived where it is now.
+  const flew = useRef(false);
+  useEffect(() => {
+    if (flight.phase === "fly") flew.current = true;
+    else if (flight.phase === "done" && flew.current) {
+      flew.current = false;
+      motion.current.landedAt = performance.now();
+      motion.current.painted = true;
+    }
+  }, [flight.phase]);
+
+  // B: each crew pulse sends its sparks (not the one that was already there when the map opened).
+  const lastPulse = useRef(pulse?.n ?? 0);
+  useEffect(() => {
+    if (!pulse || pulse.n === lastPulse.current) return;
+    lastPulse.current = pulse.n;
+    if (!reduceMotion && flight.phase === "done" && !still && !model.orbit && !document.hidden) motion.current.queued = sparksFor(pulse.km);
+  }, [pulse]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // C, with reduced motion: the belts, still.
+  useEffect(() => {
+    if (map && air.current && stage.current && reduceMotion) drawAir(air.current, map, rocks, coloursOf(stage.current), 0, false);
+  }, [map, rocks, reduceMotion]);
+
+  useEffect(() => {
     if (reduceMotion) return;
-    let phase = 0;
     const id = setInterval(() => {
-      if (document.hidden || !live.current) return;
-      phase = (phase + 2) % 16;
-      drawRoute(live.current, map, model, colour, true, phase);
-    }, 160);
+      const { map, model, rocks, flight, still } = now.current;
+      if (document.hidden || !map || !stage.current) return;
+      const m = motion.current;
+      const t = performance.now();
+      const colour = coloursOf(stage.current);
+      const even = m.tick++ % 2 === 0;
+      // The leg being flown (or the open vote) has dashes that run towards the stop, one art pixel at a time.
+      if (even && !still && live.current) {
+        m.phase = (m.phase + 2) % 16;
+        drawRoute(live.current, map, model, colour, true, m.phase);
+      }
+      // The sky is slow, so it's drawn four times a second, and only the part on screen.
+      if (m.tick % 3 === 0 && air.current) {
+        const top = -stage.current.getBoundingClientRect().top;
+        drawAir(air.current, map, rocks, colour, t / 1000, true, [top, top + window.innerHeight]);
+      }
+
+      if (still || model.orbit) {
+        m.sparks = [];
+        m.queued = 0;
+      }
+      if (m.queued > 0 && even) {
+        m.queued -= 1;
+        m.sparks.push({ t: 0 });
+      }
+      const step = sparkStep(map, model);
+      for (const spark of m.sparks) spark.t += step;
+      const flying = m.sparks.filter((s) => s.t < map.flown);
+      if (flying.length < m.sparks.length) m.kick = 5; // one got there: the engine kicks
+      m.sparks = flying;
+      probe.current?.toggleAttribute("data-kick", flight.phase === "fly" || m.kick > 0);
+      m.kick = Math.max(0, m.kick - 1);
+
+      // Nothing moving: the last picture stays as it is.
+      if (m.painted || m.sparks.length > 0 || flight.phase === "fly") m.painted = paint.current(t) || m.sparks.length > 0;
+    }, TICK_MS);
     return () => clearInterval(id);
-  }, [map, model, reduceMotion]);
+  }, [reduceMotion]);
 
   // Phones: once the crew is past the first screen, open the page at the probe.
   const opened = useRef(false);
@@ -279,6 +478,7 @@ function Stage({ wide, model, selected, onPick, probeSrc, probeLabel, voteShare,
     if (y > window.innerHeight * 0.6) window.scrollTo(0, y - window.innerHeight * 0.45);
   }, [map, wide]);
 
+  const nozzle = nozzleOf(probeId);
   return (
     <div
       ref={stage}
@@ -288,34 +488,57 @@ function Stage({ wide, model, selected, onPick, probeSrc, probeLabel, voteShare,
       <canvas ref={sky} className="map__canvas" aria-hidden="true" />
       <span className="map__glow" aria-hidden="true" />
       <span className="map__comet" aria-hidden="true" />
+      <canvas ref={air} className="map__canvas" aria-hidden="true" />
       <canvas ref={route} className="map__canvas" aria-hidden="true" />
       <canvas ref={live} className="map__canvas" aria-hidden="true" />
+      <canvas ref={fx} className="map__canvas" aria-hidden="true" />
       {children}
       {map &&
         NODE_STOPS.map((s) => {
           const v = model.stops.get(s.id)!;
           return (
-            <StopNode key={s.id} v={v} spot={map.spots.get(s.id)!} on={selected === s.id} pct={v.state === "vote" ? voteShare(s.id) : null} onPick={onPick} />
+            <StopNode key={s.id} v={v} spot={map.spots.get(s.id)!} on={selected === s.id} lockMs={picked === s.id ? (reduceMotion ? 0 : wayMs(wayTo(map, model, s.id))) : null} pct={v.state === "vote" ? voteShare(s.id) : null} onPick={onPick} />
           );
         })}
       {map && (
-        <div className="map__probe" style={{ left: map.probe.x, top: map.probe.y }} role="img" aria-label={probeLabel}>
+        <div
+          ref={probe}
+          className={["map__probe", still && "map__probe--still", flight.phase === "done" && flight.flew && !model.orbit && "map__probe--landed"]
+            .filter(Boolean)
+            .join(" ")}
+          style={{ left: map.probe.x, top: map.probe.y }}
+          role="img"
+          aria-label={probeLabel}
+        >
           <img className="map__ring" src="/sprites/probe-ring.png" alt="" width={54} height={54} />
-          <img
-            className="map__probe-art"
-            src={probeSrc.src}
-            alt=""
-            width={probeSrc.width}
-            height={probeSrc.height}
-            style={{ left: -probeSrc.width / 2, top: -probeSrc.height / 2 }}
-          />
+          <span
+            className="map__kick"
+            style={wide ? { left: nozzle[0] - 32 - KICK_W, top: nozzle[1] - probeHeight(probeId) / 2 - KICK_H / 2 } : { left: -KICK_W / 2, top: -KICK_W + 1 }}
+          >
+            <img src="/sprites/flight/flame-sheet.png" alt="" width={KICK_W * 4} height={KICK_H} />
+          </span>
+          <span className="map__probe-art" style={{ left: -32, top: -probeHeight(probeId) / 2 }}>
+            {/* Phones fly down the page, across the way the probe's own flame points, so there it only kicks. */}
+            <ProbeArt id={probeId} engine={wide && !still && !model.orbit} bob={false} paint={null} />
+          </span>
+          {waiting && flight.phase === "done" && <span className="map__waiting">{waiting}</span>}
         </div>
       )}
     </div>
   );
 }
 
-function StopNode({ v, spot, on, pct, onPick }: { v: StopView; spot: Spot; on: boolean; pct: number | null; onPick: (id: string) => void }) {
+interface NodeProps {
+  v: StopView;
+  spot: Spot;
+  on: boolean;
+  /** Picked by the player: when the light gets here, ms after the pick, and the brackets close. Null for the rest. */
+  lockMs: number | null;
+  pct: number | null;
+  onPick: (id: string) => void;
+}
+
+function StopNode({ v, spot, on, lockMs, pct, onPick }: NodeProps) {
   const art = stopArt(v.stop.id);
   const line = v.state === "next" ? "Next stop" : v.state === "vote" ? `Vote · ${pct ?? 0}%` : v.state === "skip" ? "Not taken" : v.state === "teaser" ? "Vote on arrival" : "";
   return (
@@ -334,6 +557,14 @@ function StopNode({ v, spot, on, pct, onPick }: { v: StopView; spot: Spot; on: b
           <img src={art.kind === "still" ? art.still.src : art.src} alt="" width={spot.w} height={spot.h} />
         )}
       </span>
+      {lockMs !== null && (
+        <span className="map__lock" style={{ animationDelay: `${lockMs}ms` }} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       <span className="map__chip">
         <span className="map__name">{v.stop.name}</span>
         {v.state === "visited" && v.leg && (

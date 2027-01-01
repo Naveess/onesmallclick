@@ -23,7 +23,7 @@
   --sun-4: #ffb37a;
   --sun-5: #ffd9a8;
   position: relative;
-  overflow: hidden;
+  overflow: clip; /* not hidden: focus on a stop must never scroll the chart inside its frame */
   background: linear-gradient(90deg, var(--space-1), var(--space-2) 45%, var(--space-3));
 }
 
@@ -289,6 +289,45 @@
   color: var(--text);
 }
 
+/* Brackets close on the stop you picked when the light on the way there arrives. */
+.map__lock {
+  position: absolute;
+  inset: calc((100% - var(--art-h)) / 2 - 10px) calc((100% - var(--art-w)) / 2 - 10px);
+  pointer-events: none;
+  animation: map-lock 0.32s steps(4) backwards;
+}
+
+.map__lock i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--space-blue);
+}
+
+.map__lock i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-width: 4px 0 0 4px;
+}
+
+.map__lock i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-width: 4px 4px 0 0;
+}
+
+.map__lock i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-width: 0 0 4px 4px;
+}
+
+.map__lock i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 4px 4px 0;
+}
+
 /* ---------- The probe ---------- */
 
 .map__probe {
@@ -305,6 +344,72 @@
   top: -27px;
   max-width: none;
   animation: map-ring 1.4s steps(4) infinite;
+}
+
+/* The ring closes in on the probe when its flight since you last looked is over. */
+.map__probe--landed .map__ring {
+  animation:
+    map-lock 0.4s steps(5) 1,
+    map-ring 1.4s 0.4s steps(4) infinite;
+}
+
+/* A burst of crew taps has just arrived: the engine kicks. */
+.map__kick {
+  position: absolute;
+  width: 54px;
+  height: 28px;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.map__kick img {
+  display: block;
+  animation: probe-flame 0.32s steps(4) infinite paused;
+}
+
+.map__probe[data-kick] .map__kick {
+  visibility: visible;
+}
+
+.map__probe[data-kick] .map__kick img {
+  animation-play-state: running;
+}
+
+/* Down the page on phones: the flame trails above, its root (the right edge of its frame) at the probe. */
+.map:not(.map--wide) .map__kick {
+  transform: rotate(90deg);
+}
+
+/* Nobody tapping, safe mode or maintenance: the engine is out and everything slows. */
+.map__probe--still .map__probe-art {
+  opacity: 0.75;
+  filter: none;
+  animation-duration: 5s;
+}
+
+.map__probe--still .map__ring {
+  animation: map-ring 3.6s steps(4) infinite;
+}
+
+.map__waiting {
+  position: absolute;
+  left: 0;
+  bottom: 32px;
+  transform: translateX(-75%); /* leaning back, clear of the stop ahead */
+  padding: 2px 8px 3px;
+  font-size: calc(14px * var(--ts));
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text-soft);
+  background: var(--tabbar);
+  border: 2px solid var(--line-blue);
+}
+
+.map:not(.map--wide) .map__waiting {
+  left: 36px;
+  bottom: auto;
+  top: 0;
+  transform: translateY(-50%);
 }
 
 .map__probe-art {
@@ -717,6 +822,13 @@
   }
 }
 
+@keyframes map-lock {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
 @keyframes map-ring {
   50% {
     opacity: 0.4;
@@ -734,9 +846,14 @@
   .map__glow,
   .map__node--next .map__art,
   .map__node--vote .map__art,
-  .map__ring,
+  .map__probe .map__ring,
+  .map__lock,
+  .map__kick img,
   .map__probe-art {
     animation: none;
+  }
+  .map__kick {
+    display: none;
   }
   .map__node--next .map__art,
   .map__node--vote .map__art {

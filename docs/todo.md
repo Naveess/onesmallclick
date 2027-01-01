@@ -7,9 +7,10 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - **Live:** https://onesmallclick.io, version `4b9e3af1` (tag `page-colours-live` on 360b3d3, prompt 354, 1 Jan). Everything built is live and nothing is waiting to deploy; newest migration 0029 (next 0030). `git pull` first: other sessions push here too.
 - **Newest full backup:** `full-2026-12-28` (prompt 316), on onesmallclick@gmail.com › Drive › "OneSmallClick full backups" (Drive keeps the newest two).
 - **AdSense:** Nav requested a new review on 29 Dec (docs/plan.md "AD1"). Waiting for the reply.
-- **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 359.
+- **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 360.
 - **Design chat (prompts 336-345):** the phone header, the pixel art icons, the new map (`/map`) and the new log (`/log`) are LIVE (prompt 345, version 1f53037b). The planet colour themes (prompts 346-347, version B, gradual) are LIVE (prompt 348, version 78f614de); the landing and reading pages (prompts 349-350, milestones with A, `worker/planet.ts`) are LIVE (prompt 353, and the journal's fix, prompt 354, version 4b9e3af1); preview any planet with `?planet=jupiter&at=40`.
 - **The ranks page (prompts 351, 355, 356):** built as A, the podium, with Today, This week, This month and All time for players and countries; no migration; waiting for Nav's look and a deploy. The share texts now say which board ("this week's OneSmallClick board").
+- **The map's motion (prompts 358-359):** built, all four ideas; waiting for Nav's look and a deploy. Turning planets (Jupiter, Saturn and the rest, like Earth and Mars) would need PixelLab art.
 - **Next in the design chat:** (prompt 352) the share sheet (`src/components/ShareSheet.tsx`): livelier, with pixel art icons on the buttons. Mock-ups first.
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
