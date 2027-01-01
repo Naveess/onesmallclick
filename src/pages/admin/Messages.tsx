@@ -47,12 +47,18 @@ export function PlayerMessages({ p }: { p: PlayerDetail }) {
 /** The Messages tab: send to everyone or to one player; every recent message. */
 export function MessagesTab() {
   return (
-    <>
-      <AnnounceCard />
-      <MessagesCard player={null} />
-      <CrewEmailsCard />
-      <CrewSendsCard />
-    </>
+    <div className="admin__cols">
+      <div className="admin__col">
+        <AnnounceCard />
+      </div>
+      <div className="admin__col">
+        <MessagesCard player={null} />
+      </div>
+      <div className="admin__col">
+        <CrewEmailsCard />
+        <CrewSendsCard />
+      </div>
+    </div>
   );
 }
 

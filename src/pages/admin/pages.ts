@@ -1,0 +1,58 @@
+import { useEffect, useState } from "react";
+import type { MenuIconName } from "../../components/MenuIcon";
+
+// Prompt 392: each admin page has its own address, in the part after # (which never reaches the server, so a player's
+// key isn't in any request log): /admin is the Overview, /admin#flags the Flags page, /admin#players/a:12 one player.
+
+export const ADMIN_PAGES = [
+  { id: "overview", name: "Overview", icon: "earth" },
+  { id: "players", name: "Players", icon: "helmet" },
+  { id: "flags", name: "Flags", icon: "dish" },
+  { id: "stats", name: "Stats", icon: "trophy" },
+  { id: "messages", name: "Messages", icon: "mail" },
+  { id: "community", name: "Community", icon: "crew" },
+  { id: "game", name: "Game", icon: "probe" },
+  { id: "saves", name: "Save states", icon: "log" },
+] as const satisfies readonly { id: string; name: string; icon: MenuIconName }[];
+
+export type AdminPageId = (typeof ADMIN_PAGES)[number]["id"];
+
+export interface AdminPlace {
+  page: AdminPageId;
+  /** The player open on Players or Flags. */
+  player: string | null;
+}
+
+export const adminHref = (page: AdminPageId, player?: string | null) => `#${page}${player ? `/${encodeURIComponent(player)}` : ""}`;
+
+function placeInUrl(): AdminPlace {
+  const [id, ...rest] = window.location.hash.slice(1).split("/");
+  const page = ADMIN_PAGES.find((p) => p.id === id)?.id ?? "overview";
+  let player: string | null = null;
+  if (page === "players" || page === "flags") {
+    try {
+      player = decodeURIComponent(rest.join("/")) || null;
+    } catch {
+      player = null;
+    }
+  }
+  return { page, player };
+}
+
+export function goTo(page: AdminPageId, player?: string | null) {
+  window.location.hash = adminHref(page, player);
+}
+
+/** Where the address says we are. Links, goTo and the browser's Back all land here. */
+export function useAdminPlace(): AdminPlace {
+  const [place, setPlace] = useState(placeInUrl);
+  useEffect(() => {
+    const sync = () => {
+      setPlace(placeInUrl());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  return place;
+}

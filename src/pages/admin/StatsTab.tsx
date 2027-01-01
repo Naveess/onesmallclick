@@ -166,182 +166,186 @@ export function StatsTab() {
       </Window>
 
       {r && (
-        <>
-          <Window as="section" className="admin__card" aria-labelledby="stats-players">
-            <h2 id="stats-players" className="admin__h2">
-              Players
-            </h2>
-            <div className="stats__bigs">
-              <Big n={int(r.players.newPlayers)} label="new players (played at least once)" />
-              <Big n={int(r.players.newAccounts)} label="new accounts" />
-              <Big n={pct(r.players.newSignedIn, r.players.newPlayers)} label={`of new players signed in (${int(r.players.newSignedIn)})`} />
-            </div>
-            <DayBars days={r.days} pick={(d) => d.newPlayers} label="New players per day" />
-            <DayBars days={r.days} pick={(d) => d.newAccounts} label="New accounts per day" tone="orange" />
-            <p className="admin__note num">
-              Sign-ups by nudge: {r.players.signupsByNudge.map((x) => `${x.source ?? "direct or the sign-in page"} ${int(x.n)}`).join(" · ") || "none yet"}
-            </p>
-          </Window>
-
-          <Window as="section" className="admin__card" aria-labelledby="stats-activity">
-            <h2 id="stats-activity" className="admin__h2">
-              Activity
-            </h2>
-            <div className="stats__bigs">
-              <Big n={int(r.activity.today)} label="players today" />
-              <Big n={int(r.activity.week)} label="this week (7 days)" />
-              <Big n={int(r.activity.month)} label="this month (30 days)" />
-            </div>
-            <DayBars days={r.days} pick={(d) => d.active} label="Players per day" />
-            <DayBars days={r.days} pick={(d) => d.taps} label="Taps per day" />
-            <DayBars days={r.days} pick={(d) => d.km} label="Km pushed per day" unit=" km" tone="orange" />
-            <Hours hours={r.hours} />
-          </Window>
-
-          <Window as="section" className="admin__card" aria-labelledby="stats-time">
-            <h2 id="stats-time" className="admin__h2">
-              Play time
-            </h2>
-            <p className="admin__note">
-              Active minutes: the 2 minutes after each tap, buy or caught comet (decision 63). Counted from this update on.
-            </p>
-            <div className="stats__bigs">
-              <Big n={`${r.playTime.avgPerPlayerDay}`} label="average minutes per player per day" />
-              <Big n={`${r.playTime.medianPerPlayerDay}`} label="median minutes per player per day" />
-              <Big n={int(r.playTime.totalMinutes / 60)} label={`hours in all (${int(r.playTime.playerDays)} player-days)`} />
-            </div>
-            <DayBars days={r.days} pick={(d) => d.activeMinutes} label="Active minutes per day" unit=" min" />
-          </Window>
-
-          <Window as="section" className="admin__card" aria-labelledby="stats-ret">
-            <h2 id="stats-ret" className="admin__h2">
-              Retention
-            </h2>
-            <p className="admin__note">
-              Of the players who started in a week, how many played again exactly 1, 7 and 30 days after their first day.
-              Only players old enough to have come back count (so a new week fills in).
-            </p>
-            {r.retention.length === 0 ? (
-              <p className="admin__note">No new players in this range.</p>
-            ) : (
-              <div className="stats__scroll">
-                <table className="stats__table num">
-                  <thead>
-                    <tr>
-                      <th scope="col">Week of</th>
-                      <th scope="col">Players</th>
-                      <th scope="col">Day 1</th>
-                      <th scope="col">Day 7</th>
-                      <th scope="col">Day 30</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.retention.map((c) => (
-                      <tr key={c.week}>
-                        <th scope="row">{dm(c.week)}</th>
-                        <td>{int(c.players)}</td>
-                        <td>{ratio(c.d1)}</td>
-                        <td>{ratio(c.d7)}</td>
-                        <td>{ratio(c.d30)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <div className="admin__cols">
+          <div className="admin__col">
+            <Window as="section" className="admin__card" aria-labelledby="stats-players">
+              <h2 id="stats-players" className="admin__h2">
+                Players
+              </h2>
+              <div className="stats__bigs">
+                <Big n={int(r.players.newPlayers)} label="new players (played at least once)" />
+                <Big n={int(r.players.newAccounts)} label="new accounts" />
+                <Big n={pct(r.players.newSignedIn, r.players.newPlayers)} label={`of new players signed in (${int(r.players.newSignedIn)})`} />
               </div>
-            )}
-          </Window>
+              <DayBars days={r.days} pick={(d) => d.newPlayers} label="New players per day" />
+              <DayBars days={r.days} pick={(d) => d.newAccounts} label="New accounts per day" tone="orange" />
+              <p className="admin__note num">
+                Sign-ups by nudge: {r.players.signupsByNudge.map((x) => `${x.source ?? "direct or the sign-in page"} ${int(x.n)}`).join(" · ") || "none yet"}
+              </p>
+            </Window>
 
-          <Window as="section" className="admin__card" aria-labelledby="stats-share">
-            <h2 id="stats-share" className="admin__h2">
-              Sharing and growth
-            </h2>
-            <div className="stats__bigs">
-              <Big n={int(r.sharing.shares)} label="shares" />
-              <Big n={int(r.sharing.linkOpens)} label="crew-link opens" />
-              <Big n={int(r.sharing.arrived)} label="new players through a link" />
-              <Big n={int(r.sharing.recruits)} label="recruits (played)" />
-              <Big n={r.sharing.k.toFixed(3)} label="K (recruits per active player)" />
-              <Big n={int(r.sharing.crewLinks)} label="crew links, ever" />
-            </div>
-            <DayBars days={r.days} pick={(d) => d.shares} label="Shares per day" tone="orange" />
-            <DayBars days={r.days} pick={(d) => d.recruits} label="Recruits per day" />
-          </Window>
-
-          <Window as="section" className="admin__card" aria-labelledby="stats-src">
-            <h2 id="stats-src" className="admin__h2">
-              Where players come from
-            </h2>
-            <p className="admin__note">
-              The first link a browser came from: <span className="admin__mono">?from=</span>, then a crew link, then the
-              site that sent it, else direct. "unknown" is a browser from before this update.
-            </p>
-            {r.sources.length === 0 ? (
-              <p className="admin__note">No new players in this range.</p>
-            ) : (
-              <div className="stats__scroll">
-                <table className="stats__table num">
-                  <thead>
-                    <tr>
-                      <th scope="col">Source</th>
-                      <th scope="col">New players</th>
-                      <th scope="col">Signed in</th>
-                      <th scope="col">Day 1</th>
-                      <th scope="col">Day 7</th>
-                      <th scope="col">Taps</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.sources.map((s) => (
-                      <tr key={s.source}>
-                        <th scope="row">{s.source}</th>
-                        <td>{int(s.newPlayers)}</td>
-                        <td>
-                          {int(s.signedIn)} ({pct(s.signedIn, s.newPlayers)})
-                        </td>
-                        <td>{ratio(s.d1)}</td>
-                        <td>{ratio(s.d7)}</td>
-                        <td>{int(s.taps)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <Window as="section" className="admin__card" aria-labelledby="stats-time">
+              <h2 id="stats-time" className="admin__h2">
+                Play time
+              </h2>
+              <p className="admin__note">
+                Active minutes: the 2 minutes after each tap, buy or caught comet (decision 63). Counted from this update on.
+              </p>
+              <div className="stats__bigs">
+                <Big n={`${r.playTime.avgPerPlayerDay}`} label="average minutes per player per day" />
+                <Big n={`${r.playTime.medianPerPlayerDay}`} label="median minutes per player per day" />
+                <Big n={int(r.playTime.totalMinutes / 60)} label={`hours in all (${int(r.playTime.playerDays)} player-days)`} />
               </div>
-            )}
-            {r.referrers.length > 0 && (
-              <p className="admin__note num">"other" came from: {r.referrers.map((x) => `${x.host} ${int(x.n)}`).join(" · ")}</p>
-            )}
-            <h3 className="stats__h3">Your source links</h3>
-            <p className="admin__note">
-              Put these in your bios and posts. Add <span className="admin__mono">?from=</span> to any game link too (for
-              example a crew link), and any other word works (letters, digits and dashes).
-            </p>
-            <ul className="stats__links">
-              {SOURCE_LINKS.map((s) => (
-                <li key={s}>
-                  <span className="admin__mono">
-                    {location.host}/?from={s}
-                  </span>
-                  <PixelButton variant="outline" onClick={() => void copy(s)}>
-                    {copied === s ? "Copied" : "Copy"}
-                  </PixelButton>
-                </li>
-              ))}
-            </ul>
-          </Window>
+              <DayBars days={r.days} pick={(d) => d.activeMinutes} label="Active minutes per day" unit=" min" />
+            </Window>
 
-          <Window as="section" className="admin__card" aria-labelledby="stats-other">
-            <h2 id="stats-other" className="admin__h2">
-              Other numbers
-            </h2>
-            <ul className="admin__note">
-              <li className="num">Browsers with alerts on: {int(r.other.alerts)}</li>
-              <li className="num">Accounts with crew emails on: {int(r.other.crewEmails)}</li>
-              <li className="num">Browsers that opened the installed app: {int(r.other.installed)}</li>
-              <li className="num">New players by device: {r.other.kinds.map((k) => `${k.kind} ${int(k.n)}`).join(" · ") || "none"}</li>
-              <li className="num">New players by country: {r.other.countries.map((c) => `${c.cc ?? "?"} ${int(c.n)}`).join(" · ") || "none"}</li>
-            </ul>
-          </Window>
-        </>
+            <Window as="section" className="admin__card" aria-labelledby="stats-ret">
+              <h2 id="stats-ret" className="admin__h2">
+                Retention
+              </h2>
+              <p className="admin__note">
+                Of the players who started in a week, how many played again exactly 1, 7 and 30 days after their first day.
+                Only players old enough to have come back count (so a new week fills in).
+              </p>
+              {r.retention.length === 0 ? (
+                <p className="admin__note">No new players in this range.</p>
+              ) : (
+                <div className="stats__scroll">
+                  <table className="stats__table num">
+                    <thead>
+                      <tr>
+                        <th scope="col">Week of</th>
+                        <th scope="col">Players</th>
+                        <th scope="col">Day 1</th>
+                        <th scope="col">Day 7</th>
+                        <th scope="col">Day 30</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {r.retention.map((c) => (
+                        <tr key={c.week}>
+                          <th scope="row">{dm(c.week)}</th>
+                          <td>{int(c.players)}</td>
+                          <td>{ratio(c.d1)}</td>
+                          <td>{ratio(c.d7)}</td>
+                          <td>{ratio(c.d30)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Window>
+          </div>
+          <div className="admin__col">
+            <Window as="section" className="admin__card" aria-labelledby="stats-activity">
+              <h2 id="stats-activity" className="admin__h2">
+                Activity
+              </h2>
+              <div className="stats__bigs">
+                <Big n={int(r.activity.today)} label="players today" />
+                <Big n={int(r.activity.week)} label="this week (7 days)" />
+                <Big n={int(r.activity.month)} label="this month (30 days)" />
+              </div>
+              <DayBars days={r.days} pick={(d) => d.active} label="Players per day" />
+              <DayBars days={r.days} pick={(d) => d.taps} label="Taps per day" />
+              <DayBars days={r.days} pick={(d) => d.km} label="Km pushed per day" unit=" km" tone="orange" />
+              <Hours hours={r.hours} />
+            </Window>
+
+            <Window as="section" className="admin__card" aria-labelledby="stats-other">
+              <h2 id="stats-other" className="admin__h2">
+                Other numbers
+              </h2>
+              <ul className="admin__note">
+                <li className="num">Browsers with alerts on: {int(r.other.alerts)}</li>
+                <li className="num">Accounts with crew emails on: {int(r.other.crewEmails)}</li>
+                <li className="num">Browsers that opened the installed app: {int(r.other.installed)}</li>
+                <li className="num">New players by device: {r.other.kinds.map((k) => `${k.kind} ${int(k.n)}`).join(" · ") || "none"}</li>
+                <li className="num">New players by country: {r.other.countries.map((c) => `${c.cc ?? "?"} ${int(c.n)}`).join(" · ") || "none"}</li>
+              </ul>
+            </Window>
+          </div>
+          <div className="admin__col">
+            <Window as="section" className="admin__card" aria-labelledby="stats-share">
+              <h2 id="stats-share" className="admin__h2">
+                Sharing and growth
+              </h2>
+              <div className="stats__bigs">
+                <Big n={int(r.sharing.shares)} label="shares" />
+                <Big n={int(r.sharing.linkOpens)} label="crew-link opens" />
+                <Big n={int(r.sharing.arrived)} label="new players through a link" />
+                <Big n={int(r.sharing.recruits)} label="recruits (played)" />
+                <Big n={r.sharing.k.toFixed(3)} label="K (recruits per active player)" />
+                <Big n={int(r.sharing.crewLinks)} label="crew links, ever" />
+              </div>
+              <DayBars days={r.days} pick={(d) => d.shares} label="Shares per day" tone="orange" />
+              <DayBars days={r.days} pick={(d) => d.recruits} label="Recruits per day" />
+            </Window>
+
+            <Window as="section" className="admin__card" aria-labelledby="stats-src">
+              <h2 id="stats-src" className="admin__h2">
+                Where players come from
+              </h2>
+              <p className="admin__note">
+                The first link a browser came from: <span className="admin__mono">?from=</span>, then a crew link, then the
+                site that sent it, else direct. "unknown" is a browser from before this update.
+              </p>
+              {r.sources.length === 0 ? (
+                <p className="admin__note">No new players in this range.</p>
+              ) : (
+                <div className="stats__scroll">
+                  <table className="stats__table num">
+                    <thead>
+                      <tr>
+                        <th scope="col">Source</th>
+                        <th scope="col">New players</th>
+                        <th scope="col">Signed in</th>
+                        <th scope="col">Day 1</th>
+                        <th scope="col">Day 7</th>
+                        <th scope="col">Taps</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {r.sources.map((s) => (
+                        <tr key={s.source}>
+                          <th scope="row">{s.source}</th>
+                          <td>{int(s.newPlayers)}</td>
+                          <td>
+                            {int(s.signedIn)} ({pct(s.signedIn, s.newPlayers)})
+                          </td>
+                          <td>{ratio(s.d1)}</td>
+                          <td>{ratio(s.d7)}</td>
+                          <td>{int(s.taps)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {r.referrers.length > 0 && (
+                <p className="admin__note num">"other" came from: {r.referrers.map((x) => `${x.host} ${int(x.n)}`).join(" · ")}</p>
+              )}
+              <h3 className="stats__h3">Your source links</h3>
+              <p className="admin__note">
+                Put these in your bios and posts. Add <span className="admin__mono">?from=</span> to any game link too (for
+                example a crew link), and any other word works (letters, digits and dashes).
+              </p>
+              <ul className="stats__links">
+                {SOURCE_LINKS.map((s) => (
+                  <li key={s}>
+                    <span className="admin__mono">
+                      {location.host}/?from={s}
+                    </span>
+                    <PixelButton variant="outline" onClick={() => void copy(s)}>
+                      {copied === s ? "Copied" : "Copy"}
+                    </PixelButton>
+                  </li>
+                ))}
+              </ul>
+            </Window>
+          </div>
+        </div>
       )}
     </>
   );

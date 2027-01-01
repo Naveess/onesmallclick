@@ -2305,7 +2305,7 @@ Prices were checked on 2026-11-18 from Cloudflare's docs and from pricing summar
 | A1a | Secret `ADMIN_EMAILS` | You (done) |
 | A1b–A1c | R2 bucket `onesmallclick-snapshots` (players/ kept 90 days; game/hourly/ 7 days, game/ 90 days), the 00:05 UTC and hourly cron triggers | You made the bucket; Claude added the lifecycle rules and crons (done) |
 
-## Admin overhaul (prompt 391, mock-ups; waiting for Nav's pick)
+## Admin overhaul (prompt 391, mock-ups; A picked, stage 1 built in prompt 392)
 
 Nav: a complete overhaul of every admin page, using the whole width on desktop, with things added (links, Discord). Recommended: **A**, a side menu. Eight pages: Overview (new), Players, Flags, Stats, Messages, Community (in place of Reports), Game, Save states. Five stages, each able to go live on its own, every existing tool kept throughout:
 
@@ -2314,5 +2314,7 @@ Nav: a complete overhaul of every admin page, using the whole width on desktop, 
 3. **Players and Flags:** a table with the picked player beside it; flags grouped by player, with dismiss all for one player or for older than 14 days.
 4. **Stats and Messages:** a chart grid with a comparison to the days before; a preview of the banner, the Discord post and the phone alert.
 5. **Game and Save states:** controls in groups, a closed danger zone, save states by day. Before the rehearsal on 16 Jan if possible.
+
+**Stage 1 as built (prompt 392):** `src/pages/admin/Frame.tsx` and `.css` (the side menu, the live bar, the search, the columns by the page's own width), `pages.ts` (the eight pages and their addresses, `/admin#flags`, `/admin#players/<key>`; the part after # never reaches the server), `Overview.tsx` (a first version: what needs Nav, and the Players card), `GameTab.tsx` and `Reports.tsx` (moved out of AdminPage.tsx unchanged), `api.ts`. The live bar asks `/api/admin/state` every 15 s and the counts every 60 s, only while the tab is on screen. Already moved: Early Beta to Players, the network cap to Flags, feedback, Discord and sharing to Community. No worker change, no migration. `node scripts/check-admin-frame.mjs`.
 
 Where the old Reports cards go: feedback, Discord and sharing to Community; the players card into Stats; the network cap into Flags; Early Beta becomes a list on Players. Not available: one player's taps by the hour (only per day is kept). No migration expected.

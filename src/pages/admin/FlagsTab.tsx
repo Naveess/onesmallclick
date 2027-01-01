@@ -4,6 +4,7 @@ import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
 import { Act } from "./Moderation";
 import { Player } from "./PlayersTab";
+import { NetworkCap } from "./Reports";
 
 // Phase A2c (prompts 173-174): the Flags tab. Things the game noticed for mission control to look at: a name reported
 // from the players board, taps at the cap for hours, many new players on one network, a new account climbing fast,
@@ -51,22 +52,35 @@ function who(f: FlagItem): string {
   return f.name && f.name !== now ? `${now} (was ${f.name})` : now;
 }
 
-export function FlagsTab() {
+/** How many players (or networks) have an open flag: the menu's count. */
+export function flaggedPlayers(v: FlagsView): number {
+  return new Set(v.open.map((f) => f.playerKey ?? `flag ${f.id}`)).size;
+}
+
+/** `open`: the player open here, from the address. */
+export function FlagsTab({ open, onOpen, onCount }: { open: string | null; onOpen: (key: string | null) => void; onCount: (players: number) => void }) {
   const [v, setV] = useState<FlagsView | null>(null);
   const [error, setError] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
   const load = () => call<FlagsView>("/api/admin/flags").then(setV, (e: Error) => setError(e.message));
   useEffect(() => {
     void load();
   }, []);
 
-  if (open) return <Player playerKey={open} onBack={() => (setOpen(null), void load())} onOpen={setOpen} />;
+  // Acting on the player's own page can close a flag too.
+  useEffect(() => {
+    if (!open && v) void load();
+  }, [open]);
+  useEffect(() => {
+    if (v) onCount(flaggedPlayers(v));
+  }, [v]);
+
+  if (open) return <Player playerKey={open} onBack={() => onOpen(null)} onOpen={onOpen} />;
 
   return (
-    <>
+    <div className="admin__cols admin__cols--2 admin__cols--wide-left">
       <Window as="section" tone="orange" className="admin__card" aria-labelledby="flags-h">
         <h2 id="flags-h" className="admin__h2">
-          Flags{v ? ` · ${v.open.length} open` : ""}
+          Flags{v ? ` · ${v.open.length} open${v.open.length ? `, ${flaggedPlayers(v)} ${flaggedPlayers(v) === 1 ? "player" : "players"}` : ""}` : ""}
         </h2>
         <p className="admin__note">
           Things the game noticed. Nothing has happened to anyone: look at the evidence, then dismiss it or act. Acting
@@ -81,9 +95,9 @@ export function FlagsTab() {
         {error && <p className="admin__error" role="alert">{error}</p>}
         {v && v.open.length === 0 && <p className="admin__note">Nothing to look at.</p>}
         {v && v.open.length > 0 && (
-          <ul className="admin__feedback">
+          <ul className="admin__feedback admin__feedback--wide">
             {v.open.map((f) => (
-              <FlagRow key={f.id} f={f} onOpen={setOpen} onChanged={(next) => (next ? setV(next) : void load())} />
+              <FlagRow key={f.id} f={f} onOpen={onOpen} onChanged={(next) => (next ? setV(next) : void load())} />
             ))}
           </ul>
         )}
@@ -104,8 +118,11 @@ export function FlagsTab() {
           </details>
         )}
       </Window>
-      {v && <Blocklist v={v} onChanged={setV} onOpen={setOpen} />}
-    </>
+      <div className="admin__col">
+        {v && <Blocklist v={v} onChanged={setV} onOpen={onOpen} />}
+        <NetworkCap />
+      </div>
+    </div>
   );
 }
 

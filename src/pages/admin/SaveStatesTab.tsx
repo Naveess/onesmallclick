@@ -4,7 +4,7 @@ import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
 import { int } from "../../game/format";
 
-// Phase A1c-1: the Save states tab. The game's save states (hourly, daily, before every Game-tab control, when a new
+// Phase A1c-1: the Save states tab. The game's save states (hourly, daily, before every control on the Game page, when a new
 // version starts, by hand), compare one with now, and restore the probe from one (players untouched). Plus the group
 // files of player save states (daily, a leg's arrival); one player's are on their page in Players.
 
@@ -57,101 +57,106 @@ export function SaveStatesTab() {
   return (
     <>
       <p className="admin__lede">The game's save states: the probe, the leg, the clock, the signal, the vote and the landing burn. Players' own save states are on their pages.</p>
-      <Window as="section" className="admin__card" aria-labelledby="saves-game">
-        <h2 id="saves-game" className="admin__h2">
-          Game save states
-        </h2>
-        <p className="admin__note">
-          Taken every hour (kept 7 days), every day at 00:05 UTC, before every Game-tab control, when a new version starts, and before a restore (kept 90 days).
-        </p>
-        <div className="admin__row" role="group" aria-label="Which save states">
-          {(
-            [
-              ["other", "Daily and before changes"],
-              ["hourly", "Hourly"],
-              ["all", "All"],
-            ] as const
-          ).map(([id, label]) => (
-            <PixelButton key={id} variant={filter === id ? "blue" : "outline"} aria-pressed={filter === id} onClick={() => setFilter(id)}>
-              {label}
-            </PixelButton>
-          ))}
-        </div>
-        <PixelButton variant="outline" disabled={busy} onClick={() => void takeNow()}>
-          Take one now
-        </PixelButton>
-        {msg && <p className="admin__note" role="status">{msg}</p>}
-        {shown.length === 0 ? (
-          <p className="admin__note">None yet.</p>
-        ) : (
-          <ul className="admin__days">
-            {shown.map((s) => (
-              <li key={s.id} className="num">
-                {when(s.at)} · {s.reason}
-                {s.admin ? ` · ${s.admin}` : ""}{" "}
-                {open !== s.id && (
-                  <button type="button" className="admin__link" onClick={() => setOpen(s.id)}>
-                    Compare
-                  </button>
-                )}
-                {open === s.id && <GameCompareView id={s.id} onClose={() => setOpen(null)} onRestored={load} />}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Window>
-
-      {data.restores.length > 0 && (
-        <Window as="section" className="admin__card" aria-labelledby="saves-restores">
-          <h2 id="saves-restores" className="admin__h2">
-            Restores
+      <div className="admin__cols">
+        <Window as="section" className="admin__card" aria-labelledby="saves-game">
+          <h2 id="saves-game" className="admin__h2">
+            Game save states
           </h2>
-          <p className="admin__note">To undo a restore, restore the save state taken just before it ("before restore" above).</p>
-          <ul className="admin__days">
-            {data.restores.map((l) => {
-              const d = (() => {
-                try {
-                  return JSON.parse(l.detail ?? "{}") as { fromAt?: number; snapshot?: number };
-                } catch {
-                  return {};
-                }
-              })();
-              return (
-                <li key={l.id}>
-                  {when(l.at)} · {l.admin} · back to {d.fromAt ? when(d.fromAt) : "?"}
-                  {l.reason ? ` · ${l.reason}` : ""}{" "}
-                  {d.snapshot && open !== d.snapshot && (
-                    <button type="button" className="admin__link" onClick={() => setOpen(d.snapshot!)}>
-                      Undo (compare first)
+          <p className="admin__note">
+            Taken every hour (kept 7 days), every day at 00:05 UTC, before every control on the Game page, when a new version starts, and before a restore (kept 90 days).
+          </p>
+          <div className="admin__row" role="group" aria-label="Which save states">
+            {(
+              [
+                ["other", "Daily and before changes"],
+                ["hourly", "Hourly"],
+                ["all", "All"],
+              ] as const
+            ).map(([id, label]) => (
+              <PixelButton key={id} variant={filter === id ? "blue" : "outline"} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+                {label}
+              </PixelButton>
+            ))}
+          </div>
+          <PixelButton variant="outline" disabled={busy} onClick={() => void takeNow()}>
+            Take one now
+          </PixelButton>
+          {msg && <p className="admin__note" role="status">{msg}</p>}
+          {shown.length === 0 ? (
+            <p className="admin__note">None yet.</p>
+          ) : (
+            <ul className="admin__days">
+              {shown.map((s) => (
+                <li key={s.id} className="num">
+                  {when(s.at)} · {s.reason}
+                  {s.admin ? ` · ${s.admin}` : ""}{" "}
+                  {open !== s.id && (
+                    <button type="button" className="admin__link" onClick={() => setOpen(s.id)}>
+                      Compare
                     </button>
                   )}
-                  {d.snapshot && open === d.snapshot && <GameCompareView id={d.snapshot} onClose={() => setOpen(null)} onRestored={load} />}
+                  {open === s.id && <GameCompareView id={s.id} onClose={() => setOpen(null)} onRestored={load} />}
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
         </Window>
-      )}
 
-      <ProbeRewind rewinds={data.rewinds} onDone={load} />
+        <div className="admin__col">
+          {data.restores.length > 0 && (
+            <Window as="section" className="admin__card" aria-labelledby="saves-restores">
+              <h2 id="saves-restores" className="admin__h2">
+                Restores
+              </h2>
+              <p className="admin__note">To undo a restore, restore the save state taken just before it ("before restore" above).</p>
+              <ul className="admin__days">
+                {data.restores.map((l) => {
+                  const d = (() => {
+                    try {
+                      return JSON.parse(l.detail ?? "{}") as { fromAt?: number; snapshot?: number };
+                    } catch {
+                      return {};
+                    }
+                  })();
+                  return (
+                    <li key={l.id}>
+                      {when(l.at)} · {l.admin} · back to {d.fromAt ? when(d.fromAt) : "?"}
+                      {l.reason ? ` · ${l.reason}` : ""}{" "}
+                      {d.snapshot && open !== d.snapshot && (
+                        <button type="button" className="admin__link" onClick={() => setOpen(d.snapshot!)}>
+                          Undo (compare first)
+                        </button>
+                      )}
+                      {d.snapshot && open === d.snapshot && <GameCompareView id={d.snapshot} onClose={() => setOpen(null)} onRestored={load} />}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Window>
+          )}
 
-      <Window as="section" className="admin__card" aria-labelledby="saves-groups">
-        <h2 id="saves-groups" className="admin__h2">
-          Player save states (whole days and arrivals)
-        </h2>
-        <p className="admin__note">One file for everyone who played that day, or crewed that leg. Open a player in Players to compare or restore theirs.</p>
-        {data.groups.length === 0 ? (
-          <p className="admin__note">None yet. The first daily one is taken at 00:05 UTC.</p>
-        ) : (
-          <ul className="admin__days">
-            {data.groups.map((g) => (
-              <li key={g.file} className="num">
-                {when(g.at)} · {g.reason} · {int(g.players)} {g.players === 1 ? "player" : "players"}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Window>
+          <ProbeRewind rewinds={data.rewinds} onDone={load} />
+
+        </div>
+
+        <Window as="section" className="admin__card" aria-labelledby="saves-groups">
+          <h2 id="saves-groups" className="admin__h2">
+            Player save states (whole days and arrivals)
+          </h2>
+          <p className="admin__note">One file for everyone who played that day, or crewed that leg. Open a player in Players to compare or restore theirs.</p>
+          {data.groups.length === 0 ? (
+            <p className="admin__note">None yet. The first daily one is taken at 00:05 UTC.</p>
+          ) : (
+            <ul className="admin__days">
+              {data.groups.map((g) => (
+                <li key={g.file} className="num">
+                  {when(g.at)} · {g.reason} · {int(g.players)} {g.players === 1 ? "player" : "players"}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Window>
+      </div>
     </>
   );
 }

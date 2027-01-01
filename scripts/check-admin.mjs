@@ -83,6 +83,16 @@ check(r.status === 403, "an admin POST from another site is refused");
 const guest = browser();
 await guest.req("/api/session");
 const g = (await guest.req("/api/session")).body;
+// Since F1b a guest is saved at their first tap, so tap once.
+await new Promise((done) => {
+  const ws = new WebSocket(`${base.replace(/^http/, "ws")}/api/probe`, { headers: { Cookie: [...guest.jar].map(([k, v]) => `${k}=${v}`).join("; "), Origin: base } });
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.t === "hello") ws.send(JSON.stringify({ t: "taps", n: 1, seq: 1 }));
+    if (m.t === "credited") (ws.close(), done());
+  };
+  ws.onerror = ws.onclose = () => done();
+});
 r = await nav.req("/api/admin/search?list=newest");
 check(Array.isArray(r.body) && r.body.length > 0, `the newest list (${r.body.length})`);
 r = await nav.req(`/api/admin/search?q=${encodeURIComponent(g.name)}`);
