@@ -4,6 +4,7 @@
 // (real numbers only, cached for 60 seconds); if that fails the numbers stay hidden and the podium stays empty. Styles: src/content/landing.css.
 
 import { adHead, adSlot } from "./ads.mjs"; // phase 9b
+import { landFooter, landHeader, menuIcon, sprite, startPushing as cta, THEME_TOGGLE } from "./land-kit.mjs";
 
 /**
  * @param {object} o
@@ -19,14 +20,6 @@ import { adHead, adSlot } from "./ads.mjs"; // phase 9b
 export function landingPage({ copy, beta, community, postcards, flags, cssVersion, esc, icon, site = "", destLinks = "", guideLinks = "" }) {
   const L = copy;
   const betaOpen = Date.now() < Date.parse(beta.endsAt);
-  const social = (cls) =>
-    community.links
-      .map((l) => `<a class="${cls}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="OneSmallClick on ${esc(l.name)} (opens in a new tab)">${esc(l.name)}</a>`)
-      .join("\n          ");
-  // The menu's pixel icons (public/sprites/menu-icons-24.png, same order as src/components/MenuIcon.tsx).
-  const MENU = ["earth", "map", "rocket", "log", "trophy", "crew", "sound", "soundOff", "sun", "moon", "mail", "helmet", "ballot", "dish", "probe", "star"];
-  const menuIcon = (name, scale = 1, cls = "") => `<span class="land-mi land-mi--${scale}${cls && ` ${cls}`}" aria-hidden="true" style="background-position-x:${-24 * scale * MENU.indexOf(name)}px"></span>`;
-  const sprite = (src, w, h, scale = 1, cls = "") => `<img${cls && ` class="${cls}"`} src="/sprites/${src}.png" alt="" width="${w * scale}" height="${h * scale}" />`;
   // The fleet's four-frame sheets, at 2x: file, name, one frame's size.
   const fleet = [
     ["cold", "Cold-gas jets", 29, 12],
@@ -49,9 +42,7 @@ export function landingPage({ copy, beta, community, postcards, flags, cssVersio
     `${sprite("ceres", 37, 37, 2, "land-sc__pick")}${sprite("stamps/branch", 32, 32, 2)}${sprite("vesta", 56, 44, 2, "land-sc__pick")}`,
   ];
   const medals = ["gold", "silver", "bronze"];
-  const thrustIcon = icon("up", 18).replace("<svg", '<svg class="land-cta__icon"');
-  const startPushing = (label, id) =>
-    `<a class="land-cta" href="/play"${id ? ` id="${id}"` : ""}>${thrustIcon}<span>${esc(label)}</span></a>`;
+  const startPushing = (label, id) => cta({ esc, icon }, label, id);
 
   return `<!doctype html>
 <html lang="en">
@@ -121,18 +112,7 @@ export function landingPage({ copy, beta, community, postcards, flags, cssVersio
     <link rel="stylesheet" href="/content.css?v=${cssVersion}" />${adHead()}
   </head>
   <body class="land-body">
-    <header class="land-head">
-      <a class="land-head__brand" href="/?about"><span class="land-head__probe" aria-hidden="true"></span>OneSmallClick</a>
-      <nav class="land-head__nav" aria-label="About the game">
-        <a href="/how-to-play">${menuIcon("log")}How to play</a>
-        <a href="/tour">${menuIcon("map")}Grand Tour</a>
-        <a href="/faq">${menuIcon("star")}FAQ</a>
-      </nav>
-      <div class="land-head__side">
-        <button type="button" class="land-head__theme" id="theme-toggle" aria-label="Switch to light mode">${menuIcon("sun", 1, "land-head__sun")}${menuIcon("moon", 1, "land-head__moon")}</button>
-        <a class="land-head__play" href="/play">Play</a>
-      </div>
-    </header>
+    ${landHeader()}
     <main>
       <section class="land-hero" aria-labelledby="land-title">
         <div class="land-hero__stars land-hero__stars--far" aria-hidden="true"></div>
@@ -257,37 +237,10 @@ ${L.faq.items
         ${startPushing(L.end.cta)}
       </section>
     </main>
-    <footer class="land-foot">
-      <nav class="land-social" aria-label="OneSmallClick on social media">
-        ${social("land-social__link")}
-      </nav>
-      <nav class="land-foot__links" aria-label="Site">
-        <a href="/how-to-play">How to play</a>
-        <a href="/log">Mission log</a>
-        ${guideLinks}
-        <span class="page__foot-dests"><span>Destinations:</span> ${destLinks}</span>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
-        <a href="/contact">Contact</a>
-      </nav>
-      <p class="land-foot__line">${esc(L.footerLine)}</p>
-    </footer>
+    ${landFooter({ esc, community, guideLinks, destLinks, line: L.footerLine })}
     <script>
       (function () {
-        // The theme toggle (same key as the game: src/theme.ts).
-        var b = document.getElementById("theme-toggle");
-        var label = function () {
-          b.setAttribute("aria-label", document.documentElement.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
-          // The browser's own bar takes the top of the sky, in the planet's colours (prompt 350).
-          document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--sky-1").trim());
-        };
-        label();
-        b.addEventListener("click", function () {
-          var t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-          document.documentElement.dataset.theme = t;
-          try { localStorage.setItem("osc-theme", t); } catch (e) {}
-          label();
-        });
+        ${THEME_TOGGLE}
 
         // The live numbers and the countries podium: real numbers from /api/landing, or nothing at all.
         var FLAGS = ${JSON.stringify(flags)};

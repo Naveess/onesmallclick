@@ -1,0 +1,816 @@
+/* How to play as a flight school (prompts 384-386). Built by scripts/how-to-play.mjs on the landing page's own header,
+   sections and footer (landing.css). The title and the practice panels stay deep space in both themes, like the flight
+   view, so they use the fixed --space-*, --thrust-* and --ping-* colours; everything around them follows the theme. */
+
+.land-head__nav a[aria-current="page"] {
+  color: var(--text-blue);
+}
+
+/* --- The title --- */
+.htp-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 16px 0;
+  color: var(--space-text);
+  background: linear-gradient(180deg, var(--space-3), var(--space-2) 50%, var(--space-1));
+  border-bottom: 4px solid var(--space-outline);
+}
+
+/* The bright stars keep clear of the words. */
+.htp-hero__near {
+  top: auto;
+  height: 150px;
+}
+
+.htp-hero__in {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: 22px;
+}
+
+.htp-hero__words {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.htp-hero__label {
+  font-size: calc(16px * var(--ts));
+  letter-spacing: 0.12em;
+  color: var(--space-orange);
+}
+
+.htp-hero__title {
+  font: 600 38px/1.05 var(--font-ui);
+  text-shadow: 4px 4px 0 var(--space-text-shadow);
+}
+
+.htp-hero__line {
+  max-width: 36em;
+  margin-bottom: 8px;
+  font-size: calc(17px * var(--ts));
+  line-height: 1.5;
+  color: var(--space-text-soft);
+}
+
+.htp-hero .land-cta {
+  margin-left: 4px;
+}
+
+.htp-crew {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 24px;
+}
+
+.htp-crew img {
+  display: block;
+}
+
+.htp-crew .htp-crew__gold {
+  width: 128px;
+  height: 128px;
+  animation: land-hop 1.6s steps(1) infinite;
+}
+
+/* --- The five lessons, down one path --- */
+.htp-main {
+  max-width: 1080px;
+}
+
+.htp-path {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 40px;
+}
+
+.htp-lesson {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.htp-n {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font: 600 26px/1 var(--font-num);
+  color: var(--space-outline);
+  background: var(--space-blue);
+  border: 2px solid var(--space-outline);
+  outline: 2px solid var(--space-blue);
+}
+
+.htp-n svg,
+.is-done .htp-n > span {
+  display: none;
+}
+
+.is-done .htp-n svg {
+  display: block;
+}
+
+.is-done .htp-n {
+  background: var(--space-orange);
+  outline-color: var(--space-orange);
+}
+
+.htp-lesson__title {
+  font: 600 calc(25px * var(--ts))/1.2 var(--font-ui);
+  color: var(--text);
+}
+
+.htp-lesson__words,
+.htp-try {
+  grid-column: 1 / -1;
+}
+
+.htp-lesson__words {
+  display: grid;
+  gap: 8px;
+  font-size: calc(18px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* The practice panel */
+.htp-try {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  color: var(--space-text);
+  background: var(--space-3);
+  border: 2px solid var(--window-border);
+  outline: 2px solid var(--space-outline);
+}
+
+/* What to do, then what it did. Two lines are kept for it, so nothing below jumps. */
+.htp-say {
+  min-height: 2.7em;
+  font-size: calc(17px * var(--ts));
+  line-height: 1.35;
+  color: var(--space-orange);
+}
+
+.htp-try button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.htp-try :focus-visible {
+  outline: 2px solid var(--space-text);
+  outline-offset: 3px;
+}
+
+/* 1. The flight */
+.htp-fly {
+  position: relative;
+  height: 112px;
+  margin: 0 -14px;
+  overflow: hidden;
+  background: url("/sprites/stars-near.png") 0 0 / 256px 256px;
+  image-rendering: pixelated;
+}
+
+.htp-fly > * {
+  position: absolute;
+}
+
+.htp-fly__earth {
+  --frames: 9;
+  --dur: 6s;
+  --sheet-w: 576px;
+  left: -20px;
+  top: 24px;
+  width: 64px;
+  height: 64px;
+  background: url("/sprites/earth-rotating-sheet.png") 0 0 / 576px 64px no-repeat;
+  animation: land-sheet var(--dur) steps(var(--frames)) infinite;
+}
+
+.htp-fly__mars {
+  --frames: 5;
+  --dur: 4s;
+  --sheet-w: 640px;
+  right: -44px;
+  top: -8px;
+  width: 128px;
+  height: 128px;
+  background: url("/sprites/mars-rotating-sheet.png") 0 0 / 640px 128px no-repeat;
+  animation: land-sheet var(--dur) steps(var(--frames)) infinite;
+}
+
+/* The lane from Earth's edge to Mars's: dashes ahead, the bright trail behind, and the probe at --at of it. */
+.htp-fly__lane {
+  left: 52px;
+  right: 92px;
+  top: 54px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--space-line) 0 4px, transparent 4px 16px);
+}
+
+.htp-fly__trail {
+  display: block;
+  width: calc((100% - 64px) * var(--at) + 12px);
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--space-blue) 0 8px, var(--space-3) 8px 16px);
+}
+
+.htp-fly__probe {
+  --probe: 64px;
+  position: absolute;
+  left: calc((100% - 64px) * var(--at));
+  top: -18px;
+  transition: left 120ms steps(3);
+}
+
+.htp-pop {
+  left: 50%;
+  top: 8px;
+  margin-left: -32px;
+  font: 600 22px/1 var(--font-num);
+  color: var(--space-text);
+  text-shadow: 2px 2px 0 var(--space-text-shadow);
+  animation: land-pop 0.7s steps(6) both;
+}
+
+.htp-tap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 7em);
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.htp-count {
+  display: grid;
+  font: 600 calc(20px * var(--ts))/1.4 var(--font-num);
+  color: var(--space-blue);
+}
+
+/* THRUST and PING, in the game's own shape and fixed colours (ThrustButton.css, PingButton.css) */
+.htp-oct {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  padding: 0;
+  border: 0;
+  clip-path: var(--octagon);
+  background: var(--thrust-rim);
+  cursor: pointer;
+}
+
+.htp-oct::before,
+.htp-oct::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  clip-path: var(--octagon);
+  background: var(--thrust-gap);
+}
+
+.htp-oct::after {
+  inset: 8px;
+  background: radial-gradient(circle at 50% 28%, var(--thrust-1) 0 16%, var(--thrust-2) 16% 32%, var(--thrust-3) 32% 50%, var(--thrust-4) 50% 68%, var(--thrust-5) 68% 84%, var(--thrust-6) 84%);
+}
+
+.htp-oct > span {
+  position: relative;
+  z-index: 1;
+  margin: 12px -0.12em 0 0;
+  font: 600 21px/1 var(--font-ui);
+  letter-spacing: 0.12em;
+  color: var(--thrust-label);
+  text-shadow: 2px 2px 0 var(--thrust-6);
+}
+
+.htp-oct--ping {
+  width: 112px;
+  height: 112px;
+  background: var(--ping-rim);
+}
+
+.htp-oct--ping::after {
+  background: radial-gradient(circle at 50% 28%, var(--ping-1) 0 16%, var(--ping-2) 16% 32%, var(--ping-3) 32% 50%, var(--ping-4) 50% 68%, var(--ping-5) 68% 84%, var(--ping-6) 84%);
+}
+
+.htp-oct--ping > span {
+  color: var(--ping-label);
+  text-shadow: 2px 2px 0 var(--ping-6);
+}
+
+.htp-oct:active {
+  transform: translateY(4px) scale(0.96);
+}
+
+/* clip-path hides an outline: the focus ring is the rim, in white, with a wider dark gap. */
+.htp-try .htp-oct:focus-visible {
+  outline: none;
+  background: var(--space-text);
+}
+
+.htp-oct:focus-visible::before {
+  inset: 5px;
+}
+
+.htp-oct:focus-visible::after {
+  inset: 11px;
+}
+
+/* 2. The signal */
+.htp-signal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.htp-clock {
+  font: 600 28px/1 var(--font-num);
+  color: var(--space-orange);
+}
+
+.htp-bar {
+  display: block;
+  height: 24px;
+  padding: 3px;
+  background: var(--space-orange-well);
+  border: 2px solid var(--space-orange);
+}
+
+.htp-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--space-orange);
+}
+
+.htp-bar.is-full > span {
+  transition: width 0.6s steps(12);
+}
+
+/* 3. The vote */
+.htp-votes {
+  display: grid;
+  gap: 8px;
+}
+
+.htp-vote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 6px 12px;
+  font-size: calc(17px * var(--ts));
+  line-height: 1.25;
+  text-align: left;
+  color: var(--space-text);
+  background: var(--space-strip);
+  border: 2px solid var(--space-rule);
+  cursor: pointer;
+}
+
+.htp-vote__what {
+  flex: none;
+  font-size: calc(18px * var(--ts));
+  color: var(--space-blue);
+}
+
+.htp-vote[aria-pressed="true"] {
+  border-color: var(--space-blue);
+  box-shadow: inset 0 0 0 2px var(--space-blue);
+}
+
+/* 4. The shop */
+.htp-shop__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.htp-credits {
+  flex: none;
+  font: 600 calc(20px * var(--ts))/1.15 var(--font-num);
+  color: var(--space-blue);
+}
+
+.htp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: var(--space-strip);
+  border: 2px solid var(--space-rule);
+}
+
+.htp-item__art {
+  flex: none;
+  width: 52px;
+  display: grid;
+  place-items: center;
+}
+
+.htp-item__name {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(17px * var(--ts));
+  line-height: 1.3;
+}
+
+.htp-item__name > span {
+  display: block;
+  font-size: calc(15px * var(--ts));
+  color: var(--space-text-muted);
+}
+
+.htp-buy {
+  flex: none;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 0 12px;
+  font: 600 calc(20px * var(--ts))/1 var(--font-num);
+  color: var(--space-outline);
+  background: var(--space-blue);
+  border: 2px solid var(--space-outline);
+  box-shadow: 0 4px 0 var(--thrust-2);
+  cursor: pointer;
+}
+
+.htp-buy:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.htp-buy[aria-disabled="true"] {
+  color: var(--space-text-muted);
+  background: var(--space-line-dim);
+  box-shadow: 0 4px 0 var(--space-outline);
+}
+
+/* 5. The engines through the day */
+.htp-heat {
+  display: grid;
+  grid-template-columns: 3fr 3fr 3.6fr 3fr;
+  gap: 4px;
+}
+
+.htp-heat__col {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr 2.6em;
+  gap: 6px;
+  padding: 0;
+  font-size: calc(14px * var(--ts));
+  line-height: 1.2;
+  color: var(--space-text-soft);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.htp-heat__bar {
+  align-self: end;
+  display: grid;
+  place-items: center;
+  height: var(--h);
+  font: 600 calc(16px * var(--ts))/1 var(--font-ui);
+  color: var(--space-outline);
+  background: var(--face);
+}
+
+.htp-heat__col--1 {
+  --h: 96px;
+  --face: var(--ping-rim);
+}
+
+.htp-heat__col--2 {
+  --h: 64px;
+  --face: var(--ping-1);
+}
+
+.htp-heat__col--3 {
+  --h: 44px;
+  --face: var(--ping-2);
+}
+
+.htp-heat__col--4 {
+  --h: 30px;
+  --face: var(--ping-3);
+}
+
+.htp-heat__col--4 .htp-heat__bar {
+  color: var(--ping-label);
+}
+
+.htp-heat__col[aria-pressed="true"] {
+  color: var(--space-text);
+}
+
+.htp-heat__col[aria-pressed="true"] .htp-heat__bar {
+  outline: 2px solid var(--space-text);
+  outline-offset: -4px;
+}
+
+/* --- Good to know: one list --- */
+.htp-know {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+}
+
+.htp-know__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px 14px;
+  align-items: center;
+  padding: 16px 14px;
+}
+
+.htp-know__row + .htp-know__row {
+  border-top: 2px solid var(--line-blue);
+}
+
+.htp-know__title {
+  font: 600 calc(20px * var(--ts))/1.25 var(--font-ui);
+  color: var(--text);
+}
+
+.htp-know__text {
+  grid-column: 1 / -1;
+  font-size: calc(17px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.htp-rewards {
+  max-width: 480px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.htp-rewards li {
+  padding: 10px 4px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text);
+  border: 2px solid var(--line-blue);
+}
+
+.htp-rewards__n {
+  display: block;
+  margin-bottom: 4px;
+  font: 600 calc(24px * var(--ts))/1 var(--font-num);
+  color: var(--text-orange);
+}
+
+/* --- The six milestones --- */
+.htp-road {
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  background: var(--space-3);
+  border: 2px solid var(--space-rule);
+  outline: 2px solid var(--space-outline);
+}
+
+.htp-road__stop {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 7px 0;
+  color: var(--space-text);
+  text-decoration: none;
+}
+
+.htp-road__stop img {
+  grid-row: 1 / 3;
+  display: block;
+  width: 104px;
+  height: auto;
+  border: 4px solid var(--paper);
+  image-rendering: auto;
+}
+
+.htp-road__name {
+  align-self: end;
+  font-size: calc(18px * var(--ts));
+  line-height: 1.25;
+}
+
+.htp-road__km {
+  font: 600 calc(20px * var(--ts))/1.25 var(--font-num);
+  color: var(--space-orange);
+}
+
+.htp-credit {
+  font-size: calc(14px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* --- Early access, until launch --- */
+.htp-early {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 16px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.5;
+  color: var(--space-text-warm);
+  background: var(--space-orange-well);
+  border: 2px solid var(--space-orange);
+}
+
+.htp-early__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 calc(22px * var(--ts))/1.2 var(--font-ui);
+  color: var(--space-orange);
+}
+
+.htp-early__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 0 16px;
+  color: var(--space-orange);
+  border: 2px solid var(--space-orange);
+  box-shadow: 0 4px 0 var(--ping-4);
+  text-decoration: none;
+}
+
+.htp-early__cta:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .htp-oct:hover,
+  .htp-buy:hover,
+  .htp-heat__col:hover .htp-heat__bar {
+    filter: brightness(1.12);
+  }
+  .htp-vote:hover {
+    border-color: var(--space-blue);
+  }
+  .htp-road__stop:hover {
+    color: var(--space-blue);
+  }
+  .htp-early__cta:hover {
+    color: var(--space-text-warm);
+  }
+}
+
+@media (max-width: 359px) {
+  .htp-hero__title {
+    font-size: 32px;
+  }
+  .htp-signal .land-mi {
+    display: none;
+  }
+  .htp-crew {
+    gap: 12px;
+  }
+}
+
+/* --- Desktop: words on the left, the control on the right, and the route drawn down the numbers --- */
+@media (min-width: 1024px) {
+  .htp-hero {
+    padding: 44px 32px 0;
+  }
+  .htp-hero__near {
+    top: 0;
+    left: 58%;
+    height: auto;
+  }
+  .htp-hero__in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .htp-hero__words {
+    gap: 14px;
+    padding-bottom: 38px;
+  }
+  .htp-hero__title {
+    font-size: 46px;
+    text-shadow: 5px 5px 0 var(--space-text-shadow);
+  }
+  .htp-hero__line {
+    font-size: calc(19px * var(--ts));
+  }
+  .htp-crew img {
+    width: 128px;
+    height: 128px;
+  }
+  .htp-crew .htp-crew__gold {
+    width: 192px;
+    height: 192px;
+  }
+  .htp-path {
+    gap: 44px;
+  }
+  .htp-lesson {
+    grid-template-columns: 44px minmax(0, 1fr) 540px;
+    grid-template-rows: auto 1fr;
+    gap: 12px 20px;
+    align-items: start;
+  }
+  .htp-lesson:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 56px;
+    bottom: -32px;
+    width: 4px;
+    background: repeating-linear-gradient(180deg, var(--blue) 0 8px, transparent 8px 16px);
+  }
+  .htp-lesson__title {
+    align-self: center;
+    font-size: 30px;
+  }
+  .htp-lesson__words {
+    grid-column: 2;
+    max-width: 24em;
+    font-size: calc(19px * var(--ts));
+  }
+  .htp-try {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .htp-say {
+    min-height: 1.35em;
+  }
+  .htp-know__row {
+    grid-template-columns: 48px 250px minmax(0, 1fr);
+    gap: 0 18px;
+    padding: 18px 20px;
+  }
+  .htp-know__text {
+    grid-column: 3;
+    font-size: calc(18px * var(--ts));
+  }
+  .htp-road {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 20px 16px;
+  }
+  .htp-road__stop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .htp-road__stop img {
+    width: min(100%, 150px);
+    margin-bottom: 6px;
+  }
+  .htp-road__name {
+    align-self: auto;
+    font-size: calc(17px * var(--ts));
+  }
+  .htp-early {
+    padding: 20px 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .htp-hero__title {
+    font-size: 60px;
+  }
+  .htp-road {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htp-fly__probe,
+  .htp-bar.is-full > span {
+    transition: none;
+  }
+}

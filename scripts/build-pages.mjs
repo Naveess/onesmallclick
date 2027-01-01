@@ -1,5 +1,5 @@
 // Builds the plain HTML content pages (phase 7b) into public/, before Vite runs:
-//   public/how-to-play.html            → /how-to-play        (the design's 1l)
+//   public/how-to-play.html            → /how-to-play        (a flight school since prompt 386, scripts/how-to-play.mjs)
 //   public/milestones/<slug>.html      → /milestones/<slug>  (one fact page per milestone, every leg's from E3)
 //   public/destinations/<stop>.html    → /destinations/<stop> (E4b part 1: a destination's 30 facts, one anchor each)
 //   public/privacy.html, terms.html, contact.html → /privacy, /terms, /contact (8a; terms and contact from phase 9a)
@@ -15,6 +15,8 @@
 // Runs on `npm run dev` and `npm run build`. No dependencies: plain Node.
 
 import { kmMi, milesInContent } from "../shared/units.ts";
+import { landFooter } from "./land-kit.mjs";
+import { howToPlayPage } from "./how-to-play.mjs";
 import { landingPage } from "./landing.mjs";
 import { ADS, ADS_ON, adHead, adSlot } from "./ads.mjs";
 import { execFileSync } from "node:child_process";
@@ -38,7 +40,6 @@ const jsonDir = (dir) =>
     .map((f) => milesInContent(JSON.parse(read(`${dir}/${f}`))));
 const { stops, probes } = milesInContent(JSON.parse(read("content/campaign.json")));
 const community = JSON.parse(read("content/community.json")); // the Discord invite (phase Q1b-1)
-const crewRewards = JSON.parse(read("content/crew-rewards.json")); // phase S3
 // Phase O1: every account as a text link in a new tab (Discord first), for the page footers.
 const socialLinks = community.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(" ");
 // Every leg's milestones (E3), Mars first. `milestones` is the Mars leg's, for How to play.
@@ -118,6 +119,7 @@ const css = [
   "src/components/Postcard.css",
   "src/content/pages.css",
   "src/content/landing.css",
+  "src/content/how-to-play.css",
 ]
   .map((p) => `/* ${p} */\n${read(p)}`)
   .join("\n");
@@ -194,15 +196,8 @@ ${apps.map(([v, label]) => `          <a class="pbtn pbtn--outline" data-share="
       </script>`;
 }
 
-// `ads`: this page may carry the one ad slot (phase 9b; only How to play and the milestone and destination pages).
-function page({ path, title, description, body, current, image = "default", share = null, noindex = false, ads = false }) {
-  const nav = [
-    ["/play", "Play"],
-    ["/how-to-play", "How to play"],
-    ["/log", "Mission log"],
-  ]
-    .map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${label}</a>`)
-    .join("\n          ");
+/** The top of every content page, up to </head>. `dark` and `light`: the colour behind the page before its styles load. */
+function headHtml({ path, title, description, image = "default", noindex = false, ads = false, dark = "#02040b", light = "#e9eef7" }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -239,10 +234,22 @@ function page({ path, title, description, body, current, image = "default", shar
       })();
     </script>
     <style>
-      html { background: #02040b; }
-      html[data-theme="light"] { background: #e9eef7; }
+      html { background: ${dark}; }
+      html[data-theme="light"] { background: ${light}; }
     </style>
-    <link rel="stylesheet" href="/content.css?v=${cssVersion}" />${ads ? adHead() : ""}
+    <link rel="stylesheet" href="/content.css?v=${cssVersion}" />${ads ? adHead() : ""}`;
+}
+
+// `ads`: this page may carry the one ad slot (phase 9b; only How to play and the milestone and destination pages).
+function page({ path, title, description, body, current, image = "default", share = null, noindex = false, ads = false }) {
+  const nav = [
+    ["/play", "Play"],
+    ["/how-to-play", "How to play"],
+    ["/log", "Mission log"],
+  ]
+    .map(([href, label]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${label}</a>`)
+    .join("\n          ");
+  return `${headHtml({ path, title, description, image, noindex, ads })}
   </head>
   <body>
     <div class="sky sky--fixed" aria-hidden="true">
@@ -314,68 +321,10 @@ ${list
         </ol>`;
 }
 
-// ---------- How to play (1l) ----------
+// ---------- How to play (prompts 384-386: scripts/how-to-play.mjs) ----------
 
-const fairplay = JSON.parse(read("content/fairplay.json"));
-const steps = [
-  ["up", false, "Tap THRUST", "Every tap from every player pushes the same probe toward Mars."],
-  ["signal", true, "Keep the signal alive", "If the timer hits zero the probe goes quiet. Anyone can Ping once a day to reset it."],
-  ["check", false, "Vote the route", "One crew vote a day: faster, safer, or a detour for a postcard."],
-  ["bolt", false, "Upgrade your thrusters", "They keep pushing while you're away, for up to 8 hours."],
-  // Phase F1a: fresh engines each day (content/fairplay.json).
-  ["up", false, fairplay.howToTitle, fairplay.howToText],
-];
-
-// The early-access note (prompts 82-83, content/beta.json), until launch. The pages are rebuilt on every deploy.
-const beta = JSON.parse(read("content/beta.json"));
-function betaNote() {
-  if (Date.now() >= Date.parse(beta.endsAt)) return "";
-  return `      <aside class="window beta-note" aria-labelledby="beta-title">
-        <h2 id="beta-title" class="beta-note__title">${esc(beta.title)}</h2>
-${beta.body.map((p) => `        <p class="page__note">${esc(p)}</p>`).join("\n")}
-        <a class="pbtn pbtn--orange beta-note__cta" href="/sign-in">${esc(beta.signIn)}</a>
-      </aside>`;
-}
-
-const howToPlay = page({
-  ads: true,
-  path: "/how-to-play",
-  current: "/how-to-play",
-  title: "How to play · OneSmallClick",
-  description:
-    "How OneSmallClick works: everyone taps THRUST to push one shared probe from Earth to Mars, keeps its signal alive with a daily Ping, and votes on the route.",
-  body: `      <div>
-        <p class="page__label">HOW TO PLAY</p>
-        <h1 id="page-title" class="page__title">One probe.<br />Everyone's taps.</h1>
-      </div>
-      <ol class="steps">
-${steps
-  .map(
-    ([ic, orange, title, text], i) => `        <li class="window step">
-          <span class="step__icon${orange ? " step__icon--orange" : ""}">${icon(ic)}</span>
-          <div>
-            <h2 class="step__title"><span class="step__n${orange ? " step__n--orange" : ""}">${i + 1}</span> ${esc(title)}</h2>
-            <p class="step__text">${esc(text)}</p>
-          </div>
-        </li>`,
-  )
-  .join("\n")}
-      </ol>
-${betaNote()}
-      <p class="page__note">The big date on the home screen moves with all of us. More play, sooner arrival.</p>
-      <p class="page__note">Every day the crew has a goal, set at 00:00 UTC from the last week's pace. Reach it together and everyone who pushed that day gets 10% of their km as credits.</p>
-      <p class="page__note">${esc(crewRewards.howToPlay)}</p>
-      <p class="page__note">Text too small? Your profile has a Text size setting: Normal, Large or Larger. It's kept on each device.</p>
-      <p class="page__note">Sound is off until you turn it on with the speaker at the top of the game (or in your profile, which also has separate Sound effects and Music volumes). Your choice is kept on each device.</p>
-      <p class="page__note">Chat with the rest of the crew, and follow the big moments (milestones, arrivals, the vote), on <a href="${community.discordInvite}" rel="noopener noreferrer">${community.discordName}</a>.</p>
-      <p class="page__note">Find us on ${community.links.filter((l) => l.id !== "discord").map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>`).join(", ")}.</p>
-      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play">Start pushing</a>
-      <section aria-labelledby="milestones-title">
-        <h2 id="milestones-title" class="page__h2">Six milestones on the way</h2>
-        <p class="page__note">Each one unlocks a postcard and a fact from the flight deck.</p>
-        ${milestoneList()}
-      </section>`,
-});
+const fairplay = JSON.parse(read("content/fairplay.json")); // the FAQ's answer on fresh engines
+const beta = JSON.parse(read("content/beta.json")); // the early-access box, until launch. The pages are rebuilt on every deploy.
 
 // ---------- One fact page per milestone ----------
 
@@ -927,7 +876,7 @@ const lastChanged = (file) => {
 // AD1a: every page meant for search (no drafts, no noindex pages, not the game itself), with where its words come from.
 const sitemapPages = [
   ["/", "content/landing.json"],
-  ["/how-to-play", "scripts/build-pages.mjs"],
+  ["/how-to-play", "content/how-to-play.json"],
   ...destinations.filter((d) => d.approved).map((d) => [`/destinations/${d.destination}`, `content/facts/${d.destination}.json`]),
   ...legs.filter((l) => l.approved).flatMap((l) => l.milestones.map((m) => [`/milestones/${m.slug}`, `content/milestones/${l.stop}.json`])),
   ...guidePages.filter(([, , c]) => c.approved).map(([p, , , src]) => [p, src]), // AD1b
@@ -946,11 +895,27 @@ ${sitemapPages.map(([p, src]) => `  <url><loc>${SITE}${p}</loc><lastmod>${lastCh
 rmSync(join(root, "public", "milestones"), { recursive: true, force: true });
 rmSync(join(root, "public", "destinations"), { recursive: true, force: true });
 out("content.css", css);
-out("how-to-play.html", howToPlay);
+const landingCopy = JSON.parse(read("content/landing.json"));
+const howToCopy = JSON.parse(read("content/how-to-play.json"));
+out(
+  "how-to-play.html",
+  howToPlayPage({
+    copy: howToCopy,
+    head: headHtml({ path: "/how-to-play", title: howToCopy.title, description: howToCopy.description, noindex: !howToCopy.approved, ads: true, dark: "#05091a", light: "#fff0e2" }),
+    beta,
+    community,
+    milestones,
+    votes: [...JSON.parse(read("content/vote-options.json")).options, ...JSON.parse(read("content/detours/mars.json")).detours],
+    read,
+    esc,
+    icon,
+    footer: landFooter({ esc, community, guideLinks: guideLinks(), destLinks: destLinks(), line: landingCopy.footerLine }),
+  }),
+);
 out(
   "landing.html",
   landingPage({
-    copy: JSON.parse(read("content/landing.json")),
+    copy: landingCopy,
     beta,
     community,
     postcards: [milestones[0], milestones.find((m) => m.halfway) ?? milestones[1], milestones.at(-1)],

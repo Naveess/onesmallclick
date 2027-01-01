@@ -134,7 +134,8 @@ const MEASURE = `(() => {
     const bgs = backdrop(el);
     // THRUST keeps its fixed colours, outlined by a dark shadow (agreed 2026-11-18); a disabled control isn't held to a
     // contrast minimum. The landing's Start pushing is checked since prompt 314 (its face went two steps darker).
-    const fixed = el.closest(".thrust, :disabled, [aria-disabled='true']");
+    // .htp-oct: How to play's practice THRUST and PING, in the game's same fixed colours.
+    const fixed = el.closest(".thrust, .htp-oct, :disabled, [aria-disabled='true']");
     if (fg && bgs && !fixed) {
       const need = size < 16 ? 7 : 4.5;
       const scored = bgs.map((b) => [ratio(mix(fg, b, fg[3] * op), b), b]).sort((x, y) => x[0] - y[0]);

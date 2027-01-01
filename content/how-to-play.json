@@ -1,0 +1,83 @@
+{
+  "_about": "How to play (/how-to-play), redrawn as a flight school (prompts 384-386). Built by scripts/how-to-play.mjs. Prices, effects, the 48-hour signal and the daily taps come from shared/, the vote's options from content/vote-options.json and content/detours/mars.json, so they stay true if the game changes. {discord} and {profile} become links. Wording from Nav's pick of mock-up B (prompt 385), approved with \"Build flight school\".",
+  "approved": "2027-01-01",
+  "title": "How to play · OneSmallClick",
+  "description": "How OneSmallClick works: everyone taps THRUST to push one shared probe from Earth to Mars, keeps its signal alive with a daily Ping, and votes on the route.",
+  "hero": {
+    "label": "FLIGHT SCHOOL",
+    "title": ["One probe.", "Everyone's taps."],
+    "line": "Learn the game in five short lessons. Try each control as you go: it's only practice.",
+    "cta": "Start pushing"
+  },
+  "lessons": {
+    "thrust": {
+      "title": "Tap THRUST",
+      "text": ["Every tap from every player pushes the same probe toward Mars.", "Tap it, click it or press space."],
+      "say": "Press THRUST to push the probe",
+      "pushed": "Each tap pushes it {km} closer",
+      "arrived": "You made it to Mars! The real trip takes the whole crew."
+    },
+    "ping": {
+      "title": "Keep the signal alive",
+      "text": ["If the timer hits zero the probe goes quiet. Anyone can Ping once a day to reset it."],
+      "say": "Press PING to refill the signal",
+      "done": "Signal's back: {hours} hours on the clock",
+      "again": "That was today's Ping. The rest of the crew can still Ping."
+    },
+    "vote": {
+      "title": "Vote the route",
+      "text": ["One crew vote a day: faster, safer, or a detour for a postcard."],
+      "say": "Pick a route",
+      "options": [
+        { "id": "burn-hard", "label": "Burn hard", "short": "{hours} h sooner" },
+        { "id": "systems-check", "label": "Run a full systems check", "short": "safer" },
+        { "id": "earth-moon-photo", "label": "Photo of Earth and the Moon", "short": "postcard" }
+      ]
+    },
+    "shop": {
+      "title": "Upgrade your thrusters",
+      "text": ["They keep pushing while you're away, for up to 8 hours."],
+      "say": "Buy one with practice credits",
+      "bought": {
+        "ion": "Ion drive bought. It pushes even while you're away.",
+        "hands": "Steady hands bought. Each tap now pushes {km}."
+      },
+      "short": "Not enough credits. Pushing earns more."
+    },
+    "engines": {
+      "title": "Fresh engines every day",
+      "text": [
+        "Your first {full} taps each day push the probe at full power. After that your engines run hot and each tap counts for less, until midnight UTC.",
+        "You still earn every credit, and every click counts toward your badges."
+      ],
+      "say": "Press a bar: what's each tap worth?",
+      "bars": [
+        { "name": "full", "when": "first {n}", "say": "Your first {n} taps each day count in full" },
+        { "name": "half", "when": "next {n}", "say": "Your next {n} taps count half for the crew" },
+        { "name": "quarter", "when": "next {n}", "say": "The next {n} count a quarter for the crew" },
+        { "name": "tenth", "when": "after that", "say": "After that each tap counts a tenth, until midnight UTC" }
+      ]
+    }
+  },
+  "know": {
+    "title": "Good to know",
+    "items": [
+      { "icon": "rocket", "title": "The arrival date moves", "text": "The big date on the home screen moves with all of us. More play, sooner arrival." },
+      { "icon": "trophy", "title": "A crew goal every day", "text": "Reach it together and everyone who pushed that day gets 10% of their km as credits. A new goal starts at 00:00 UTC." },
+      {
+        "icon": "crew",
+        "title": "Bring your crew",
+        "text": "When someone joins through your crew link, signs in and plays on 2 days within 14, you both get credits. Up to 5 a week. Bring more crewmates and you unlock:",
+        "rewards": [["3", "a trail"], ["10", "a probe paint"], ["25", "a sky"]]
+      },
+      { "icon": "sound", "title": "Sound starts off", "text": "Turn it on with the speaker at the top of the game." },
+      { "icon": "helmet", "title": "Text too small?", "text": "Pick Normal, Large or Larger in {profile}." },
+      { "icon": "mail", "title": "Talk to the crew", "text": "Chat and follow the big moments on {discord}." }
+    ]
+  },
+  "milestones": {
+    "title": "Six milestones on the way",
+    "text": "Each one unlocks a postcard and a fact from the flight deck."
+  },
+  "end": { "title": "You're cleared for launch.", "cta": "Start pushing" }
+}
