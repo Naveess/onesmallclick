@@ -30,8 +30,10 @@ function browser() {
     }
     return res;
   };
-  const req = async (path, body) =>
-    keep(await fetch(base + path, { method: body ? "POST" : "GET", headers: { Cookie: cookie(), Origin: base, "Content-Type": "application/json" }, body: body && JSON.stringify(body) }));
+  const req = async (path, body) => {
+    await wait(50); // sql() blocks Node: let it notice connections the server has closed meanwhile
+    return keep(await fetch(base + path, { method: body ? "POST" : "GET", headers: { Cookie: cookie(), Origin: base, "Content-Type": "application/json" }, body: body && JSON.stringify(body) }));
+  };
   const get = async (path) => (await req(path)).json();
   const post = async (path, body = {}) => (await req(path, body)).json();
   const connect = async () => {
@@ -48,7 +50,16 @@ function browser() {
     const next = (t, ms = 4000) => {
       const i = queue.findIndex((m) => m.t === t);
       if (i >= 0) return Promise.resolve(queue.splice(i, 1)[0]);
-      return Promise.race([new Promise((resolve) => waiters.push({ t, resolve })), wait(ms).then(() => null)]);
+      return new Promise((resolve) => {
+        const w = { t, resolve };
+        waiters.push(w);
+        // Given up: leave the queue, or it would swallow the next message of this kind.
+        setTimeout(() => {
+          const at = waiters.indexOf(w);
+          if (at >= 0) waiters.splice(at, 1);
+          resolve(null);
+        }, ms);
+      });
     };
     let seq = 0;
     const hello = await next("hello");
@@ -69,14 +80,15 @@ function browser() {
   };
   return { jar, get, post, connect, cookie };
 }
-const admin = async (action, body, b) =>
-  (
-    await fetch(`${base}/api/admin/${action}`, {
-      method: body ? "POST" : "GET",
-      headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", Cookie: b ? b.cookie() : "" },
-      body: body && JSON.stringify(body),
-    })
-  ).json();
+const admin = async (action, body, b) => {
+  await wait(50);
+  const res = await fetch(`${base}/api/admin/${action}`, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", Cookie: b ? b.cookie() : "" },
+    body: body && JSON.stringify(body),
+  });
+  return res.json();
+};
 const ids = (list) => (list ?? []).map((b) => b.id).sort();
 
 await admin("reset", {}); // local test data only: a fresh mission, players kept

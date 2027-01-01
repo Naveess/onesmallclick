@@ -85,9 +85,9 @@ export function AlertsPanel() {
   const waitMs = p.testAt ? p.testAt + PUSH_TEST_GAP_MS - Date.now() : 0;
   return (
     <section className="profile__section alerts-panel" id="alerts" aria-labelledby="alerts-label">
-      <h2 id="alerts-label" className="profile__label">
+      <h3 id="alerts-label" className="profile__label">
         Alerts and app
-      </h2>
+      </h3>
 
       {p.installed ? (
         <p className="profile__note">You're playing the installed app.</p>

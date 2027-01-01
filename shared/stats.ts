@@ -9,9 +9,9 @@ export const STATS_RANGES = [7, 30, 90] as const;
 export type StatsRange = (typeof STATS_RANGES)[number];
 
 /** The known sources (decision 64). A `?from=` value outside them is kept as given. */
-export const KNOWN_SOURCES = ["tiktok", "instagram", "reddit", "x", "youtube", "discord", "crew", "direct", "other"] as const;
+export const KNOWN_SOURCES = ["tiktok", "instagram", "reddit", "x", "youtube", "facebook", "discord", "crew", "direct", "other"] as const;
 /** The source links Nav copies from the tab. */
-export const SOURCE_LINKS = ["tiktok", "instagram", "reddit", "x", "youtube", "discord"] as const;
+export const SOURCE_LINKS = ["tiktok", "instagram", "reddit", "x", "youtube", "facebook", "discord"] as const;
 
 /** Referring sites → source. Anything else with a referrer is "other" (its host is kept). */
 const REFERRERS: [RegExp, string][] = [
@@ -20,6 +20,7 @@ const REFERRERS: [RegExp, string][] = [
   [/(^|\.)reddit\.com$|^redd\.it$/, "reddit"],
   [/^t\.co$|(^|\.)twitter\.com$|(^|\.)x\.com$/, "x"],
   [/(^|\.)youtube\.com$|^youtu\.be$/, "youtube"],
+  [/(^|\.)facebook\.com$|^fb\.(com|me)$/, "facebook"],
   [/(^|\.)discord\.com$|^discord\.gg$|(^|\.)discordapp\.com$/, "discord"],
 ];
 

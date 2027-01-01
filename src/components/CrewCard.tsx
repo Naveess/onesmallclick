@@ -17,17 +17,18 @@ import { useGame } from "../game/store";
 import { useUnits } from "../game/units";
 import { PixelButton } from "./PixelButton";
 import { MenuIcon } from "./MenuIcon";
+import { ShareIcon } from "./ShareIcon";
 import { ShareSheet } from "./ShareSheet";
 import { Window } from "./Window";
 import "./Alerts.css";
 import "./CrewCard.css";
 
-// Phase G2 (prompts 220-221): sharing on the home. The Bring your crew card (your crew link with Copy, four apps and
-// More for the full share kit, your recruits and the next Crew Recruiter badge) and the header's Invite crew button.
+// Phase G2 (prompts 220-221): sharing on the home. The Bring your crew card (your crew link with Copy, the apps and
+// More for the full share kit as icon tiles like the share window's (prompt 369), your recruits and the next Crew Recruiter badge) and the header's Invite crew button.
 // Every link is the player's crew link, counted under its own moment ("card", "header"; the toast's is "nudge").
 
 const T = HOME_SHARE;
-const APPS: Exclude<Channel, "sheet" | "copy" | "tg">[] = ["wa", "x", "fb", "rd"];
+const APPS: Exclude<Channel, "sheet" | "copy">[] = ["wa", "x", "fb", "rd", "tg"];
 const fill = (t: string, f: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k: string) => String(f[k] ?? `{${k}}`));
 const int = (n: number) => n.toLocaleString("en-GB");
 
@@ -90,23 +91,26 @@ export function CrewCard({ wide = false }: { wide?: boolean }) {
           code ? (
             <a
               key={c}
-              className="pbtn pbtn--outline crew-card__app"
+              className="share-kit__app"
               href={channelHref(c, link(c), message)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => countShare("card", c)}
             >
+              <ShareIcon name={c} />
               {CHANNEL_NAMES[c]}
             </a>
           ) : (
-            <span key={c} className="pbtn pbtn--outline crew-card__app" aria-disabled="true">
+            <span key={c} className="share-kit__app" aria-disabled="true">
+              <ShareIcon name={c} />
               {CHANNEL_NAMES[c]}
             </span>
           ),
         )}
-        <PixelButton variant="outline" className="crew-card__app" onClick={() => setSheet(true)} aria-haspopup="dialog">
+        <button type="button" className="share-kit__app" onClick={() => setSheet(true)} aria-haspopup="dialog">
+          <ShareIcon name="more" />
           {T.more}
-        </PixelButton>
+        </button>
       </div>
       <p className="alerts__small" aria-live="polite">
         {status ||

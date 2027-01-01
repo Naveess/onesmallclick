@@ -14,20 +14,34 @@ interface StampProps {
   leg?: { medal: Medal; arrivedAt: number; fromStop: string };
   /** The arrival screen's big tilted stamp; the profile's are small and straight. */
   big?: boolean;
+  /** The slot for the stop the probe is flying to: lit up, with how far along it is ("45% there"). */
+  note?: string;
 }
 
-export function PassportStamp({ stop, leg, big = false }: StampProps) {
+/** A dashed slot for a stop further on, or for the two the crew will vote between (prompt 371). */
+export function StampAhead({ stops }: { stops: string[] }) {
+  const name = stops.map(stopName).join(" or ");
+  return (
+    <div className="stamp stamp--empty" role="img" aria-label={`${name}: not stamped yet`}>
+      <img className="stamp__icon" src={stops.length > 1 ? "/sprites/stamps/branch.png" : stampIcon(stops[0]).src} alt="" width={32} height={32} />
+      <span className="stamp__name stamp__name--ahead">{name}</span>
+    </div>
+  );
+}
+
+export function PassportStamp({ stop, leg, big = false, note }: StampProps) {
   const icon = stampIcon(stop);
   const name = stopName(stop);
-  const classes = ["stamp", big && "stamp--big", leg ? `stamp--${leg.medal}` : "stamp--empty"].filter(Boolean).join(" ");
+  const classes = ["stamp", big && "stamp--big", leg ? `stamp--${leg.medal}` : "stamp--empty", note && "stamp--next"].filter(Boolean).join(" ");
   const tag = leg ? probeTag(probeFor(stop, leg.fromStop)) : "";
   const label = leg
     ? `${name} stamp: ${MEDAL_NAMES[leg.medal]}, ${dateFmt.format(leg.arrivedAt)}, ${tag}`
-    : `${name}: not stamped yet`;
+    : `${name}: not stamped yet${note ? `, ${note}` : ""}`;
   return (
     <div className={classes} role="img" aria-label={label}>
       <img className="stamp__icon" src={icon.src} alt="" width={32} height={32} />
       <span className="stamp__name">{name.toUpperCase()}</span>
+      {note && <span className="stamp__note">{note}</span>}
       {leg && (
         <>
           <span className="stamp__date num">{dateFmt.format(leg.arrivedAt).toUpperCase()}</span>

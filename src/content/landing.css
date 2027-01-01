@@ -1,7 +1,7 @@
-/* Phase L1: the landing page at / (design group 4: 4a phone 390, 4b desktop 1440, dark and light).
-   Built by scripts/landing.mjs; bundled into /content.css with the content pages. Home v3's rules: text on solid
-   panels, 15–17px body text, normal-sentence labels, VT323 numbers. The hero scene stays deep space in light mode,
-   like the flight view, so it uses the fixed --space-* colours. */
+/* Phase L1, redrawn as a title screen in prompt 375 (mock-up B): the landing page at /. Built by scripts/landing.mjs;
+   bundled into /content.css with the content pages. The page follows the theme and the planet's colours; the title
+   screen, the little scenes, the tour, the podium and the last call stay deep space in light mode, like the flight
+   view, so they use the fixed --space-* colours. */
 
 .land-body {
   margin: 0;
@@ -26,9 +26,48 @@
 }
 
 .land-head__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   font: 600 calc(19px * var(--ts))/1.2 var(--font-ui);
   color: var(--text);
   text-decoration: none;
+}
+
+.land-head__probe {
+  width: 40px;
+  height: 24px;
+  background: url("/sprites/probe.png") -12px -8px no-repeat;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 359px) {
+  .land-head__probe {
+    display: none;
+  }
+}
+
+/* The links show from 1024px; on phones they're in the footer. */
+.land-head__nav {
+  display: none;
+  gap: 28px;
+}
+
+.land-head__nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: calc(17px * var(--ts));
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* The icon is what a press switches to. */
+[data-theme="light"] .land-head__sun,
+html:not([data-theme="light"]) .land-head__moon {
+  display: none;
 }
 
 .land-head__side {
@@ -74,160 +113,210 @@
   .land-head__theme:hover {
     border-color: var(--blue);
   }
+  .land-head__nav a:hover {
+    color: var(--text-blue);
+  }
 }
 
-/* --- The hero scene (always deep space) --- */
+/* A strip of frames, stepped through (src/sprites.ts timings). --sheet-w is the whole strip's drawn width. */
+.land-sheet {
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation: land-sheet var(--dur) steps(var(--frames)) infinite;
+}
+
+.land-sheet--probe {
+  --frames: 5;
+  --dur: 0.75s;
+  --sheet-w: calc(var(--probe) * 5);
+  width: var(--probe);
+  height: calc(var(--probe) * 0.625);
+  background-image: url("/sprites/thruster-sheet.png");
+  background-size: var(--sheet-w) 100%;
+  filter: drop-shadow(0 0 8px rgb(140 207 255 / 0.8));
+}
+
+/* --- The title screen (always deep space, in both themes, so it uses the fixed --space-* colours) --- */
 .land-hero {
   position: relative;
-}
-
-.land-scene {
-  position: relative;
-  height: 232px;
   overflow: hidden;
-  background: linear-gradient(90deg, var(--space-1), var(--space-2) 45%, var(--space-3) 75%, #140b14);
-  image-rendering: pixelated;
+  padding-top: 30px;
+  text-align: center;
+  color: var(--space-text);
+  background: linear-gradient(180deg, var(--space-3), var(--space-2) 35%, var(--space-1) 75%);
+  border-bottom: 4px solid var(--space-outline);
 }
 
-.land-scene > * {
+.land-hero > * {
+  position: relative;
+}
+
+.land-hero__stars,
+.land-end::before {
+  position: absolute;
+  inset: 0;
+  background: url("/sprites/stars-near.png") 0 0 / 256px 256px;
+  image-rendering: pixelated;
+  animation: land-scroll-x 48s steps(64) infinite;
+}
+
+.land-hero__stars--far {
+  background-image: url("/sprites/stars-far.png");
+  background-position: 0 40px;
+  animation-duration: 120s;
+}
+
+.land-hero__title {
+  margin: 0 12px;
+  font: 600 46px/0.95 var(--font-ui);
+  color: var(--space-text);
+  text-shadow: 4px 4px 0 var(--space-text-shadow);
+}
+
+.land-hero__title span {
+  display: block;
+}
+
+.land-hero__line {
+  margin: 14px auto 0;
+  padding: 0 16px;
+  max-width: 400px;
+  font: 600 calc(20px * var(--ts))/1.3 var(--font-ui);
+  color: var(--space-blue);
+}
+
+/* The sky between the words and the ground: the probe on its way from the astronaut to Mars. */
+.land-sky {
+  --probe: 64px;
+  width: min(100%, 440px);
+  height: 264px;
+  margin: 0 auto;
+}
+
+.land-sky > * {
   position: absolute;
 }
 
-.land-scene__nebula {
-  inset: 0;
-  background: url("/sprites/nebula-tile.webp") 0 0 / 512px 512px;
-  opacity: 0.3;
-}
-
-.land-scene__stars {
-  inset: 0;
-  background-size: 256px 256px;
-  animation: land-scroll-x 90s steps(64) infinite;
-}
-
-.land-scene__stars--far {
-  background-image: url("/sprites/stars-far.png");
-}
-
-.land-scene__stars--near {
-  background-image: url("/sprites/stars-near.png");
-  animation-duration: 36s;
-}
-
-.land-scene__glow {
-  left: calc(100% - 148px);
-  top: -6px;
-  width: 208px;
-  height: 208px;
-  background: radial-gradient(circle, rgb(var(--glow-mars) / 0.28), transparent 62%);
-}
-
-.land-scene__path {
+.land-sky__path {
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-.land-scene__path--wide {
-  display: none;
+.land-sky__trail,
+.land-sky__ahead {
+  fill: none;
+  vector-effect: non-scaling-stroke;
 }
 
-.land-scene__trail {
-  fill: none;
+.land-sky__trail {
   stroke: var(--space-blue);
-  stroke-width: 3;
-  stroke-dasharray: 3 4;
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 3px rgb(140 207 255 / 0.6));
+  stroke-width: 4;
+  stroke-dasharray: 4 8;
+  animation: land-trail 0.9s steps(3) infinite;
 }
 
-.land-scene__ahead {
-  fill: none;
+.land-sky__ahead {
   stroke: var(--space-line);
-  stroke-width: 2;
+  stroke-width: 4;
   stroke-dasharray: 4 12;
-  vector-effect: non-scaling-stroke;
 }
 
-/* The sprite sheets: one frame shown, stepped through (src/sprites.ts timings). */
-.land-scene__earth,
-.land-scene__mars,
-.land-scene__probe-sheet {
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  animation: land-sheet var(--dur) steps(var(--frames)) infinite;
-}
-
-.land-scene__earth {
-  --frames: 9;
-  --dur: 4.5s;
-  --sheet-w: 576px;
-  left: 10px;
-  top: 136px;
-  width: 64px;
-  height: 64px;
-  background-image: url("/sprites/earth-rotating-sheet.png");
-  background-size: 576px 64px;
-  filter: drop-shadow(0 0 10px rgb(140 207 255 / 0.35));
-}
-
-.land-scene__mars {
+.land-sky__mars {
   --frames: 5;
   --dur: 4s;
   --sheet-w: 640px;
-  left: calc(100% - 108px);
-  top: 34px;
+  right: -32px;
+  top: 16px;
   width: 128px;
   height: 128px;
-  background-image: url("/sprites/mars-rotating-sheet.png");
-  background-size: 640px 128px;
+  background: url("/sprites/mars-rotating-sheet.png") 0 0 / 640px 128px no-repeat;
+  image-rendering: pixelated;
+  animation: land-sheet var(--dur) steps(var(--frames)) infinite;
 }
 
-.land-scene__probe {
-  left: 138px;
-  top: 55px;
-  width: 64px;
-  height: 40px;
-  filter: drop-shadow(0 0 8px rgb(140 207 255 / 0.8));
+.land-sky__probe {
+  left: 50%;
+  top: 20%;
+  margin: -20px 0 0 -32px;
   animation: land-bob 1.2s steps(2) infinite;
 }
 
-.land-scene__probe-sheet {
-  --frames: 5;
-  --dur: 0.75s;
-  --sheet-w: 320px;
-  width: 100%;
-  height: 100%;
-  background-image: url("/sprites/thruster-sheet.png");
-  background-size: 320px 40px;
+/* Earth's edge (scripts/make-earth-horizon.py), drawn from its top down; everything else stands on it. */
+.land-ground {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-height: 262px;
+  padding: 58px 8px 14px;
+  background: url("/sprites/horizon-phone.png") 50% 0 / 1032px 396px no-repeat;
+  image-rendering: pixelated;
 }
 
-.land-scene__tag {
-  transform: translateX(-50%);
-  padding: 0 4px;
-  font: calc(14px * var(--ts))/1.4 var(--font-ui);
-  background: var(--tabbar-space, #060a1c);
+.land-ground__astro {
+  position: absolute;
+  left: max(0px, calc(50% - 176px));
+  top: -100px;
+  animation: land-hop 1.6s steps(1) infinite;
+}
+
+.land-ground__free {
+  margin: 0;
+  padding: 3px 10px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.4;
+  color: var(--space-text);
+  background: var(--space-strip);
+}
+
+/* The three live numbers. Their room is kept while they load, so nothing jumps. */
+.land-stats-room {
+  width: 100%;
+  min-height: 66px;
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.land-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  background: var(--space-rule);
+  border: 2px solid var(--space-rule);
+  outline: 2px solid var(--space-outline);
+  text-align: left;
+}
+
+.land-stats[hidden],
+.land-stats > [hidden] {
+  display: none;
+}
+
+.land-stats > div {
+  flex: 1 0 auto;
+  padding: 8px 6px;
+  background: var(--space-strip);
+}
+
+.land-stats dt {
+  font-size: calc(14px * var(--ts));
+  line-height: 1.3;
+  color: var(--space-text-muted);
+}
+
+.land-stats dd {
+  margin: 2px 0 0;
+  font: 600 calc(20px * var(--ts))/1.15 var(--font-num);
+  color: var(--space-blue);
   white-space: nowrap;
 }
 
-.land-scene__tag--probe {
-  left: 170px;
-  top: 31px;
-  padding: 1px 6px;
-  color: var(--space-blue);
-  border: 2px solid var(--space-rule);
-}
-
-.land-scene__tag--earth {
-  left: 42px;
-  top: 112px;
-  color: var(--space-text-soft, #c9d4ee);
-}
-
-.land-scene__tag--mars {
-  left: calc(100% - 44px);
-  top: 166px;
+.land-stats .land-stats__date {
   color: var(--space-orange);
 }
 
@@ -239,7 +328,13 @@
 
 @keyframes land-scroll-x {
   to {
-    background-position: -256px 0;
+    background-position-x: -256px;
+  }
+}
+
+@keyframes land-trail {
+  to {
+    stroke-dashoffset: -12;
   }
 }
 
@@ -249,64 +344,23 @@
   }
 }
 
+@keyframes land-hop {
+  80% {
+    transform: translateY(-4px);
+  }
+}
+
 @keyframes land-blink {
   50% {
     opacity: 0.25;
   }
 }
 
-/* --- The panel over the scene --- */
-.land-panel,
-.land-card {
-  background: linear-gradient(180deg, var(--window-top), var(--window-bottom));
-  border: 2px solid var(--window-border);
-  outline: 2px solid var(--outline);
-  box-shadow: inset 0 0 0 2px var(--window-inset);
-}
-
-.land-panel {
-  position: relative;
-  margin: -18px 12px 0;
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-}
-
-.land-panel__title {
-  margin: 0;
-  font: 600 36px/1.05 var(--font-ui);
-  color: var(--text);
-  text-shadow: 3px 3px 0 var(--blue-text-shadow);
-}
-
-.land-panel__line {
-  margin: 0;
-  font: 600 calc(21px * var(--ts))/1.3 var(--font-ui);
-  color: var(--text-blue);
-}
-
-.land-panel__sub {
-  margin: 0;
-  font-size: calc(16px * var(--ts));
-  line-height: 1.5;
-  color: var(--text-soft);
-}
-
-.land-panel__ctas {
-  margin-top: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-
 /* Start pushing: styled like THRUST (its fixed colours, the same in both themes). Prompt 314 (Nav's OK): its face is
    THRUST's ramp from --thrust-3 to --thrust-5, so the label is at least 6.3:1 on every stop (it was
    4.3:1 on --thrust-2); no new colours. */
 .land-cta {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -342,74 +396,682 @@
 }
 
 .land-cta:focus-visible,
-.land-head__play:focus-visible,
-.land-discord:focus-visible {
+.land-head__play:focus-visible {
   outline-offset: 6px;
 }
 
-.land-discord {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 20px;
-  font: 600 calc(17px * var(--ts))/1 var(--font-ui);
-  color: var(--text-blue);
-  background: var(--well);
-  border: 2px solid var(--blue);
-  box-shadow: 0 4px 0 var(--blue-shadow);
-  text-decoration: none;
+/* --- The page under it --- */
+.land-page {
+  padding: 22px 12px 34px;
+  background: linear-gradient(180deg, var(--sky-1), var(--sky-3) 25%, var(--sky-5) 60%, var(--sky-6));
 }
 
-@media (hover: hover) {
-  .land-discord:hover {
-    background: var(--blue-hover);
-  }
-}
-
-.land-live {
-  margin: 0;
-  font: calc(21px * var(--ts))/1.2 var(--font-num);
-  color: var(--text);
-}
-
-.land-live__dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-  background: var(--blue);
-  animation: land-blink 1.6s steps(1) infinite;
-}
-
-.land-live__num {
-  color: var(--text-blue);
-}
-
-.land-live__date {
-  color: var(--text-orange);
-}
-
-/* --- Under the hero: early access and the socials --- */
-.land-under {
-  padding: 14px 12px 0;
+.land-main {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
+  gap: 32px;
+}
+
+.land-card {
+  background: linear-gradient(180deg, var(--window-top), var(--window-bottom));
+  border: 2px solid var(--window-border);
+  outline: 2px solid var(--outline);
+  box-shadow: inset 0 0 0 2px var(--window-inset);
 }
 
 .land-beta {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   padding: 6px 12px;
-  font-size: calc(14px * var(--ts));
-  line-height: 1.4;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.35;
+  color: var(--space-text-warm);
+  background: var(--space-orange-well);
+  border: 2px solid var(--space-orange);
+}
+
+.land-beta img {
+  flex: none;
+}
+
+.land-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.land-card.land-section {
+  padding: 18px 16px;
+}
+
+.land-h2,
+.land-h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 600 calc(26px * var(--ts))/1.2 var(--font-ui);
+  color: var(--text);
+}
+
+.land-h3 {
+  gap: 10px;
+  font-size: calc(22px * var(--ts));
+}
+
+/* The menu's pixel icons, at 1, 2 or 4 times. */
+.land-mi {
+  flex: none;
+  display: block;
+  width: calc(24px * var(--mi, 1));
+  height: calc(24px * var(--mi, 1));
+  background: url("/sprites/menu-icons-24.png") 0 0 / calc(384px * var(--mi, 1)) calc(24px * var(--mi, 1)) no-repeat;
+  image-rendering: pixelated;
+}
+
+.land-mi--2 {
+  --mi: 2;
+}
+
+.land-mi--4 {
+  --mi: 4;
+}
+
+.land-text {
+  margin: 0;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.land-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* --- How it works: three little scenes (deep space in both themes) --- */
+.land-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+
+.land-step {
+  display: flex;
+  flex-direction: column;
+}
+
+.land-step__words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.land-step__title {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font: 600 calc(20px * var(--ts))/1.25 var(--font-ui);
+  color: var(--text);
+}
+
+.land-step__n {
+  color: var(--text-blue);
+}
+
+.land-step__n--orange {
   color: var(--text-orange);
-  background: var(--well);
-  border: 2px solid var(--orange);
+}
+
+.land-sc {
+  --probe: 128px;
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+  background: var(--space-3) url("/sprites/stars-near.png") 0 0 / 256px 256px;
+  border-bottom: 2px solid var(--window-border);
+  image-rendering: pixelated;
+}
+
+.land-sc > * {
+  position: absolute;
+}
+
+/* 1: a finger taps and the probe jumps on. */
+.land-sc__trail {
+  left: 0;
+  top: 62px;
+  width: calc(50% - 26px);
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--space-blue) 0 8px, transparent 8px 16px);
+  animation: land-dash 0.9s steps(4) infinite;
+}
+
+.land-sc__probe {
+  left: calc(50% - 40px);
+  top: 20px;
+  animation: land-push 1.8s steps(1) infinite;
+}
+
+.land-sc__tap {
+  left: calc(50% - 32px);
+  bottom: 2px;
+  animation: land-tap 1.8s steps(1) infinite;
+}
+
+.land-sc__pop {
+  left: calc(50% - 130px);
+  top: 24px;
+  padding: 2px 4px;
+  font: 600 20px/1 var(--font-num);
+  background: var(--space-3);
+  color: var(--space-blue);
+  text-shadow: 2px 2px 0 var(--space-outline);
+  animation: land-pop 1.8s steps(6) infinite;
+}
+
+/* 2: the dish calls, and the signal bar fills. */
+.land-sc__dish {
+  left: 24px;
+  bottom: 12px;
+}
+
+.land-sc__far {
+  right: 24px;
+  top: 16px;
+}
+
+.land-sc__wave {
+  left: 40%;
+  top: 84px;
+  width: 8px;
+  height: 8px;
+  background: var(--space-orange);
+  box-shadow: 0 0 8px var(--space-orange);
+  animation: land-wave 1.6s steps(1) infinite;
+}
+
+.land-sc__wave + .land-sc__wave {
+  left: 50%;
+  top: 64px;
+  animation-delay: 0.3s;
+}
+
+.land-sc__wave + .land-sc__wave + .land-sc__wave {
+  left: 60%;
+  top: 44px;
+  animation-delay: 0.6s;
+}
+
+.land-sc__signal {
+  right: 24px;
+  bottom: 18px;
+  width: 112px;
+  height: 16px;
+  padding: 2px;
+  background: var(--space-orange-well);
+  border: 2px solid var(--space-orange);
+}
+
+.land-sc__signal > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--space-orange);
+  transform-origin: 0 50%;
+  animation: land-fill 3.2s steps(12) infinite;
+}
+
+/* 3: one world or the other. */
+.land-sc--3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.land-sc--3 > * {
+  position: static;
+}
+
+.land-sc__pick {
+  animation: land-pick 2.4s steps(1) infinite;
+}
+
+.land-sc__pick:last-child {
+  animation-delay: -1.2s;
+}
+
+@keyframes land-dash {
+  to {
+    background-position-x: -16px;
+  }
+}
+
+@keyframes land-push {
+  0%,
+  33%,
+  66% {
+    transform: none;
+  }
+  8%,
+  41%,
+  74% {
+    transform: translateX(8px);
+  }
+  20%,
+  53%,
+  86% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes land-tap {
+  0%,
+  33%,
+  66% {
+    transform: translateY(-6px);
+  }
+  15%,
+  48%,
+  81% {
+    transform: none;
+  }
+}
+
+@keyframes land-pop {
+  from {
+    transform: translateY(8px);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}
+
+@keyframes land-wave {
+  0%,
+  60% {
+    opacity: 0.2;
+  }
+  1%,
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes land-fill {
+  from {
+    transform: scaleX(0.25);
+  }
+  70%,
+  to {
+    transform: none;
+  }
+}
+
+@keyframes land-pick {
+  0% {
+    transform: translateY(-6px);
+    filter: drop-shadow(0 0 8px var(--space-blue));
+  }
+  50% {
+    transform: none;
+    filter: brightness(0.7);
+  }
+}
+
+/* --- The Grand Tour (deep space in both themes) --- */
+.land-tour {
+  margin: 0;
+  padding: 18px 8px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 6px;
+  overflow: hidden;
+  color: var(--space-text);
+  background: var(--space-3) url("/sprites/stars-near.png") 0 0 / 256px 256px;
+  border: 2px solid var(--space-rule);
+  outline: 2px solid var(--space-outline);
+}
+
+.land-tour__stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.25;
   text-align: center;
 }
 
+.land-tour__stop > span:last-child {
+  padding: 0 4px;
+  background: var(--space-3);
+}
+
+.land-tour__stop:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
+
+.land-tour__stop[aria-current] {
+  color: var(--space-orange);
+}
+
+.land-tour__art {
+  height: 104px;
+  display: grid;
+  place-items: center;
+}
+
+.land-tour__art img {
+  max-width: none;
+  margin: 0 -24px;
+}
+
+.land-tour__art--two {
+  place-content: center;
+}
+
+.land-tour__art--two img + img {
+  margin-top: -12px;
+}
+
+.land-tour__mars {
+  --frames: 5;
+  --dur: 4s;
+  --sheet-w: 320px;
+  width: 64px;
+  height: 64px;
+  background: url("/sprites/mars-rotating-64-sheet.png") 0 0 / 320px 64px no-repeat;
+  image-rendering: pixelated;
+  animation: land-sheet var(--dur) steps(var(--frames)) infinite;
+}
+
+/* --- Push for your country: the podium, as on Ranks (a night scene in both themes) --- */
+.land-podium {
+  margin-top: auto;
+  background: var(--space-3) url("/sprites/stars-near.png") 0 0 / 256px 256px;
+  border: 2px solid var(--space-rule);
+}
+
+.land-podium__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  margin: 0;
+  padding: 18px 2px 0;
+  list-style: none;
+}
+
+.land-podium__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.land-podium__step img {
+  margin-bottom: -2px;
+}
+
+.land-podium__block {
+  width: 100%;
+  min-height: var(--step);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px 10px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.2;
+  text-align: center;
+  color: var(--space-outline);
+  background: linear-gradient(180deg, var(--m-light) 0 8px, var(--m-face) 8px);
+  box-shadow: inset 4px 0 0 var(--m-light), inset -4px 0 0 var(--m-edge);
+  overflow-wrap: anywhere;
+}
+
+.land-podium__step--gold {
+  grid-column: 2;
+  grid-row: 1;
+  --m-light: var(--medal-gold-1);
+  --m-face: var(--medal-gold-2);
+  --m-edge: var(--medal-gold-3);
+  --step: 148px;
+}
+
+.land-podium__step--gold img {
+  animation: land-hop 1.6s steps(1) infinite;
+}
+
+.land-podium__step--silver {
+  grid-column: 1;
+  grid-row: 1;
+  --m-light: var(--medal-silver-1);
+  --m-face: var(--medal-silver-2);
+  --m-edge: var(--medal-silver-3);
+  --step: 124px;
+}
+
+.land-podium__step--bronze {
+  grid-column: 3;
+  grid-row: 1;
+  --m-light: var(--medal-gold-1);
+  --m-face: var(--medal-bronze-1);
+  --m-edge: var(--medal-bronze-2);
+  --step: 108px;
+}
+
+.land-podium__n {
+  margin: auto;
+  font: 600 44px/1 var(--font-num);
+}
+
+.land-podium__km {
+  font: 600 calc(20px * var(--ts))/1.05 var(--font-num);
+  overflow-wrap: normal;
+}
+
+/* Fourth and fifth */
+.land-board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.land-board__row {
+  display: grid;
+  grid-template-columns: 22px 34px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.land-board__row + .land-board__row {
+  border-top: 2px solid var(--row-me);
+}
+
+.land-board__rank {
+  font: calc(22px * var(--ts))/1 var(--font-num);
+  color: var(--text-blue);
+}
+
+.land-board__name {
+  overflow: hidden;
+  font-size: calc(16px * var(--ts));
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.land-board__km {
+  font: calc(21px * var(--ts))/1 var(--font-num);
+  color: var(--text);
+}
+
+.land-flag {
+  flex: none;
+  display: inline-block;
+  width: 32px;
+  height: 24px;
+  background-image: url("/sprites/flags-16x12.png");
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  outline: 2px solid var(--space-outline);
+}
+
+.land-flag--code {
+  width: auto;
+  min-width: 32px;
+  height: auto;
+  font: calc(16px * var(--ts)) var(--font-num);
+  text-align: center;
+  color: inherit;
+  background: none;
+}
+
+/* --- Your own mission --- */
+.land-fleet {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.land-fleet li {
+  flex: 1 0 88px;
+  max-width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px;
+  font-size: calc(14px * var(--ts));
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text);
+  background: var(--well);
+  border: 2px solid var(--line);
+}
+
+.land-fleet__art {
+  height: 56px;
+  display: grid;
+  place-items: center;
+}
+
+.land-badges {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--well);
+  border: 2px solid var(--line);
+}
+
+/* --- Real space: one photo on phones, three from 600px --- */
+.land-photos {
+  display: grid;
+  gap: 24px;
+  padding: 6px 0 4px;
+}
+
+.land-postcard {
+  display: flex;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.land-postcard + .land-postcard {
+  display: none;
+}
+
+.land-postcard:nth-child(2) .postcard {
+  transform: rotate(1.5deg);
+}
+
+@media (hover: hover) {
+  .land-postcard:hover .postcard {
+    transform: translateY(-4px);
+  }
+}
+
+/* --- Questions --- */
+.land-faq {
+  display: grid;
+  gap: 10px;
+}
+
+.land-faq__item {
+  padding: 14px 16px;
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+}
+
+.land-faq__q {
+  margin: 0 0 4px;
+  font: 600 calc(17px * var(--ts))/1.3 var(--font-ui);
+  color: var(--text);
+}
+
+.land-faq__a {
+  margin: 0;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* --- The last call (deep space again) --- */
+.land-end {
+  --probe: 128px;
+  position: relative;
+  overflow: hidden;
+  padding: 44px 12px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--space-3), var(--space-1) 60%, var(--space-text-shadow));
+  border-top: 4px solid var(--space-outline);
+}
+
+.land-end::before {
+  content: "";
+}
+
+.land-end > * {
+  position: relative;
+}
+
+.land-end__probe {
+  animation: land-bob 1.2s steps(2) infinite;
+}
+
+.land-end__title {
+  margin: 0;
+  font: 600 30px/1.2 var(--font-ui);
+  color: var(--space-text);
+  text-shadow: 3px 3px 0 var(--space-text-shadow);
+}
+
+/* --- Footer --- */
 .land-social {
   display: flex;
   flex-wrap: wrap;
@@ -436,336 +1098,8 @@
   }
 }
 
-/* --- The sections --- */
-.land-main {
-  padding: 32px 12px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.land-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.land-card.land-section {
-  padding: 20px;
-  gap: 14px;
-}
-
-.land-h2 {
-  margin: 0;
-  font: 600 calc(26px * var(--ts))/1.2 var(--font-ui);
-  color: var(--text);
-}
-
-.land-h3 {
-  margin: 0;
-  font: 600 calc(21px * var(--ts))/1.2 var(--font-ui);
-  color: var(--text);
-}
-
-.land-text {
-  margin: 0;
-  font-size: calc(16px * var(--ts));
-  line-height: 1.5;
-  color: var(--text-soft);
-}
-
-.land-text--small {
-  font-size: calc(16px * var(--ts));
-}
-
-.land-pair {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-/* How it works */
-.land-steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 16px;
-}
-
-.land-step {
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.land-step__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.land-step__icon {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  color: var(--text-blue);
-  background: var(--well);
-  border: 2px solid var(--blue);
-}
-
-.land-step__icon--orange {
-  color: var(--text-orange);
-  background: var(--orange-well);
-  border-color: var(--orange);
-}
-
-.land-step__n {
-  font: 30px/1 var(--font-num);
-  color: var(--text-blue);
-}
-
-.land-step__n--orange {
-  color: var(--text-orange);
-}
-
-.land-step__title {
-  margin: 0;
-  font: 600 calc(19px * var(--ts))/1.25 var(--font-ui);
-  color: var(--text);
-}
-
-/* Your own mission */
-.land-fleet {
-  margin: 0;
-  padding: 12px 8px;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  background: var(--tabbar);
-  border: 2px solid var(--line-blue);
-}
-
-.land-fleet li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  font-size: calc(14px * var(--ts));
-  line-height: 1.35;
-  color: var(--text-soft);
-  text-align: center;
-}
-
-.land-fleet img {
-  height: 28px;
-  width: auto;
-  object-fit: none;
-  image-rendering: pixelated;
-}
-
-/* The countries board */
-.land-board {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.land-board__row {
-  display: grid;
-  grid-template-columns: 22px 34px minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: center;
-  min-height: 44px;
-  border-bottom: 2px solid var(--row-me);
-}
-
-.land-board__rank {
-  font: calc(22px * var(--ts))/1 var(--font-num);
-  color: var(--text-blue);
-}
-
-.land-board__row:first-child .land-board__rank {
-  color: var(--text-orange);
-}
-
-.land-board__name {
-  overflow: hidden;
-  font-size: calc(16px * var(--ts));
-  color: var(--text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.land-board__km {
-  font: calc(21px * var(--ts))/1 var(--font-num);
-  color: var(--text);
-}
-
-.land-flag {
-  display: inline-block;
-  width: 32px;
-  height: 24px;
-  background-image: url("/sprites/flags-16x12.png");
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-  outline: 2px solid var(--outline);
-}
-
-.land-flag--code {
-  width: auto;
-  min-width: 32px;
-  height: auto;
-  font: calc(16px * var(--ts)) var(--font-num);
-  text-align: center;
-  color: var(--text-soft);
-  background: none;
-  border: 2px solid var(--line);
-  outline: none;
-}
-
-/* The Grand Tour */
-.land-tour {
-  margin: 0;
-  padding: 14px 8px;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 8px;
-  background: var(--tabbar);
-  border: 2px solid var(--line-blue);
-  /* The art stays deep space in both themes. */
-  background: var(--space-3);
-}
-
-.land-tour__stop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-}
-
-.land-tour__art {
-  height: 96px;
-  display: grid;
-  place-items: center;
-}
-
-.land-tour__art img {
-  image-rendering: pixelated;
-  max-width: none;
-}
-
-.land-tour__mars {
-  display: block;
-  width: 64px;
-  height: 64px;
-  background: url("/sprites/mars-rotating-64-sheet.png") 0 0 / 320px 64px no-repeat;
-  image-rendering: pixelated;
-}
-
-.land-tour__pair {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.land-tour__or {
-  font: calc(14px * var(--ts))/1 var(--font-ui);
-  color: var(--space-orange);
-}
-
-.land-tour__dots {
-  display: block;
-  width: 6px;
-  height: 6px;
-  margin-right: 24px;
-  background: var(--space-blue);
-  box-shadow: 12px 0 0 var(--space-blue), 24px 0 0 var(--space-blue);
-}
-
-.land-tour__name {
-  font-size: calc(16px * var(--ts));
-  line-height: 1.35;
-  color: var(--space-text);
-}
-
-.land-tour__stop--first .land-tour__name {
-  color: var(--space-orange);
-}
-
-.land-tour__note {
-  font-size: calc(14px * var(--ts));
-  color: var(--space-text-muted);
-}
-
-/* Real space */
-.land-postcard {
-  display: flex;
-  justify-content: center;
-  padding: 6px 0 8px;
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Questions */
-.land-faq {
-  display: grid;
-  gap: 12px;
-}
-
-.land-faq__item {
-  padding: 16px 18px;
-  background: var(--well);
-  border: 2px solid var(--line-blue);
-}
-
-.land-faq__q {
-  margin: 0 0 6px;
-  font: 600 calc(17px * var(--ts))/1.3 var(--font-ui);
-  color: var(--text);
-}
-
-.land-faq__a {
-  margin: 0;
-  font-size: calc(16px * var(--ts));
-  line-height: 1.5;
-  color: var(--text-soft);
-}
-
-/* The last call */
-.land-end {
-  padding: 36px 0 32px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  text-align: center;
-}
-
-.land-end__probe {
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 8px rgb(140 207 255 / 0.6));
-}
-
-.land-end__title {
-  margin: 0;
-  font: 600 calc(26px * var(--ts))/1.2 var(--font-ui);
-  color: var(--text);
-  text-shadow: 3px 3px 0 var(--blue-text-shadow);
-}
-
-/* --- Footer --- */
 .land-foot {
-  margin: 16px 12px 0;
-  padding: 24px 0 28px;
+  padding: 24px 12px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -795,163 +1129,155 @@
   text-align: center;
 }
 
-/* --- Tablet: a taller scene, still the phone's order --- */
+/* --- Tablet: still the phone's order, with room to spare --- */
 @media (min-width: 600px) {
-  .land-panel {
-    margin: -24px auto 0;
-    width: min(100% - 24px, 640px);
-    box-sizing: border-box;
+  .land-hero__title {
+    font-size: 72px;
+    text-shadow: 6px 6px 0 var(--space-text-shadow);
   }
-  .land-main,
-  .land-foot {
-    width: min(100% - 24px, 760px);
-    box-sizing: border-box;
-    margin-left: auto;
-    margin-right: auto;
+  .land-hero__title span {
+    display: inline;
   }
   .land-main {
-    padding-left: 0;
-    padding-right: 0;
+    width: min(100%, 760px);
+    margin: 0 auto;
+  }
+  .land-foot__links {
+    max-width: 1200px;
   }
   .land-tour {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .land-tour__stop:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+  .land-photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .land-postcard + .land-postcard {
+    display: flex;
   }
 }
 
-/* --- Desktop (4b): the full-width scene with the panel over it, then 1200px columns --- */
+/* --- Desktop: the menu in the header, the wide horizon, 1200px columns --- */
 @media (min-width: 1024px) {
   .land-head {
     padding: 10px 32px;
   }
-  .land-scene {
-    height: 640px;
+  .land-head__nav {
+    display: flex;
   }
-  .land-scene__path--phone {
-    display: none;
+  .land-hero {
+    padding-top: 52px;
   }
-  .land-scene__path--wide {
-    display: block;
+  .land-hero__title {
+    font-size: 108px;
+    text-shadow: 8px 8px 0 var(--space-text-shadow);
   }
-  .land-scene__glow {
-    left: calc(72.2% - 0px);
-    top: 70px;
-    width: 416px;
-    height: 416px;
+  .land-hero__line {
+    margin-top: 18px;
+    max-width: none;
+    font-size: calc(28px * var(--ts));
   }
-  .land-scene__mars {
+  .land-sky {
+    --probe: 128px;
+    width: min(100% - 64px, 1160px);
+    height: 252px;
+  }
+  .land-sky__mars {
     --sheet-w: 1280px;
-    left: 77.8%;
-    top: 150px;
+    right: 0;
+    top: 12px;
     width: 256px;
     height: 256px;
     background-size: 1280px 256px;
   }
-  .land-scene__earth {
-    --sheet-w: 1152px;
-    left: 6.67%;
-    top: 330px;
-    width: 128px;
-    height: 128px;
-    background-size: 1152px 128px;
+  .land-sky__probe {
+    margin: -40px 0 0 -64px;
   }
-  .land-scene__probe {
-    left: 39.9%;
-    top: 102px;
-    width: 128px;
-    height: 80px;
+  .land-ground {
+    min-height: 330px;
+    padding: 76px 32px 28px;
+    gap: 20px;
+    background-image: url("/sprites/horizon-wide.png");
+    background-size: 2560px 464px;
   }
-  .land-scene__probe-sheet {
-    --sheet-w: 640px;
-    background-size: 640px 80px;
-  }
-  .land-scene__tag {
-    font-size: calc(16px * var(--ts));
-  }
-  .land-scene__tag--probe {
-    left: 44.4%;
-    top: 58px;
-  }
-  .land-scene__tag--earth {
-    left: 11.1%;
-    top: 462px;
-  }
-  .land-scene__tag--mars {
-    left: 86.7%;
-    top: 410px;
-  }
-  .land-panel {
-    position: absolute;
-    left: 50%;
-    top: 236px;
-    width: 760px;
-    margin: 0;
-    padding: 26px 32px 24px;
-    transform: translateX(-50%);
-  }
-  .land-panel__title {
-    font-size: 54px;
-  }
-  .land-panel__line {
-    font-size: calc(26px * var(--ts));
-  }
-  .land-panel__sub {
-    font-size: calc(17px * var(--ts));
-  }
-  .land-panel__ctas {
-    flex-direction: row;
-    gap: 22px;
-    margin-top: 6px;
+  .land-ground__astro {
+    left: calc(50% - 436px);
+    top: -60px;
   }
   .land-cta {
     min-height: 72px;
     padding: 0 36px;
   }
-  .land-live {
-    font-size: calc(24px * var(--ts));
+  .land-ground__free {
+    font-size: calc(18px * var(--ts));
   }
-  .land-under {
-    padding: 20px 32px 8px;
+  .land-stats-room {
+    min-height: 76px;
   }
-  .land-main,
-  .land-foot {
-    width: min(100% - 64px, 1200px);
+  .land-stats > div {
+    padding: 10px 24px;
+  }
+  .land-stats dd {
+    font-size: 28px;
+  }
+  .land-page {
+    padding: 36px 32px 56px;
   }
   .land-main {
-    padding-top: 40px;
-    gap: 40px;
+    width: min(100%, 1200px);
+    gap: 48px;
+  }
+  .land-h2 {
+    font-size: 30px;
+  }
+  .land-h3 {
+    font-size: calc(24px * var(--ts));
+  }
+  .land-text,
+  .land-faq__a {
+    font-size: calc(17px * var(--ts));
+  }
+  .land-card.land-section {
+    padding: 22px 24px;
   }
   .land-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .land-sc {
+    height: 184px;
   }
   .land-pair {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    align-items: start;
   }
-  .land-pair--space {
-    grid-template-columns: 400px minmax(0, 1fr);
+  .land-tour {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    padding: 24px 12px 20px;
+  }
+  .land-podium__steps {
+    gap: 4px;
+    padding: 18px 8px 0;
+  }
+  .land-fleet li {
+    flex-basis: 80px;
   }
   .land-faq {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
-  .land-foot {
-    margin-top: 24px;
+  .land-end {
+    padding: 64px 32px 76px;
   }
-}
-
-/* Light mode: the page is the warm daylight; the scene stays deep space (its colours are fixed). */
-[data-theme="light"] .land-scene__stars {
-  opacity: 1;
+  .land-end__title {
+    font-size: 42px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .land-scene__stars,
-  .land-scene__earth,
-  .land-scene__mars,
-  .land-scene__probe,
-  .land-scene__probe-sheet,
-  .land-live__dot {
+  .land-body *,
+  .land-body *::before {
     animation: none;
   }
 }

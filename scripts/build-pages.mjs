@@ -953,7 +953,7 @@ out(
     copy: JSON.parse(read("content/landing.json")),
     beta,
     community,
-    postcard: milestones[0],
+    postcards: [milestones[0], milestones.find((m) => m.halfway) ?? milestones[1], milestones.at(-1)],
     flags: JSON.parse(read("src/game/flagIndex.json")),
     cssVersion,
     esc,
