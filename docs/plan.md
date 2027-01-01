@@ -2304,3 +2304,15 @@ Prices were checked on 2026-11-18 from Cloudflare's docs and from pricing summar
 | Q1b | Secrets `DISCORD_WEBHOOK_URL` and `VAPID_PRIVATE_KEY` | You (done) |
 | A1a | Secret `ADMIN_EMAILS` | You (done) |
 | A1b–A1c | R2 bucket `onesmallclick-snapshots` (players/ kept 90 days; game/hourly/ 7 days, game/ 90 days), the 00:05 UTC and hourly cron triggers | You made the bucket; Claude added the lifecycle rules and crons (done) |
+
+## Admin overhaul (prompt 391, mock-ups; waiting for Nav's pick)
+
+Nav: a complete overhaul of every admin page, using the whole width on desktop, with things added (links, Discord). Recommended: **A**, a side menu. Eight pages: Overview (new), Players, Flags, Stats, Messages, Community (in place of Reports), Game, Save states. Five stages, each able to go live on its own, every existing tool kept throughout:
+
+1. **The frame:** full width, the side menu with counts (a Menu button on a phone), a live bar on every page, find a player with `/`, an address for each page.
+2. **Overview and Community:** what needs Nav, today against yesterday, what's coming up, the latest events; links to every account and service; Discord members (the public invite with `with_counts=true`, cached), bot posts, writing a post; source links with the players each one brought; feedback.
+3. **Players and Flags:** a table with the picked player beside it; flags grouped by player, with dismiss all for one player or for older than 14 days.
+4. **Stats and Messages:** a chart grid with a comparison to the days before; a preview of the banner, the Discord post and the phone alert.
+5. **Game and Save states:** controls in groups, a closed danger zone, save states by day. Before the rehearsal on 16 Jan if possible.
+
+Where the old Reports cards go: feedback, Discord and sharing to Community; the players card into Stats; the network cap into Flags; Early Beta becomes a list on Players. Not available: one player's taps by the hour (only per day is kept). No migration expected.
