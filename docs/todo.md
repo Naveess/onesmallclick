@@ -8,7 +8,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - **Newest full backup:** `full-2026-12-28` (prompt 316), on onesmallclick@gmail.com › Drive › "OneSmallClick full backups" (Drive keeps the newest two).
 - **AdSense:** Nav requested a new review on 29 Dec (docs/plan.md "AD1"). Waiting for the reply.
 - **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 322.
-- **Design chat (prompts 336-345):** the phone header, the pixel art icons, the new map (`/map`) and the new log (`/log`) are LIVE (prompt 345, version 1f53037b). Next: a colour theme for each planet the crew travels to (prompt 343, an idea to mock up first).
+- **Design chat (prompts 336-345):** the phone header, the pixel art icons, the new map (`/map`) and the new log (`/log`) are LIVE (prompt 345, version 1f53037b). Next: a colour theme for each planet the crew travels to (prompt 343; mock-ups made in prompt 346, waiting for Nav to pick).
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do
