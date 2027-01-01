@@ -278,8 +278,8 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
             </label>
             <p className="admin__note">
               {v.discordSetUp
-                ? "Queued like the bot's own posts: at most one a minute. Its status shows in the Discord card on the Game tab."
-                : "No webhook here: the post is only listed in the Discord card on the Game tab."}
+                ? "Queued like the bot's own posts: at most one a minute. Its status shows in the Discord card on the Reports tab."
+                : "No webhook here: the post is only listed in the Discord card on the Reports tab."}
             </p>
           </>
         )}
