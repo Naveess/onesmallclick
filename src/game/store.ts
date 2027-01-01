@@ -4,6 +4,7 @@ import type { Announcement } from "../../shared/announce";
 import { burnKmAt, type BurnState } from "../../shared/burn";
 import { useSyncExternalStore } from "react";
 import { makeTapLimiter } from "./tapRate";
+import { setPlanet } from "./planetTheme";
 import {
   BASE_TAP_KM,
   BATCH_MS,
@@ -249,6 +250,7 @@ const sendLimit = makeTapLimiter();
 
 let server: ProbeSnapshot | null = readCache();
 let offsetMs = 0; // server clock − device clock
+if (server) showPlanet(server);
 let serverToday: DeviceToday = {
   kmToday: 0,
   tapKmToday: 0,
@@ -289,6 +291,11 @@ function writeCache(p: ProbeSnapshot) {
   } catch {
     // private mode or storage blocked: fine, it's only a cache
   }
+}
+
+/** Prompt 347: the site takes the destination's colours as the probe gets closer (planetTheme.ts). */
+function showPlanet(p: ProbeSnapshot) {
+  setPlanet({ from: p.fromStop ?? "earth", to: p.stop ?? "mars", progress: (p.arrivedAt ?? null) !== null ? 1 : distanceAt(p, serverNow()) / p.routeKm });
 }
 
 function serverNow() {
@@ -598,6 +605,7 @@ function onMessage(msg: ServerMessage) {
       if (own >= 0) crewKm = crewKmIn(server, msg.probe, own);
     }
     server = msg.probe;
+    showPlanet(server);
     next = withArrival(withMoment(next, msg.probe), msg.probe);
   }
   if (msg.t === "hello" || msg.t === "state") writeCache(msg.probe);
@@ -787,7 +795,7 @@ function startServer() {
     onMessage,
     onConnection: (c) => set(compose(state, c)),
     onSession: (info) => {
-      set({ ...state, player: { ...state.player, ...info, standing: info.standing ?? NO_STANDING, inbox: info.inbox ?? 0, known: true } });
+      set({ ...state, player: { ...state.player, ...info, emailSignIn: info.emailSignIn ?? false, standing: info.standing ?? NO_STANDING, inbox: info.inbox ?? 0, known: true } });
       writeWho(info.account ? "account" : "guest");
       watchHold(info.standing?.hold ?? null);
     },

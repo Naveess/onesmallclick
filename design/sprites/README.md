@@ -79,6 +79,10 @@ The Claude Design file (`../OneSmallClick.dc.html`) loads its sprites from `../a
 
 `assets/` also has `nebula-tile.png` (512×512), which the design uses as the sky on every screen. `nebula-tile.png` ships too, copied into `public/sprites/`.
 
+## The ranks set (`ranks/`)
+
+Sixteen 64×64 stills made on 2027-01-01 for the leaderboards' podium: nine astronauts in gold, silver and bronze, five little ships, a trophy and a crown. Five ship (public/sprites/ranks/); the rest are spare.
+
 ## Not here yet
 
 The milestone flag and signal badge were made on 2026-11-18 (see Stills). Still missing:

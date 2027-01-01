@@ -18,7 +18,9 @@ interface SkyProps {
 /** The night sky (or the daylight one in the light theme). Purely decorative. */
 export function Sky({ fixed = false, safe = false, milestone = false, arrival = false, plainLight = false, look = null }: SkyProps) {
   const cosmetic = look && !safe && !milestone && !arrival ? `sky--${look}` : null;
-  const classes = ["sky", fixed && "sky--fixed", plainLight && "sky--plain-light", safe && "sky--safe", milestone && "sky--milestone", arrival && "sky--arrival", cosmetic]
+  // Prompt 347: these skies keep their own colours; the plain one takes the planet's (src/game/planetTheme.ts).
+  const own = (safe || milestone || arrival || cosmetic) && "sky--own";
+  const classes = ["sky", own, fixed && "sky--fixed", plainLight && "sky--plain-light", safe && "sky--safe", milestone && "sky--milestone", arrival && "sky--arrival", cosmetic]
     .filter(Boolean)
     .join(" ");
   return (

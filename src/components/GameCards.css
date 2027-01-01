@@ -17,8 +17,15 @@
   border: 2px solid var(--line-blue);
 }
 
+/* Prompt 337: in the wide header it's plain text on the bar, its two lines level with the name's. */
+.here-now--wide {
+  align-items: flex-start;
+}
+
 .here-now--wide .here-now__chip {
-  padding: 4px 10px;
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .here-now__dot {
@@ -60,7 +67,7 @@
    idling (a hidden sizer holds its width too), so the header never re-wraps or grows. (Hanging it under the chip instead overlapped at 900px with Larger text.) */
 .here-now__slot {
   display: grid;
-  justify-items: end;
+  justify-items: start;
   white-space: nowrap;
 }
 
@@ -70,6 +77,13 @@
 
 .here-now__sizer {
   visibility: hidden;
+}
+
+/* Prompt 337: nobody idling: keep the width only, so "here now" sits in the middle of the bar (whose height is fixed). */
+.here-now__slot--empty {
+  height: 0;
+  margin-top: -3px;
+  overflow: hidden;
 }
 
 /* --- Home v3: the one big number (phase H1) --- */

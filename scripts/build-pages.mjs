@@ -277,7 +277,11 @@ ${share ? shareRow(share) : ""}
     <script>
       (function () {
         var b = document.getElementById("theme-toggle");
-        var label = function () { b.textContent = document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode"; };
+        var label = function () {
+          b.textContent = document.documentElement.dataset.theme === "light" ? "Dark mode" : "Light mode";
+          // The browser's own bar takes the top of the sky, in the planet's colours (prompt 350).
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--sky-1").trim());
+        };
         label();
         b.addEventListener("click", function () {
           var t = document.documentElement.dataset.theme === "light" ? "dark" : "light";

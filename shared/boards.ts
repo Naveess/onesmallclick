@@ -5,6 +5,37 @@ import type { Medal } from "./medals";
 
 export type Board = "players" | "countries";
 
+/** What a board counts (prompt 356): today, this week (Monday to Sunday), this month, or every day since launch. UTC. */
+export type Period = "day" | "week" | "month" | "all";
+export const PERIODS: readonly Period[] = ["day", "week", "month", "all"];
+
+const DAY_MS = 86_400_000;
+const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+/** The first day of the period `day` (YYYY-MM-DD, UTC) is in. "all" starts before any day there is. */
+export function periodStart(period: Period, day: string): string {
+  if (period === "day") return day;
+  if (period === "month") return `${day.slice(0, 8)}01`;
+  if (period === "all") return "0000-01-01";
+  const ms = Date.parse(`${day}T00:00:00Z`);
+  return iso(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY_MS);
+}
+
+/** The period just before, first and last day; null for "all". */
+export function periodBefore(period: Period, day: string): { from: string; to: string } | null {
+  if (period === "all") return null;
+  const to = iso(Date.parse(`${periodStart(period, day)}T00:00:00Z`) - DAY_MS);
+  return { from: periodStart(period, to), to };
+}
+
+/** When the period `now` is in ends and its board starts again (epoch ms); null for "all". */
+export function periodEnd(period: Period, now: number): number | null {
+  if (period === "all") return null;
+  const start = new Date(`${periodStart(period, iso(now))}T00:00:00Z`);
+  if (period === "month") return Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1);
+  return start.getTime() + (period === "week" ? 7 : 1) * DAY_MS;
+}
+
 export interface BoardRow {
   /** 1 = top. Null for your own row when you're not on the board yet. */
   rank: number | null;
@@ -12,13 +43,14 @@ export interface BoardRow {
   cc: string | null;
   /** A player's crew name; for countries, the country code (the app shows its name). */
   name: string;
-  /** Km pushed today (UTC). */
+  /** Km pushed in the board's period (UTC days). */
   km: number;
 }
 
 export interface BoardResult {
   board: Board;
-  /** The UTC day the board is for. */
+  period: Period;
+  /** The UTC day it was asked for: the board counts from the period's start up to this day. */
   day: string;
   /** The top of the board, highest first. */
   rows: BoardRow[];
@@ -28,6 +60,10 @@ export interface BoardResult {
   signedIn: boolean;
   /** A guest's rank on the Players board if they signed in (phase G1's ghost row), or null. */
   ghostRank?: number | null;
+  /** Your place on each period's board (a guest's: where they'd be); null when you haven't pushed in it. */
+  places: Record<Period, number | null>;
+  /** Who came first in the period before this one; null if nobody did, and for "all". */
+  winner: BoardRow | null;
 }
 
 export interface ProfileInfo {

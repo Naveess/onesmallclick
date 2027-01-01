@@ -269,12 +269,15 @@ ${L.faq.items
       (function () {
         // The theme toggle (same key as the game: src/theme.ts).
         var b = document.getElementById("theme-toggle");
-        var label = function () { b.setAttribute("aria-label", document.documentElement.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode"); };
+        var label = function () {
+          b.setAttribute("aria-label", document.documentElement.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+          // The browser's own bar takes the top of the sky, in the planet's colours (prompt 350).
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--sky-1").trim());
+        };
         label();
         b.addEventListener("click", function () {
           var t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
           document.documentElement.dataset.theme = t;
-          document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "light" ? "#b8dcff" : "#0e1a40");
           try { localStorage.setItem("osc-theme", t); } catch (e) {}
           label();
         });

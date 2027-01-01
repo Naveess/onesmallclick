@@ -27,20 +27,20 @@ export function HereNow({ online, idling, wide = false }: { online: number; idli
       {wide ? (
         // Prompt 290: on wide screens the line keeps its space (height and width, with a hidden sizer), so its arrival
         // about 1 s after first paint doesn't re-wrap the nav and push the page down.
-        <div className="here-now__idling here-now__slot">
+        <div className={idling === null ? "here-now__idling here-now__slot here-now__slot--empty" : "here-now__idling here-now__slot"}>
           <span className="here-now__sizer" aria-hidden="true">
-            + 00,000 thrusters idling
+            +00,000 idling
           </span>
           {idling !== null && (
             <span>
-              + {int(idling)} thruster{idling === 1 ? "" : "s"} idling
+              +{int(idling)} idling
             </span>
           )}
         </div>
       ) : (
         idling !== null && (
           <div className="here-now__idling">
-            + {int(idling)} thruster{idling === 1 ? "" : "s"} idling
+            · +{int(idling)} idling
           </div>
         )
       )}

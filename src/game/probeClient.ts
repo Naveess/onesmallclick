@@ -118,7 +118,7 @@ async function connect() {
     if (!res.ok) throw new Error(`session ${res.status}`);
     sourceSent(src);
     const body = (await res.json().catch(() => ({}))) as Partial<SessionInfo>;
-    if (body.name) handlers.onSession({ name: body.name, crew: body.crew ?? 0, account: body.account ?? null, standing: body.standing, inbox: body.inbox });
+    if (body.name) handlers.onSession({ name: body.name, crew: body.crew ?? 0, account: body.account ?? null, emailSignIn: body.emailSignIn, standing: body.standing, inbox: body.inbox });
   } catch {
     retry();
     return;

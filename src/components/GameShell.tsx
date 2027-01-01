@@ -16,11 +16,10 @@ import { MaintenanceBanner } from "./MaintenanceBanner";
 import { BanScreen, PausedBanner, WarningDialog } from "./Standing";
 import { Link } from "../router";
 import { SocialLinks } from "./SocialLinks";
-import { STILLS } from "../sprites";
 import { useTheme } from "../theme";
 import { WIDE_QUERY, useMediaQuery } from "../useMediaQuery";
 import { HereNow, SafeChip } from "./GameCards";
-import { PixelIcon } from "./PixelIcon";
+import { MenuIcon } from "./MenuIcon";
 import { Sky } from "./Sky";
 import { shown, useCosmetics } from "../game/cosmetics";
 import { Toast } from "./Toast";
@@ -205,87 +204,93 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               <p className="game-head__title">
                 <Link href="/play">OneSmallClick</Link>
               </p>
-              <p className="game-head__sub">
-                {/* Phase L1: "About", back to the landing page, which says what the game is (a plain link: it isn't part of
-                    the app). On wide screens the header is full, so it's in the footer there.
-                    V1 (prompts 240-241): at 14px "Mission day 20 · About" no longer fits beside "here now" on a phone, so
-                    there it's "Day 20 · About", kept together on the second line so About never takes a line of its own. */}
-                {wide ? (
-                  <>
-                    <span className="nowrap">Probe {view.probeTag}</span> · <span className="nowrap">Mission day {view.missionDay}</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="nowrap">Probe {view.probeTag} ·</span>{" "}
-                    <span className="nowrap">
-                      Day {view.missionDay} ·{" "}
-                      <a href="/?about" className="game-head__about">
-                        About
-                      </a>
-                    </span>
-                  </>
-                )}
-              </p>
-              {guest && !wide && (
-                <Link href={signInHref("chip")} className="game-head__guest">
-                  {/* Polish (prompt 299): it breaks as "Guest ·" / "Save progress", never before a lone "progress". */}
-                  {NUDGES.chip.split(" · ").map((part, i, all) => (
-                    <span key={i} className="game-head__guest-part">
-                      {part}
-                      {i < all.length - 1 ? " ·" : ""}
-                    </span>
-                  ))}
-                </Link>
+              {/* Prompt 337: safe mode takes the probe line's place, so the bar never changes size. "About" is in the footer. */}
+              {safe ? (
+                <SafeChip />
+              ) : (
+                <p className="game-head__sub">
+                  {view.probeTag} · Day {view.missionDay}
+                </p>
               )}
             </div>
-            {wide && (safe ? <SafeChip /> : <HereNow online={probe.online} idling={probe.idling} wide />)}
             {wide ? (
-              <nav className="game-nav" aria-label="Game">
-                <Link href="/map" className="game-nav__item" aria-current={tab === "map" ? "page" : undefined}>
-                  <PixelIcon name="map" size={18} tone={tab === "map" ? "blue" : "muted"} />
-                  Map
-                </Link>
-                <button type="button" className="game-nav__item" onClick={openUpgrades} aria-haspopup="dialog">
-                  <PixelIcon name="bolt" size={18} tone="muted" />
-                  Upgrades
-                </button>
-                <Link href="/log" className="game-nav__item" aria-current={tab === "log" ? "page" : undefined}>
-                  <PixelIcon name="log" size={18} tone="muted" />
-                  Log
-                </Link>
-                <Link href="/ranks" className="game-nav__item" aria-current={tab === "ranks" ? "page" : undefined}>
-                  <PixelIcon name="trophy" size={18} tone="muted" />
-                  Ranks
-                </Link>
-                <Link href="/how-to-play" className="game-nav__item">
-                  How to play
-                </Link>
-                <ThemeLink className="game-nav__item" />
-                {/* Phase AU1: all sound on or off. */}
-                <SoundButton wide />
-                {/* Phase G2: invite crew, from any page. */}
-                <InviteButton />
-                <InboxButton unread={player.inbox} wide />
-                <Link href={player.account ? "/profile" : signInHref("chip")} className="pbtn pbtn--blue game-nav__signin">
-                  {player.account ? player.name : guest ? NUDGES.chipWide : "Sign in"}
-                </Link>
-              </nav>
-            ) : (
-              <div className="game-head__side">
-                {safe ? <SafeChip /> : <HereNow online={probe.online} idling={probe.idling} />}
-                {/* Phase G2: no Invite crew here: at 375px it pushed the guest chip onto two lines and THRUST down (the card has it). */}
-                {/* Prompt 274: the speaker over the envelope, so the row fits a 360px phone (side by side it ran 4px off a 375px screen). */}
-                <div className="game-head__stack">
-                  {/* Phase AU1: all sound on or off, always in reach. */}
+              // Prompt 337: a solid full-width bar: the phone's five tabs, then the tools as icons, who's here, and you.
+              <>
+                <nav className="game-nav" aria-label="Game">
+                  <Link href="/play" className="game-nav__item" aria-current={tab === "mission" ? "page" : undefined}>
+                    <MenuIcon name="earth" />
+                    Mission
+                  </Link>
+                  <Link href="/map" className="game-nav__item" aria-current={tab === "map" ? "page" : undefined}>
+                    <MenuIcon name="map" />
+                    Map
+                  </Link>
+                  <button type="button" className="game-nav__item" onClick={openUpgrades} aria-haspopup="dialog">
+                    <MenuIcon name="rocket" />
+                    Upgrades
+                  </button>
+                  <Link href="/log" className="game-nav__item" aria-current={tab === "log" ? "page" : undefined}>
+                    <MenuIcon name="log" />
+                    Log
+                  </Link>
+                  <Link href="/ranks" className="game-nav__item" aria-current={tab === "ranks" ? "page" : undefined}>
+                    <MenuIcon name="trophy" />
+                    Ranks
+                  </Link>
+                </nav>
+                <div className="game-tools">
+                  {/* Phase G2: invite crew, from any page. */}
+                  <InviteButton />
+                  {/* Phase AU1: all sound on or off. */}
                   <SoundButton />
-                  {/* Phase A2b-1: messages from mission control. */}
+                  <ThemeLink icon />
                   <InboxButton unread={player.inbox} />
                 </div>
-                {/* Prompt 42: the profile, one tap away on phones (the name button does this on wide screens). */}
-                <Link href="/profile" className="game-head__profile" aria-label="Your profile">
-                  <PixelIcon name="user" size={18} tone="blue" />
+                <HereNow online={probe.online} idling={probe.idling} wide />
+                <Link
+                  href={player.account ? "/profile" : signInHref("chip")}
+                  className="pbtn pbtn--blue game-nav__signin"
+                  aria-label={player.account ? `${player.name}, your profile` : undefined}
+                  title={player.account ? "Your profile" : undefined}
+                >
+                  {player.account && <MenuIcon name="helmet" />}
+                  {player.account ? (
+                    <span className="game-nav__name">{player.name}</span>
+                  ) : guest ? (
+                    // "Guest · Save progress": narrow windows keep only the last part.
+                    NUDGES.chipWide.split(" · ").map((part, i, all) => (
+                      <span key={i} className={i < all.length - 1 ? "game-nav__guest" : undefined}>
+                        {part}
+                        {i < all.length - 1 ? " ·" : ""}
+                      </span>
+                    ))
+                  ) : (
+                    "Sign in"
+                  )}
                 </Link>
-              </div>
+              </>
+            ) : (
+              // Prompt 341: the same bar on phones: the tools and your profile, then a strip with who's here and a guest's
+              // "Save progress". No Invite crew here (phase G2: the crew card has it).
+              <>
+                <div className="game-tools">
+                  <SoundButton />
+                  <InboxButton unread={player.inbox} />
+                  <Link href="/profile" className="game-tools__btn game-head__profile" aria-label="Your profile">
+                    <span>
+                      <MenuIcon name="helmet" />
+                    </span>
+                  </Link>
+                </div>
+                <div className="game-head__strip">
+                  <HereNow online={probe.online} idling={probe.idling} />
+                  {guest && (
+                    <Link href={signInHref("chip")} className="game-head__guest">
+                      {NUDGES.chip.split(" · ").at(-1)}
+                    </Link>
+                  )}
+                </div>
+              </>
             )}
           </header>
 
@@ -300,6 +305,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
 
           {!wide ? (
             <footer className="game-foot">
+              <a href="/?about">About</a>
               <Link href="/how-to-play">How to play</Link>
               <Link href="/log">Mission log</Link>
               <Link href="/profile">Profile</Link>
@@ -316,6 +322,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
             </footer>
           ) : (
             <footer className="game-foot game-foot--wide">
+              <Link href="/how-to-play">How to play</Link>
               <a href="/?about">About OneSmallClick</a>
               <FeedbackButton signedIn={player.account !== null} autoOpen />
               <SocialLinks />
@@ -329,23 +336,23 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
         {!wide && (
           <nav className="tabbar" aria-label="Game">
             <Link href="/play" className="tabbar__item" aria-current={tab === "mission" ? "page" : undefined}>
-              <img src={STILLS.earthSmall.src} alt="" width={16} height={16} />
+              <MenuIcon name="earth" />
               Mission
             </Link>
             <Link href="/map" className="tabbar__item" aria-current={tab === "map" ? "page" : undefined}>
-              <PixelIcon name="map" size={18} tone={tab === "map" ? "blue" : "muted"} />
+              <MenuIcon name="map" />
               Map
             </Link>
             <button type="button" className="tabbar__item" onClick={openUpgrades} aria-haspopup="dialog">
-              <PixelIcon name="bolt" size={18} tone="muted" />
+              <MenuIcon name="rocket" />
               Upgrades
             </button>
             <Link href="/log" className="tabbar__item" aria-current={tab === "log" ? "page" : undefined}>
-              <PixelIcon name="log" size={18} tone={tab === "log" ? "blue" : "muted"} />
+              <MenuIcon name="log" />
               Log
             </Link>
             <Link href="/ranks" className="tabbar__item" aria-current={tab === "ranks" ? "page" : undefined}>
-              <PixelIcon name="trophy" size={18} tone={tab === "ranks" ? "blue" : "muted"} />
+              <MenuIcon name="trophy" />
               Ranks
             </Link>
           </nav>
@@ -367,13 +374,14 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
   );
 }
 
-/** The theme switch as a quiet text link, for the game's header and footer. */
-function ThemeLink({ className }: { className?: string }) {
+/** The theme switch: a quiet text link in the phone's footer, an icon button in the wide header (`icon`). */
+function ThemeLink({ icon }: { icon?: boolean }) {
   const { theme, toggle } = useTheme();
   const next = theme === "dark" ? "light" : "dark";
+  const label = `Switch to ${next} mode`;
   return (
-    <button type="button" className={className} onClick={toggle} aria-label={`Switch to ${next} mode`}>
-      {next === "light" ? "Light mode" : "Dark mode"}
+    <button type="button" className={icon ? "game-tools__btn" : undefined} onClick={toggle} aria-label={label} title={icon ? label : undefined}>
+      {icon ? <MenuIcon name={next === "light" ? "sun" : "moon"} /> : next === "light" ? "Light mode" : "Dark mode"}
     </button>
   );
 }

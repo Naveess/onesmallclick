@@ -1,245 +1,188 @@
-/* The campaign map (E1, design screen 1m). Colours are the design's, through the theme tokens, so it follows
-   light and dark like the design file. Art is shown 1:1 (the probe ring at 2×), always pixelated. */
+/* The campaign map (E1, redrawn as a solar system in prompt 344: map B). The chart is a window onto space, so it is
+   dark in both themes, like the flight view; its chips, buttons and the details bar follow the theme. Art is shown
+   at whole-number scales, always pixelated. */
 
 .map {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .map img {
+  max-width: none;
   image-rendering: pixelated;
 }
 
-/* ---------- Header ---------- */
+/* ---------- The chart: edge to edge, right under the header ---------- */
+
+.map__stage {
+  /* The Sun's rings, outside in: palette colours (the dust and ping ramps), the same in both themes. */
+  --sun-1: #5a2c12;
+  --sun-2: #a8582a;
+  --sun-3: #e8894a;
+  --sun-4: #ffb37a;
+  --sun-5: #ffd9a8;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--space-1), var(--space-2) 45%, var(--space-3));
+}
+
+/* Nothing between: right up to the header's line (a notice above it keeps its gap). */
+.game-head + .map .map__stage {
+  margin-top: -14px;
+}
+
+.game-head + .map--wide .map__stage {
+  margin-top: -22px;
+}
+
+.map__stage::before,
+.map__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.map__stage::before {
+  background: url("/sprites/nebula-tile.webp") 0 0 / 1024px 1024px;
+  opacity: 0.6;
+}
+
+.map__stage::after {
+  background: url("/sprites/stars-near.png") 0 0 / 512px 512px;
+  animation: map-twinkle 3.2s steps(3) infinite;
+}
+
+.map__canvas {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* The Sun's glow, breathing in steps. */
+.map__glow {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -624px; /* the Sun's centre is 260px off the edge */
+  width: 728px;
+  height: 728px;
+  margin-left: -364px;
+  background: rgb(var(--glow-orange) / 0.2);
+  box-shadow: 0 0 0 22px rgb(var(--glow-orange) / 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: map-sun 4.8s steps(3) infinite;
+}
+
+.map--wide .map__glow {
+  left: -628px;
+  top: 50%;
+  width: 736px;
+  height: 736px;
+  margin: -368px 0 0;
+}
+
+/* A comet now and then. */
+.map__comet {
+  position: absolute;
+  z-index: 1;
+  left: 100%;
+  top: 22%;
+  width: 42px;
+  height: 12px;
+  background: url("/sprites/flight/comet.png") 0 0 / 42px 12px;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: map-comet 26s 3s infinite;
+}
+
+/* ---------- Title and buttons, over the chart ---------- */
 
 .map__head {
+  position: absolute;
+  z-index: 4;
+  left: 16px;
+  right: 16px;
+  top: 14px;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none; /* the stops under its empty middle still take taps */
+}
+
+.map__head > * {
+  pointer-events: auto;
+}
+
+.map--wide .map__head {
+  left: 24px;
+  right: 24px;
+  top: 18px;
 }
 
 .map__titles {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-}
-
-.map__kicker {
-  font-size: calc(14px * var(--ts));
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
+  padding: 8px 12px 9px;
+  background: var(--tabbar);
+  border: 2px solid var(--line-blue);
 }
 
 .map__title {
-  font: 600 calc(22px * var(--ts))/1.05 var(--font-ui);
+  font: 600 calc(20px * var(--ts))/1.1 var(--font-ui);
 }
 
 .map--wide .map__title {
-  font-size: 34px;
+  font-size: calc(26px * var(--ts));
 }
 
 .map__sub {
-  font: 400 calc(20px * var(--ts))/1 var(--font-num);
+  font: 400 calc(16px * var(--ts))/1.1 var(--font-num);
   color: var(--text-orange);
 }
 
 .map--wide .map__sub {
-  font-size: calc(24px * var(--ts));
+  font-size: calc(20px * var(--ts));
 }
 
 .map__actions {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+}
+
+.map:not(.map--wide) .map__actions {
+  flex-direction: column;
 }
 
 .map__actions .pbtn {
+  color: var(--text);
+  background: var(--tabbar);
   min-height: 44px;
   font-size: calc(16px * var(--ts));
 }
 
-/* ---------- The chart ---------- */
-
-.map__frame {
-  position: relative;
-  margin: 0 -16px;
-  height: max(380px, calc(100svh - 300px - env(safe-area-inset-bottom)));
-  border-top: 2px solid var(--line-dim);
-  border-bottom: 2px solid var(--line-dim);
-}
-
-.map--wide .map__frame {
-  height: 604px;
-  margin: 0 -24px;
-}
-
-@media (min-width: 1200px) {
-  /* 10c: bleed up to 48px, never past the window (between ~1400 and ~1500px the column leaves less than 48px
-     beside it). A margin's % is of the column's width, so (100% - 100vw) / 2 is minus the space beside it;
-     + 8px leaves room for half a scrollbar. */
-  .map--wide .map__frame {
-    margin: 0 max(-48px, calc((100% - 100vw) / 2 + 8px));
-  }
-}
-
-.map__scroll {
-  position: absolute;
-  inset: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: none;
-  background: linear-gradient(0deg, var(--sky-1) 0, var(--sky-3) 12%, var(--sky-4) 30%, var(--sky-5) 50%, var(--sky-6) 72%, var(--page) 100%);
-}
-
-.map__scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.map__scroll--wide {
-  overflow-x: auto;
-  overflow-y: hidden;
-  cursor: grab;
-  background: linear-gradient(90deg, var(--sky-1) 0, var(--sky-3) 14%, var(--sky-4) 32%, var(--sky-5) 52%, var(--sky-6) 74%, var(--page) 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-}
-
-.map__scroll--wide:active {
-  cursor: grabbing;
-}
-
-.map__scroll:focus-visible {
-  outline: 2px dashed var(--blue);
-  outline-offset: -4px;
-}
-
-.map__chart {
-  position: relative;
-  background-image: url(/sprites/stars-far.png);
-  background-size: 256px 256px;
-}
-
-.map__belt {
-  position: absolute;
-  background-repeat: repeat-x;
-  background-position: center;
-  image-rendering: pixelated;
-  opacity: 0.8;
-  pointer-events: none;
-}
-
-.map--wide .map__belt {
-  background-repeat: repeat-y;
-}
-
-.map__helio {
-  position: absolute;
-  background: linear-gradient(180deg, transparent, rgb(var(--glow-orange) / 0.16) 40%, rgb(var(--glow-blue) / 0.16) 60%, transparent);
-  pointer-events: none;
-}
-
-.map__helio--wide {
-  background: linear-gradient(90deg, transparent, rgb(var(--glow-orange) / 0.16) 40%, rgb(var(--glow-blue) / 0.16) 60%, transparent);
-}
-
-.map__beyond {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 34px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
-  pointer-events: none;
-}
-
-.map__beyond--wide {
-  left: auto;
-  right: 40px;
-  top: 250px;
-  width: 200px;
-  align-items: flex-start;
-  text-align: left;
-}
-
-.map__beyond-title {
-  font-size: calc(14px * var(--ts));
-  letter-spacing: 0.12em;
-  color: var(--text-blue);
-}
-
-.map__beyond-line {
-  font-size: calc(14px * var(--ts));
-  color: var(--text-muted);
-}
-
-.map__region {
-  position: absolute;
-  font-size: calc(14px * var(--ts));
-  line-height: 1.3;
-  letter-spacing: 0.12em;
-  white-space: pre-line;
-  color: var(--text-faint);
-  pointer-events: none;
-}
-
-/* The path: solid where the crew has flown, dashed ahead, dotted where the route wasn't taken. */
-.map__path {
-  position: absolute;
-  pointer-events: none;
-  --dash: repeating-linear-gradient(180deg, var(--c) 0 6px, transparent 6px 12px);
-  background: var(--dash);
-}
-
-.map__path--across {
-  --dash: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 12px);
-}
-
-.map__path--done {
-  --c: var(--blue);
-  background: var(--c);
-  box-shadow: 0 0 6px rgb(var(--glow-blue) / 0.55);
-}
-
-.map__path--cur {
-  --c: var(--blue);
-}
-
-.map__path--vote {
-  --c: var(--orange);
-  box-shadow: 0 0 6px rgb(var(--glow-orange) / 0.45);
-}
-
-.map__path--fut {
-  --c: var(--line-blue);
-}
-
-.map__path--skip {
-  --c: var(--window-muted-border);
-  background: repeating-linear-gradient(180deg, var(--c) 0 3px, transparent 3px 8px);
-}
-
-.map__path--skip.map__path--across {
-  background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 8px);
-}
-
 /* ---------- Stops ---------- */
 
+/* The button is the art's box, centred on the stop's spot; the name chip hangs below it (or beside it). */
 .map__node {
   position: absolute;
   z-index: 2;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  width: max(44px, var(--art-w));
+  height: max(44px, var(--art-h));
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
   padding: 0;
   font-family: var(--font-ui);
   color: var(--text);
@@ -248,32 +191,33 @@
   cursor: pointer;
 }
 
+.map__node:hover,
+.map__node:focus-visible,
+.map__node--on {
+  z-index: 3;
+}
+
 .map__art {
   display: grid;
   place-items: center;
-  padding: 4px;
-  border: 2px solid transparent;
 }
 
+/* Under the pointer a stop hops up two art pixels. */
+@media (hover: hover) {
+  .map__node:hover .map__art {
+    transform: translateY(-4px);
+  }
+}
+
+/* Where the crew is headed, and the stops up for the vote, sit in a ring of light. */
+.map__node--next .map__art,
 .map__node--vote .map__art {
-  border-color: var(--orange);
-  background: rgb(var(--glow-orange) / 0.08);
+  border-radius: 50%;
   animation: map-glow 1.6s steps(4) infinite;
 }
 
-.map__node--future .map__art,
-.map__node--teaser .map__art {
-  opacity: 0.5;
-}
-
 .map__node--skip .map__art {
-  filter: grayscale(1) brightness(0.75);
-  opacity: 0.75;
-}
-
-.map__node--on .map__art {
-  outline: 2px dashed var(--blue);
-  outline-offset: 2px;
+  filter: grayscale(1) brightness(0.7);
 }
 
 .map__node:focus-visible {
@@ -281,42 +225,46 @@
 }
 
 .map__node:focus-visible .map__chip {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--space-text);
   outline-offset: 2px;
 }
 
 .map__chip {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 3px 7px 4px;
+  padding: 3px 9px 4px;
   white-space: nowrap;
   background: var(--tabbar);
-  border: 2px solid var(--line-dim);
+  border: 2px solid var(--line-blue);
 }
 
 .map__node--visited .map__chip {
-  border-color: var(--blue-shadow);
+  border-color: var(--blue);
 }
 
+.map__node--next .map__chip,
 .map__node--vote .map__chip {
   border-color: var(--orange);
 }
 
 .map__node--on .map__chip {
-  border-color: var(--blue);
+  background: linear-gradient(180deg, var(--window-active-top), var(--window-active-bottom));
+  box-shadow: 0 0 0 2px var(--blue);
 }
 
 .map__name {
-  font-size: calc(14px * var(--ts));
-  line-height: 1.1;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.15;
 }
 
-.map__node--future .map__name,
-.map__node--teaser .map__name,
 .map__node--skip .map__name {
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 
 .map__date {
@@ -329,25 +277,16 @@
 
 .map__line {
   font-size: calc(14px * var(--ts));
-  letter-spacing: 0.1em;
   color: var(--text-orange);
 }
 
 .map__node--skip .map__line {
-  color: var(--text-faint);
-  letter-spacing: 0;
+  color: var(--text-muted);
 }
 
-.map__tech {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: calc(14px * var(--ts));
-  color: var(--text-faint);
-}
-
-.map__tech--on {
-  color: var(--text-blue);
+/* The picked stop's own line: full-strength text on its brighter chip. */
+.map__node--on .map__line {
+  color: var(--text);
 }
 
 /* ---------- The probe ---------- */
@@ -373,57 +312,6 @@
   max-width: none;
   filter: drop-shadow(0 0 4px rgb(var(--glow-blue) / 0.7));
   animation: map-bob 2.4s steps(2) infinite;
-}
-
-.map__day {
-  position: absolute;
-  left: 40px;
-  top: 14px;
-  padding: 3px 7px;
-  white-space: nowrap;
-  font: 400 calc(20px * var(--ts))/1 var(--font-num);
-  color: var(--text-orange);
-  background: var(--badge-well);
-  border: 2px solid var(--orange);
-}
-
-/* The pixel scroll indicator: down the right edge on phones, along the bottom on desktop. */
-.map__bar {
-  position: absolute;
-  right: 3px;
-  top: 8px;
-  bottom: 8px;
-  width: 8px;
-  z-index: 3;
-  background: repeating-linear-gradient(180deg, var(--well) 0 6px, var(--field) 6px 8px);
-  border: 2px solid var(--line-dim);
-  pointer-events: none;
-}
-
-.map__bar--wide {
-  top: auto;
-  left: 48px;
-  right: 48px;
-  bottom: 4px;
-  width: auto;
-  height: 8px;
-  background: repeating-linear-gradient(90deg, var(--well) 0 6px, var(--field) 6px 8px);
-}
-
-.map__thumb {
-  position: absolute;
-  left: 0;
-  right: 0;
-  background: var(--blue);
-  box-shadow:
-    inset 1px 1px 0 var(--text-blue-bright),
-    inset -1px -1px 0 var(--blue-shadow);
-}
-
-.map__bar--wide .map__thumb {
-  top: 0;
-  bottom: 0;
-  right: auto;
 }
 
 /* ---------- The stop card and Crew tech ---------- */
@@ -453,14 +341,136 @@
   outline: 2px solid var(--outline);
 }
 
+/* Crew tech on desktop: a panel under its button. */
 .map__card--wide {
   position: absolute;
   left: auto;
-  right: 0;
-  top: 130px;
+  right: 24px;
+  top: 74px;
   bottom: auto;
   width: 380px;
-  max-height: 560px;
+  max-height: calc(100% - 90px);
+}
+
+/* The picked stop on desktop: a bar along the bottom of the chart, as wide as the window. */
+.map__card--bar {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  max-height: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: max-content minmax(260px, 1fr) minmax(200px, 320px) minmax(220px, 330px);
+  grid-template-rows: auto 1fr;
+  align-content: center;
+  gap: 8px 28px;
+  min-height: calc(144px * var(--ts));
+  padding: 14px 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  /* The bar's colour and lines, painted out to both edges of the window, like the header's. */
+  border-image: linear-gradient(var(--window-border) 2px, var(--tabbar) 2px calc(100% - 2px), var(--window-border) 0) fill 0 / 0 / 0 100vw;
+}
+
+.map__card--bar .map__card-top {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-items: center;
+  gap: 20px;
+}
+
+.map__card--bar .map__card-title {
+  font-size: calc(30px * var(--ts));
+}
+
+.map__card--bar .map__way {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.map__card--bar .map__card-fact {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.map__card--bar .map__way ~ .map__card-fact {
+  grid-row: 2;
+  align-self: start;
+}
+
+.map__card--bar .map__card-probe {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+/* The vote comes first there, so it's in sight without scrolling. */
+.map__card--bar .map__card-vote {
+  order: -1;
+}
+
+.map__card--bar .map__card-extra {
+  grid-column: 4;
+  grid-row: 1 / 3;
+}
+
+@media (max-width: 1239px) {
+  .map__card--bar {
+    column-gap: 18px;
+    grid-template-columns: max-content minmax(220px, 1fr) minmax(170px, 210px) minmax(190px, 230px);
+  }
+  .map__card--bar .map__probe-box {
+    display: none;
+  }
+}
+
+/* Tablets: the probe and the tech share a column, and the chips keep to the stops' names. */
+@media (max-width: 1099px) {
+  .map__card--bar {
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 250px);
+  }
+  .map__card--bar .map__card-probe {
+    grid-row: 1;
+  }
+  .map__card--bar .map__card-extra {
+    grid-column: 3;
+    grid-row: 2;
+    justify-content: start;
+  }
+  .map--wide .map__node--teaser .map__line {
+    display: none;
+  }
+}
+
+.map__steps {
+  display: flex;
+  gap: 8px;
+}
+
+.map__steps .map__close {
+  margin: 0;
+}
+
+.map__card-extra {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* How far along the leg: the same blocks as the game's other bars. */
+.map__way {
+  height: 16px;
+  background: var(--field);
+  border: 2px solid var(--line-blue);
+}
+
+.map__way span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--blue) 0 6px, var(--blue-shadow) 6px 8px);
 }
 
 .map__card-top {
@@ -530,7 +540,7 @@
 }
 
 .map__card-probe-name {
-  font-size: calc(14px * var(--ts));
+  font-size: calc(16px * var(--ts));
 }
 
 .map__card-dist {
@@ -584,12 +594,12 @@
 }
 
 .map__card-tech-name {
-  font-size: calc(14px * var(--ts));
+  font-size: calc(16px * var(--ts));
   line-height: 1.35;
 }
 
 .map__card-tech-name span {
-  color: var(--text-faint);
+  color: var(--text-muted);
 }
 
 .map__card-tech--on .map__card-tech-name span {
@@ -606,7 +616,7 @@
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr);
   gap: 6px;
-  font-size: calc(14px * var(--ts));
+  font-size: calc(16px * var(--ts));
   line-height: 1.45;
   color: var(--text-soft);
 }
@@ -620,7 +630,7 @@
   min-height: 24px;
   display: inline-flex;
   align-items: center;
-  font-size: calc(14px * var(--ts));
+  font-size: calc(16px * var(--ts));
   color: var(--text-blue);
 }
 
@@ -643,7 +653,7 @@
 }
 
 .map__card-note {
-  font-size: calc(14px * var(--ts));
+  font-size: calc(16px * var(--ts));
   line-height: 1.45;
   color: var(--text-muted);
 }
@@ -663,7 +673,7 @@
 }
 
 .map__tech-row-name {
-  font-size: calc(14px * var(--ts));
+  font-size: calc(16px * var(--ts));
 }
 
 .map__tech-row-fx {
@@ -674,7 +684,36 @@
 
 @keyframes map-glow {
   50% {
-    box-shadow: 0 0 8px rgb(var(--glow-orange) / 0.6);
+    box-shadow: 0 0 0 6px rgb(var(--glow-orange) / 0.28);
+  }
+}
+
+@keyframes map-twinkle {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes map-sun {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes map-comet {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+    animation-timing-function: steps(90);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(calc(-100vw - 60px), 220px);
+  }
+  14.1%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(-100vw - 60px), 220px);
   }
 }
 
@@ -691,9 +730,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .map__stage::after,
+  .map__glow,
+  .map__node--next .map__art,
   .map__node--vote .map__art,
   .map__ring,
   .map__probe-art {
     animation: none;
+  }
+  .map__node--next .map__art,
+  .map__node--vote .map__art {
+    box-shadow: 0 0 0 6px rgb(var(--glow-orange) / 0.28);
+  }
+  .map__comet {
+    display: none;
   }
 }

@@ -65,6 +65,7 @@ import { dailyStats, noteSource } from "./stats";
 import type { SessionInfo } from "../shared/account";
 import { LAST_SEEN_EVERY_MS, type PingResult } from "../shared/mission";
 import type { VoteResult } from "../shared/votes";
+import type { LogStats } from "../shared/log";
 import { accountInfo, auth, readSession, renewSession } from "./auth";
 import { emailReady } from "./email";
 import { unsubscribeRoute } from "./crewEmails";
@@ -74,7 +75,7 @@ import { betaReport, credits, leaderboard, playersReport, profile, tour } from "
 import { capCheck, capCount, capReport } from "./caps";
 import { deviceCookie, readDevice } from "./device";
 import { contentPage, countShare, crewCard, crewInfo, crewLink, crewPage, shareReport } from "./share";
-import { ackWarning, heldNow, pruneModeration, standingFor } from "./moderation";
+import { HIDDEN_ACCOUNTS, ackWarning, heldNow, pruneModeration, standingFor } from "./moderation";
 import { inboxRoute, pruneMessages, unreadCount } from "./messages";
 import { pruneAnnouncements } from "./announce";
 import { sendDigest } from "./digest";
@@ -393,9 +394,42 @@ async function missionLog(env: Env, url: URL): Promise<Response> {
       // keep null
     }
     const day = r.started_at === null ? null : Math.floor((r.at - r.started_at) / 86_400_000) + 1;
+    if (data && typeof data === "object") {
+      // Ids kept for the ticker's name rule (worker/news.ts); no page needs them.
+      delete (data as Record<string, unknown>).device;
+      delete (data as Record<string, unknown>).account;
+    }
     return { id: r.id, at: r.at, day, kind: r.kind, title: r.title, body: r.body, data };
   });
-  return json({ entries: list, more: rows.results.length > LOG_PAGE });
+  return json({
+    entries: list,
+    more: rows.results.length > LOG_PAGE,
+    ...(cursor === Number.MAX_SAFE_INTEGER && {
+      stats: await logStats(env).catch((err) => (console.error("log stats failed", err), null)), // the log itself still shows
+    }),
+  });
+}
+
+/** The log page's crew stats (prompt 344): counts over the whole tour, and who woke the probe most
+ * (signed-in crew by their name now; never anyone hidden or banned). */
+async function logStats(env: Env): Promise<LogStats> {
+  const tour = `mission_id >= (SELECT MAX(id) FROM missions WHERE stop IS NULL OR stop = 'mars')`;
+  const [counts, wakers] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT COUNT(CASE WHEN kind = 'vote_result' AND CASE WHEN json_valid(data) THEN json_extract(data, '$.total') END > 0 THEN 1 END) AS votes,
+              COUNT(CASE WHEN kind = 'goal' THEN 1 END) AS goals,
+              COUNT(CASE WHEN kind = 'milestone' THEN 1 END) AS milestones,
+              COUNT(CASE WHEN kind = 'probe_woken' THEN 1 END) AS woken
+       FROM log_entries WHERE ${tour}`,
+    ),
+    env.DB.prepare(
+      `SELECT a.name AS name, COUNT(*) AS n FROM log_entries l
+       JOIN devices d ON d.id = CASE WHEN json_valid(l.data) THEN json_extract(l.data, '$.device') END JOIN accounts a ON a.id = d.account_id
+       WHERE l.kind = 'probe_woken' AND l.${tour} AND a.id NOT IN (${HIDDEN_ACCOUNTS})
+       GROUP BY a.id ORDER BY n DESC, MAX(l.id) DESC LIMIT 3`,
+    ).bind(Date.now()),
+  ]);
+  return { ...(counts.results[0] as Omit<LogStats, "wakers">), wakers: wakers.results as LogStats["wakers"] };
 }
 
 async function admin(request: Request, env: Env, action: string): Promise<Response> {

@@ -31,12 +31,16 @@ interface ThemeState {
 let state: ThemeState = { theme: readSaved() ?? systemTheme(), saved: readSaved() !== null };
 const listeners = new Set<() => void>();
 
+/** The browser's own bar takes the top step of the sky (--sky-1): each theme's, in the planet's colours (planetTheme.ts). */
+export function syncThemeColour() {
+  const sky = getComputedStyle(document.documentElement).getPropertyValue("--sky-1").trim();
+  if (sky) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sky);
+}
+
 function apply(next: ThemeState) {
   state = next;
   document.documentElement.dataset.theme = next.theme;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  // The top step of the sky in each theme (--sky-1).
-  meta?.setAttribute("content", next.theme === "light" ? "#b8dcff" : "#0e1a40");
+  syncThemeColour();
   listeners.forEach((fn) => fn());
 }
 

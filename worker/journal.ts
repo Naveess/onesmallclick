@@ -16,6 +16,7 @@ import { stopName } from "../shared/campaign";
 import { LEG_MILESTONES } from "../shared/content";
 import { utcDay } from "../shared/mission";
 import { withMiles } from "../shared/units";
+import { withProbeStyle } from "./planet";
 
 interface Post {
   date: string;
@@ -307,9 +308,11 @@ export async function journalRoute(request: Request, env: Env, url: URL, ctx: Ex
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const path = url.pathname.replace(/\/$/, "") || "/";
   const cache = isLocal(url) ? null : caches.default;
-  const key = new Request(`${url.origin}${path}`);
+  // "plain": what's kept has no planet colours, they go on as the page goes out (a kept page would hold on to old ones,
+  // or to somebody's ?planet= preview).
+  const key = new Request(`${url.origin}${path}?plain`);
   const hit = cache ? await cache.match(key) : undefined;
-  if (hit) return hit;
+  if (hit) return withProbeStyle(hit, env, url);
   const today = utcDay(Date.now());
   let res: Response | null = null;
   if (path === "/journal") res = await hub(env, url, today);
@@ -320,5 +323,5 @@ export async function journalRoute(request: Request, env: Env, url: URL, ctx: Ex
     else if (/^[a-z0-9-]{1,80}$/.test(rest)) res = await postPage(env, url, rest);
   }
   if (res && cache) ctx.waitUntil(cache.put(key, res.clone()));
-  return res;
+  return res && withProbeStyle(res, env, url);
 }

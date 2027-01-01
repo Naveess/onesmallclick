@@ -1,16 +1,17 @@
 // Phase 8b: the leaderboards (1g) and the profile (1j).
 //
-//   GET /api/leaderboard?board=players|countries  → BoardResult (km pushed today, UTC)
+//   GET /api/leaderboard?board=players|countries&period=day|week|month|all  → BoardResult (km pushed, UTC days)
 //   GET /api/profile                              → ProfileInfo (this browser's player)
 //
 // Both read D1's daily_km, which the Probe fills every 30 seconds. "Today" is the probe's UTC day.
-// The top of each board is worked out at most once a minute per Worker instance and reused;
-// your own row is looked up for each request.
+// Each whole board is worked out at most once a minute per Worker instance (the month's, all time's and past winners
+// every 5) and reused, and your place is read from it. Someone not on it (a guest, a hidden player) has their km
+// looked up for each request.
 
 import { rewardedCount } from "./crewRewards";
 import { BURN_TARGET_KM } from "../shared/burn";
 import type { PlayersReport } from "../shared/nudges";
-import { BOARD_TOP, type Board, type BoardResult, type BoardRow, type CreditsInfo, type ProfileInfo, type TourInfo } from "../shared/boards";
+import { BOARD_TOP, PERIODS, periodBefore, periodStart, type Board, type Period, type BoardResult, type BoardRow, type CreditsInfo, type ProfileInfo, type TourInfo } from "../shared/boards";
 import { readSession } from "./auth";
 import { readDevice } from "./device";
 import { HIDDEN_ACCOUNTS } from "./moderation";
@@ -18,6 +19,8 @@ import { medalFor, type Medal } from "../shared/medals";
 
 const DAY_MS = 86_400_000;
 const CACHE_MS = 60_000;
+/** The month's and all-time boards read far more rows and change slowly, so they're worked out less often. */
+const SLOW_CACHE_MS = 300_000;
 const cache = new Map<string, { at: number; rows: BoardRow[] }>();
 
 /** Phase A2a: someone was hidden, banned, lifted or had km removed: the boards are worked out again next time. */
@@ -37,27 +40,30 @@ async function whoIsAsking(request: Request, env: Env) {
   return { deviceId, account: signedIn?.account ?? null };
 }
 
-export async function topRows(env: Env, board: Board, day: string): Promise<BoardRow[]> {
-  const key = `${board}|${day}`;
+/** Every row of a board over a run of UTC days (both ends included), highest first. */
+async function boardRows(env: Env, board: Board, from: string, to: string, cacheMs: number, limit = -1): Promise<BoardRow[]> {
+  const key = `${board}|${from}|${to}|${limit}`;
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.rows;
+  if (hit && Date.now() - hit.at < cacheMs) return hit.rows;
+  // Yesterday's boards are never asked for again.
+  for (const [k, v] of cache) if (Date.now() - v.at > SLOW_CACHE_MS) cache.delete(k);
   let rows: BoardRow[];
   if (board === "players") {
-    // Signed-in players only (decided for 8): their km from every device, today.
+    // Signed-in players only (decided for 8): their km from every device.
     const res = await env.DB.prepare(
       `SELECT a.name AS name, a.country AS cc, SUM(d.km) AS km FROM daily_km d JOIN accounts a ON a.id = d.account_id
-       WHERE d.day = ? AND a.id NOT IN (${HIDDEN_ACCOUNTS}) GROUP BY a.id HAVING km > 0 ORDER BY km DESC, a.name LIMIT ?`,
+       WHERE d.day BETWEEN ? AND ? AND a.id NOT IN (${HIDDEN_ACCOUNTS}) GROUP BY a.id HAVING km > 0 ORDER BY km DESC, a.name LIMIT ?`,
     )
-      .bind(day, Date.now(), BOARD_TOP)
+      .bind(from, to, Date.now(), limit)
       .all<{ name: string; cc: string | null; km: number }>();
     rows = res.results.map((r, i) => ({ rank: i + 1, cc: r.cc, name: r.name, km: r.km }));
   } else {
     // Signed-in crew only (Nav, prompt 91: it promotes signing up), each for their account's country.
     const res = await env.DB.prepare(
       `SELECT a.country AS cc, SUM(d.km) AS km FROM daily_km d JOIN accounts a ON a.id = d.account_id
-       WHERE d.day = ? AND a.id NOT IN (${HIDDEN_ACCOUNTS}) GROUP BY cc HAVING cc IS NOT NULL AND km > 0 ORDER BY km DESC, cc`,
+       WHERE d.day BETWEEN ? AND ? AND a.id NOT IN (${HIDDEN_ACCOUNTS}) GROUP BY cc HAVING cc IS NOT NULL AND km > 0 ORDER BY km DESC, cc LIMIT ?`,
     )
-      .bind(day, Date.now())
+      .bind(from, to, Date.now(), limit)
       .all<{ cc: string; km: number }>();
     rows = res.results.map((r, i) => ({ rank: i + 1, cc: r.cc, name: r.cc, km: r.km }));
   }
@@ -65,10 +71,35 @@ export async function topRows(env: Env, board: Board, day: string): Promise<Boar
   return rows;
 }
 
+/** A period's whole board, up to `day`. */
+export function topRows(env: Env, board: Board, day: string, period: Period = "day"): Promise<BoardRow[]> {
+  return boardRows(env, board, periodStart(period, day), day, period === "day" || period === "week" ? CACHE_MS : SLOW_CACHE_MS);
+}
+
+/** What one device or account pushed in each period, for someone who isn't on the board. */
+async function kmByPeriod(env: Env, column: "account_id" | "device_id", id: string, day: string): Promise<Record<Period, number>> {
+  const row = await env.DB.prepare(
+    `SELECT COALESCE(SUM(km), 0) AS "all", COALESCE(SUM(CASE WHEN day >= ? THEN km END), 0) AS month,
+       COALESCE(SUM(CASE WHEN day >= ? THEN km END), 0) AS week, COALESCE(SUM(CASE WHEN day = ? THEN km END), 0) AS day
+     FROM daily_km WHERE ${column} = ? AND day <= ?`,
+  )
+    .bind(periodStart("month", day), periodStart("week", day), day, id, day)
+    .first<Record<Period, number>>();
+  return row ?? { day: 0, week: 0, month: 0, all: 0 };
+}
+
 export async function leaderboard(request: Request, env: Env, url: URL, day: string): Promise<Response> {
   const board: Board = url.searchParams.get("board") === "countries" ? "countries" : "players";
-  const asking = await whoIsAsking(request, env);
-  const all = await topRows(env, board, day);
+  const period = PERIODS.find((p) => p === url.searchParams.get("period")) ?? "day";
+  const before = periodBefore(period, day);
+  const [asking, winners, ...boards] = await Promise.all([
+    whoIsAsking(request, env),
+    before ? boardRows(env, board, before.from, before.to, SLOW_CACHE_MS, 1) : [],
+    ...PERIODS.map((p) => topRows(env, board, day, p)),
+  ]);
+  const on = (p: Period) => boards[PERIODS.indexOf(p)];
+  const all = on(period);
+  const places: BoardResult["places"] = { day: null, week: null, month: null, all: null };
   let me: BoardRow | null = null;
   let ghostRank: number | null = null;
 
@@ -79,50 +110,32 @@ export async function leaderboard(request: Request, env: Env, url: URL, day: str
     const acct = asking.account;
     const cc = acct?.country ?? device?.country ?? null;
     if (board === "countries") {
-      const row = all.find((r) => r.cc === cc);
-      me = row ?? (cc ? { rank: null, cc, name: cc, km: 0 } : null);
-    } else if (acct) {
-      const mine = await env.DB.prepare(`SELECT COALESCE(SUM(km), 0) AS km FROM daily_km WHERE day = ? AND account_id = ?`)
-        .bind(day, acct.id)
-        .first<{ km: number }>();
-      const km = mine?.km ?? 0;
-      let rank: number | null = null;
-      if (km > 0) {
-        const above = await env.DB.prepare(
-          `SELECT COUNT(*) AS n FROM (SELECT SUM(km) AS s FROM daily_km WHERE day = ? AND account_id IS NOT NULL
-             GROUP BY account_id HAVING s > ?)`,
-        )
-          .bind(day, km)
-          .first<{ n: number }>();
-        rank = (above?.n ?? 0) + 1;
-      }
-      me = { rank, cc, name: acct.name, km };
+      for (const p of PERIODS) places[p] = on(p).find((r) => r.cc === cc)?.rank ?? null;
+      me = all.find((r) => r.cc === cc) ?? (cc ? { rank: null, cc, name: cc, km: 0 } : null);
     } else {
-      // A guest isn't on the Players board; their row says how to get on it, and where they'd be (phase G1).
-      const mine = await env.DB.prepare(`SELECT COALESCE(SUM(km), 0) AS km FROM daily_km WHERE day = ? AND device_id = ?`)
-        .bind(day, asking.deviceId)
-        .first<{ km: number }>();
-      const km = mine?.km ?? 0;
-      me = { rank: null, cc, name: device?.name ?? "", km };
-      if (km > 0) {
-        const above = await env.DB.prepare(
-          `SELECT COUNT(*) AS n FROM (SELECT SUM(km) AS s FROM daily_km WHERE day = ? AND account_id IS NOT NULL
-             GROUP BY account_id HAVING s > ?)`,
-        )
-          .bind(day, km)
-          .first<{ n: number }>();
-        ghostRank = (above?.n ?? 0) + 1;
+      const mine = (p: Period) => (acct ? on(p).find((r) => r.name === acct.name) : undefined);
+      // Everyone's row comes from the same saved board, so your place and the list always agree. Off the board (a guest,
+      // a hidden player, or a first push in the last minute) it's your own km against it: where you'd be.
+      const off = PERIODS.every(mine) ? null : await kmByPeriod(env, acct ? "account_id" : "device_id", acct?.id ?? asking.deviceId, day);
+      for (const p of PERIODS) {
+        places[p] = mine(p)?.rank ?? (off && off[p] > 0 ? on(p).filter((r) => r.km > off[p]).length + 1 : null);
       }
+      // A guest isn't on the Players board; their row says how to get on it, and where they'd be (phase G1).
+      me = mine(period) ?? { rank: acct ? places[period] : null, cc, name: acct?.name ?? device?.name ?? "", km: off?.[period] ?? 0 };
+      if (!acct) ghostRank = places[period];
     }
   }
 
   const body: BoardResult = {
     board,
+    period,
     day,
-    rows: board === "players" ? all : all.slice(0, BOARD_TOP),
+    rows: all.slice(0, BOARD_TOP),
     me,
     signedIn: asking?.account != null,
     ghostRank,
+    places,
+    winner: winners[0] ?? null,
   };
   return json(body);
 }

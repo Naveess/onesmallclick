@@ -5,6 +5,7 @@ import type { CollectResult, Gift, InboxItem } from "../../shared/messages";
 import { collectGift, loadInbox, markRead } from "../game/store";
 import { LocalTime } from "./LocalTime";
 import { PixelButton } from "./PixelButton";
+import { MenuIcon } from "./MenuIcon";
 import { PixelIcon } from "./PixelIcon";
 import "./ShareSheet.css";
 import "./Inbox.css";
@@ -17,24 +18,23 @@ const credits = (n: number) => n.toLocaleString("en-GB");
 const giftText = (g: Gift) => ("credits" in g ? `${credits(g.credits)} credits` : `the ${BADGE_INFO[g.badge]?.name ?? g.badge} badge`);
 
 /** The envelope. `wide`: the desktop header's text style (icon and "Messages"). */
-export function InboxButton({ unread, wide }: { unread: number; wide?: boolean }) {
+export function InboxButton({ unread }: { unread: number }) {
   const [open, setOpen] = useState(false);
   const label = unread > 0 ? `Messages, ${unread} new` : "Messages";
   return (
     <>
       <button
         type="button"
-        className={wide ? "game-nav__item inbox-btn inbox-btn--wide" : "game-head__profile inbox-btn"}
+        className="game-tools__btn inbox-btn"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={wide ? undefined : label}
+        aria-label={label}
+        title={label}
       >
-        <PixelIcon name="mail" size={18} tone={unread > 0 ? "orange" : wide ? "muted" : "blue"} />
-        {wide && <span>Messages</span>}
+        <MenuIcon name="mail" />
         {unread > 0 && (
-          <span className="inbox-btn__count" aria-hidden={wide ? undefined : true}>
+          <span className="inbox-btn__count" aria-hidden="true">
             {unread > 9 ? "9+" : unread}
-            {wide && <span className="visually-hidden"> new</span>}
           </span>
         )}
       </button>

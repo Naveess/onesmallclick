@@ -10,6 +10,7 @@
 //
 // Link-preview robots only fetch /c/<code>; visits are counted by the app (robots don't run it).
 
+import { pageStyle } from "./planet";
 import { notePlayerNet, rewardedCount } from "./crewRewards";
 import { BADGE_INFO, type BadgeId } from "../shared/badges";
 import { stop as campaignStop, stopName } from "../shared/campaign";
@@ -298,11 +299,20 @@ export async function crewPage(request: Request, env: Env, url: URL): Promise<Re
   return new Response(res.body, { status: 200, headers });
 }
 
-/** A content page with its preview links made absolute. */
+/** A content page with its preview links made absolute and its planet's colours added (prompt 350, worker/planet.ts). */
 export async function contentPage(request: Request, env: Env, url: URL): Promise<Response> {
-  const res = await env.ASSETS.fetch(request);
-  if (!(res.headers.get("Content-Type") ?? "").includes("text/html")) return res;
-  return absolutize(new HTMLRewriter(), url.origin).transform(res);
+  // The colours change while the file doesn't, so the file's own version tag says nothing: never answer "not modified".
+  const ask = new Request(request);
+  ask.headers.delete("If-None-Match");
+  ask.headers.delete("If-Modified-Since");
+  const [file, style] = await Promise.all([env.ASSETS.fetch(ask), pageStyle(env, url)]);
+  if (!(file.headers.get("Content-Type") ?? "").includes("text/html")) return file;
+  const res = new Response(file.body, file);
+  res.headers.delete("ETag");
+  res.headers.delete("Last-Modified");
+  const rewriter = absolutize(new HTMLRewriter(), url.origin);
+  if (style) rewriter.on("head", { element: (el) => void el.append(style, { html: true }) });
+  return rewriter.transform(res);
 }
 
 /** /admin: shares and visits per day, moment and channel over the last 7 days, and (phase S2) the K-factor. */

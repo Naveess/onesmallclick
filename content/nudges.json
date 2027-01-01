@@ -2,7 +2,7 @@
   "_about": "Phase G1 (prompts 89-93): the sign-in nudges for guests. Wording approved by Nav (prompt 93). {launch} is content/beta.json's launchShort; the Early Beta lines show only until its endsAt. Fill-ins: {rank}, {km}, {country}.",
   "chip": "Guest · Save progress",
   "chipWide": "Guest · Save progress",
-  "ghost": "You'd be #{rank} today · sign in to claim your spot",
+  "ghost": "You'd be #{rank} {when} · sign in to claim your spot",
   "ghostZero": "Push today, then sign in to get on the board",
   "countries": "Only signed-in crew count for their country. Sign in to add your km to {country}.",
   "progressTitle": "You've pushed {km} km",

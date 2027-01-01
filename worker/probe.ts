@@ -3815,6 +3815,12 @@ export class Probe extends DurableObject<Env> {
     };
   }
 
+  /** Prompt 350: how far along which leg, for the plain HTML pages' colours (worker/planet.ts). */
+  async place(): Promise<{ from: string; to: string; progress: number }> {
+    const m = this.mission;
+    return { from: m.fromStop, to: m.stop, progress: m.arrivedAt !== null ? 1 : distanceAt(this.moving(), this.now()) / m.routeKm };
+  }
+
   /** Today's UTC day by the probe's clock (the leaderboards and profile use it, so /admin clock moves agree). */
   async boardDay(): Promise<string> {
     return utcDay(this.now());

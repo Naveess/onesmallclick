@@ -23,16 +23,6 @@ const DRAWN_R: Record<string, number> = {
   arrokoth: 14,
 };
 
-/** The asteroid and Kuiper belts: PixelLab's rock clusters (6 Dec round, prompt 227) repeated along the strip at 1×,
- * across (phone) or down (desktop, the tile turned a quarter). Returned as background styles. */
-const BELTS = { asteroid: [28, 12], kuiper: [28, 13] } as const;
-export function beltArt(belt: keyof typeof BELTS, across: boolean): { backgroundImage: string; backgroundSize: string } {
-  const [w, h] = BELTS[belt];
-  return across
-    ? { backgroundImage: `url(/sprites/flight/belt-${belt}.png)`, backgroundSize: `${w}px ${h}px` }
-    : { backgroundImage: `url(/sprites/flight/belt-${belt}-v.png)`, backgroundSize: `${h}px ${w}px` };
-}
-
 /** Each stop's picture on the chart. */
 export function stopArt(id: string): StopArt {
   switch (id) {
