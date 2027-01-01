@@ -1,4 +1,4 @@
-# 377: Start How to play
+# 384: Start How to play
 
 (Mock-ups for /how-to-play, the second page of prompt 374.)
 
