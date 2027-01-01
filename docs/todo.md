@@ -15,7 +15,6 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - **Next in the design chat:** (prompts 352, 358, 359) the share window: LIVE (prompt 360, version 92d8b76b). What your friends will see (the message over the link's real preview picture), pixel app icons, a podium picture for ranks.
 - **Discord (prompts 381-383):** the server is set up and the game links its #welcome invite. Nav still to do: two-factor sign-in on the owner's Discord account, the first hello in #crew-chat, the join test with a second account, the new invite on the socials, then take Administrator off the Mission Control bot and remove its saved token. Keep the bot in the server: it made the invite.
 - **Admin A, stage 2 (prompt 394):** Overview and Community are built on the branch, NOT live; no migration. Next, each on Nav's word: stage 3 Players and Flags, 4 Stats and Messages, 5 Game and Save states (before the 16 Jan rehearsal). Next prompt number: 395.
-- **Waiting for Nav's OK:** turn off the font's joined "fi" and "fl" on the whole site (they read as a capital A: "final hour", "flight", "first"). One CSS rule in src/styles and one in src/content, then a look at the tight labels.
 - **Before the rehearsal:** check-goal.mjs (the bonus, 2 lines) and check-broadcast.mjs (who gets the alert, 7 lines) fail on main too; find out whether it's the scripts (guests are only saved from their first tap since F1b) or the game.
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 

@@ -67,7 +67,7 @@ export function landingPage({ copy, beta, community, postcards, flags, cssVersio
     <link rel="icon" href="/app/app-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/app/apple-touch-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/pixelify-sans-latin-2.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jersey-10-digits.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       (function () {

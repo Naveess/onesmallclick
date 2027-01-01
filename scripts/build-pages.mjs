@@ -220,7 +220,7 @@ function headHtml({ path, title, description, image = "default", noindex = false
     <link rel="icon" href="/sprites/probe.png" type="image/png" />
     <link rel="icon" href="/app/app-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/app/apple-touch-180.png" />
-    <link rel="preload" href="/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/pixelify-sans-latin-2.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jersey-10-digits.woff2" as="font" type="font/woff2" crossorigin />
     <!-- The saved theme, else the system setting (same key as the game: src/theme.ts). -->
     <script>

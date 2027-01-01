@@ -6,12 +6,6 @@
   background: linear-gradient(180deg, var(--sky-4), var(--sky-6)); /* plain: no stars behind the words */
 }
 
-/* The font's joined "fi" and "fl" read as a capital A ("flag" as "Aag"). !important: every `font:` shorthand turns them back on. */
-.adm,
-.adm * {
-  font-variant-ligatures: none !important;
-}
-
 .adm__side {
   background: var(--tabbar);
   border-bottom: 2px solid var(--line-blue);
