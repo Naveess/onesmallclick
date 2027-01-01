@@ -7,6 +7,7 @@ import "./game/share";
 import { App } from "./App";
 import { CrashScreen, watchErrors } from "./components/CrashScreen";
 import { startApp } from "./game/push";
+import { startPlanetTheme } from "./game/planetTheme";
 import { soundRouteChanged, startSound } from "./game/sound";
 import { watchPath } from "./router";
 import "./styles/fonts.css";
@@ -14,6 +15,7 @@ import "./styles/theme.css";
 import "./styles/base.css";
 
 watchErrors();
+startPlanetTheme(); // prompt 347: the destination's colours, before the first render
 startApp(); // the service worker and the install prompt (phase Q1b-2)
 startSound(); // phase AU1: audio starts at the first tap
 watchPath(soundRouteChanged);

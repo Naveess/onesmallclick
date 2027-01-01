@@ -201,7 +201,7 @@ for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
     for (const path of GAME_PAGES) {
       await cdp("Page.navigate", { url: base + path });
       await wait(5000);
-      await js(`document.querySelector(".sky")?.classList.add("sky--${look}"); true`);
+      await js(`document.querySelector(".sky")?.classList.add("sky--own", "sky--${look}"); true`);
       await wait(300);
       const r = await js(MEASURE);
       if (!r) {
@@ -210,6 +210,23 @@ for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
       }
       if (process.env.VIS_DUMP) for (const l of r.low) console.log(`LOW	${theme}	${path} (${look})	${l}`);
       check(r.low.length === 0, `${path} at ${w} (${theme}, ${look} sky): text contrast${r.low.length ? ": " + [...new Set(r.low)].slice(0, 12).join("; ") : ""}`);
+    }
+  }
+}
+
+// Prompt 347: the game pages in planet colours (?planet=, src/game/planetTheme.ts). scripts/check-planets.mjs checks every
+// leg's colours by the numbers; this looks at real pages in one warm and one cool planet, halfway and there.
+for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+  for (const planet of ["planet=mars&at=50", "planet=uranus"]) {
+    for (const path of GAME_PAGES) {
+      await cdp("Page.navigate", { url: `${base}${path}?${planet}` });
+      await wait(5000);
+      const r = await js(MEASURE);
+      const themed = await js(`!!document.getElementById("planet-theme")?.textContent`);
+      if (process.env.VIS_DUMP && r) for (const l of r.low) console.log(`LOW	${theme}	${path} (${planet})	${l}`);
+      check(!!r && themed && r.low.length === 0, `${path} at ${w} (${theme}, ${planet}): in the planet's colours, text contrast${r?.low.length ? ": " + [...new Set(r.low)].slice(0, 12).join("; ") : ""}`);
     }
   }
 }

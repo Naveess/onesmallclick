@@ -197,3 +197,7 @@
   --space-dusk: #140b14;      /* the window's gradient ends in a dark red near Mars */
   --glow-mars: 255 140 80;    /* rgba(255,140,80,.3): the soft glow behind Mars */
 }
+
+/* Planet themes (approved by Nav 2027-01-01, prompts 346-347, agreed exception to the locked palette).
+   The sky, panel and quiet-text colours above move to the destination's hue as the probe gets closer, keeping their
+   brightness. They are worked out from these values, not listed here: see shared/planets.ts. */
