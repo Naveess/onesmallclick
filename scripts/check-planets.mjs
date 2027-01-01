@@ -4,7 +4,7 @@
 // the colours the last one ended in; the blue and orange of actions and signal are never touched.
 //   node scripts/check-planets.mjs
 import { readFileSync } from "node:fs";
-import { PANEL_TOKENS, PLANET_PALETTES, PLANET_TOKENS, SKY_TOKENS, luminance, planetColours, planetMix } from "../shared/planets.ts";
+import { PANEL_TOKENS, PLANET_PALETTES, PLANET_TOKENS, SKY_TOKENS, luminance, planetColours, planetCss, planetMix, previewPlace, themeBase } from "../shared/planets.ts";
 
 const ROOT = new URL("..", import.meta.url);
 const css = readFileSync(new URL("src/styles/theme.css", ROOT), "utf-8");
@@ -68,6 +68,15 @@ const joined = legs.every(([from, to]) => {
   return PLANET_TOKENS.every((n) => a[n] === b[n]);
 });
 check(joined, "each leg starts in the colours the last one ended in, and the first in today's blue");
+
+const own = themeBase(css);
+check(["dark", "light"].every((mode) => PLANET_TOKENS.every((n) => own[mode][n] === BASE[mode][n])), "the Worker reads the same colours out of theme.css");
+check(planetCss(own, { from: "earth", to: "mars", progress: 0 }) === "", "no rules at all while the colours are the site's own");
+check(planetCss(own, { from: "nowhere", to: "constructor", progress: 1 }) === "", "a made-up stop changes nothing");
+const jupiter = planetCss(own, { from: "jupiter", to: "jupiter", progress: 1 });
+check(jupiter.includes('[data-theme="light"]') && !/undefined|NaN|[<>]/.test(jupiter), `a stop's rules are whole (${jupiter.length} characters)`);
+const ask = (q) => previewPlace(new URLSearchParams(q), (id) => stops.find((s) => s.id === id)?.from);
+check(ask("planet=jupiter&at=40")?.progress === 0.4 && ask("planet=jupiter").from === "ceres" && ask("planet=toString") === null && ask("") === null, "?planet= takes real stops only");
 
 console.log(failures ? `\n${failures} failed` : "\nAll passed");
 process.exit(failures ? 1 : 0);

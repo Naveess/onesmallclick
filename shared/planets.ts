@@ -3,7 +3,7 @@
 // flight view. A leg starts in the colours of the stop it left and turns into the destination's as the probe gets there.
 //
 // Each colour keeps the brightness it has in src/styles/theme.css and only its hue and strength move, so contrast stays
-// as it was. Pure maths, no browser: src/game/planetTheme.ts puts it on the page, scripts/check-planets.mjs checks it.
+// as it was. Pure maths, no browser: src/game/planetTheme.ts puts it on the page (worker/planet.ts for the plain HTML pages), scripts/check-planets.mjs checks it.
 
 export interface PlanetPalette {
   /** Hue in OKLCH degrees (35 rust, 180 sea green, 262 the site's own blue). */
@@ -147,4 +147,51 @@ export function planetNebula(from: string, to: string, mix: number): string {
   const [a, b] = [from, to].map((id) => ({ grey: 0, sepia: 0, ...(PLANET_PALETTES[id]?.nebula ?? { turn: 0, saturate: 1 }) }));
   const n = (k: "turn" | "saturate" | "grey" | "sepia") => +blend(a[k], b[k], mix).toFixed(2);
   return `grayscale(${n("grey")}) sepia(${n("sepia")}) hue-rotate(${n("turn")}deg) saturate(${n("saturate")})`;
+}
+
+// ---------- The stylesheet ----------
+
+export interface Place {
+  from: string;
+  to: string;
+  /** 0..1 of the leg, 1 in orbit. */
+  progress: number;
+}
+
+export type ThemeBase = Record<"dark" | "light", Record<string, string>>;
+
+/** The changing colours as src/styles/theme.css gives them, from its text. */
+export function themeBase(css: string): ThemeBase {
+  const read = (mode: string) => {
+    const at = css.indexOf(`[data-theme="${mode}"] {`);
+    const found = Object.fromEntries([...css.slice(at, css.indexOf("\n}", at)).matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1], m[2]]));
+    return Object.fromEntries(PLANET_TOKENS.filter((n) => found[n]).map((n) => [n, found[n]]));
+  };
+  return { dark: read("dark"), light: read("light") };
+}
+
+/** The rules that put a place's colours over theme.css, on the root only; "" when they're the site's own. */
+export function planetCss(base: ThemeBase, { from, to, progress }: Place): string {
+  const mix = planetMix(progress);
+  const known = (id: string) => Object.hasOwn(PLANET_PALETTES, id);
+  if (mix === 0 ? !known(from) : !known(from) && !known(to)) return "";
+  const list = (colours: Record<string, string>) => Object.entries(colours).map(([n, c]) => `${n}:${c}`).join(";");
+  return (["dark", "light"] as const)
+    .map((mode) => {
+      const dark = mode === "dark";
+      const root = `:root[data-theme="${mode}"]`;
+      const own = list(Object.fromEntries(SKY_TOKENS.map((n) => [n, base[mode][n]])));
+      // .sky--own (src/components/Sky.tsx): a sky the player picked, and the safe, milestone and arrival skies, keep their own colours.
+      return `${root}{${list(planetColours(base[mode], mode, from, to, mix))}${dark ? `;--nebula-filter:${planetNebula(from, to, mix)}` : ""}}${root} .sky--own{${own}${dark ? ";--nebula-filter:none" : ""}}`;
+    })
+    .join("");
+}
+
+/** ?planet=jupiter, or ?planet=jupiter&at=40 for 40% of the way there: look at a stop's colours without waiting. */
+export function previewPlace(q: URLSearchParams, fromOf: (id: string) => string | string[] | undefined): Place | null {
+  const to = q.get("planet");
+  if (!to || (to !== "earth" && !Object.hasOwn(PLANET_PALETTES, to))) return null;
+  const from = fromOf(to);
+  const at = Number(q.get("at") ?? 100);
+  return { from: (Array.isArray(from) ? from[0] : from) ?? "earth", to, progress: Number.isFinite(at) ? at / 100 : 1 };
 }

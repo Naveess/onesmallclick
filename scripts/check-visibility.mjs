@@ -214,14 +214,17 @@ for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
   }
 }
 
+// Prompt 350: the plain HTML pages that follow the probe too (worker/planet.ts); the guides and milestone pages are
+// always in their own planet's colours, so PAGES above already looks at those.
+const FOLLOW_PAGES = ["/?about", "/how-to-play", "/tour", "/faq", "/about", "/journal"];
 // Prompt 347: the game pages in planet colours (?planet=, src/game/planetTheme.ts). scripts/check-planets.mjs checks every
 // leg's colours by the numbers; this looks at real pages in one warm and one cool planet, halfway and there.
 for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
   await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
   for (const planet of ["planet=mars&at=50", "planet=uranus"]) {
-    for (const path of GAME_PAGES) {
-      await cdp("Page.navigate", { url: `${base}${path}?${planet}` });
+    for (const path of [...GAME_PAGES, ...FOLLOW_PAGES]) {
+      await cdp("Page.navigate", { url: `${base}${path}${path.includes("?") ? "&" : "?"}${planet}` });
       await wait(5000);
       const r = await js(MEASURE);
       const themed = await js(`!!document.getElementById("planet-theme")?.textContent`);

@@ -16,6 +16,7 @@ import { stopName } from "../shared/campaign";
 import { LEG_MILESTONES } from "../shared/content";
 import { utcDay } from "../shared/mission";
 import { withMiles } from "../shared/units";
+import { probeStyle } from "./planet";
 
 interface Post {
   date: string;
@@ -164,12 +165,13 @@ const playCta = `      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play
 
 /** The shell with this page's path, title, description and body. */
 async function render(env: Env, url: URL, o: { path: string; title: string; description: string; body: string; noindex: boolean }): Promise<Response> {
-  const shell = await (await env.ASSETS.fetch(new Request(new URL("/_journal", url)))).text();
+  const [shell, style] = await Promise.all([env.ASSETS.fetch(new Request(new URL("/_journal", url))).then((r) => r.text()), probeStyle(env, url)]);
   let html = shell
     .replaceAll("__J_PATH__", esc(o.path))
     .replaceAll("__J_TITLE__", esc(o.title))
     .replaceAll("__J_DESC__", esc(o.description))
     .replace("<!--J_BODY-->", o.body)
+    .replace("</head>", `${style}</head>`) // prompt 350: the probe's planet colours
     // Link previews want full addresses (as worker/share.ts does for the other content pages).
     .replace(/(<meta property="og:(?:image|url)" content=")\//g, `$1${url.origin}/`);
   if (o.noindex) html = html.replace(/<link rel="canonical"[^>]*\/>/, '<meta name="robots" content="noindex" />');
