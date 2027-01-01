@@ -10,7 +10,7 @@
   - Their dot colours come from the palette.
   - Each has a drafted arrival line in `BLURBS`, which Nav can change.
   - They're on /kit.
-- **PixelLab: 18 generations left**, nothing needs them.
+- **PixelLab: 5 generations ready on 1 Jan** (5 more a night, up to 20), nothing needs them.
 - **Still to draw (free, in code):** the eight later skies and paints in section 2 below, the trails excepted. Three of them are pattern paints (Ice-crack, Patchwork, Heart), which need a small addition to src/game/paint.ts. Several need colours outside the palette (teal, the orange haze), which need Nav's OK. Only Ice-crack (Europa) is needed by ~end of April; the rest are for legs months later.
 
 

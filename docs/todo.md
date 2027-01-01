@@ -3,11 +3,11 @@
 One flat list, in order. Tick items off or delete them when done; history lives in docs/changelog.md and docs/plan.md. Rewritten 2026-12-06 (prompt 169) to cut sub-tasks: finished items and the payday checklist are gone.
 
 ## Start here
-(Synced with the hub's 29 Dec plan, prompt 321; the hub was updated with the 31 Dec release, prompt 338.)
+(Synced with the hub's 29 Dec plan, prompt 321; the hub was updated with the 31 Dec and 1 Jan releases, prompt 364.)
 - **Live:** https://onesmallclick.io, version `04bb6c11` (tag `map-motion-live` on b8362c7, prompt 363, 1 Jan). Everything built is live and nothing is waiting to deploy; newest migration 0029 (next 0030). `git pull` first: other sessions push here too.
 - **Newest full backup:** `full-2026-12-28` (prompt 316), on onesmallclick@gmail.com › Drive › "OneSmallClick full backups" (Drive keeps the newest two).
 - **AdSense:** Nav requested a new review on 29 Dec (docs/plan.md "AD1"). Waiting for the reply.
-- **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 364.
+- **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 365.
 - **Design chat (prompts 336-345):** the phone header, the pixel art icons, the new map (`/map`) and the new log (`/log`) are LIVE (prompt 345, version 1f53037b). The planet colour themes (prompts 346-347, version B, gradual) are LIVE (prompt 348, version 78f614de); the landing and reading pages (prompts 349-350, milestones with A, `worker/planet.ts`) are LIVE (prompt 353, and the journal's fix, prompt 354, version 4b9e3af1); preview any planet with `?planet=jupiter&at=40`.
 - **The ranks page (prompts 351, 355, 356):** built as A, the podium, with Today, This week, This month and All time for players and countries; no migration; LIVE (prompt 357, version 3b885691). The share texts now say which board ("this week's OneSmallClick board").
 - **The map's motion (prompts 361-362):** built, all four ideas; LIVE (prompt 363, version 04bb6c11). Turning planets (Jupiter, Saturn and the rest, like Earth and Mars) would need PixelLab art.
@@ -39,7 +39,7 @@ Done and live: everything up to AD1a-c, J1-J3, the darker landing button, Ceres'
 7. [ ] **February:** watch and fix (/admin Stats and Flags, bug reports, the journal). Mars ~1 Mar, Ceres/Vesta ~end of March.
 8. [ ] **EG: Europa and Ganymede** (docs/plan.md "EG"): plan in February, build in March, live before the crew reaches Jupiter (~end of April). Then Saturn and Titan.
 9. [ ] **9b** once AdSense approves: the four dashboard steps (docs/plan.md "Phase 9b as built"), Nav approves content/ads.json, ads on.
-10. [ ] **Later, after launch:** F3 (hold for a slow burn), A3, Q2-Q6, E5; each planned first. Optional engine strips (18 PixelLab generations left). Load only the current leg's content before many legs exist.
+10. [ ] **Later, after launch:** F3 (hold for a slow burn), A3, Q2-Q6, E5; each planned first. Optional engine strips (about 20 PixelLab generations; 5 ready on 1 Jan, plus 5 a night up to 20). Load only the current leg's content before many legs exist.
 11. [ ] **Only if there's time (Impeccable leftovers):** a shorter empty Your fleet line ("Nothing yet. What you buy in the Shop shows up here."); re-measure first paint; the phone "idling" nudge.
 
 ## Launch day (Saturday 30 January 2027)
