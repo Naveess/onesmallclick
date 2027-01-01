@@ -38,7 +38,9 @@ function readBase(mode: Mode): Record<string, string> {
   el.dataset.theme = mode;
   document.body.append(el);
   const s = getComputedStyle(el);
-  const out = Object.fromEntries(PLANET_TOKENS.map((n) => [n, s.getPropertyValue(n).trim()]));
+  // The build shortens colours like #ffffff to #fff: write them out in full again.
+  const full = (c: string) => c.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3");
+  const out = Object.fromEntries(PLANET_TOKENS.map((n) => [n, full(s.getPropertyValue(n).trim())]));
   el.remove();
   return out;
 }
