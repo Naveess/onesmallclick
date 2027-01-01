@@ -16,7 +16,7 @@ import { stopName } from "../shared/campaign";
 import { LEG_MILESTONES } from "../shared/content";
 import { utcDay } from "../shared/mission";
 import { withMiles } from "../shared/units";
-import { probeStyle } from "./planet";
+import { withProbeStyle } from "./planet";
 
 interface Post {
   date: string;
@@ -165,13 +165,12 @@ const playCta = `      <a class="pbtn pbtn--blue pbtn--lg page__cta" href="/play
 
 /** The shell with this page's path, title, description and body. */
 async function render(env: Env, url: URL, o: { path: string; title: string; description: string; body: string; noindex: boolean }): Promise<Response> {
-  const [shell, style] = await Promise.all([env.ASSETS.fetch(new Request(new URL("/_journal", url))).then((r) => r.text()), probeStyle(env, url)]);
+  const shell = await (await env.ASSETS.fetch(new Request(new URL("/_journal", url)))).text();
   let html = shell
     .replaceAll("__J_PATH__", esc(o.path))
     .replaceAll("__J_TITLE__", esc(o.title))
     .replaceAll("__J_DESC__", esc(o.description))
     .replace("<!--J_BODY-->", o.body)
-    .replace("</head>", `${style}</head>`) // prompt 350: the probe's planet colours
     // Link previews want full addresses (as worker/share.ts does for the other content pages).
     .replace(/(<meta property="og:(?:image|url)" content=")\//g, `$1${url.origin}/`);
   if (o.noindex) html = html.replace(/<link rel="canonical"[^>]*\/>/, '<meta name="robots" content="noindex" />');
@@ -309,9 +308,11 @@ export async function journalRoute(request: Request, env: Env, url: URL, ctx: Ex
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const path = url.pathname.replace(/\/$/, "") || "/";
   const cache = isLocal(url) ? null : caches.default;
-  const key = new Request(`${url.origin}${path}`);
+  // "plain": what's kept has no planet colours, they go on as the page goes out (a kept page would hold on to old ones,
+  // or to somebody's ?planet= preview).
+  const key = new Request(`${url.origin}${path}?plain`);
   const hit = cache ? await cache.match(key) : undefined;
-  if (hit) return hit;
+  if (hit) return withProbeStyle(hit, env, url);
   const today = utcDay(Date.now());
   let res: Response | null = null;
   if (path === "/journal") res = await hub(env, url, today);
@@ -322,5 +323,5 @@ export async function journalRoute(request: Request, env: Env, url: URL, ctx: Ex
     else if (/^[a-z0-9-]{1,80}$/.test(rest)) res = await postPage(env, url, rest);
   }
   if (res && cache) ctx.waitUntil(cache.put(key, res.clone()));
-  return res;
+  return res && withProbeStyle(res, env, url);
 }

@@ -51,7 +51,7 @@ async function probePlace(env: Env, url: URL): Promise<Place | null> {
 }
 
 /** The colours for a page that follows the probe. */
-export async function probeStyle(env: Env, url: URL): Promise<string> {
+async function probeStyle(env: Env, url: URL): Promise<string> {
   return styleFor(previewPlace(url.searchParams, (id) => stop(id)?.from) ?? (await probePlace(env, url)));
 }
 
@@ -64,4 +64,13 @@ export async function pageStyle(env: Env, url: URL): Promise<string> {
     return to ? styleFor({ from: to, to, progress: 1 }) : "";
   }
   return probeStyle(env, url);
+}
+
+/** A finished page that follows the probe (the journal's), coloured as it goes out. Browsers ask again each visit. */
+export async function withProbeStyle(page: Response, env: Env, url: URL): Promise<Response> {
+  if (!(page.headers.get("Content-Type") ?? "").includes("text/html")) return page;
+  const res = new Response(page.body, page);
+  res.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  const style = await probeStyle(env, url);
+  return style ? new HTMLRewriter().on("head", { element: (el) => void el.append(style, { html: true }) }).transform(res) : res;
 }
