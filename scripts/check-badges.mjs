@@ -50,7 +50,16 @@ function browser() {
     const next = (t, ms = 4000) => {
       const i = queue.findIndex((m) => m.t === t);
       if (i >= 0) return Promise.resolve(queue.splice(i, 1)[0]);
-      return Promise.race([new Promise((resolve) => waiters.push({ t, resolve })), wait(ms).then(() => null)]);
+      return new Promise((resolve) => {
+        const w = { t, resolve };
+        waiters.push(w);
+        // Given up: leave the queue, or it would swallow the next message of this kind.
+        setTimeout(() => {
+          const at = waiters.indexOf(w);
+          if (at >= 0) waiters.splice(at, 1);
+          resolve(null);
+        }, ms);
+      });
     };
     let seq = 0;
     const hello = await next("hello");

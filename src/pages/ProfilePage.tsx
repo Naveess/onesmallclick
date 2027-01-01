@@ -37,7 +37,7 @@ import "./ProfilePage.css";
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path, { cache: "no-store", credentials: "same-origin" });
-  if (!res.ok) throw new Error(`${path} ${res.status}`);
+  if (!res.ok) throw new Error(String(res.status));
   return res.json() as Promise<T>;
 }
 
@@ -192,11 +192,26 @@ export function ProfilePage() {
   const [error, setError] = useState(false);
   const [sharing, setSharing] = useState(false);
 
+  // A first visit that lands here has no crew identity yet, so the server answers 401: ask again once it has one.
+  const { known } = player;
+  const loaded = info !== null;
   useEffect(() => {
+    if (loaded) return;
     let alive = true;
     get<ProfileInfo>("/api/profile")
-      .then((p) => alive && setInfo(p))
-      .catch(() => alive && setError(true));
+      .then((p) => {
+        if (!alive) return;
+        setInfo(p);
+        setError(false);
+      })
+      .catch((e: Error) => alive && (known || e.message !== "401") && setError(true));
+    return () => {
+      alive = false;
+    };
+  }, [known, loaded]);
+
+  useEffect(() => {
+    let alive = true;
     get<TourInfo>("/api/tour")
       .then((t) => alive && setTour(t))
       .catch(() => alive && setTour({ legs: [] }));
