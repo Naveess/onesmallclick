@@ -2305,7 +2305,7 @@ Prices were checked on 2026-11-18 from Cloudflare's docs and from pricing summar
 | A1a | Secret `ADMIN_EMAILS` | You (done) |
 | A1b–A1c | R2 bucket `onesmallclick-snapshots` (players/ kept 90 days; game/hourly/ 7 days, game/ 90 days), the 00:05 UTC and hourly cron triggers | You made the bucket; Claude added the lifecycle rules and crons (done) |
 
-## Admin overhaul (prompt 391, mock-ups; A picked, stage 1 built in prompt 392)
+## Admin overhaul (prompt 391, mock-ups; A picked, stage 1 live in prompt 393)
 
 Nav: a complete overhaul of every admin page, using the whole width on desktop, with things added (links, Discord). Recommended: **A**, a side menu. Eight pages: Overview (new), Players, Flags, Stats, Messages, Community (in place of Reports), Game, Save states. Five stages, each able to go live on its own, every existing tool kept throughout:
 
