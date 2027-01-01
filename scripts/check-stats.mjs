@@ -62,7 +62,7 @@ check(cleanFrom(" TikTok! ") === "tiktok" && cleanFrom("<>") === null && cleanFr
 check(sourceOf("twitter", null, false) === "x" && sourceOf("reddit", "t.co", true) === "reddit", "?from= wins over a crew link and the referrer; twitter counts as x");
 check(sourceOf(null, null, true) === "crew" && sourceOf(null, null, false) === "direct", "a crew link with no ?from= is crew; nothing at all is direct");
 check(
-  sourceOf(null, "old.reddit.com", false) === "reddit" && sourceOf(null, "t.co", false) === "x" && sourceOf(null, "l.instagram.com", false) === "instagram" && sourceOf(null, "youtu.be", false) === "youtube" && sourceOf(null, "news.example.com", false) === "other",
+  sourceOf(null, "old.reddit.com", false) === "reddit" && sourceOf(null, "t.co", false) === "x" && sourceOf(null, "l.instagram.com", false) === "instagram" && sourceOf(null, "youtu.be", false) === "youtube" && sourceOf(null, "l.facebook.com", false) === "facebook" && sourceOf(null, "fb.me", false) === "facebook" && sourceOf(null, "news.example.com", false) === "other",
   "referring sites map to sources; anything else is other",
 );
 check(referrerHost("https://www.reddit.com/r/x/comments/1?q=me", "onesmallclick.io") === "reddit.com" && referrerHost("https://onesmallclick.io/play", "onesmallclick.io") === null, "only the referrer's host is kept, and our own site isn't a referrer");
