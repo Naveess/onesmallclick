@@ -5,6 +5,7 @@ import type { NameReportResult } from "../../shared/flags";
 import { flagEmoji } from "../../shared/share";
 import { Flag } from "../components/Flag";
 import { GameShell } from "../components/GameShell";
+import { breakable } from "../components/breakable";
 import { ShareNudge } from "../components/ShareNudge";
 import { HiddenNote } from "../components/Standing";
 import { Window } from "../components/Window";
@@ -55,11 +56,6 @@ function subtitle(period: Period, unit: string): { what: string; resets: string 
   const ends = periodEnd(period, now);
   if (ends === null) return betaOpen(now) ? { what: `${what} so far`, resets: "starts again at launch" } : { what: `${what} since launch`, resets: null };
   return { what: `${what} ${period === "week" ? "since Monday" : WHEN[period].when}`, resets: `resets in ${timeLeft(ends - now)}` };
-}
-
-/** A crew name that may break after an underscore, so long ones fit the podium on a phone. */
-function breakable(name: string): ReactNode {
-  return name.split("_").flatMap((part, i) => (i ? ["_", <wbr key={i} />, part] : [part]));
 }
 
 /** Phase A2c: what the Report name line says after sending. */

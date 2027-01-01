@@ -132,7 +132,7 @@ await open("/play");
 check((await js("document.querySelector('.sound-btn')?.getAttribute('aria-label')")) === "Turn sound on", "the mute is still on after a reload");
 
 // 6. The profile: unmute, then Music at 0 stops the theme.
-await open("/profile");
+await open("/profile#settings");
 check((await js("!!document.getElementById('sound-sfx') && !!document.getElementById('sound-music')")) === true, "the profile has the Sound and Music sliders");
 await tap(...(await center(".sound__mute .text-size__btn")));
 await wait(1500);
@@ -147,6 +147,7 @@ await js(`localStorage.setItem("osc-sound", JSON.stringify({ sfx: 60, music: 40,
 
 // 7. /kit#sound: every sound on the board, and each one plays.
 await open("/kit#sound");
+for (let i = 0; i < 20 && !(await js("!!document.querySelector('#sound h2')")); i++) await wait(500); // /kit loads on demand
 await tap(...(await center("#sound h2")));
 await wait(300);
 check((await js("!document.querySelector('.sound-board__note')")) === true, "/kit#sound lists every sound in the game");

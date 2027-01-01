@@ -1,0 +1,157 @@
+/* Prompt 371: your cabin (the profile's picture). A room in space, so it keeps the fixed --space-* colours in both
+   themes, like the flight view. Sprites at whole scales: badges and the astronaut at 2×. */
+.cabin {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+  background: var(--space-1);
+  border-bottom: 2px solid var(--window-border);
+}
+
+.cabin__wall {
+  position: absolute;
+  inset: 0 0 44px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 118px, var(--space-outline) 118px 120px),
+    repeating-linear-gradient(0deg, transparent 0 62px, var(--space-inset) 62px 64px),
+    linear-gradient(180deg, var(--space-rule), var(--space-1));
+}
+
+.cabin__floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  background: repeating-linear-gradient(90deg, var(--space-line) 0 22px, var(--space-rule) 22px 24px);
+  border-top: 4px solid var(--space-border);
+  box-shadow: inset 0 8px 0 var(--space-inset);
+}
+
+.cabin__window {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  width: calc(100% - 180px);
+  max-width: 280px;
+  height: 116px;
+  overflow: hidden;
+  background:
+    url("/sprites/stars-near.png"),
+    linear-gradient(90deg, var(--space-3), var(--space-1) 60%, var(--space-dusk));
+  border: 8px solid var(--space-border);
+  outline: 4px solid var(--space-outline);
+  image-rendering: pixelated;
+}
+
+/* At this size the clouds would hide a sky's colours (as in the locker's little pictures). */
+.cabin__window .sky__nebula {
+  display: none;
+}
+
+/* The probe's way across, --at 0 to 1: its middle goes from 36px in to just short of the stop. */
+.cabin__flight {
+  position: absolute;
+  top: 50%;
+  left: calc(36px + (100% - 128px) * var(--at));
+  transform: translate(-50%, -50%);
+}
+
+.cabin__stop {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  transform: translateY(-50%);
+}
+
+/* The shelf: two rows with a board under each. Phones have room for the newest four. */
+.cabin__shelf {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 64px);
+  gap: 16px 4px;
+}
+
+.cabin__spot {
+  position: relative;
+  display: block;
+  height: 64px;
+}
+
+.cabin__spot:nth-child(n + 5) {
+  display: none;
+}
+
+.cabin__spot::after {
+  content: "";
+  position: absolute;
+  inset: 64px -4px auto;
+  height: 6px;
+  background: var(--space-line);
+  border-bottom: 2px solid var(--space-outline);
+}
+
+.cabin__spot img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.cabin__spot--empty img {
+  filter: brightness(0);
+  opacity: 0.4;
+}
+
+.cabin__crew {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  margin-left: -116px;
+  image-rendering: pixelated;
+}
+
+@media (min-width: 900px) {
+  .cabin {
+    height: 300px;
+  }
+
+  .cabin__window {
+    top: 32px;
+    left: 32px;
+    width: 280px;
+    height: 160px;
+  }
+
+  .cabin__shelf {
+    top: 32px;
+    right: 32px;
+    grid-template-columns: repeat(4, 64px);
+    gap: 24px 12px;
+  }
+
+  .cabin__spot:nth-child(n + 5) {
+    display: block;
+  }
+
+  .cabin__spot:nth-child(n + 9) {
+    display: none;
+  }
+
+  .cabin__spot::after {
+    inset-inline: -6px;
+    height: 8px;
+  }
+
+  .cabin__crew {
+    margin-left: -84px;
+  }
+}
+
+@media (min-width: 1160px) {
+  .cabin__shelf {
+    grid-template-columns: repeat(6, 64px);
+  }
+
+  .cabin__spot:nth-child(n + 9) {
+    display: block;
+  }
+}
