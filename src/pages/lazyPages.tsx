@@ -1,7 +1,7 @@
 import { Suspense, lazy, type ComponentType } from "react";
 
 // Prompts 293-294 (Impeccable optimize): pages a player doesn't need to open /play load as their own files, so the
-// first download is smaller. /admin and /kit load only when opened. The four tabs (Map, Log, Ranks, Profile) are
+// first download is smaller. /admin and /kit load only when opened. The other tabs (Upgrades, Map, Log, Ranks, Profile) are
 // fetched quietly once the game has loaded (preloadTabs, from GamePage); once a page's file is here it renders at once,
 // with no empty frame, because the wrapper below skips React.lazy's suspend after the preload.
 
@@ -34,16 +34,17 @@ export const KitPage = lazyPage(() => import("./KitPage").then((m) => m.KitPage)
 export const MapPage = lazyPage(() => import("./MapPage").then((m) => m.MapPage));
 export const LogPage = lazyPage(() => import("./LogPage").then((m) => m.LogPage));
 export const RanksPage = lazyPage(() => import("./RanksPage").then((m) => m.RanksPage));
+export const UpgradesPage = lazyPage(() => import("./UpgradesPage").then((m) => m.UpgradesPage));
 export const ProfilePage = lazyPage(() => import("./ProfilePage").then((m) => m.ProfilePage));
 
 let preloaded = false;
 
-/** Fetch the four tabs' files in the background, once, when the browser is idle after the game has loaded. */
+/** Fetch the other tabs' files in the background, once, when the browser is idle after the game has loaded. */
 export function preloadTabs() {
   if (preloaded) return;
   preloaded = true;
   const go = () => {
-    for (const p of [MapPage, LogPage, RanksPage, ProfilePage]) p.preload().catch(() => {});
+    for (const p of [UpgradesPage, MapPage, LogPage, RanksPage, ProfilePage]) p.preload().catch(() => {});
   };
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
     .requestIdleCallback;

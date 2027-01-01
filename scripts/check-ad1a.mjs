@@ -66,7 +66,7 @@ for (const path of ["/nonsense-page", "/milestones/nope", "/destinations/pluto",
   check(r.status === 404 && r.text.includes("Lost in space") && /noindex/.test(r.text), `${path}: 404 with Lost in space`);
 }
 check((await get("/nonsense-page", "HEAD")).status === 404, "HEAD /nonsense-page: 404");
-for (const path of ["/play", "/map", "/ranks", "/profile", "/log", "/sign-in", "/kit", "/admin", "/unsubscribe", "/c/abc123"]) {
+for (const path of ["/play", "/map", "/upgrades", "/ranks", "/profile", "/log", "/sign-in", "/kit", "/admin", "/unsubscribe", "/c/abc123"]) {
   const r = await get(path);
   check(r.status === 200 && r.text.includes('<div id="root">'), `${path}: the game, 200`);
 }

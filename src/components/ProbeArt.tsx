@@ -7,7 +7,7 @@ import "./Sprite.css";
 interface ProbeArtProps {
   /** The probe id from content/campaign.json ("pathfinder", "ceres-hopper", …). */
   id: string;
-  scale?: 1 | 2;
+  scale?: 1 | 2 | 3;
   /** Engine on: OSC-1 plays its thruster sheet; the new probes get the blue flame at their own nozzle (prompt 228). */
   engine?: boolean;
   /** The new probes' flame at 2× their scale (the flight view's lucky-comet boost). */

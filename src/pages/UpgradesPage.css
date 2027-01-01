@@ -1,0 +1,547 @@
+/* The Upgrades page: the hangar (prompts 388-389). The hangar is a night scene in both themes, like the flight view,
+   so its colours are the fixed --space-* ones; the cards and the handover follow the theme. */
+
+.upg {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.upg img {
+  image-rendering: pixelated;
+}
+
+.upg h1,
+.upg h2,
+.upg h3,
+.upg p {
+  margin: 0;
+}
+
+/* --- The hangar: the art is 256 × 128, at 2× on a phone and 3× on desktop, measured from its middle and floor --- */
+.hangar {
+  --s: 2;
+  position: relative;
+  container-type: inline-size;
+  height: calc(127px * var(--s));
+  margin: 0 -16px;
+  overflow: hidden;
+  background: var(--space-deep) url("/sprites/hangar.webp") 50% 100% / calc(256px * var(--s)) calc(128px * var(--s)) no-repeat;
+  border-block: 2px solid var(--outline);
+  image-rendering: pixelated;
+}
+
+.hangar__head {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 12px;
+  padding: 12px 16px 28px;
+  background: linear-gradient(180deg, rgb(var(--scrim) / 0.9), rgb(var(--scrim) / 0.72) 60%, transparent);
+}
+
+.hangar__head h1 {
+  font: 500 calc(26px * var(--ts))/1.15 var(--font-ui);
+  color: var(--space-text);
+}
+
+.hangar__credits {
+  font-size: calc(16px * var(--ts));
+  color: var(--space-text-soft);
+  white-space: nowrap;
+}
+
+.hangar__credits .num {
+  font-size: calc(26px * var(--ts));
+  line-height: 1.15;
+  color: var(--space-blue);
+}
+
+/* The bay door's middle is at (147, 66) of the art. */
+.hangar__world,
+.hangar__probe {
+  position: absolute;
+  top: calc(64px * var(--s));
+  transform: translate(-50%, -50%);
+}
+
+.hangar__world {
+  left: calc(50% + 43px * var(--s));
+}
+
+.hangar__probe {
+  left: calc(50% - 30px * var(--s));
+}
+
+.hangar__floor {
+  position: absolute;
+  inset: auto 0 calc(7px * var(--s));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* All five together are 119 art pixels wide: share out what's left of the hangar's width. */
+  gap: clamp(4px, calc((100cqw - 119px * var(--s)) / 6), calc(10px * var(--s)));
+}
+
+.hangar__gear {
+  position: relative;
+  flex: none;
+}
+
+/* Its shadow on the floor. */
+.hangar__gear::before {
+  content: "";
+  position: absolute;
+  inset: auto calc(-2px * var(--s)) calc(-2px * var(--s));
+  height: calc(2px * var(--s));
+  background: rgb(var(--scrim) / 0.55);
+}
+
+/* Parked: the loops play, the bobbing is for Your fleet. */
+.hangar__gear .fleet__ship {
+  animation: none;
+}
+
+.hangar__gear.is-new {
+  animation: hangar-hop 0.6s steps(6);
+}
+
+.hangar__count {
+  position: absolute;
+  right: calc(-4px * var(--s));
+  top: calc(-7px * var(--s));
+  padding: 1px 4px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--space-text);
+  background: var(--space-deep);
+  border: 2px solid var(--space-line);
+}
+
+.hangar__gear.is-new .hangar__count {
+  color: var(--space-deep);
+  background: var(--space-blue);
+  border-color: var(--space-blue);
+}
+
+@keyframes hangar-hop {
+  40% {
+    transform: translateY(-18px);
+  }
+}
+
+/* --- The cards --- */
+.upg__list {
+  margin: 0 -4px;
+  padding: 14px 8px 8px;
+}
+
+.upg__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 12px;
+  padding: 0 2px 10px;
+}
+
+.upg__cards + .upg__group {
+  padding-top: 20px;
+}
+
+.upg__group h2 {
+  font: 500 calc(20px * var(--ts))/1.2 var(--font-ui);
+}
+
+.upg__group .num {
+  font-size: calc(22px * var(--ts));
+  line-height: 1.1;
+  color: var(--text-blue);
+}
+
+.upg__group p {
+  grid-column: 1 / -1;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.upg__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gear {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 80px;
+  padding: 8px;
+  background: var(--well);
+  border: 2px solid var(--line-blue);
+}
+
+.gear.is-lit {
+  background: linear-gradient(180deg, var(--window-active-top), var(--window-active-bottom));
+  border-color: var(--blue);
+}
+
+.gear__well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 60px;
+  background: var(--space-deep) url("/sprites/stars-near.png");
+}
+
+.gear__count {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 1px 4px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--space-blue);
+  background: var(--space-deep);
+}
+
+.gear h3 {
+  font: 500 calc(18px * var(--ts))/1.2 var(--font-ui);
+}
+
+.gear__change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  margin-top: 4px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+
+.gear__change strong {
+  font-weight: 500;
+  font-size: calc(20px * var(--ts));
+  line-height: 1.1;
+  color: var(--text-blue);
+}
+
+.gear__to {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A pixel arrow: 12 × 10 in 2px steps. */
+.gear__arrow {
+  flex: none;
+  width: 12px;
+  height: 10px;
+  background: var(--text-blue);
+  clip-path: polygon(0 4px, 6px 4px, 6px 0, 8px 0, 8px 2px, 10px 2px, 10px 4px, 12px 4px, 12px 6px, 10px 6px, 10px 8px, 8px 8px, 8px 10px, 6px 10px, 6px 6px, 0 6px);
+}
+
+.gear__bar {
+  display: block;
+  height: 10px;
+  margin-top: 6px;
+  padding: 1px;
+  background: var(--space-deep);
+  border: 2px solid var(--line-blue);
+}
+
+.gear__bar span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+
+.gear__buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  min-width: 92px;
+  min-height: 48px;
+  padding: 0 4px;
+  font: 500 calc(20px * var(--ts))/1 var(--font-ui);
+  color: var(--text-soft);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gear__buy small {
+  font-size: calc(14px * var(--ts));
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-soft);
+}
+
+.gear.is-lit .gear__buy {
+  align-items: center;
+  padding: 0 10px;
+  color: var(--space-deep);
+  background: var(--blue);
+  box-shadow: 0 4px 0 var(--blue-shadow);
+  cursor: pointer;
+}
+
+.gear.is-lit .gear__buy:active:not([aria-disabled="true"]) {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.gear__buy[aria-busy="true"] {
+  animation: shop-busy 0.6s steps(2) infinite;
+}
+
+@media (hover: hover) {
+  .gear.is-lit .gear__buy:hover:not([aria-disabled="true"]) {
+    filter: brightness(1.1);
+  }
+}
+
+.upg__note {
+  padding: 12px 4px 4px;
+  font-size: calc(16px * var(--ts));
+  color: var(--text-soft);
+  text-align: center;
+}
+
+/* --- Hand over the shift --- */
+.shift h2 {
+  font: 500 calc(22px * var(--ts))/1.2 var(--font-ui);
+  color: var(--text-orange);
+}
+
+.shift p {
+  margin-top: 6px;
+  font-size: calc(16px * var(--ts));
+  line-height: 1.5;
+  color: var(--text-warm);
+  text-wrap: pretty;
+}
+
+.shift__patches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 12px -4px 0;
+}
+
+.shift__patches .num {
+  padding: 0 8px;
+  font-size: calc(22px * var(--ts));
+  color: var(--text-orange);
+}
+
+.shift__next {
+  display: inline-flex;
+  gap: inherit;
+}
+
+.shift__patches .is-locked {
+  filter: grayscale(1) brightness(0.55);
+  opacity: 0.75;
+}
+
+.shift__bar {
+  height: 18px;
+  margin-top: 12px;
+  padding: 2px;
+  background: var(--orange-track);
+  border: 2px solid var(--orange);
+}
+
+.shift__bar span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--orange) 0 10px, transparent 10px 12px);
+}
+
+.shift .shift__km {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.shift__km strong {
+  font-weight: 500;
+  font-size: calc(20px * var(--ts));
+  color: var(--text-orange);
+}
+
+.shift__go {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 14px;
+  padding: 8px 12px;
+  font: 500 calc(20px * var(--ts))/1.2 var(--font-ui);
+  color: var(--space-deep);
+  background: var(--orange);
+  border: 0;
+  box-shadow: 0 4px 0 var(--orange-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.shift__go:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.shift__go:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --- Desktop: the hangar and the handover on the left, the cards on the right --- */
+.upg--wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-top: 8px;
+}
+
+.upg--wide .upg__side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.upg--wide .hangar {
+  --s: 3;
+  margin: 0;
+  border: 2px solid var(--window-border);
+  outline: 2px solid var(--outline);
+}
+
+.upg--wide .hangar__head {
+  padding: 14px 20px 34px;
+}
+
+.upg--wide .hangar__head h1,
+.upg--wide .hangar__credits .num {
+  font-size: calc(34px * var(--ts));
+}
+
+.upg--wide .upg__list {
+  margin: 0;
+  padding: 16px;
+}
+
+.upg--wide .upg__cards {
+  gap: 10px;
+}
+
+.upg--wide .gear {
+  grid-template-columns: 80px minmax(0, 1fr) auto;
+  gap: 16px;
+  min-height: 96px;
+  padding: 8px 14px 8px 8px;
+}
+
+.upg--wide .gear__well {
+  width: 80px;
+  height: 76px;
+}
+
+.upg--wide .gear h3 {
+  font-size: calc(20px * var(--ts));
+}
+
+.upg--wide .gear__buy {
+  min-width: 112px;
+}
+
+.upg--wide .shift {
+  padding: 18px 20px;
+}
+
+.upg--wide .shift__patches {
+  gap: 6px;
+}
+
+/* The biggest text on a phone: the button gives the numbers a little room. */
+html[data-text-size="larger"] .upg:not(.upg--wide) .gear {
+  gap: 8px;
+  padding: 6px;
+}
+
+html[data-text-size="larger"] .upg:not(.upg--wide) .gear.is-lit .gear__buy {
+  min-width: 0;
+  padding: 0 6px;
+}
+
+/* Small screens: narrow phones, and desktop's two columns on a small laptop or tablet. */
+@media (max-width: 359px) {
+  .gear {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 6px;
+  }
+
+  .gear__well {
+    width: 52px;
+  }
+
+  .gear__buy {
+    min-width: 80px;
+  }
+
+  .gear.is-lit .gear__buy {
+    padding: 0 6px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .upg--wide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .upg--wide .upg__list {
+    padding: 14px 10px 10px;
+  }
+
+  .upg--wide .gear {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .upg--wide .gear__well {
+    width: 64px;
+    height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hangar__gear.is-new,
+  .gear__buy[aria-busy="true"] {
+    animation: none;
+  }
+}

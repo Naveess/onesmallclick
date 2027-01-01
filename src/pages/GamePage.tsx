@@ -59,7 +59,7 @@ export function GamePage() {
 
   return (
     <GameShell tab="mission" sky={view.burn && burnOpen ? "arrival" : undefined}>
-      {({ wide, openUpgrades, notices }) => {
+      {({ wide, notices }) => {
         // The flight view replaces JourneyTrack (prompt 32); JourneyTrack.tsx stays until the flight view is approved.
         const flightProps = {
           progress: view.progress,
@@ -219,7 +219,6 @@ export function GamePage() {
           credits: player.credits,
           ready: connection === "live",
           buying: player.buying,
-          onMore: openUpgrades,
         };
         // Per tap and auto: in the phone's dock, and under THRUST on desktop.
         const rates = (

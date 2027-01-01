@@ -1,10 +1,11 @@
 // Phase H2 (docs/plan.md "H", decision 44): the shop dock (phone), the Shop panel and Your fleet (desktop).
-// The same upgrades, prices and per-leg names as the upgrades sheet (store.ts derive()); the server checks every buy.
+// The same upgrades, prices and per-leg names as the Upgrades page (store.ts derive()); the server checks every buy.
 import { sfx } from "../game/sound";
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { buyUpgrade, type useGame } from "../game/store";
 import { int, shortNum } from "../game/format";
 import { useUnits } from "../game/units";
+import { Link, navigate } from "../router";
 import type { UpgradeKey } from "../game/rules";
 import { Window } from "./Window";
 import { DockLights } from "./ThrustFxViews";
@@ -22,7 +23,7 @@ const FLEET_ART: Record<UpgradeKey, { src: string; w: number; h: number }> = {
   chant: { src: "/sprites/fleet/chant.png", w: 22, h: 16 },
 };
 
-/** Hold this long on a dock chip to open the full upgrades sheet. */
+/** Hold this long on a dock chip to open the Upgrades page. */
 const LONG_PRESS_MS = 500;
 
 interface ShopProps {
@@ -32,17 +33,15 @@ interface ShopProps {
   ready: boolean;
   /** The upgrade being bought, while the server answers. */
   buying: string | null;
-  /** Opens the full upgrades sheet (prestige, patches). */
-  onMore: () => void;
 }
 
-function FleetSprite({ k, className }: { k: UpgradeKey; className?: string }) {
+export function FleetSprite({ k, scale = 1 }: { k: UpgradeKey; scale?: number }) {
   const a = FLEET_ART[k];
-  return <img className={className} src={a.src} alt="" width={a.w} height={a.h} draggable={false} />;
+  return <img src={a.src} alt="" width={a.w * scale} height={a.h * scale} draggable={false} />;
 }
 
 /** Your fleet's 4-frame loops (PixelLab, prompt 324). Frame 0 is the still sprite; `dx` is how far the sheet starts
-    left of it (the megaphone leans out by 1px). Shown in Your fleet only: the Shop and dock keep the stills. */
+    left of it (the megaphone leans out by 1px). Shown in Your fleet and the hangar: the Shop and dock keep the stills. */
 const FLEET_ANIM: Record<UpgradeKey, { w: number; dx: number }> = {
   cold: { w: 29, dx: 0 },
   ion: { w: 26, dx: 0 },
@@ -51,31 +50,32 @@ const FLEET_ANIM: Record<UpgradeKey, { w: number; dx: number }> = {
   chant: { w: 24, dx: -1 },
 };
 
-function FleetShip({ k, delay }: { k: UpgradeKey; delay: string }) {
+export function FleetShip({ k, delay, scale = 1 }: { k: UpgradeKey; delay: string; scale?: number }) {
   const a = FLEET_ART[k];
   const { w, dx } = FLEET_ANIM[k];
   const sheet = {
-    width: w,
-    height: a.h,
-    left: dx,
+    width: w * scale,
+    height: a.h * scale,
+    left: dx * scale,
+    backgroundSize: `${4 * w * scale}px ${a.h * scale}px`,
     backgroundImage: `url("/sprites/fleet/${k}-sheet.png")`,
     animationDelay: delay,
-    "--fleet-end": `${-4 * w}px`,
+    "--fleet-end": `${-4 * w * scale}px`,
   } as CSSProperties;
   return (
-    <span className="fleet__ship" style={{ width: a.w, height: a.h, animationDelay: delay }}>
+    <span className="fleet__ship" style={{ width: a.w * scale, height: a.h * scale, animationDelay: delay }}>
       <span className="fleet__frames" style={sheet} />
     </span>
   );
 }
 
-function buyLabel(u: Item, ready: boolean): string {
+export function buyLabel(u: Item, ready: boolean): string {
   const base = `Buy ${u.def.name}, level ${u.level + 1}, for ${int(u.cost)} credits. You own ${u.level}.`;
   if (!u.affordable) return `${base} Not enough credits yet.`;
   return ready ? base : `${base} Waiting for the connection.`;
 }
 
-/** Long-press for the dock's chips: opens the sheet, and the tap that follows doesn't buy. */
+/** Long-press for the dock's chips: opens the Upgrades page, and the tap that follows doesn't buy. */
 function useLongPress(onLong: () => void) {
   const timer = useRef(0);
   const fired = useRef(false);
@@ -100,7 +100,7 @@ function useLongPress(onLong: () => void) {
       onPointerUp: clear,
       onPointerCancel: clear,
       onPointerLeave: clear,
-      // Android's long-press menu and iOS's callout would cover the sheet.
+      // Android's long-press menu and iOS's callout would get in the way.
       onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
     },
     /** True (once) when the click that ends a long-press arrives. */
@@ -112,8 +112,8 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-function DockChip({ u, ready, buying, onMore }: { u: Item; ready: boolean; buying: string | null; onMore: () => void }) {
-  const press = useLongPress(onMore);
+function DockChip({ u, ready, buying }: { u: Item; ready: boolean; buying: string | null }) {
+  const press = useLongPress(() => navigate("/upgrades" + window.location.search));
   const can = u.affordable && ready && buying === null;
   return (
     <button
@@ -143,7 +143,7 @@ function DockChip({ u, ready, buying, onMore }: { u: Item; ready: boolean; buyin
 
 /** The phone's dock (3a): per tap, auto and credits on top, then the five upgrades as chips.
  * Fixed above the tab bar on screens 700px tall or more (prompt 201); in the page under THRUST on shorter ones. */
-export function ShopDock({ items, credits, ready, buying, onMore, rates, heat }: ShopProps & { rates: ReactNode; heat?: ReactNode }) {
+export function ShopDock({ items, credits, ready, buying, rates, heat }: ShopProps & { rates: ReactNode; heat?: ReactNode }) {
   // The toast moves up over a fixed dock (Shop.css).
   useEffect(() => {
     document.documentElement.classList.add("has-dock");
@@ -157,13 +157,13 @@ export function ShopDock({ items, credits, ready, buying, onMore, rates, heat }:
       {heat}
       <div className="dock__top">
         {rates}
-        <button type="button" className="dock__credits" onClick={onMore} aria-haspopup="dialog" aria-label={`${int(credits)} credits: open all upgrades`}>
+        <Link href="/upgrades" className="dock__credits" aria-label={`${int(credits)} credits: open all upgrades`}>
           <span className="num">{int(credits)}</span> credits
-        </button>
+        </Link>
       </div>
       <div className="dock__chips">
         {items.map((u) => (
-          <DockChip key={u.def.key} u={u} ready={ready} buying={buying} onMore={onMore} />
+          <DockChip key={u.def.key} u={u} ready={ready} buying={buying} />
         ))}
       </div>
     </section>
@@ -171,7 +171,7 @@ export function ShopDock({ items, credits, ready, buying, onMore, rates, heat }:
 }
 
 /** The Shop (3b's column; on a phone, a panel in the scroll): a row per upgrade, lit with a blue edge when affordable. */
-export function ShopPanel({ items, credits, ready, buying, onMore, wide }: ShopProps & { wide: boolean }) {
+export function ShopPanel({ items, credits, ready, buying, wide }: ShopProps & { wide: boolean }) {
   return (
     <Window as="section" className={`shop${wide ? " shop--wide" : ""}`} aria-labelledby="shop-label">
       <div className="shop__head">
@@ -204,9 +204,9 @@ export function ShopPanel({ items, credits, ready, buying, onMore, wide }: ShopP
           </button>
         );
       })}
-      <button type="button" className="shop__more" onClick={onMore} aria-haspopup="dialog">
+      <Link href="/upgrades" className="shop__more">
         Hand over the shift and patches
-      </button>
+      </Link>
     </Window>
   );
 }

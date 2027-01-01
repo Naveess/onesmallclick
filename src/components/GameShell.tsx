@@ -2,7 +2,7 @@ import { SoundButton } from "./SoundSetting";
 import { FeedbackButton } from "./Feedback";
 import { GuestLine } from "./GuestLine";
 import { useEffect, useState, type ReactNode } from "react";
-import { buyUpgrade, dismissArrival, dismissMoment, dismissWelcome, handOver, isGuest, nudgeToast, useGame } from "../game/store";
+import { dismissArrival, dismissMoment, dismissWelcome, isGuest, nudgeToast, useGame } from "../game/store";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, dismissedToday, fillNudge, signInHref, toastNudgeUsed, spendToastNudge } from "../game/nudges";
 import { int } from "../game/format";
 import { ArrivalScreen } from "./ArrivalScreen";
@@ -23,20 +23,19 @@ import { MenuIcon } from "./MenuIcon";
 import { Sky } from "./Sky";
 import { shown, useCosmetics } from "../game/cosmetics";
 import { Toast } from "./Toast";
-import { UpgradesSheet } from "./UpgradesSheet";
 import { MilestoneMoment } from "./MilestoneMoment";
 import { NewProbeReveal, useProbeReveal } from "./NewProbeReveal";
 import { WelcomeBack } from "./WelcomeBack";
 import "./GameShell.css";
 import "./PixelButton.css";
 
-export type GameTab = "mission" | "map" | "log" | "ranks" | "other";
+export type GameTab = "mission" | "map" | "upgrades" | "log" | "ranks" | "other";
 
 interface GameShellProps {
   tab: GameTab;
   /** `notices` is the guest line and the banner when the page places them itself (the game home on a phone, so THRUST
    * stays above the fold); null when they're already shown under the header. */
-  children: (ctx: { wide: boolean; openUpgrades: () => void; notices: ReactNode }) => ReactNode;
+  children: (ctx: { wide: boolean; notices: ReactNode }) => ReactNode;
   /** The page's sky: "arrival" is the landing burn's dusk (1o, phase D). */
   sky?: "arrival";
 }
@@ -45,11 +44,9 @@ interface GameShellProps {
 export function GameShell({ tab, children, sky }: GameShellProps) {
   const cosmetics = useCosmetics(); // E4b part 2c: your sky
   const wide = useMediaQuery(WIDE_QUERY);
-  const [upgradesOpen, setUpgradesOpen] = useState(false);
-  const { probe, player, view, toast, welcome, moment, arrival, connection, now, ready } = useGame();
+  const { probe, player, view, toast, welcome, moment, arrival, now, ready } = useGame();
   const safe = view.safe;
   const reveal = useProbeReveal(ready, view.probeId, probe.stop);
-  const openUpgrades = () => setUpgradesOpen(true);
   const guest = isGuest(player); // prompt 287: from the first paint, so the guest chip and line don't push the page
   // Phase A2a: timed out or banned (until it runs out), and the oldest warning still to acknowledge.
   const hold = player.standing.hold && (player.standing.hold.until === null || player.standing.hold.until > Date.now()) ? player.standing.hold : null;
@@ -225,10 +222,10 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
                     <MenuIcon name="map" />
                     Map
                   </Link>
-                  <button type="button" className="game-nav__item" onClick={openUpgrades} aria-haspopup="dialog">
+                  <Link href="/upgrades" className="game-nav__item" aria-current={tab === "upgrades" ? "page" : undefined}>
                     <MenuIcon name="rocket" />
                     Upgrades
-                  </button>
+                  </Link>
                   <Link href="/log" className="game-nav__item" aria-current={tab === "log" ? "page" : undefined}>
                     <MenuIcon name="log" />
                     Log
@@ -299,7 +296,7 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
           {hold?.kind === "ban" ? (
             <BanScreen hold={hold} signedIn={!!player.account} />
           ) : (
-            children({ wide, openUpgrades, notices: lowNotices ? notices : null })
+            children({ wide, notices: lowNotices ? notices : null })
           )}
           {warning && <WarningDialog warning={warning} />}
 
@@ -343,10 +340,10 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
               <MenuIcon name="map" />
               Map
             </Link>
-            <button type="button" className="tabbar__item" onClick={openUpgrades} aria-haspopup="dialog">
+            <Link href="/upgrades" className="tabbar__item" aria-current={tab === "upgrades" ? "page" : undefined}>
               <MenuIcon name="rocket" />
               Upgrades
-            </button>
+            </Link>
             <Link href="/log" className="tabbar__item" aria-current={tab === "log" ? "page" : undefined}>
               <MenuIcon name="log" />
               Log
@@ -360,16 +357,6 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
       </div>
 
       <Toast toast={toast} wide={wide} />
-
-      <UpgradesSheet
-        open={upgradesOpen}
-        onClose={() => setUpgradesOpen(false)}
-        player={player}
-        live={connection === "live"}
-        view={view}
-        onBuy={buyUpgrade}
-        onHandOver={handOver}
-      />
     </>
   );
 }

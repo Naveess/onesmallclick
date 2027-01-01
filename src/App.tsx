@@ -1,5 +1,5 @@
 import { GamePage } from "./pages/GamePage";
-import { AdminPage, KitPage, LogPage, MapPage, ProfilePage, RanksPage } from "./pages/lazyPages";
+import { AdminPage, KitPage, LogPage, MapPage, ProfilePage, RanksPage, UpgradesPage } from "./pages/lazyPages";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ConfirmPage, SignInPage, UnsubscribePage } from "./pages/SignInPage";
 import { usePath } from "./router";
@@ -24,6 +24,8 @@ export function App() {
       return <LogPage />;
     case "/map":
       return <MapPage />;
+    case "/upgrades":
+      return <UpgradesPage />;
     case "/ranks":
       return <RanksPage />;
     case "/profile":

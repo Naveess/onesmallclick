@@ -83,7 +83,7 @@
   --window-muted-top: #1a1f30; /* kf-1a1f30 · locked or quiet windows */
   --window-muted-border: #4a5170; /* kf-4a5170 */
   --window-muted-bottom: #10131f; /* kf-10131f · same colour as sky-safe-2 */
-  --sheet-mid: #0a1533; /* kf-0a1533 · upgrades sheet gradient middle */
+  --sheet-mid: #0a1533; /* kf-0a1533 · the old upgrades sheet's gradient middle (spare since prompt 389) */
   --tabbar: #060a1c; /* kf-060a1c · bottom tab bar */
   --field: #060d24; /* kf-060d24 · text inputs, log markers */
   --well: #0a1636; /* kf-0a1636 · blue button face, chips */
@@ -209,7 +209,7 @@
   --window-muted-top: #e5e7f1; /* kf-1a1f30 · locked or quiet windows */
   --window-muted-border: #c1c5d6; /* kf-4a5170 */
   --window-muted-bottom: #eef0f6; /* kf-10131f · same colour as sky-safe-2 */
-  --sheet-mid: #e3e9fa; /* kf-0a1533 · upgrades sheet gradient middle */
+  --sheet-mid: #e3e9fa; /* kf-0a1533 · the old upgrades sheet's gradient middle (spare since prompt 389) */
   --tabbar: #f0f2fc; /* kf-060a1c · bottom tab bar */
   --field: #e6f1ff; /* kf-060d24 · text inputs, log markers */
   --well: #f2f8ff; /* kf-0a1636 · blue button face, chips */
@@ -287,7 +287,7 @@
   /* See-through glows. The design uses the dark theme's blue and orange in both themes. */
   --glow-blue: 140 207 255; /* use as rgb(var(--glow-blue) / 0.35) */
   --glow-orange: 255 179 122;
-  --scrim: 2 4 11; /* --page (dark), behind the upgrades sheet */
+  --scrim: 2 4 11; /* --page (dark), over the hangar behind its heading */
 }
 
 /* The flight view (game home 1a/1b, prompt 32) stays deep space in light mode too: the design

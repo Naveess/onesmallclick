@@ -110,6 +110,9 @@ export const STILLS = {
   astroGold: { name: "Podium, first", src: "/sprites/ranks/astro-gold.png", width: 64, height: 64 },
   astroSilver: { name: "Podium, second", src: "/sprites/ranks/astro-silver.png", width: 64, height: 64 },
   astroBronze: { name: "Podium, third", src: "/sprites/ranks/astro-bronze.png", width: 64, height: 64 },
+  // The Upgrades page (prompts 388-389, PixelLab 1 Jan; the originals are in design/sprites/hangar/)
+  hangar: { name: "Hangar", src: "/sprites/hangar.webp", width: 256, height: 128 },
+  missionPatch: { name: "Mission patch", src: "/sprites/mission-patch.png", width: 48, height: 48 },
 } satisfies Record<string, Still>;
 
 /** Each probe's still (content/campaign.json probe ids). OSC-1 is the original 64×40; the rest are 64×64 (PixelLab, 19 and 24 Nov). */

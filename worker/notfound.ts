@@ -4,7 +4,7 @@
 // 404 page (public/404.html, scripts/build-pages.mjs, "Lost in space") with a 404 status instead.
 
 /** The game's own screens (src/App.tsx's switch; keep the two in step). Crew links (/c/...) are handled earlier. */
-export const APP_ROUTES = new Set(["/play", "/kit", "/admin", "/log", "/map", "/ranks", "/profile", "/sign-in", "/sign-in/confirm", "/unsubscribe"]);
+export const APP_ROUTES = new Set(["/play", "/kit", "/admin", "/log", "/map", "/upgrades", "/ranks", "/profile", "/sign-in", "/sign-in/confirm", "/unsubscribe"]);
 
 /** The game's index.html carries its React mount point; no content page does. */
 const SPA_MARK = '<div id="root">';
