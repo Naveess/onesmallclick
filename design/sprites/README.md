@@ -85,7 +85,7 @@ Sixteen 64×64 stills made on 2027-01-01 for the leaderboards' podium: nine astr
 
 ## The share icons (`share/`)
 
-Eight 24×24 icons drawn by hand on 2027-01-01 for the share sheet (prompt 358, mock-ups): WhatsApp, X, Facebook, Reddit, Telegram, copy link, phone and save image. Shown at 2×. The app logos keep their real colours, like the flags. Not shipped yet.
+Eight 24×24 icons drawn by hand on 2027-01-01 for the share window (prompts 358-359): WhatsApp, X, Facebook, Reddit, Telegram, copy link, phone and save image. Shown at 2×. The app logos keep their real colours, like the flags (agreed with Nav, prompt 359). `share-icons-24.png` is all eight in one sheet, the file that ships (`public/sprites/`).
 
 ## Not here yet
 

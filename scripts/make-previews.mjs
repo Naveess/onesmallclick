@@ -56,6 +56,13 @@ const flag = (cc, scale) => {
   return `<span style="display:inline-block;width:${16 * scale}px;height:${12 * scale}px;background:url(/sprites/flags-16x12.png) -${(i % 16) * 16 * scale}px -${Math.floor(i / 16) * 12 * scale}px / ${16 * 16 * scale}px ${rows * 12 * scale}px no-repeat;outline:3px solid var(--outline)"></span>`;
 };
 
+/** A podium step: the ranks page's medal colours, a lit top edge and darker sides. */
+const step = (medal, w, h) => {
+  const [light, edge, face, dark] = medal === "bronze" ? [1, 2, 3, 4] : [1, 3, 4, 5];
+  const c = (n) => `var(--medal-${medal}-${n})`;
+  return `<div style="box-sizing:border-box;width:${w}px;height:${h}px;background:${c(face)};border:4px solid var(--outline);box-shadow:inset 0 4px 0 ${c(light)},inset 0 12px 0 ${c(edge)},inset 8px 0 0 ${c(dark)},inset -8px 0 0 ${c(dark)}"></div>`;
+};
+
 /** Absolute positions inside the 560 × 630 art area on the right. */
 const at = (x, y, html) => `<div style="position:absolute;left:${x}px;top:${y}px">${html}</div>`;
 
@@ -212,10 +219,29 @@ const IMAGES = {
     tone: "blue",
     label: "COUNTRIES BOARD",
     title: "Every tap counts for your country",
-    sub: "Push your flag up today's board.",
+    sub: "Push your flag up the board.",
     art: [
       ...["GB", "US", "IN", "FR", "BR", "JP", "DE", "NG", "CA"].map((cc, i) => at(30 + (i % 3) * 170, 60 + Math.floor(i / 3) * 120, flag(cc, 8))),
       at(160, 440, probe(3)),
+    ],
+  },
+  // Prompt 359: sharing your rank gets the leaderboards' podium (the ranks page's astronauts, crown and trophy).
+  rank: {
+    tone: "orange",
+    label: "LEADERBOARD",
+    title: "Can you top the podium?",
+    sub: "Every tap pushes the probe and moves you up.",
+    art: [
+      at(192, 340, step("gold", 176, 212)),
+      at(16, 414, step("silver", 176, 138)),
+      at(368, 454, step("bronze", 176, 98)),
+      at(184, 154, img("/sprites/ranks/astro-gold.png", 64, 64, 3)),
+      at(184, 27, img("/sprites/ranks/crown.png", 64, 64, 3)),
+      at(8, 228, img("/sprites/ranks/astro-silver.png", 64, 64, 3)),
+      at(368, 268, img("/sprites/ranks/astro-bronze.png", 64, 64, 3)),
+      at(216, 378, img("/sprites/ranks/trophy.png", 64, 64, 2)),
+      at(16, 446, `<span class="n" style="color:var(--medal-silver-2)">2</span>`),
+      at(368, 462, `<span class="n" style="color:var(--medal-bronze-1)">3</span>`),
     ],
   },
   "destination-mars": {
@@ -246,6 +272,7 @@ h1 { margin: 0; font: 700 62px/1.08 "Pixelify Sans", sans-serif; color: var(--te
 .brand { position: absolute; right: 40px; bottom: 28px; font: 500 26px/1 "OSC Digits", "Pixelify Sans", monospace; color: var(--text-dim); letter-spacing: 2px; }
 .art { position: absolute; left: 640px; top: 0; width: 560px; height: ${H}px; }
 .art img, .art span { image-rendering: pixelated; }
+.n { display: block; width: 176px; text-align: center; font: 400 92px/1 "OSC Digits", sans-serif; }
 .q { font: 700 220px/1 "Pixelify Sans", sans-serif; color: var(--blue); }
 </style></head><body><div class="frame">
 <div class="sky" aria-hidden="true"><div class="sky__nebula"></div><div class="sky__stars sky__stars--far"></div><div class="sky__stars sky__stars--near"></div></div>

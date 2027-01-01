@@ -10,7 +10,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - **Next:** nothing to build until 10 Jan; rehearsal prep 11-15 Jan; the live Mars rehearsal, Sat 16 Jan 19:00 UK (docs/rehearsal.md); launch week 25-29 Jan; launch Sat 30 Jan. Next prompt 357.
 - **Design chat (prompts 336-345):** the phone header, the pixel art icons, the new map (`/map`) and the new log (`/log`) are LIVE (prompt 345, version 1f53037b). The planet colour themes (prompts 346-347, version B, gradual) are LIVE (prompt 348, version 78f614de); the landing and reading pages (prompts 349-350, milestones with A, `worker/planet.ts`) are LIVE (prompt 353, and the journal's fix, prompt 354, version 4b9e3af1); preview any planet with `?planet=jupiter&at=40`.
 - **The ranks page (prompts 351, 355, 356):** built as A, the podium, with Today, This week, This month and All time for players and countries; no migration; LIVE (prompt 357, version 3b885691). The share texts now say which board ("this week's OneSmallClick board").
-- **Next in the design chat:** (prompts 352, 358) the share sheet (`src/components/ShareSheet.tsx`). Mock-ups made: A, what your friends will see (the real link preview under the message), or B, a space scene with an astronaut; both with the new icons in design/sprites/share/. Waiting for Nav's pick.
+- **Next in the design chat:** (prompts 352, 358, 359) the share window: BUILT, not deployed. What your friends will see (the message over the link's real preview picture), pixel app icons, a podium picture for ranks. Waits for Nav's push and deploy.
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
 ## Nav to do

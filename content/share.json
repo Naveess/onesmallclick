@@ -52,7 +52,7 @@
     "rank": {
       "message": "I'm #{rank} on {when} OneSmallClick board. Can you beat me?",
       "preview": "{name} has pushed {km} km toward {dest}. Can you beat them?",
-      "image": "default"
+      "image": "rank"
     },
     "country": {
       "message": "{flag} {country} is #{rank} on {when} countries board. Help us pass {rivalFlag} {rival}!",

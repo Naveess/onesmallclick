@@ -1,4 +1,5 @@
-/* The share kit (phase S1): a modal window built from the pixel kit (no design screen for it; prompt 62). */
+/* A modal window built from the pixel kit (phase S1; no design screen for it, prompt 62). The inbox, feedback and
+   warning windows use it too; the share window's own layout is .share-kit, below. */
 
 .share-sheet {
   width: 340px;
@@ -31,10 +32,6 @@
   box-shadow: inset 0 0 0 2px var(--window-inset);
 }
 
-.share-sheet__window > .share-card {
-  align-self: center;
-}
-
 .share-sheet__label {
   font-size: calc(14px * var(--ts));
   letter-spacing: 0.12em;
@@ -43,53 +40,6 @@
 
 .share-sheet__title {
   font: 700 calc(20px * var(--ts))/1.2 var(--font-ui);
-}
-
-/* The message as it will be sent, with the link (without its tracking query) under it. */
-.share-sheet__text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  font-size: calc(14px * var(--ts));
-  line-height: 1.4;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  color: var(--text-soft);
-  background: var(--well);
-  border: 2px solid var(--line-blue);
-}
-
-.share-sheet__url {
-  font: 400 calc(18px * var(--ts))/1.1 var(--font-num);
-  color: var(--text-blue);
-}
-
-.share-sheet__apps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.share-sheet__apps .pbtn {
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: calc(14px * var(--ts));
-}
-
-.share-sheet__app[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.share-sheet__extra {
-  display: flex;
-  gap: 8px;
-}
-
-.share-sheet__extra .pbtn {
-  flex: 1;
-  min-height: 44px;
 }
 
 .share-sheet__close.pbtn {
@@ -110,6 +60,218 @@
   text-align: center;
   overflow-wrap: anywhere;
   color: var(--text-muted);
+}
+
+/* ---------- The share window (prompt 359): what your friends will see, then where to send it ---------- */
+
+.share-kit {
+  width: 366px;
+}
+
+.share-kit__window {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The title and × stay put; the rest scrolls on a short screen. */
+.share-kit__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 10px 14px;
+}
+
+.share-kit__title {
+  min-width: 0;
+  font: 600 calc(22px * var(--ts))/1.2 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.share-kit__close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  font: 400 calc(26px * var(--ts))/1 var(--font-num);
+  color: var(--text);
+  background: var(--well);
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+
+.share-kit__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  padding: 2px 14px 14px;
+  overflow-y: auto;
+}
+
+.share-kit__label {
+  margin-bottom: 6px;
+  font: 400 calc(14px * var(--ts))/1.3 var(--font-ui);
+  color: var(--text-soft);
+}
+
+/* The message as it will be sent, over the link's preview (the same picture and title the Worker writes). */
+.share-kit__post {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: var(--well);
+  border: 2px solid var(--blue);
+}
+
+.share-kit__text {
+  font-size: calc(16px * var(--ts));
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.share-kit__link {
+  padding-bottom: 8px;
+  background: var(--field);
+  border: 2px solid var(--line-blue);
+}
+
+.share-kit__link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.share-kit__who {
+  padding: 8px 10px 0;
+  text-wrap: balance;
+  font: 500 calc(16px * var(--ts))/1.3 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.share-kit__site {
+  padding: 2px 10px 0;
+  font-size: calc(14px * var(--ts));
+  color: var(--text-soft);
+}
+
+.share-kit__send {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.share-kit__send > .share-kit__label {
+  margin-bottom: -6px;
+}
+
+.share-kit__phone.pbtn {
+  min-height: 60px;
+  padding: 4px 10px;
+}
+
+.share-kit__apps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* The biggest text size: two to a row, so "WhatsApp" keeps its room. */
+html[data-text-size="larger"] .share-kit__apps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.share-kit__send .share-sheet__note {
+  text-wrap: balance;
+}
+
+.share-kit__app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 2px 8px;
+  font: 500 calc(16px * var(--ts))/1.2 var(--font-ui);
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--well);
+  border: 2px solid var(--line);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.share-kit__app:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Pressed: the icon drops a pixel (2px at this scale), like the game's other buttons. */
+.share-kit__app:active:not(:disabled, [aria-disabled="true"]) .share-icon {
+  transform: translateY(2px);
+}
+
+@media (hover: hover) {
+  .share-kit__close:hover,
+  .share-kit__app:hover:not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--blue);
+  }
+}
+
+.share-icon {
+  flex: none;
+  display: block;
+  width: 48px;
+  height: 48px;
+  background: url("/sprites/share-icons-24.png") 0 0 / 384px 48px no-repeat;
+  image-rendering: pixelated;
+}
+
+.share-kit__card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+}
+
+.share-kit__card > .share-kit__label {
+  justify-self: start;
+  margin-bottom: -6px;
+}
+
+/* Side by side once there's room; a third column for a picture to save. */
+@media (min-width: 840px) {
+  .share-kit {
+    width: 808px;
+  }
+
+  .share-kit__head {
+    padding: 14px 16px 10px 18px;
+  }
+
+  .share-kit__body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 18px;
+    padding: 2px 18px 18px;
+  }
+
+  .share-kit__apps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1160px) {
+  .share-kit--card {
+    width: 1120px;
+  }
+
+  .share-kit--card .share-kit__body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 304px;
+  }
 }
 
 /* ---------- The invite banner (a crew link's landing) ---------- */
