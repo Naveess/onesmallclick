@@ -107,6 +107,7 @@ await page.goBack();
 await page.waitForSelector("#pl-name");
 check(true, "Back to the list, and the browser's Back, both work");
 await page.locator(".adm__link", { hasText: "Messages" }).click();
+await page.waitForLoadState("networkidle"); // the saved texts fill the box when they arrive
 await page.locator(".admin__card textarea").first().fill("a/b");
 await page.locator(".admin__card textarea").first().press("/");
 check((await page.locator(".admin__card textarea").first().inputValue()).replace("a/b", "") === "/", '"/" inside a text box is just a slash');

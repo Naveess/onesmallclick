@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import type { MenuIconName } from "../../components/MenuIcon";
 
 // Prompt 392: each admin page has its own address, in the part after # (which never reaches the server, so a player's
-// key isn't in any request log): /admin is the Overview, /admin#flags the Flags page, /admin#players/a:12 one player.
+// key isn't in any request log): /admin is the Overview, /admin#flags the Flags page, /admin#players/a:12 one player,
+// /admin#game/admin-maint one card on a page.
 
 export const ADMIN_PAGES = [
   { id: "overview", name: "Overview", icon: "earth" },
@@ -21,9 +22,11 @@ export interface AdminPlace {
   page: AdminPageId;
   /** The player open on Players or Flags. */
   player: string | null;
+  /** On any other page: the card to jump to (its heading's id), as in /admin#game/admin-maint. */
+  spot: string | null;
 }
 
-export const adminHref = (page: AdminPageId, player?: string | null) => `#${page}${player ? `/${encodeURIComponent(player)}` : ""}`;
+export const adminHref = (page: AdminPageId, playerOrSpot?: string | null) => `#${page}${playerOrSpot ? `/${encodeURIComponent(playerOrSpot)}` : ""}`;
 
 function placeInUrl(): AdminPlace {
   const [id, ...rest] = window.location.hash.slice(1).split("/");
@@ -36,7 +39,8 @@ function placeInUrl(): AdminPlace {
       player = null;
     }
   }
-  return { page, player };
+  const spot = page !== "players" && page !== "flags" && /^[a-z-]+$/.test(rest[0] ?? "") ? rest[0] : null;
+  return { page, player, spot };
 }
 
 export function goTo(page: AdminPageId, player?: string | null) {
@@ -55,4 +59,22 @@ export function useAdminPlace(): AdminPlace {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   return place;
+}
+
+/** Brings the card in the address into view once it's on the page (most load their numbers first), and moves focus to it. */
+export function useSpot({ page, spot }: AdminPlace, ready: boolean) {
+  useEffect(() => {
+    if (!spot || !ready || spot.startsWith("write")) return; // "write": the Discord card opens its form, which takes the focus
+    let tries = 0;
+    const t = window.setInterval(() => {
+      const heading = document.getElementById(spot);
+      if (!heading && ++tries < 50) return;
+      window.clearInterval(t);
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    }, 100);
+    return () => window.clearInterval(t);
+  }, [page, spot, ready]);
 }

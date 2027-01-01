@@ -397,7 +397,7 @@ fieldset.admin__fix {
 /* Phase A3a: the Stats tab. Big numbers, plain SVG bar charts, and tables that scroll inside their card on a phone. */
 .stats__bigs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 12px;
   width: 100%;
 }

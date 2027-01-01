@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import { BETA, BETA_ENDS_MS } from "../../../shared/beta";
-import { FEEDBACK_KIND_NAMES, type FeedbackItem } from "../../../shared/feedback";
-import type { AdminState } from "../../../shared/mission";
 import type { PlayersReport } from "../../../shared/nudges";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
 import { int } from "../../game/format";
-import { adminCall } from "./api";
 
-// The report cards, in AdminPage.tsx until prompt 392: Players on the Overview, the network cap on Flags, Early Beta on
-// Players, and the rest (feedback, Discord, sharing) on Community.
+// The report cards, in AdminPage.tsx until prompt 392: the player totals on Stats, the network cap on Flags, Early Beta
+// on Players, and sharing on Community. Feedback and Discord are in Community.tsx since prompt 394.
 
 interface NetworkReport {
   cap: { ping: number; vote: number };
@@ -141,7 +138,7 @@ export function Players() {
   return (
     <Window as="section" className="admin__card" aria-labelledby="admin-players">
       <h2 id="admin-players" className="admin__h2">
-        Players
+        Totals and the last 24 hours
       </h2>
       {!r && !error && <p className="admin__note">…</p>}
       {r && (
@@ -266,119 +263,6 @@ export function Shares() {
           {report.rows.map((r) => (
             <li key={`${r.day}-${r.moment}-${r.channel}`} className="num">
               {r.day} · {r.moment} · {r.channel} · {r.shares} shares · {r.visits} visits
-            </li>
-          ))}
-        </ul>
-      )}
-      {error && <p className="admin__note">Couldn't load: {error}</p>}
-      <div className="admin__row">
-        <PixelButton variant="outline" onClick={() => void load()}>
-          Refresh
-        </PixelButton>
-      </div>
-    </Window>
-  );
-}
-
-const when = (ms: number) => (ms ? new Date(ms).toISOString().replace("T", " ").slice(0, 19) + " UTC" : "never");
-
-/** Phase Q1b-1: the Discord bot. A test post, and the latest posts with what happened to each. */
-export function Discord({ state, busy, onTest }: { state: AdminState; busy: boolean; onTest: () => void }) {
-  const d = state.discord;
-  if (!d) return null;
-  return (
-    <Window as="section" className="admin__card" aria-labelledby="admin-discord">
-      <h2 id="admin-discord" className="admin__h2">
-        Discord bot · {d.webhook ? "webhook set" : "no webhook (posts are only listed here)"}
-      </h2>
-      <p className="admin__note">
-        Posts the big moments to the mission-log channel: milestones, arrivals, the daily vote and its result, the landing
-        burn, the signal's final hour, safe mode and saves, and the crew goal. At most one post a minute; several moments
-        go together. {d.pending} waiting. "Send a test post" goes to the real channel straight away and shows what Discord
-        answered (the newest line below).
-      </p>
-      {d.recent.length > 0 && (
-        <ul className="admin__feedback">
-          {d.recent.map((p) => (
-            <li key={p.id} className="admin__fb">
-              <p className="admin__fb-head">
-                <strong>{p.title}</strong> · {when(p.at)} · {p.sentAt ? (p.note ?? "sent") : `waiting${p.note ? ` (${p.note})` : ""}`}
-              </p>
-              <p className="admin__fb-msg">{p.text}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="admin__row">
-        <PixelButton variant="outline" onClick={onTest} disabled={busy}>
-          Send a test post
-        </PixelButton>
-      </div>
-    </Window>
-  );
-}
-
-/** Phase Q1a: "Report a bug or idea" items, newest first, each marked done by hand (deleted 90 days after). */
-export function Feedback({ onOpen }: { onOpen: (open: number) => void }) {
-  const [report, setReport] = useState<{ open: number; items: FeedbackItem[] } | null>(null);
-  const [error, setError] = useState("");
-  const load = async () => {
-    setError("");
-    try {
-      const res = await fetch("/api/admin/feedback", { cache: "no-store" });
-      if (!res.ok) throw new Error(`Error ${res.status}`);
-      const r = (await res.json()) as { open: number; items: FeedbackItem[] };
-      setReport(r);
-      onOpen(r.open);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-  const mark = async (id: number, done: boolean) => {
-    try {
-      await adminCall("feedback-done", { id, done });
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-  useEffect(() => {
-    void load();
-  }, []);
-  return (
-    <Window as="section" className="admin__card" aria-labelledby="admin-feedback">
-      <h2 id="admin-feedback" className="admin__h2">
-        Feedback{report ? ` · ${report.open} new` : ""}
-      </h2>
-      <p className="admin__note">
-        Bug reports and ideas from "Report a bug or idea". Done items are deleted 90 days later. An email shows only when
-        a signed-in player ticked "contact me".
-      </p>
-      {report && report.items.length === 0 && <p className="admin__note">Nothing yet.</p>}
-      {report && report.items.length > 0 && (
-        <ul className="admin__feedback">
-          {report.items.map((f) => (
-            <li key={f.id} className={f.doneAt ? "admin__fb admin__fb--done" : "admin__fb"}>
-              <p className="admin__fb-head">
-                <strong>{FEEDBACK_KIND_NAMES[f.kind]}</strong> · {when(f.at)}
-                {f.page ? ` · ${f.page}` : ""}
-              </p>
-              <p className="admin__fb-msg">{f.message}</p>
-              {f.contact && (
-                <p className="admin__note">
-                  Contact: {f.contact.name}
-                  {f.contact.email ? ` · ${f.contact.email}` : " · signed in with Google (no email stored)"}
-                </p>
-              )}
-              {f.appellant && (
-                <p className="admin__note">
-                  Appeal from {f.appellant.name ?? "a deleted player"} · <span className="admin__mono">{f.appellant.key}</span> (Players: search the name)
-                </p>
-              )}
-              {f.info && <p className="admin__fb-info">{f.info}</p>}
-              <PixelButton variant="outline" onClick={() => void mark(f.id, !f.doneAt)}>
-                {f.doneAt ? `Done ${when(f.doneAt)} · reopen` : "Mark done"}
-              </PixelButton>
             </li>
           ))}
         </ul>

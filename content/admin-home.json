@@ -1,0 +1,29 @@
+{
+  "_note": "The admin's Overview and Community (prompt 394). Read by the Worker only and sent to a signed-in admin, so these addresses are never in the public app. `links`: the places the game is run from, each opens in a new tab (the crew's own accounts are content/community.json). `upcoming`: the dates to get ready for, each shown until a day after it; `steps` are ticked in the browser. Launch day's date comes from content/beta.json.",
+  "links": [
+    { "name": "Cloudflare", "url": "https://dash.cloudflare.com/?to=/:account/workers/services/view/onesmallclick/production" },
+    { "name": "GitHub", "url": "https://github.com/Naveess/onesmallclick" },
+    { "name": "Search Console", "url": "https://search.google.com/search-console?resource_id=sc-domain%3Aonesmallclick.io" },
+    { "name": "AdSense", "url": "https://adsense.google.com/" },
+    { "name": "Game Gmail", "url": "https://mail.google.com/mail/?authuser=onesmallclick@gmail.com" },
+    { "name": "Buffer", "url": "https://publish.buffer.com/" },
+    { "name": "Drive backups", "url": "https://drive.google.com/drive/?authuser=onesmallclick@gmail.com" },
+    { "name": "Project hub", "url": "https://claude.ai/artifact/J9oJYDcrYL1M1WFrVKt2y6" }
+  ],
+  "upcoming": [
+    {
+      "id": "rehearsal",
+      "title": "Mars rehearsal",
+      "at": "2027-01-16T19:00:00Z",
+      "text": "The landing burn starts at 19:00 UK, and the probe lands at 20:00.",
+      "steps": ["Back up the game (pre-rehearsal)", "Announce it on Discord, TikTok, Instagram and Reddit", "Send the in-game message on the Friday", "Sign in here at 18:45 and check the Game page"]
+    },
+    {
+      "id": "launch",
+      "title": "Launch day",
+      "at": "launch",
+      "text": "The launch wipe runs at 00:00 UTC, and the game starts fresh.",
+      "steps": ["Back up the game (pre-launch), just before the wipe", "Run the launch wipe on the Game page", "Write the Launch day journal post"]
+    }
+  ]
+}

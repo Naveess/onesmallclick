@@ -1,59 +1,15 @@
 import { useEffect, useState } from "react";
-import { SOURCE_LINKS, STATS_RANGES, type DayTotals, type StatsReport } from "../../../shared/stats";
+import { SOURCE_LINKS, STATS_RANGES, type StatsReport } from "../../../shared/stats";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
+import { Bars, Big, DayBars, dm, int, pct, sourceLink, useCopy } from "./bits";
+import { Players } from "./Reports";
 
 // Phase A3a (prompts 232-233): the Stats tab. Sign-ups, activity, play time, retention, sharing and where players come
 // from, for the last 7, 30 or 90 days, with the daily totals as CSV. Counts and charts only, never a list of players
 // (docs/plan.md "A3a", decisions 63-66). Charts are plain SVG bars; no library.
 
-const int = (v: number) => Math.round(v).toLocaleString("en-GB");
-const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : "–");
 const ratio = (x: { of: number; back: number }) => (x.of > 0 ? `${pct(x.back, x.of)} (${x.back}/${x.of})` : "–");
-const dm = (day: string) => `${Number(day.slice(8))} ${new Date(`${day}T12:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" })}`;
-
-/** Bars, one per item, in the palette's blue (or orange), with the biggest value and the first and last labels. */
-function Bars({ label, values, labels, tone = "blue", unit = "" }: { label: string; values: number[]; labels: string[]; tone?: "blue" | "orange"; unit?: string }) {
-  const max = Math.max(1, ...values);
-  const total = values.reduce((t, v) => t + v, 0);
-  const w = 10;
-  return (
-    <figure className="stats__chart">
-      <figcaption className="stats__cap">
-        <span>{label}</span>
-        <span className="num">
-          total {int(total)}
-          {unit} · most {int(Math.max(0, ...values))}
-          {unit}
-        </span>
-      </figcaption>
-      <svg
-        viewBox={`0 0 ${values.length * w} 100`}
-        preserveAspectRatio="none"
-        className={`stats__svg stats__svg--${tone}`}
-        role="img"
-        aria-label={`${label}: ${values.map((v, i) => `${labels[i]} ${int(v)}`).join(", ")}`}
-      >
-        {values.map((v, i) => {
-          const h = v > 0 ? Math.max(2, (v / max) * 100) : 0;
-          return (
-            <rect key={i} x={i * w + 1} y={100 - h} width={w - 2} height={h}>
-              <title>{`${labels[i]}: ${int(v)}${unit}`}</title>
-            </rect>
-          );
-        })}
-      </svg>
-      <div className="stats__axis num">
-        <span>{labels[0]}</span>
-        <span>{labels[labels.length - 1]}</span>
-      </div>
-    </figure>
-  );
-}
-
-function DayBars({ days, pick, label, tone, unit }: { days: DayTotals[]; pick: (d: DayTotals) => number; label: string; tone?: "blue" | "orange"; unit?: string }) {
-  return <Bars label={label} values={days.map(pick)} labels={days.map((d) => dm(d.day))} tone={tone} unit={unit} />;
-}
 
 const ukHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" });
 
@@ -94,20 +50,11 @@ function Hours({ hours }: { hours: StatsReport["hours"] }) {
   );
 }
 
-function Big({ n, label }: { n: string; label: string }) {
-  return (
-    <div className="stats__big">
-      <span className="stats__n num">{n}</span>
-      <span className="stats__l">{label}</span>
-    </div>
-  );
-}
-
 export function StatsTab() {
   const [range, setRange] = useState<number>(30);
   const [r, setR] = useState<StatsReport | null>(null);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState("");
+  const [copied, copyText] = useCopy();
   const load = async (to = range) => {
     setError("");
     try {
@@ -122,17 +69,6 @@ export function StatsTab() {
   useEffect(() => {
     void load(range);
   }, [range]);
-
-  const copy = async (s: string) => {
-    const link = `${location.origin}/?from=${s}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(s);
-    } catch {
-      setCopied("");
-      window.prompt("Copy this link", link);
-    }
-  };
 
   return (
     <>
@@ -265,6 +201,8 @@ export function StatsTab() {
                 <li className="num">New players by country: {r.other.countries.map((c) => `${c.cc ?? "?"} ${int(c.n)}`).join(" · ") || "none"}</li>
               </ul>
             </Window>
+
+            <Players />
           </div>
           <div className="admin__col">
             <Window as="section" className="admin__card" aria-labelledby="stats-share">
@@ -337,8 +275,8 @@ export function StatsTab() {
                     <span className="admin__mono">
                       {location.host}/?from={s}
                     </span>
-                    <PixelButton variant="outline" onClick={() => void copy(s)}>
-                      {copied === s ? "Copied" : "Copy"}
+                    <PixelButton variant="outline" onClick={() => copyText(sourceLink(s))}>
+                      {copied === sourceLink(s) ? "Copied" : "Copy"}
                     </PixelButton>
                   </li>
                 ))}

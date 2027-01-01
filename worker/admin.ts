@@ -29,6 +29,7 @@ import { announcePanel } from "./announce";
 import { crewEmailsPanel } from "./crewEmails";
 import { digestPanel } from "./digest";
 import { statsPanel } from "./stats";
+import { adminHomePanel } from "./adminHome";
 
 const ADMIN_COOKIE = "osc_admin";
 const ADMIN_TTL_MS = 12 * 3_600_000;
@@ -417,6 +418,8 @@ export async function adminPanel(request: Request, env: Env, action: string, who
   if (msg) return msg;
   const ann = await announcePanel(request, env, action, who); // phase A2b-2: banner, push broadcast, Discord post
   if (ann) return ann;
+  const home = await adminHomePanel(request, env, action); // prompt 394: the Overview's links, dates and events
+  if (home) return home;
   const crew = await crewEmailsPanel(request, env, action, who); // phase 8d: crew emails (opt-ins, test send)
   if (crew) return crew;
   const dig = await digestPanel(request, env, action, who); // phase O1: send the feedback digest now (test)

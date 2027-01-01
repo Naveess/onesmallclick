@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AdminWho } from "../../shared/admin";
-import type { FeedbackItem } from "../../shared/feedback";
 import type { FlagsView } from "../../shared/flags";
 import type { AdminState } from "../../shared/mission";
 import { PixelButton } from "../components/PixelButton";
@@ -10,12 +9,12 @@ import { useDocumentTitle, useNoIndex } from "./useDocumentTitle";
 import { AdminError, adminCall } from "./admin/api";
 import { FlagsTab, flaggedPlayers } from "./admin/FlagsTab";
 import { Frame, type AdminCounts } from "./admin/Frame";
+import { Community, type FeedbackView } from "./admin/Community";
 import { GameTab } from "./admin/GameTab";
 import { MessagesTab } from "./admin/Messages";
 import { Overview } from "./admin/Overview";
-import { ADMIN_PAGES, goTo, useAdminPlace } from "./admin/pages";
+import { ADMIN_PAGES, goTo, useAdminPlace, useSpot } from "./admin/pages";
 import { PlayersTab } from "./admin/PlayersTab";
-import { Discord, Feedback, Shares } from "./admin/Reports";
 import { SaveStatesTab } from "./admin/SaveStatesTab";
 import { StatsTab } from "./admin/StatsTab";
 import "./AdminPage.css";
@@ -41,12 +40,18 @@ export function AdminPage() {
   const [live, setLive] = useState<{ state: AdminState; at: number } | null>(null);
   const [stale, setStale] = useState(false);
   const [counts, setCounts] = useState<AdminCounts>({ flags: null, reports: null });
+  const [flags, setFlags] = useState<FlagsView | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackView | null>(null);
   const [find, setFind] = useState({ q: "", n: 0 });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   // Each control counts up, so a live-bar answer asked for before it can't put the old numbers back.
   const turn = useRef(0);
 
+  const showFeedback = (v: FeedbackView) => {
+    setFeedback(v);
+    setCounts((c) => ({ ...c, reports: v.open }));
+  };
   const show = (state: AdminState) => {
     setLive({ state, at: Date.now() });
     setStale(false);
@@ -110,8 +115,11 @@ export function AdminPage() {
     const askCounts = async () => {
       if (document.hidden) return;
       await Promise.allSettled([
-        adminCall<FlagsView>("flags").then((v) => setCounts((c) => ({ ...c, flags: flaggedPlayers(v) }))),
-        adminCall<{ open: number; items: FeedbackItem[] }>("feedback").then((v) => setCounts((c) => ({ ...c, reports: v.open }))),
+        adminCall<FlagsView>("flags").then((v) => {
+          setFlags(v);
+          setCounts((c) => ({ ...c, flags: flaggedPlayers(v) }));
+        }),
+        adminCall<FeedbackView>("feedback").then(showFeedback),
       ]);
     };
     const both = () => (void askState(), void askCounts());
@@ -129,6 +137,8 @@ export function AdminPage() {
     setError("");
     if (place.page !== "players") setFind((f) => ({ ...f, q: "" })); // a search from the top box is for this visit only
   }, [place.page]);
+
+  useSpot(place, !!key && !!live);
 
   const signIn = async (e: FormEvent) => {
     e.preventDefault();
@@ -150,6 +160,8 @@ export function AdminPage() {
     setKey("");
     setLive(null);
     setCounts({ flags: null, reports: null });
+    setFlags(null);
+    setFeedback(null);
   };
 
   if (checking || !key)
@@ -213,7 +225,7 @@ export function AdminPage() {
           {error}
         </p>
       )}
-      {place.page === "overview" && <Overview state={state} counts={counts} />}
+      {place.page === "overview" && <Overview state={state} counts={counts} flags={flags} feedback={feedback} />}
       {place.page === "players" && <PlayersTab open={place.player} onOpen={(k) => goTo("players", k)} find={find} />}
       {place.page === "flags" && (
         <FlagsTab open={place.player} onOpen={(k) => goTo("flags", k)} onCount={(flags) => setCounts((c) => ({ ...c, flags }))} />
@@ -221,15 +233,14 @@ export function AdminPage() {
       {place.page === "stats" && <StatsTab />}
       {place.page === "messages" && <MessagesTab />}
       {place.page === "community" && (
-        <div className="admin__cols">
-          <div className="admin__col">
-            <Feedback onOpen={(reports) => setCounts((c) => ({ ...c, reports }))} />
-          </div>
-          <div className="admin__col">{state && <Discord state={state} busy={busy} onTest={() => void run("discord-test", {})} />}</div>
-          <div className="admin__col">
-            <Shares />
-          </div>
-        </div>
+        <Community
+          state={state}
+          busy={busy}
+          spot={place.spot}
+          onTest={() => void run("discord-test", {})}
+          onRefresh={() => void run("state")}
+          onFeedback={showFeedback}
+        />
       )}
       {place.page === "game" && (
         <>
