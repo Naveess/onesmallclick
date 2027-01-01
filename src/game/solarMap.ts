@@ -31,6 +31,8 @@ export interface SolarMap {
   probe: Point;
   /** How much of the leg is drawn as flown, 0..1. */
   flown: number;
+  /** Where on the link the probe sits at 0% and at 100% of the leg: clear of both stops' pictures. */
+  reach: [near: number, far: number];
 }
 
 const FAR = 260; // how far off the edge the Sun's centre sits
@@ -97,6 +99,7 @@ export function solarMap(model: MapModel, w: number, h: number, vertical: boolea
     orbits,
     probe: { x: 0, y: 0 },
     flown: 0,
+    reach: [0, 1],
   };
   const { from, to } = model.probe;
   if (model.orbit) {
@@ -109,10 +112,17 @@ export function solarMap(model: MapModel, w: number, h: number, vertical: boolea
     const length = Math.hypot(A.x - B.x, A.y - B.y);
     const near = (vertical ? A.h / 2 + (model.stops.get(from)?.leg ? 58 * ts : chip) + 34 : A.w / 2 + 42) / length;
     const far = 1 - (vertical ? B.h / 2 + 30 : Math.max(B.w / 2, 48 * ts) + 32) / length;
-    map.flown = near < far ? near + (far - near) * model.probe.t : 0.5;
-    map.probe = along(map, from, to, map.flown);
+    map.reach = near < far ? [near, far] : [0.5, 0.5];
+    map.flown = flownAt(map, model.probe.t);
+    const at = along(map, from, to, map.flown);
+    map.probe = { x: Math.round(at.x), y: Math.round(at.y) }; // whole pixels, so its art stays sharp
   }
   return map;
+}
+
+/** How far along the link the probe is drawn at `t` of the leg, 0..1. */
+export function flownAt(map: SolarMap, t: number): number {
+  return map.reach[0] + (map.reach[1] - map.reach[0]) * t;
 }
 
 /** A point on the link between two stops, 0..1: an S-bend that leaves and arrives along the journey's direction. */
@@ -126,25 +136,37 @@ export function along(map: SolarMap, a: string, b: string, t: number): Point {
 
 // ---------- Drawing: on canvases at half size, shown at 2×, so every dot is a 2px art pixel ----------
 
-type Colours = (name: string) => string;
+export type Colours = (name: string) => string;
 
 export function coloursOf(el: Element): Colours {
   const style = getComputedStyle(el);
   return (name) => style.getPropertyValue(name).trim();
 }
 
-function start(canvas: HTMLCanvasElement, map: SolarMap): CanvasRenderingContext2D | null {
-  canvas.width = Math.ceil(map.w / 2);
-  canvas.height = Math.ceil(map.h / 2);
-  return canvas.getContext("2d");
+/** A clean canvas at the chart's half size. */
+export function start(canvas: HTMLCanvasElement, map: SolarMap): CanvasRenderingContext2D | null {
+  const w = Math.ceil(map.w / 2);
+  const h = Math.ceil(map.h / 2);
+  const g = canvas.getContext("2d");
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  } else g?.clearRect(0, 0, w, h);
+  return g;
 }
 
-/** The Sun, the orbits and the belts: drawn once per size. */
+/** A point `R` from the Sun's centre; angle 0 points along the journey. */
+export function around(map: SolarMap, R: number, a: number): Point {
+  const { x, y } = map.sun;
+  return map.vertical ? { x: x + R * Math.sin(a), y: y + R * Math.cos(a) } : { x: x + R * Math.cos(a), y: y + R * Math.sin(a) };
+}
+
+/** The Sun and the orbits: drawn once per size. The belts and the flares move (mapMotion.ts). */
 export function drawSky(canvas: HTMLCanvasElement, map: SolarMap, colour: Colours) {
   const g = start(canvas, map);
   if (!g) return;
   const { x: cx, y: cy, r } = map.sun;
-  const dot = (x: number, y: number, size = 1) => g.fillRect(Math.round(x / 2), Math.round(y / 2), size, size);
+  const dot = (x: number, y: number) => g.fillRect(Math.round(x / 2), Math.round(y / 2), 1, 1);
 
   // The Sun: hard-edged rings, brightest in the middle.
   for (const [i, less] of [0, 12, 26, 40, 58].entries()) {
@@ -158,41 +180,39 @@ export function drawSky(canvas: HTMLCanvasElement, map: SolarMap, colour: Colour
     }
   }
 
-  // Each row's orbit, dashed; angle 0 points along the journey.
-  const at = (R: number, a: number): Point =>
-    map.vertical ? { x: cx + R * Math.sin(a), y: cy + R * Math.cos(a) } : { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
+  // Each row's orbit, dashed.
   g.fillStyle = colour("--space-line-dim");
   for (const R of map.orbits) {
     for (let a = -1.5; a < 1.5; a += 2 / R) {
       if (Math.floor(((a + 2) * R) / 8) % 2 === 0) continue;
-      const p = at(R, a);
+      const p = around(map, R, a);
       dot(p.x, p.y);
-    }
-  }
-
-  // The asteroid belt (Ceres and Vesta's row) and the Kuiper belt (Pluto and Arrokoth's): the same rocks every time.
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const rocks = ["--sun-1", "--sun-2", "--space-line"].map(colour);
-  for (const id of ["ceres", "pluto"]) {
-    const R = map.orbits[PLACES.get(id)!.row];
-    const half = Math.min(1.45, Math.asin(Math.min(1, (map.vertical ? map.w : map.h) / 2 / R)) + 0.06);
-    const n = Math.round((half * R) / 1.6);
-    for (let i = 0; i < n; i++) {
-      const p = at(R + (rnd() - 0.5) * 56, -half + 2 * half * rnd());
-      g.fillStyle = rocks[i % 3];
-      dot(p.x, p.y, i % 7 ? 1 : 2);
     }
   }
 }
 
-const TRACK: Record<PathState, { colour: string; on: number; every: number }> = {
+export const TRACK: Record<PathState, { colour: string; on: number; every: number }> = {
   done: { colour: "--space-blue", on: 1, every: 1 },
   cur: { colour: "--space-blue", on: 8, every: 16 },
   vote: { colour: "--space-orange", on: 8, every: 16 },
   fut: { colour: "--space-line", on: 8, every: 18 },
   skip: { colour: "--space-line-dim", on: 3, every: 14 },
 };
+
+/** Steps along the link between two stops: each point, how far along it is (0..1) and the px walked so far. */
+export function walk(map: SolarMap, a: string, b: string, each: (p: Point, t: number, run: number) => void) {
+  const A = map.spots.get(a)!;
+  const B = map.spots.get(b)!;
+  const n = Math.ceil((Math.abs(A.x - B.x) + Math.abs(A.y - B.y)) * 1.2);
+  let run = 0;
+  let last: Point = A;
+  for (let i = 0; i <= n; i++) {
+    const p = along(map, a, b, i / n);
+    run += Math.hypot(p.x - last.x, p.y - last.y);
+    last = p;
+    each(p, i / n, run);
+  }
+}
 
 /** The route. `moving` draws only what the crew can act on (the leg being flown, or the open vote), with its dashes
  * shifted along by `phase` px; otherwise everything else. */
@@ -205,22 +225,13 @@ export function drawRoute(canvas: HTMLCanvasElement, map: SolarMap, model: MapMo
     .filter((e) => (e.state === "cur" || e.state === "vote") === moving)
     .sort((x, y) => order.indexOf(x.state) - order.indexOf(y.state));
   for (const { a, b, state } of edges) {
-    const A = map.spots.get(a)!;
-    const B = map.spots.get(b)!;
-    const n = Math.ceil((Math.abs(A.x - B.x) + Math.abs(A.y - B.y)) * 1.2);
     const upTo = state === "cur" ? map.flown : state === "done" ? 1 : 0;
-    let run = 0;
-    let last: Point = A;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const p = along(map, a, b, t);
-      run += Math.hypot(p.x - last.x, p.y - last.y);
-      last = p;
+    walk(map, a, b, (p, t, run) => {
       const look = TRACK[t < upTo ? "done" : state];
       const pos = (((run - phase) % look.every) + look.every) % look.every;
-      if (pos >= look.on) continue;
+      if (pos >= look.on) return;
       g.fillStyle = colour(look.colour);
       g.fillRect(Math.round(p.x / 2) - 1, Math.round(p.y / 2) - 1, 2, 2);
-    }
+    });
   }
 }

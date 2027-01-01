@@ -19,12 +19,13 @@ const check = (ok, what) => {
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const sql = (q) => JSON.parse(execSync(`npx wrangler d1 execute onesmallclick --local --json --command "${q}"`, { cwd: ROOT, encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
-const admin = (path, init = {}) => fetch(`${base}/api/admin/${path}`, { ...init, headers: { Authorization: `Bearer ${KEY}`, Origin: base, "Content-Type": "application/json", ...(init.headers ?? {}) } });
+const admin = async (path, init = {}) => (await wait(50), fetch(`${base}/api/admin/${path}`, { ...init, headers: { Authorization: `Bearer ${KEY}`, Origin: base, "Content-Type": "application/json", ...(init.headers ?? {}) } }));
 
 function player() {
   const jar = new Map();
   const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
   const req = async (path) => {
+    await wait(50); // sql() blocks; let Node notice a keep-alive connection the server has closed since
     const res = await fetch(base + path, { headers: { Cookie: cookie(), Origin: base } });
     for (const c of res.headers.getSetCookie()) {
       const [kv] = c.split(";");
@@ -34,6 +35,7 @@ function player() {
   };
   const device = () => decodeURIComponent(jar.get("osc_device") ?? "").split(".")[0];
   const connect = async () => {
+    await wait(50);
     const ws = new WebSocket(`${base.replace(/^http/, "ws")}/api/probe`, { headers: { Cookie: cookie(), Origin: base } });
     const queue = [];
     ws.onmessage = (e) => queue.push(JSON.parse(e.data));
@@ -105,8 +107,8 @@ await ws.taps(3);
 await ws.buy("cold");
 ws.close();
 await wait(300);
-// The daily save state flushes the Probe's queue to D1 first.
-await admin("daily-save", { method: "POST", body: "{}" });
+// The daily save state flushes the Probe's queue to D1 first. `force`: without it, a second run on the same day skips it.
+await admin("daily-save", { method: "POST", body: JSON.stringify({ force: true }) });
 await wait(500);
 row = sql(`SELECT taps, active_ms FROM daily_km WHERE day = '${day}' AND device_id = '${devA}'`)[0];
 check(row && row.taps === 13, `13 taps reached daily_km: ${row?.taps}`);

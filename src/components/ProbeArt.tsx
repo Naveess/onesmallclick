@@ -38,6 +38,11 @@ const NOZZLE: Record<string, [number, number]> = {
   "titania-lander": [17, 29],
 };
 
+/** Where any probe's flame attaches, OSC-1's too (the campaign map's engine kick, prompt 362). */
+export function nozzleOf(id: string): [number, number] {
+  return NOZZLE[id] ?? [14, 19];
+}
+
 /** True if this probe draws its own flame (the flight view then leaves out its OSC-1 one). */
 export function hasOwnFlame(id: string): boolean {
   return id in NOZZLE;

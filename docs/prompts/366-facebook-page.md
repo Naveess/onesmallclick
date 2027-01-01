@@ -1,4 +1,4 @@
-# 361: Add the Facebook page to the site
+# 366: Add the Facebook page to the site
 
 Sent with a screenshot of the new Facebook page's Creator Dashboard (page name "Onesmallclick"):
 
