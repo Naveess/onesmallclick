@@ -16,6 +16,8 @@
 
 Taken from `npm run check-leg <stop>` for every stop, plus `public/sprites/`. Replaces the old "PixelLab art still to make" list.
 
+**Update, prompt 406 (2 Jan 2027, mock-ups only):** no generations used. Made in code from the 405 art, in design/sprites/mission/: OSC-1 from behind with its round gold body (`probe-behind-round.png`, 252 × 160, the THRUST engine sits in its middle) and the big OSC-1 without its legs and plate (`probe-big-flying.png`). `make-round-probe.py` is the script that made both, kept for reference.
+
 **Update, prompt 405 (2 Jan 2027, mock-ups only):** three more for the Mission page, 1 generation each with `create_image_pixen`, in design/sprites/mission/: OSC-1 from behind at 240 × 144 (`probe-behind-original.png`, widened in code to fit the THRUST engine: `probe-behind.png`), an astronaut pushing upwards at 48px (`astronaut-pushing.png`, and in orange for you), and a big OSC-1 at 188 × 144 (`probe-big.png`). **0 generations left**, plus 5 a night up to 20.
 
 **Update, prompt 404 (2 Jan 2027, mock-ups only):** art for the Mission page, 5 generations with `create_image_pixen`, in design/sprites/mission/: OSC-1 upright at 80 × 64 (`probe-up.png`), OSC-1 flying right at 96 × 64 (`probe-hero.png`), a rocket engine for the THRUST button (`engine-original.png`, reworked in code into `thrust-engine.png`, 104px, with its lit blades in `blades-blue.png` and `blades-orange.png`), and a row of control room desks (`control-room-desks.png`; the full room picture had NASA logos in it, so it isn't kept). **3 generations left**, plus 5 a night up to 20.
