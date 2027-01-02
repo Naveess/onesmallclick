@@ -16,6 +16,8 @@
 
 Taken from `npm run check-leg <stop>` for every stop, plus `public/sprites/`. Replaces the old "PixelLab art still to make" list.
 
+**Update, prompts 407-408 (2 Jan 2027, mock-ups only):** no generations used. Ten full-screen scenes for the Mission page, modelled and lit in Blender, then brought down to one shared 79-colour palette with an outline so they match the sprites: `design/mockups/mission-407/` (`index.html` is the playable page, `img/` the finished art, `blender/` the scripts that make it, `src/` the page's source). Everything that moves (flames, beams, sparks, smoke, faces, Mars) is drawn in code or uses the existing sprites.
+
 **Update, prompt 406 (2 Jan 2027, mock-ups only):** no generations used. Made in code from the 405 art, in design/sprites/mission/: OSC-1 from behind with its round gold body (`probe-behind-round.png`, 252 × 160, the THRUST engine sits in its middle) and the big OSC-1 without its legs and plate (`probe-big-flying.png`). `make-round-probe.py` is the script that made both, kept for reference.
 
 **Update, prompt 405 (2 Jan 2027, mock-ups only):** three more for the Mission page, 1 generation each with `create_image_pixen`, in design/sprites/mission/: OSC-1 from behind at 240 × 144 (`probe-behind-original.png`, widened in code to fit the THRUST engine: `probe-behind.png`), an astronaut pushing upwards at 48px (`astronaut-pushing.png`, and in orange for you), and a big OSC-1 at 188 × 144 (`probe-big.png`). **0 generations left**, plus 5 a night up to 20.
