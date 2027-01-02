@@ -11,7 +11,7 @@ import { FlagsTab, flaggedPlayers } from "./admin/FlagsTab";
 import { Frame, type AdminCounts } from "./admin/Frame";
 import { Community, type FeedbackView } from "./admin/Community";
 import { GameTab } from "./admin/GameTab";
-import { MessagesTab } from "./admin/Messages";
+import { MessagesTab } from "./admin/MessagesTab";
 import { Overview } from "./admin/Overview";
 import { ADMIN_PAGES, goTo, useAdminPlace, useSpot } from "./admin/pages";
 import { PlayersTab } from "./admin/PlayersTab";
@@ -231,7 +231,7 @@ export function AdminPage() {
         <FlagsTab open={place.player} onOpen={(k) => goTo("flags", k)} onCount={(flags) => setCounts((c) => ({ ...c, flags }))} />
       )}
       {place.page === "stats" && <StatsTab />}
-      {place.page === "messages" && <MessagesTab />}
+      {place.page === "messages" && <MessagesTab spot={place.spot} />}
       {place.page === "community" && (
         <Community
           state={state}

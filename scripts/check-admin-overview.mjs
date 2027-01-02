@@ -199,7 +199,7 @@ check(await reports.locator("details li", { hasText: report }).getByRole("button
 
 // ---------- Moved, not lost ----------
 await open("stats");
-await page.getByRole("heading", { name: "Totals and the last 24 hours" }).waitFor();
+await page.getByRole("heading", { name: "Right now" }).waitFor();
 check(true, "the old Players card's totals are on Stats");
 
 check(errors.length === 0, `no page errors${errors.length ? `: ${errors.slice(0, 3).join(" | ")}` : ""}`);

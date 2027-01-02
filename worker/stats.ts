@@ -1,5 +1,5 @@
 // Phase A3a: the /admin Stats tab (docs/plan.md "A3a", decisions 63-66). Counts only, never a list of players.
-//   GET /api/admin/stats      ?range=7|30|90 → StatsReport
+//   GET /api/admin/stats      ?range=7|30|90 → StatsReport; &before=1 adds the same number of days before, to compare
 //   GET /api/admin/stats-csv  ?range=7|30|90 → the daily totals as CSV (live, or stats_daily for days the live rows
 //                                               no longer hold, such as before the launch wipe)
 // Also: noteSource (from /api/session: where a device came from, first touch) and dailyStats (the 00:05 UTC cron:
@@ -18,6 +18,7 @@ import {
   type CohortRow,
   type DayTotals,
   type SourceRow,
+  type StatsBefore,
   type StatsReport,
 } from "../shared/stats";
 
@@ -121,13 +122,54 @@ const weekOf = (day: string) => {
 
 type NewRow = { d0: string; taps: number; source: string | null; referrer: string | null; kind: string | null; signed: number; cc: string | null; r1: number; r7: number; r30: number };
 
-export async function statsReport(env: Env, range: number, now = Date.now()): Promise<StatsReport> {
+/** K: new players who played through a crew link, per active player (shares per player × recruits per share). */
+const kOf = (recruits: number, players: number) => (players ? Math.round((recruits / players) * 1000) / 1000 : 0);
+const medianMin = (ms: number[]) => Math.round((median(ms) / 60_000) * 10) / 10;
+const sum = (days: DayTotals[], k: Exclude<keyof DayTotals, "day">) => days.reduce((t, d) => t + d[k], 0);
+
+/** Prompt 398: the `range` days before `from`, in the numbers the Stats page compares. */
+async function statsBefore(env: Env, range: number, from: string): Promise<StatsBefore> {
+  const db = env.DB;
+  const a = addDays(from, -range);
+  const b = addDays(from, -1);
+  const [days, r] = await Promise.all([
+    dayTotals(env, a, b),
+    db.batch<Record<string, unknown>>([
+      db
+        .prepare(
+          `SELECT COUNT(*) AS n, SUM(v.account_id IS NOT NULL) AS signed FROM (SELECT device_id AS k, MIN(day) AS d0 FROM daily_km WHERE ${PLAYED} GROUP BY device_id) f
+           LEFT JOIN devices v ON v.id = f.k WHERE f.d0 BETWEEN ? AND ?`,
+        )
+        .bind(a, b),
+      db.prepare(`SELECT COUNT(DISTINCT ${KEY}) AS n FROM daily_km WHERE day BETWEEN ? AND ? AND ${PLAYED}`).bind(a, b),
+      db.prepare(`SELECT SUM(active_ms) AS ms FROM daily_km WHERE day BETWEEN ? AND ? GROUP BY day, ${KEY} HAVING ms > 0`).bind(a, b),
+      db.prepare(`SELECT MIN(CASE WHEN ${PLAYED} THEN day END) AS d, MIN(CASE WHEN active_ms > 0 THEN day END) AS t FROM daily_km`),
+    ]),
+  ]);
+  const players = n(r[1].results[0]?.n);
+  return {
+    from: a,
+    to: b,
+    days,
+    newPlayers: n(r[0].results[0]?.n),
+    newAccounts: sum(days, "newAccounts"),
+    newSignedIn: n(r[0].results[0]?.signed),
+    players,
+    medianPerPlayerDay: medianMin(r[2].results.map((x) => n(x.ms))),
+    k: kOf(sum(days, "recruits"), players),
+    firstDay: (r[3].results[0]?.d as string | null) ?? null,
+    firstTimed: (r[3].results[0]?.t as string | null) ?? null,
+  };
+}
+
+export async function statsReport(env: Env, range: number, now = Date.now(), before = false): Promise<StatsReport> {
   const db = env.DB;
   const to = utcDay(now);
   const from = addDays(to, -(range - 1));
   const fromMs = Date.parse(`${from}T00:00:00Z`);
   const back = (k: number) => `EXISTS (SELECT 1 FROM daily_km d WHERE d.device_id = f.k AND d.day = date(f.d0, '+${k} day') AND (d.taps > 0 OR d.active_ms > 0))`;
-  const [days, r] = await Promise.all([
+  const [earlier, days, r] = await Promise.all([
+    before ? statsBefore(env, range, from) : undefined,
     dayTotals(env, from, to),
     db.batch<Record<string, unknown>>([
       // 0: every device whose first day of play is in the range, with where it came from and whether it came back.
@@ -213,8 +255,7 @@ export async function statsReport(env: Env, range: number, now = Date.now()): Pr
 
   const ms = r[2].results.map((x) => n(x.ms));
   const totalMs = ms.reduce((t, x) => t + x, 0);
-  const shares = days.reduce((t, d) => t + d.shares, 0);
-  const recruits = days.reduce((t, d) => t + d.recruits, 0);
+  const recruits = sum(days, "recruits");
   const s5 = r[5].results[0] ?? {};
   const s6 = r[6].results[0] ?? {};
   const act = r[1].results[0] ?? {};
@@ -225,28 +266,28 @@ export async function statsReport(env: Env, range: number, now = Date.now()): Pr
     days,
     players: {
       newPlayers: rows.length,
-      newAccounts: days.reduce((t, d) => t + d.newAccounts, 0),
+      newAccounts: sum(days, "newAccounts"),
       newSignedIn: rows.filter((x) => x.signed).length,
       signupsByNudge: r[4].results.map((x) => ({ source: (x.source as string | null) ?? null, n: n(x.n) })),
     },
-    activity: { today: n(act.today), week: n(act.week), month: n(act.month) },
+    activity: { today: n(act.today), week: n(act.week), month: n(act.month), range: n(s5.players) },
     hours: r[3].results.map((x) => ({ hour: String(x.hour), taps: n(x.taps), activeMinutes: Math.round(n(x.active_ms) / 60_000) })),
     playTime: {
       totalMinutes: Math.round(totalMs / 60_000),
       avgPerPlayerDay: ms.length ? Math.round((totalMs / ms.length / 60_000) * 10) / 10 : 0,
-      medianPerPlayerDay: Math.round((median(ms) / 60_000) * 10) / 10,
+      medianPerPlayerDay: medianMin(ms),
       playerDays: ms.length,
     },
     retention,
     sharing: {
-      shares,
-      linkOpens: days.reduce((t, d) => t + d.linkOpens, 0),
+      shares: sum(days, "shares"),
+      linkOpens: sum(days, "linkOpens"),
       arrived: n(s5.arrived),
       recruits,
-      // K: new players who played through a crew link, per active player (shares per player × recruits per share).
-      k: n(s5.players) ? Math.round((recruits / n(s5.players)) * 1000) / 1000 : 0,
+      k: kOf(recruits, n(s5.players)),
       crewLinks: n(s5.links),
     },
+    before: earlier,
     sources,
     referrers: [...refs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([host, c]) => ({ host, n: c })),
     other: {
@@ -295,7 +336,7 @@ const rangeOf = (url: URL) => {
 export async function statsPanel(request: Request, env: Env, action: string, who: AdminWho): Promise<Response | null> {
   if (request.method !== "GET" || !who) return null;
   const url = new URL(request.url);
-  if (action === "stats") return json(await statsReport(env, rangeOf(url)));
+  if (action === "stats") return json(await statsReport(env, rangeOf(url), Date.now(), url.searchParams.get("before") === "1"));
   if (action === "stats-csv") {
     const range = rangeOf(url);
     return new Response(await statsCsv(env, range), {

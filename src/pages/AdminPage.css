@@ -389,12 +389,6 @@ fieldset.admin__fix {
   display: flex;
   justify-content: space-between;
 }
-.stats__block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
 .stats__scroll {
   width: 100%;
   overflow-x: auto;
@@ -419,23 +413,4 @@ fieldset.admin__fix {
 .stats__h3 {
   font-weight: 600;
   font-size: 1rem;
-}
-.stats__links {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.stats__links li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.stats__csv {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
 }

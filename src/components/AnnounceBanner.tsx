@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { LEVEL_INFO, type Announcement } from "../../shared/announce";
 import { Window } from "./Window";
 import "./BetaBanner.css";
@@ -30,20 +30,21 @@ function rememberClosed(id: number) {
  * (the title), opening to the full text; × closes it on this device. GameShell decides when it shows (bannerShows):
  * not in safe mode, and never over THRUST in the signal's final 60 seconds.
  */
-export function AnnounceBanner({ a, onClose }: { a: Announcement; onClose: () => void }) {
-  const [open, setOpen] = useState(false);
+export function AnnounceBanner({ a, onClose, startOpen = false }: { a: Announcement; onClose: () => void; /** For the admin's preview. */ startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
+  const id = useId();
   const info = LEVEL_INFO[a.level];
   const close = () => {
     rememberClosed(a.id);
     onClose();
   };
   return (
-    <Window as="aside" tone={info.tone} className={`beta announce announce--${info.tone}`} aria-labelledby="announce-title">
+    <Window as="aside" tone={info.tone} className={`beta announce announce--${info.tone}`} aria-labelledby={`${id}-title`}>
       <div className="beta__row">
         <p className={open ? "beta__line" : "beta__line announce__line--shut"}>
-          <strong className="beta__label">{info.label}</strong> <span id="announce-title">{a.title}</span>
+          <strong className="beta__label">{info.label}</strong> <span id={`${id}-title`}>{a.title}</span>
         </p>
-        <button type="button" className="beta__more" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="announce-body">
+        <button type="button" className="beta__more" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={`${id}-body`}>
           {open ? "Less" : "More"}
         </button>
         <button type="button" className="beta__close" onClick={close} aria-label="Close this announcement">
@@ -51,7 +52,7 @@ export function AnnounceBanner({ a, onClose }: { a: Announcement; onClose: () =>
         </button>
       </div>
       {open && (
-        <div id="announce-body" className="beta__body">
+        <div id={`${id}-body`} className="beta__body">
           <p className="announce__text">{a.body}</p>
         </div>
       )}

@@ -108,9 +108,9 @@ await page.waitForFunction(() => !document.querySelector("#pl-fixes")?.offsetPar
 check((await page.evaluate(() => decodeURIComponent(location.hash))) === `#players/${newest.key}`, "a player's tab has an address too, and Back leaves it");
 await page.locator(".adm__link", { hasText: "Messages" }).click();
 await page.waitForLoadState("networkidle"); // the saved texts fill the box when they arrive
-await page.locator(".admin__card textarea").first().fill("a/b");
-await page.locator(".admin__card textarea").first().press("/");
-check((await page.locator(".admin__card textarea").first().inputValue()).replace("a/b", "") === "/", '"/" inside a text box is just a slash');
+await page.locator(".adm__pane:not([hidden]) textarea").first().fill("a/b");
+await page.locator(".adm__pane:not([hidden]) textarea").first().press("/");
+check((await page.locator(".adm__pane:not([hidden]) textarea").first().inputValue()).replace("a/b", "") === "/", '"/" inside a text box is just a slash');
 await page.locator(".adm__link", { hasText: "Players" }).click();
 await page.waitForSelector(".adm__search");
 check((await page.locator(".adm__search input").inputValue()) === "", "coming back to Players later starts with the list, not the old search");
@@ -123,10 +123,10 @@ const badge = async (name) => Number((await page.locator(".adm__link", { hasText
 check((await badge("Flags")) === Math.min(people, 99) && (await badge("Community")) === Math.min(reports, 99), `the menu's counts match the API (${people} flagged, ${reports} reports)`);
 const s = (await admin("state")).probe;
 const bar = await page.locator(".adm__live").innerText();
-const km = Number(/([\d,]{5,}) of/.exec(bar)[1].replace(/,/g, ""));
+const km = Number(/([\d,]+) of/.exec(bar)[1].replace(/,/g, ""));
 check(Math.abs(km - s.distanceKm) < 2000 && bar.includes(`${Math.floor((s.goal.km / s.goal.targetKm) * 100)}%`), "the live bar's distance and crew goal match the probe");
 await page.waitForTimeout(2200);
-const later = Number(/([\d,]{5,}) of/.exec(await page.locator(".adm__live").innerText())[1].replace(/,/g, ""));
+const later = Number(/([\d,]+) of/.exec(await page.locator(".adm__live").innerText())[1].replace(/,/g, ""));
 check(s.pausedSince !== null || s.safeSince !== null || later > km, "the distance moves by itself");
 
 // ---------- Losing the line, and the session ending ----------
@@ -176,7 +176,7 @@ const look = async ([width, theme]) => {
   watch(p);
   await p.goto(`${BASE}/admin`);
   await p.waitForSelector(".adm__live");
-  for (const id of [...PAGES.map((x) => x[0]), `players/${encodeURIComponent(newest.key)}`, `players/${encodeURIComponent(newest.key)}/fixes`]) {
+  for (const id of [...PAGES.map((x) => x[0]), "messages/inbox", "messages/emails", `players/${encodeURIComponent(newest.key)}`, `players/${encodeURIComponent(newest.key)}/fixes`]) {
     await p.evaluate((h) => (location.hash = h), id);
     await p.waitForTimeout(900);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

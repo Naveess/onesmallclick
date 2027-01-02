@@ -14,17 +14,13 @@ import {
 } from "../../../shared/announce";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
+import { adminCall } from "./api";
+import { adminHref } from "./pages";
 
-// Phase A2b-2 (prompts 165-166): "Announce to everyone", on the Messages tab (owner only). One title and one text, to
-// any mix of the banner (with a start and an end), the push broadcast (browsers with News on, within the 3 a day) and a
-// Discord post. The banner that's up can be taken down. Every send is logged.
-
-async function call<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Error ${res.status}`);
-  return data as T;
-}
+// Phase A2b-2 (prompts 165-166): an announcement to everyone, on the Messages page (owner only). One title and one text,
+// to any mix of the banner (with a start and an end), the push broadcast (browsers with News on, within the 3 a day) and
+// a Discord post. The banner that's up can be taken down. Every send is logged. Prompt 398: the form says what's in it
+// as it's written, so the page can show how it will look (Previews.tsx).
 
 const n = (v: number) => v.toLocaleString("en-GB");
 const when = (ms: number) => new Date(ms).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -37,85 +33,82 @@ const toLocalInput = (ms: number) => {
 };
 const fromLocalInput = (v: string) => (v ? new Date(v).getTime() : NaN);
 
-export function AnnounceCard() {
-  const [v, setV] = useState<AnnounceView | null>(null);
-  const [error, setError] = useState("");
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => {
-    call<AnnounceView>("/api/admin/announce").then(setV, (e: Error) => (/owner/.test(e.message) ? setHidden(true) : setError(e.message)));
-  }, []);
-  if (hidden) return null;
-  return (
-    <Window as="section" className="admin__card" aria-labelledby="admin-announce">
-      <h2 id="admin-announce" className="admin__h2">
-        Announce to everyone
-      </h2>
-      <p className="admin__note">
-        One title and one text, to any mix of: a banner across the top of the game, an alert to browsers with “News from mission control” on, and a post
-        in the Discord channel.
-      </p>
-      {error && (
-        <p className="admin__error" role="alert">
-          {error}
-        </p>
-      )}
-      {v && (
-        <>
-          <Current v={v} onDone={setV} />
-          <Compose v={v} onSent={setV} />
-          <h3 className="admin__h3">Sent recently</h3>
-          <Recent items={v.recent} />
-        </>
-      )}
-    </Window>
-  );
+/** What the form holds, for the preview. */
+export interface AnnounceDraft {
+  title: string;
+  body: string;
+  level: AnnounceLevel;
+  banner: boolean;
+  push: boolean;
+  discord: boolean;
+  tone: "blue" | "orange";
 }
 
-/** The banner that's set, with Take it down. */
-function Current({ v, onDone }: { v: AnnounceView; onDone: (v: AnnounceView) => void }) {
+/** The banner that's set, across the top of the page, with Take it down. */
+export function BannerNow({ v, onDone }: { v: AnnounceView; onDone: (v: AnnounceView) => void }) {
+  const [asking, setAsking] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const b = v.banner;
-  if (!b) return <p className="admin__note">No banner is up.</p>;
-  const waiting = Date.now() < b.startsAt;
+  if (!b || Date.now() >= b.endsAt) return null;
   const down = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      onDone(await call<AnnounceView>("/api/admin/announce-down", { reason }));
+      onDone(await adminCall<AnnounceView>("announce-down", { reason }));
       setReason("");
+      setAsking(false);
     } catch (err) {
       setError((err as Error).message);
     }
     setBusy(false);
   };
   return (
-    <form className="admin__fix admin__msg" onSubmit={down}>
-      <span className="admin__msg-to">{waiting ? `Banner starts ${when(b.startsAt)}` : "Banner up now"}</span>
-      <strong>
-        {LEVEL_INFO[b.level].label}: {b.title}
-      </strong>
-      <span className="admin__mod-reason">“{b.body}”</span>
-      <span>Until {when(b.endsAt)}</span>
-      <label className="admin__field">
-        <span className="label">Why take it down (for the log)</span>
-        <input value={reason} maxLength={ADMIN_TEXT_MAX} onChange={(e) => setReason(e.target.value)} />
-      </label>
-      <PixelButton type="submit" variant="outline" disabled={busy || reason.trim().length < 3}>
-        {busy ? "Taking it down…" : "Take it down now"}
-      </PixelButton>
+    <Window as="section" tone="orange" className="admin__card adm__up" aria-labelledby="admin-banner-up">
+      <div className="adm__up-row">
+        <div>
+          <h2 id="admin-banner-up" className="admin__h2">
+            {Date.now() < b.startsAt ? `A banner is waiting: it starts ${when(b.startsAt)}` : "A banner is up now"}
+          </h2>
+          <p>
+            <strong>{b.title}</strong> {b.body}
+          </p>
+          <p className="adm__small">Until {when(b.endsAt)}</p>
+        </div>
+        {!asking && (
+          <PixelButton variant="orange" onClick={() => setAsking(true)}>
+            Take it down…
+          </PixelButton>
+        )}
+      </div>
+      {asking && (
+        <form className="admin__fix" onSubmit={down}>
+          <label className="admin__field">
+            <span className="label">Why take it down (for the log)</span>
+            <input value={reason} maxLength={ADMIN_TEXT_MAX} onChange={(e) => setReason(e.target.value)} autoFocus />
+          </label>
+          <div className="admin__row">
+            <PixelButton type="submit" variant="orange" disabled={busy || reason.trim().length < 3}>
+              {busy ? "Taking it down…" : "Take it down now"}
+            </PixelButton>
+            <PixelButton variant="outline" disabled={busy} onClick={() => setAsking(false)}>
+              Keep it up
+            </PixelButton>
+          </div>
+        </form>
+      )}
       {error && (
         <p className="admin__error" role="alert">
           {error}
         </p>
       )}
-    </form>
+    </Window>
   );
 }
 
-function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => void }) {
+export function AnnounceForm({ v, onSent, onDraft }: { v: AnnounceView; onSent: (v: AnnounceView) => void; onDraft: (d: AnnounceDraft) => void }) {
   const [template, setTemplate] = useState("");
   const [level, setLevel] = useState<AnnounceLevel>("info");
   const [title, setTitle] = useState("");
@@ -131,6 +124,8 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+
+  useEffect(() => onDraft({ title, body, level, banner, push, discord, tone }), [title, body, level, banner, push, discord, tone]);
 
   const pick = (id: string) => {
     setTemplate(id);
@@ -173,7 +168,7 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
       reason,
     };
     try {
-      onSent(await call<AnnounceView>("/api/admin/announce-send", req));
+      onSent(await adminCall<AnnounceView>("announce-send", req));
       setDone(`Sent: ${where}.`);
       setTemplate("");
       setTitle("");
@@ -211,14 +206,14 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
       </label>
       <label className="admin__field">
         <span className="label">
-          Title ({title.length} of {ANNOUNCE_TITLE_MAX})
+          Title · {title.length} of {ANNOUNCE_TITLE_MAX}
         </span>
         <input value={title} maxLength={ANNOUNCE_TITLE_MAX} onChange={(e) => setTitle(e.target.value)} required />
       </label>
       <label className="admin__field">
         <span className="label">
-          Text ({body.length} of {bodyMax}
-          {push ? ", what a phone shows in an alert" : ""})
+          Text · {body.length} of {bodyMax}
+          {push ? " (what a phone shows in an alert)" : ""}
         </span>
         <textarea value={body} maxLength={ANNOUNCE_BODY_MAX} rows={3} onChange={(e) => setBody(e.target.value)} required />
       </label>
@@ -229,7 +224,7 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
         <legend className="label">Send to</legend>
         <label className="admin__check">
           <input type="checkbox" checked={banner} onChange={(e) => setBanner(e.target.checked)} />
-          <span>The banner, at the top of every game page</span>
+          <span>Banner on every game page</span>
         </label>
         {banner && (
           <>
@@ -256,16 +251,20 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
         )}
         <label className="admin__check">
           <input type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} disabled={!v.reach.available} />
-          <span>An alert to browsers with News on</span>
+          <span>
+            Phone and browser alerts <span className="adm__small">{n(v.reach.newsOn)} with News on</span>
+          </span>
         </label>
         <p className="admin__note">
           {v.reach.available
-            ? `${n(v.reach.newsOn)} browser${v.reach.newsOn === 1 ? " has" : "s have"} News on; ${n(v.reach.atLimit)} already had 3 alerts today and will be skipped. It counts toward each browser's 3 a day and goes out in batches over a few minutes.`
+            ? `It counts toward each browser's 3 a day (${n(v.reach.atLimit)} already had 3 today and will be skipped), and goes out over a few minutes.`
             : "Alerts aren't set up here (no VAPID key)."}
         </p>
         <label className="admin__check">
           <input type="checkbox" checked={discord} onChange={(e) => setDiscord(e.target.checked)} />
-          <span>A post in the Discord channel</span>
+          <span>
+            Discord post <span className="adm__small">mission-log</span>
+          </span>
         </label>
         {discord && (
           <>
@@ -278,13 +277,16 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
             </label>
             <p className="admin__note">
               {v.discordSetUp
-                ? "Queued like the bot's own posts: at most one a minute. Its status shows in the Discord card on the Reports tab."
-                : "No webhook here: the post is only listed in the Discord card on the Reports tab."}
+                ? "It goes to the mission-log channel, at most one post a minute. Community says when it's posted."
+                : "No webhook is set here, so the post is only listed on Community, not sent."}
             </p>
           </>
         )}
       </fieldset>
 
+      <button type="button" className="admin__link adm__tap adm__see" onClick={() => document.getElementById("msg-look")?.scrollIntoView({ block: "start" })}>
+        See how it will look
+      </button>
       <label className="admin__field">
         <span className="label">Why (for the log; players don't see this)</span>
         <input value={reason} maxLength={ADMIN_TEXT_MAX} onChange={(e) => setReason(e.target.value)} required />
@@ -306,27 +308,30 @@ function Compose({ v, onSent }: { v: AnnounceView; onSent: (v: AnnounceView) => 
   );
 }
 
-function Recent({ items }: { items: AdminAnnouncement[] }) {
-  if (items.length === 0) return <p className="admin__note">No announcements yet.</p>;
+/** Where an announcement went, in words: "Banner and Discord". */
+export function wentTo(a: AdminAnnouncement): string {
+  const to = [a.channels.banner && "banner", a.channels.push && "alert", a.channels.discord && "Discord"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " and $1");
+  return to.charAt(0).toUpperCase() + to.slice(1);
+}
+
+/** Everything about a sent announcement. */
+export function AnnounceMore({ a }: { a: AdminAnnouncement }) {
+  const parts = [`${when(a.at)} · ${a.admin}`];
+  if (a.channels.banner && a.startsAt !== null && a.endsAt !== null) {
+    parts.push(`banner ${when(a.startsAt)} to ${when(a.endsAt)}${a.takenDownAt ? ` (taken down ${when(a.takenDownAt)})` : ""}`);
+  }
+  if (a.pushSent !== null) parts.push(`alert sent to ${n(a.pushSent)} browser${a.pushSent === 1 ? "" : "s"}`);
+  if (a.discordTone) parts.push(`Discord (${a.discordTone})`);
   return (
-    <ul className="admin__msgs">
-      {items.map((a) => {
-        const parts = [`${when(a.at)} · ${a.admin}`];
-        if (a.channels.banner && a.startsAt !== null && a.endsAt !== null) {
-          parts.push(`banner ${when(a.startsAt)} to ${when(a.endsAt)}${a.takenDownAt ? ` (taken down ${when(a.takenDownAt)})` : ""}`);
-        }
-        if (a.pushSent !== null) parts.push(`alert sent to ${n(a.pushSent)} browser${a.pushSent === 1 ? "" : "s"}`);
-        if (a.discordTone) parts.push(`Discord (${a.discordTone})`);
-        return (
-          <li key={a.id} className="admin__msg">
-            <span className="admin__msg-to">{LEVEL_INFO[a.level].label}</span>
-            <strong>{a.title}</strong>
-            <span className="admin__mod-reason">“{a.body}”</span>
-            <span>{parts.join(" · ")}</span>
-            <span className="admin__note">Why: {a.reason}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <p className="admin__mod-reason">“{a.body}”</p>
+      <p>{parts.join(" · ")}</p>
+      <p>Why: {a.reason}</p>
+      {a.channels.discord && (
+        <a className="admin__link adm__more" href={adminHref("community", "admin-discord")}>
+          What the bot posted
+        </a>
+      )}
+    </>
   );
 }

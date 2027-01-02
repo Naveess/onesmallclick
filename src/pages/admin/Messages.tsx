@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type HTMLAttributes } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ADMIN_TEXT_MAX, type PlayerDetail, type PlayerRow } from "../../../shared/admin";
 import { BADGE_INFO, type BadgeId } from "../../../shared/badges";
 import {
@@ -12,19 +12,15 @@ import {
   type Gift,
   type GiftCollector,
 } from "../../../shared/messages";
-import type { CrewEmailKind, CrewEmailsReport, CrewPreviewResult, CrewSendsReport, CrewTestResult } from "../../../shared/crewEmails";
 import { PixelButton } from "../../components/PixelButton";
-import { Window } from "../../components/Window";
 import { Part } from "./Split";
-import { AnnounceCard } from "./Announce";
 
-// Phase A2b-1 (decisions 39 and 40): messages from mission control. On a player's page, the Messages card (to them).
-// The Messages tab (prompt 141): send to everyone (only players who existed when it's sent see it) or to one player
-// (search for them), and every recent message with who it went to. A template fills the title and text, which can
-// still be edited. A gift (credits or a badge) is paid when the player taps Collect, and has Undo: one player's is
-// taken back (their name typed); an everyone gift can be taken back from one player who collected it ("Who collected
-// it"), stopped for everyone else, or taken back from everyone (TAKE THE GIFT BACK typed). Withdraw hides a message
-// from anyone who hasn't opened it.
+// Phase A2b-1 (decisions 39 and 40): messages from mission control, to one player (their page's Messages tab) or from the
+// Messages page (MessagesTab.tsx) to everyone who exists when it's sent, or one player searched for. A template fills the
+// title and text, which can still be edited. A gift (credits or a badge) is paid when the player taps Collect, and has
+// Undo: one player's is taken back (their name typed); an everyone gift can be taken back from one player who collected
+// it ("Who collected it"), stopped for everyone else, or taken back from everyone (TAKE THE GIFT BACK typed). Withdraw
+// hides a message from anyone who hasn't opened it.
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -45,208 +41,17 @@ export function PlayerMessages({ p, credits = false }: { p: PlayerDetail; credit
   return <MessagesCard player={{ key: p.key, name: p.profile.name }} credits={credits} />;
 }
 
-/** The Messages tab: send to everyone or to one player; every recent message. */
-export function MessagesTab() {
-  return (
-    <div className="admin__cols">
-      <div className="admin__col">
-        <AnnounceCard />
-      </div>
-      <div className="admin__col">
-        <MessagesCard player={null} />
-      </div>
-      <div className="admin__col">
-        <CrewEmailsCard />
-        <CrewSendsCard />
-      </div>
-    </div>
-  );
-}
-
-/** Phase 8d-1: crew emails. Who has opted in, and a test send to your own address (owner). */
-function CrewEmailsCard() {
-  const [r, setR] = useState<CrewEmailsReport | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState<CrewTestResult | null>(null);
-  useEffect(() => {
-    call<CrewEmailsReport>("/api/admin/crew-emails").then(setR, (e: Error) => setError(e.message));
-  }, []);
-  const test = async () => {
-    setBusy(true);
-    setError("");
-    setSent(null);
-    try {
-      setSent(await call<CrewTestResult>("/api/admin/crew-email-test", {}));
-    } catch (e) {
-      setError((e as Error).message);
-    }
-    setBusy(false);
-  };
-  return (
-    <Window as="section" className="admin__card" aria-labelledby="admin-crew-emails">
-      <h2 id="admin-crew-emails" className="admin__h2">
-        Crew emails
-      </h2>
-      <p className="admin__note">
-        Mission updates by email (halfway, the landing burn, arrival), for accounts that opted in. Sent from {r?.from ?? "crew@onesmallclick.io (not set up)"}.
-        The three emails and their numbers are in the next card.
-      </p>
-      {r && (
-        <dl className="admin__stats">
-          <div>
-            <dt>Opted in</dt>
-            <dd>
-              {n(r.optedIn)} of {n(r.accounts)} accounts
-            </dd>
-          </div>
-          <div>
-            <dt>Said no</dt>
-            <dd>{n(r.saidNo)}</dd>
-          </div>
-          <div>
-            <dt>Not asked yet</dt>
-            <dd>{n(r.notAsked)} (they see a card on the home)</dd>
-          </div>
-          <div>
-            <dt>Unsubscribed</dt>
-            <dd>{n(r.unsubscribed)}</dd>
-          </div>
-        </dl>
-      )}
-      <PixelButton variant="outline" disabled={busy} onClick={() => void test()}>
-        {busy ? "Sending…" : "Send a test to me"}
-      </PixelButton>
-      {sent?.ok && (
-        <p className="admin__note" role="status">
-          {sent.preview ? `Local: nothing sent. It would go to ${sent.to}: "${sent.preview.subject}".` : `Sent to ${sent.to}. Check the inbox and the spam folder.`}
-        </p>
-      )}
-      {sent?.ok && sent.preview && <pre className="admin__pre">{sent.preview.text}</pre>}
-      {error && (
-        <p className="admin__error" role="alert">
-          {error}
-        </p>
-      )}
-    </Window>
-  );
-}
-
-const KIND_NAMES: Record<CrewEmailKind, string> = { halfway: "Halfway", burn: "Landing burn", arrival: "Arrival" };
-
-/** Phase 8d-2: each moment's sends, and a preview of any of the three emails for any account (or a send to you). */
-function CrewSendsCard() {
-  const [r, setR] = useState<CrewSendsReport | null>(null);
-  const [kind, setKind] = useState<CrewEmailKind>("halfway");
-  const [account, setAccount] = useState("");
-  const [out, setOut] = useState<CrewPreviewResult | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    call<CrewSendsReport>("/api/admin/crew-email-sends").then(setR, (e: Error) => setError(e.message));
-  }, []);
-  const go = async (send: boolean) => {
-    setBusy(true);
-    setError("");
-    setOut(null);
-    try {
-      setOut(await call<CrewPreviewResult>("/api/admin/crew-email-preview", { kind, account: account.trim() || undefined, send }));
-    } catch (e) {
-      setError((e as Error).message);
-    }
-    setBusy(false);
-  };
-  return (
-    <Window as="section" className="admin__card" aria-labelledby="admin-crew-sends">
-      <h2 id="admin-crew-sends" className="admin__h2">
-        The three crew emails
-      </h2>
-      <p className="admin__note">
-        {r?.approved
-          ? `Wording approved ${r.approved}: they go out by themselves when the probe passes halfway, when the landing burn starts (not to anyone with the game open) and at arrival.`
-          : "The wording (content/crew-emails.json) is a draft: nothing is sent until you approve it. Previews work now."}
-      </p>
-      {r && r.rows.length > 0 && (
-        <ul className="admin__msgs">
-          {r.rows.map((s) => (
-            <li key={`${s.missionId}-${s.kind}`} className="admin__msg">
-              <span className="admin__msg-to">
-                {KIND_NAMES[s.kind]} · leg {s.missionId} · {when(s.firstAt)}
-              </span>
-              <span>
-                <strong>{n(s.sent)} sent</strong>, {n(s.queued)} waiting, {n(s.failed)} failed, {n(s.skipped)} skipped
-                {s.lastSentAt ? ` · last ${when(s.lastSentAt)}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {r && r.rows.length === 0 && <p className="admin__note">None sent yet.</p>}
-      <label className="admin__field">
-        <span className="label">Email</span>
-        <select value={kind} onChange={(e) => setKind(e.target.value as CrewEmailKind)}>
-          {(Object.keys(KIND_NAMES) as CrewEmailKind[]).map((k) => (
-            <option key={k} value={k}>
-              {KIND_NAMES[k]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="admin__field">
-        <span className="label">For account (email, name or id; empty: yours)</span>
-        <input value={account} maxLength={200} onChange={(e) => setAccount(e.target.value)} />
-      </label>
-      <div className="admin__row">
-        <PixelButton variant="outline" disabled={busy} onClick={() => void go(false)}>
-          Preview
-        </PixelButton>
-        <PixelButton variant="outline" disabled={busy} onClick={() => void go(true)}>
-          Send it to me
-        </PixelButton>
-      </div>
-      <p className="admin__note">
-        A preview is the email as if the moment happened now (arrival: the last one, or this leg so far). Its unsubscribe link is only an example. "Send it
-        to me" (owner) sends it to your own address.
-      </p>
-      {out?.ok && (
-        <>
-          <p className="admin__note" role="status">
-            {out.sent === true ? `Sent to ${out.email.to}. ` : out.sent === false ? "Local: nothing sent. " : ""}Subject: {out.email.subject}
-          </p>
-          <iframe className="admin__mail" title="The email as it looks" sandbox="" srcDoc={out.email.html} />
-          <pre className="admin__pre">{out.email.text}</pre>
-        </>
-      )}
-      {out && !out.ok && (
-        <p className="admin__error" role="alert">
-          {out.error}
-        </p>
-      )}
-      {error && (
-        <p className="admin__error" role="alert">
-          {error}
-        </p>
-      )}
-    </Window>
-  );
-}
-
-/** On the Messages page this is a window of its own. */
-const Card = (props: HTMLAttributes<HTMLElement>) => <Window as="section" className="admin__card" {...props} />;
-
-/** `player`: the player page's card (to them only). null: the Messages tab. */
-function MessagesCard({ player, credits = false }: { player: Target | null; credits?: boolean }) {
+/** The player page's Messages tab: to them only. */
+function MessagesCard({ player, credits }: { player: Target; credits: boolean }) {
   const [v, setV] = useState<AdminMessagesView | null>(null);
   const [error, setError] = useState("");
-  const path = `/api/admin/messages${player ? `?key=${encodeURIComponent(player.key)}` : ""}`;
+  const path = `/api/admin/messages?key=${encodeURIComponent(player.key)}`;
   useEffect(() => {
     call<AdminMessagesView>(path).then(setV, (e: Error) => setError(e.message));
   }, [path]);
-  const id = player ? "pl-messages" : "admin-messages-tab";
-  const Box = player ? Part : Card;
   return (
-    <Box aria-labelledby={id}>
-      <h2 id={id} className="admin__h2">
+    <Part aria-labelledby="pl-messages">
+      <h2 id="pl-messages" className="admin__h2">
         Messages
       </h2>
       {error && (
@@ -256,13 +61,34 @@ function MessagesCard({ player, credits = false }: { player: Target | null; cred
       )}
       {v && (
         <>
-          <Compose player={player} v={v} gift={credits} onSent={setV} />
-          <h3 className="admin__h3">{player ? `Sent to ${player.name}` : "Sent recently"}</h3>
-          <List tab={!player} items={v.messages} onDone={setV} />
+          <MessageForm player={player} v={v} gift={credits} onSent={setV} />
+          <h3 className="admin__h3">Sent to {player.name}</h3>
+          {v.messages.length === 0 ? (
+            <p className="admin__note">No messages yet.</p>
+          ) : (
+            <ul className="admin__msgs">
+              {v.messages.map((m) => (
+                <li key={m.id} className="admin__msg">
+                  <strong>{m.title}</strong>
+                  <MessageMore m={m} tab={false} onDone={setV} />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
-    </Box>
+    </Part>
   );
+}
+
+/** What the form holds, for the page's preview. */
+export interface MessageDraft {
+  title: string;
+  body: string;
+  gift: Gift | null;
+  /** The one player it's to, or null: everyone (or no one picked yet). */
+  to: string | null;
+  everyone: boolean;
 }
 
 /** The tab's "one player": search by name, email, id or crew code, then pick. */
@@ -274,7 +100,7 @@ function PickPlayer({ picked, onPick }: { picked: Target | null; onPick: (t: Tar
     return (
       <p className="admin__note">
         To <strong>{picked.name}</strong>{" "}
-        <button type="button" className="admin__link" onClick={() => onPick(null)}>
+        <button type="button" className="admin__link adm__tap" onClick={() => onPick(null)}>
           Change
         </button>
       </p>
@@ -315,7 +141,7 @@ function PickPlayer({ picked, onPick }: { picked: Target | null; onPick: (t: Tar
         <ul className="admin__days">
           {rows.slice(0, 10).map((r) => (
             <li key={r.key} className="admin__pick">
-              <button type="button" className="admin__link" onClick={() => onPick({ key: r.key, name: r.name })}>
+              <button type="button" className="admin__link adm__tap" onClick={() => onPick({ key: r.key, name: r.name })}>
                 {r.name}
               </button>
               <span className="admin__note">
@@ -330,7 +156,20 @@ function PickPlayer({ picked, onPick }: { picked: Target | null; onPick: (t: Tar
   );
 }
 
-function Compose({ player, v, gift: startGift, onSent }: { player: Target | null; v: AdminMessagesView; gift: boolean; onSent: (v: AdminMessagesView) => void }) {
+/** `player`: to them only (the player page). null: the Messages page, to everyone or to one player. */
+export function MessageForm({
+  player,
+  v,
+  gift: startGift = false,
+  onSent,
+  onDraft,
+}: {
+  player: Target | null;
+  v: AdminMessagesView;
+  gift?: boolean;
+  onSent: (v: AdminMessagesView) => void;
+  onDraft?: (d: MessageDraft) => void;
+}) {
   const [to, setTo] = useState<"everyone" | "one">(player ? "one" : "everyone");
   const [picked, setPicked] = useState<Target | null>(player);
   const [template, setTemplate] = useState("");
@@ -356,6 +195,11 @@ function Compose({ player, v, gift: startGift, onSent }: { player: Target | null
   const gift: Gift | null = giftKind === "credits" ? { credits: creditsN } : giftKind === "badge" ? { badge } : null;
   const giftOk = giftKind !== "credits" || (Number.isInteger(creditsN) && creditsN >= 1 && creditsN <= GIFT_CREDITS_MAX);
   const ready = (to === "everyone" || !!target) && title.trim().length >= 2 && body.trim().length >= 2 && reason.trim().length >= 3 && giftOk;
+
+  useEffect(
+    () => onDraft?.({ title, body, gift, to: target?.name ?? null, everyone: to === "everyone" }),
+    [title, body, giftKind, credits, badge, target?.key, to],
+  );
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -423,11 +267,15 @@ function Compose({ player, v, gift: startGift, onSent }: { player: Target | null
       </label>
       {!v.templatesApproved && <p className="admin__note">The templates' wording is a draft (content/messages.json) until you approve it.</p>}
       <label className="admin__field">
-        <span className="label">Title</span>
+        <span className="label">
+          Title · {title.length} of {MESSAGE_TITLE_MAX}
+        </span>
         <input value={title} maxLength={MESSAGE_TITLE_MAX} onChange={(e) => setTitle(e.target.value)} required />
       </label>
       <label className="admin__field">
-        <span className="label">Message (what the player reads)</span>
+        <span className="label">
+          Message (what the player reads) · {body.length} of {MESSAGE_BODY_MAX}
+        </span>
         <textarea value={body} maxLength={MESSAGE_BODY_MAX} rows={5} onChange={(e) => setBody(e.target.value)} required />
       </label>
       <label className="admin__field">
@@ -461,6 +309,11 @@ function Compose({ player, v, gift: startGift, onSent }: { player: Target | null
           Paid when {target ? "they tap" : "each player taps"} Collect in the inbox
           {target ? " (a save state is taken first)" : ", once per player"}. Paused and banned players collect it when that ends.
         </p>
+      )}
+      {onDraft && (
+        <button type="button" className="admin__link adm__tap adm__see" onClick={() => document.getElementById("msg-look")?.scrollIntoView({ block: "start" })}>
+          See how it will look
+        </button>
       )}
       <label className="admin__field">
         <span className="label">Why (for the log; the player doesn't see this)</span>
@@ -501,54 +354,54 @@ function status(m: AdminMessage): string {
   return parts.join(" · ");
 }
 
-type Acting = { id: number; kind: "withdraw" | "undo" | "who" };
+/** What became of a sent message, in a few words. */
+export function messageLine(m: AdminMessage): string {
+  const gift = m.gift ? `, ${giftText(m.gift)}` : "";
+  const to = m.toKey === null ? "Everyone" : `To ${m.toName ?? "a deleted player"}`;
+  if (m.toKey === null) return `${to}${gift} · opened by ${n(m.reads)}${m.gift ? `, collected by ${n(m.collected)}` : ""}`;
+  return `${to}${gift} · ${m.readAt ? "opened" : "not opened yet"}${m.gift ? (m.takenBackAt ? ", taken back" : m.collectedAt ? ", collected" : ", not collected") : ""}`;
+}
 
-function List({ tab, items, onDone }: { tab: boolean; items: AdminMessage[]; onDone: (v: AdminMessagesView) => void }) {
+type Acting = "withdraw" | "undo" | "who";
+
+/** Everything about a sent message: its text, what became of it, and withdrawing it or undoing its gift. */
+export function MessageMore({ m, tab, onDone }: { m: AdminMessage; tab: boolean; onDone: (v: AdminMessagesView) => void }) {
   const [acting, setActing] = useState<Acting | null>(null);
-  if (items.length === 0) return <p className="admin__note">No messages yet.</p>;
+  const everyone = m.toKey === null;
+  const canUndo = !!m.gift && (everyone ? !m.giftStoppedAt || m.collected > m.takenBack : !m.takenBackAt && (!!m.collectedAt || !m.giftStoppedAt));
+  const done = (v: AdminMessagesView) => {
+    setActing(null);
+    onDone(v);
+  };
   return (
-    <ul className="admin__msgs">
-      {items.map((m) => {
-        const everyone = m.toKey === null;
-        const canUndo = !!m.gift && (everyone ? !m.giftStoppedAt || m.collected > m.takenBack : !m.takenBackAt && (!!m.collectedAt || !m.giftStoppedAt));
-        const done = (v: AdminMessagesView) => {
-          setActing(null);
-          onDone(v);
-        };
-        return (
-          <li key={m.id} className="admin__msg">
-            {tab && <span className="admin__msg-to">{everyone ? "To everyone" : `To ${m.toName ?? "a deleted player"}`}</span>}
-            <strong>{m.title}</strong>
-            <span className="admin__mod-reason">“{m.body}”</span>
-            <span>{status(m)}</span>
-            <span className="admin__note">Why: {m.reason}</span>
-            {acting?.id !== m.id ? (
-              <span className="admin__row">
-                {!m.withdrawnAt && (
-                  <button type="button" className="admin__link" onClick={() => setActing({ id: m.id, kind: "withdraw" })}>
-                    Withdraw
-                  </button>
-                )}
-                {everyone && m.gift && m.collected > 0 && (
-                  <button type="button" className="admin__link" onClick={() => setActing({ id: m.id, kind: "who" })}>
-                    Who collected it
-                  </button>
-                )}
-                {canUndo && (
-                  <button type="button" className="admin__link" onClick={() => setActing({ id: m.id, kind: "undo" })}>
-                    {everyone ? "Undo the gift for everyone" : "Undo the gift"}
-                  </button>
-                )}
-              </span>
-            ) : acting.kind === "who" ? (
-              <Collectors m={m} tab={tab} onClose={() => setActing(null)} onDone={done} />
-            ) : (
-              <Act m={m} tab={tab} kind={acting.kind} onCancel={() => setActing(null)} onDone={done} />
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <span className="admin__mod-reason">“{m.body}”</span>
+      <span>{status(m)}</span>
+      <span>Why: {m.reason}</span>
+      {acting === null ? (
+        <span className="admin__row">
+          {!m.withdrawnAt && (
+            <button type="button" className="admin__link adm__tap" onClick={() => setActing("withdraw")}>
+              Withdraw
+            </button>
+          )}
+          {everyone && m.gift && m.collected > 0 && (
+            <button type="button" className="admin__link adm__tap" onClick={() => setActing("who")}>
+              Who collected it
+            </button>
+          )}
+          {canUndo && (
+            <button type="button" className="admin__link adm__tap" onClick={() => setActing("undo")}>
+              {everyone ? "Undo the gift for everyone" : "Undo the gift"}
+            </button>
+          )}
+        </span>
+      ) : acting === "who" ? (
+        <Collectors m={m} tab={tab} onClose={() => setActing(null)} onDone={done} />
+      ) : (
+        <Act m={m} tab={tab} kind={acting} onCancel={() => setActing(null)} onDone={done} />
+      )}
+    </>
   );
 }
 
@@ -591,7 +444,7 @@ function Collectors({ m, tab, onClose, onDone }: { m: AdminMessage; tab: boolean
               {!c.takenBackAt && taking?.key !== c.key && (
                 <button
                   type="button"
-                  className="admin__link"
+                  className="admin__link adm__tap"
                   onClick={() => {
                     setTaking(c);
                     setConfirm("");
@@ -618,7 +471,7 @@ function Collectors({ m, tab, onClose, onDone }: { m: AdminMessage; tab: boolean
                     <PixelButton type="submit" disabled={busy || reason.trim().length < 3 || confirm !== c.name}>
                       Take it back
                     </PixelButton>
-                    <button type="button" className="admin__link" onClick={() => setTaking(null)}>
+                    <button type="button" className="admin__link adm__tap" onClick={() => setTaking(null)}>
                       Cancel
                     </button>
                   </span>
@@ -633,7 +486,7 @@ function Collectors({ m, tab, onClose, onDone }: { m: AdminMessage; tab: boolean
           {error}
         </p>
       )}
-      <button type="button" className="admin__link" onClick={onClose}>
+      <button type="button" className="admin__link adm__tap" onClick={onClose}>
         Close the list
       </button>
     </div>
@@ -712,7 +565,7 @@ function Act({
         <PixelButton type="submit" disabled={busy || reason.trim().length < 3}>
           {kind === "withdraw" ? "Withdraw the message" : needName || needPhrase ? "Take the gift back" : "Stop the gift"}
         </PixelButton>
-        <button type="button" className="admin__link" onClick={onCancel}>
+        <button type="button" className="admin__link adm__tap" onClick={onCancel}>
           Cancel
         </button>
       </span>

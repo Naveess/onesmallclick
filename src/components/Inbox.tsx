@@ -103,7 +103,8 @@ const COLLECT_ERROR: Record<Exclude<CollectResult, { ok: true }>["error"], strin
   busy: "That didn't work. Try again in a moment.",
 };
 
-function Message({ m }: { m: InboxItem }) {
+/** One message as the player sees it (the admin's Messages page previews it with this too). */
+export function Message({ m }: { m: InboxItem }) {
   const [collected, setCollected] = useState<number | null>(m.collectedAt);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");

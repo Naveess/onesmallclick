@@ -84,6 +84,23 @@ export interface CohortRow {
   d30: { of: number; back: number };
 }
 
+/** Prompt 398: the same number of days just before the range, to compare with (`?before=1`). */
+export interface StatsBefore {
+  from: string;
+  to: string;
+  days: DayTotals[];
+  newPlayers: number;
+  newAccounts: number;
+  newSignedIn: number;
+  /** Different players over those days. */
+  players: number;
+  medianPerPlayerDay: number;
+  k: number;
+  /** The first day anyone played, and the first with play time counted: a comparison reaching back past it isn't a fair one. */
+  firstDay: string | null;
+  firstTimed: string | null;
+}
+
 export interface StatsReport {
   range: number;
   from: string;
@@ -96,12 +113,13 @@ export interface StatsReport {
     newSignedIn: number;
     signupsByNudge: { source: string | null; n: number }[];
   };
-  activity: { today: number; week: number; month: number };
+  activity: { today: number; week: number; month: number; /** Different players over the whole range. */ range: number };
   /** Taps and active minutes per UTC hour over the range (the tab buckets them in UTC and UK time). */
   hours: { hour: string; taps: number; activeMinutes: number }[];
   playTime: { totalMinutes: number; avgPerPlayerDay: number; medianPerPlayerDay: number; playerDays: number };
   retention: CohortRow[];
   sharing: { shares: number; linkOpens: number; arrived: number; recruits: number; k: number; crewLinks: number };
+  before?: StatsBefore;
   sources: SourceRow[];
   /** "other" sources' referring sites. */
   referrers: { host: string; n: number }[];
