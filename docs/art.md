@@ -16,6 +16,8 @@
 
 Taken from `npm run check-leg <stop>` for every stop, plus `public/sprites/`. Replaces the old "PixelLab art still to make" list.
 
+**Update, prompt 404 (2 Jan 2027, mock-ups only):** art for the Mission page, 5 generations with `create_image_pixen`, in design/sprites/mission/: OSC-1 upright at 80 × 64 (`probe-up.png`), OSC-1 flying right at 96 × 64 (`probe-hero.png`), a rocket engine for the THRUST button (`engine-original.png`, reworked in code into `thrust-engine.png`, 104px, with its lit blades in `blades-blue.png` and `blades-orange.png`), and a row of control room desks (`control-room-desks.png`; the full room picture had NASA logos in it, so it isn't kept). **3 generations left**, plus 5 a night up to 20.
+
 **Update, prompt 388 (1 Jan 2027, mock-ups only):** a 256 × 128 hangar and a 48px mission patch for the upgrades page, 1 generation each with `create_image_pixen`, in design/sprites/hangar/ (the hangar's green crates recoloured blue in `hangar.png`). 3 generations left, plus 5 a night up to 20. Shipped by prompt 389 as `public/sprites/hangar.webp` (lossless, 7 KB) and `public/sprites/mission-patch.png`.
 
 **Update, prompt 355 (1 Jan 2027, mock-ups only):** 16 sprites at 64px for the ranks page in one `create_1_direction_object` call (10 generations): nine astronauts in gold, silver and bronze, five little ships, a trophy and a crown, all in design/sprites/ranks/. Prompt 356 uses five of them (gold, silver and bronze astronauts, trophy, crown; public/sprites/ranks/); the ships and the other poses are spare. **5 generations left**, plus 5 a night up to 20.
