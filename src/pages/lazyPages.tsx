@@ -37,6 +37,10 @@ export const RanksPage = lazyPage(() => import("./RanksPage").then((m) => m.Rank
 export const UpgradesPage = lazyPage(() => import("./UpgradesPage").then((m) => m.UpgradesPage));
 export const ProfilePage = lazyPage(() => import("./ProfilePage").then((m) => m.ProfilePage));
 
+/** Liftoff (docs/plan.md "LO"), while it's behind ?look=liftoff: GamePage shows the usual look until its file is here. */
+export let LiftoffStage: typeof import("../liftoff/LiftoffStage").LiftoffStage;
+export const loadLiftoff = () => import("../liftoff/LiftoffStage").then((m) => void (LiftoffStage = m.LiftoffStage));
+
 let preloaded = false;
 
 /** Fetch the other tabs' files in the background, once, when the browser is idle after the game has loaded. */

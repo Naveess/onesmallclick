@@ -1,10 +1,11 @@
-import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import { useRef } from "react";
 import { usePrefersReducedMotion } from "../theme";
 import { PixelIcon } from "./PixelIcon";
 import { sfx } from "../game/sound";
 import { takeEffectPress, takeThrustTap } from "../game/tapRate";
 import { LEVELS, emitThrust, useThrustTaps, type ThrustTap } from "./ThrustFx";
 import { StreakHint, ThrustWaves } from "./ThrustFxViews";
+import { useThrustInput } from "./useThrustInput";
 import "./ThrustButton.css";
 
 interface ThrustButtonProps {
@@ -32,8 +33,6 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
   const buttonRef = useRef<HTMLButtonElement>(null);
   const live = useRef({ particles: 0 });
   const popups = useRef<{ el: HTMLElement; anim: Animation }[]>([]);
-  // True when a mouse press already fired THRUST, so the click that follows doesn't count twice.
-  const mousePressed = useRef(false);
   const reduceMotion = usePrefersReducedMotion();
   // Prompt 191: arcade THRUST (streaks, shock waves, the deeper press) on the game home only, not the landing burn.
   const arcade = size === "home" || size === "homeLg";
@@ -172,67 +171,18 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
     return r ? { x: e.clientX - r.left, y: e.clientY - r.top } : null;
   };
 
-  // A mouse fires THRUST the moment it goes down, not on release, so the "+km" appears straight away.
-  // Touch still fires on the click (on release), so a scroll that starts on THRUST doesn't count.
-  const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
-    mousePressed.current = e.pointerType === "mouse" && e.button === 0;
-    if (mousePressed.current) press(where(e));
-  };
-  // Phase F2: Enter and Space on the focused button are THRUST's own: one tap on the key going down, none on its
-  // auto-repeat, and the next only after the key comes up. The browser's own click (Enter repeats ~30 a second) is
-  // stopped by preventDefault.
-  const keyDown = useRef(false);
-  const isThrustKey = (e: ReactKeyboardEvent) => e.key === "Enter" || e.key === " " || e.code === "Space";
-  const flash = () => {
-    const b = buttonRef.current;
-    if (!b) return;
-    b.classList.add("is-pressed");
-    window.setTimeout(() => b.classList.remove("is-pressed"), 90);
-  };
-  const onKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-    if (!isThrustKey(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-    e.preventDefault();
-    if (e.repeat || keyDown.current) return;
-    keyDown.current = true;
-    press(null);
-    flash();
-  };
-  const onKeyUp = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-    if (!isThrustKey(e)) return;
-    e.preventDefault(); // Space would otherwise click on release
-    keyDown.current = false;
-  };
-  const onBlur = () => {
-    keyDown.current = false;
-  };
-  // Other clicks with detail 0 (assistive tech) still count, within the same limit.
-  const onClick = (e: MouseEvent<HTMLButtonElement>) => {
-    if (e.detail !== 0 && mousePressed.current) {
-      mousePressed.current = false;
-      return;
-    }
-    press(e.detail === 0 ? null : where(e));
-  };
-
-  // Space presses THRUST anywhere on the page, unless you're typing or on another control.
-  // (On the THRUST button itself, its own onKeyDown handles Space and Enter.)
-  const pressRef = useRef(press);
-  pressRef.current = press;
-  const flashRef = useRef(flash);
-  flashRef.current = flash;
-  useEffect(() => {
-    if (!spaceKey) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-      const el = e.target as HTMLElement | null;
-      if (el?.closest("input, textarea, select, button, a, [contenteditable], dialog")) return;
-      e.preventDefault(); // don't scroll the page
-      pressRef.current();
-      flashRef.current();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [spaceKey]);
+  // The input rules (one tap a press, a held key is one tap, Space from anywhere) are shared with Liftoff's turbine.
+  // Touch counts on the click (on release) here, so a scroll that starts on THRUST doesn't count.
+  const input = useThrustInput({
+    spaceKey,
+    onPress: (at) => press(at && where(at)),
+    onKey: (down) => {
+      const b = buttonRef.current;
+      if (!down || !b) return;
+      b.classList.add("is-pressed");
+      window.setTimeout(() => b.classList.remove("is-pressed"), 90);
+    },
+  });
 
   const lg = size === "lg" || size === "homeLg";
   return (
@@ -240,13 +190,9 @@ export function ThrustButton({ onThrust, size = "md", hint = "tap to push", spac
       <div className="thrust__ring" aria-hidden="true" />
       <div className="thrust__focus" aria-hidden="true" />
       {arcade && <ThrustWaves />}
-      <button ref={buttonRef} type="button" className="thrust__button" aria-label={frozen ? "Thrust, paused" : "Thrust"}
+      <button ref={buttonRef} type="button" data-thrust="" className="thrust__button" aria-label={frozen ? "Thrust, paused" : "Thrust"}
         disabled={frozen}
-        onPointerDown={onPointerDown}
-        onClick={onClick}
-        onKeyDown={onKeyDown}
-        onKeyUp={onKeyUp}
-        onBlur={onBlur}
+        {...input}
       >
         <span className="thrust__gap" />
         <span className="thrust__face" />

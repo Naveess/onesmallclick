@@ -2,7 +2,7 @@ import { SoundButton } from "./SoundSetting";
 import { FeedbackButton } from "./Feedback";
 import { GuestLine } from "./GuestLine";
 import { useEffect, useState, type ReactNode } from "react";
-import { dismissArrival, dismissMoment, dismissWelcome, isGuest, nudgeToast, useGame } from "../game/store";
+import { dismissArrival, dismissMoment, dismissWelcome, isGuest, nudgeToast, switches, useGame } from "../game/store";
 import { LAUNCH, NUDGES, betaLine, ctaLabel, dismissedToday, fillNudge, signInHref, toastNudgeUsed, spendToastNudge } from "../game/nudges";
 import { int } from "../game/format";
 import { ArrivalScreen } from "./ArrivalScreen";
@@ -184,7 +184,8 @@ export function GameShell({ tab, children, sky }: GameShellProps) {
     </>
   );
   // Maintenance and a time-out say why THRUST is grey, so they stay at the top.
-  const lowNotices = tab === "mission" && !wide && !probe.maintenance && hold?.kind !== "timeout";
+  // Liftoff fills the window on desktop too, so there they follow it as well.
+  const lowNotices = tab === "mission" && (!wide || switches.liftoff) && !probe.maintenance && hold?.kind !== "timeout";
 
   return (
     <>

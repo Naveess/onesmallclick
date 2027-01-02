@@ -217,12 +217,25 @@ export interface CrewPulse {
   at: number;
 }
 
-/** Test switches, from the URL: ?crew=handful  ?ads=off  ?ads=preview
+/** Test switches, from the URL: ?crew=handful  ?ads=off  ?ads=preview  ?look=liftoff
  * The ad slots are placeholders until 9b sets an AdSense client, so they show only in dev (unless ?ads=off) or with
  * ?ads=preview; players and AdSense's reviewers never see the dashed boxes (Impeccable critique, prompt 185). */
 export interface TestSwitches {
   handful: boolean;
   ads: boolean;
+  /** ?look=liftoff: the new Mission page (docs/plan.md "LO"), until it's switched on for everyone. Kept for this tab, so
+   * it's still on after How to play or a reload; ?look=classic goes back. */
+  liftoff: boolean;
+}
+
+const LOOK_KEY = "osc.look";
+function readLook(asked: string | null): boolean {
+  try {
+    if (asked) sessionStorage.setItem(LOOK_KEY, asked);
+    return (asked ?? sessionStorage.getItem(LOOK_KEY)) === "liftoff";
+  } catch {
+    return asked === "liftoff"; // storage blocked: only while it's in the address
+  }
 }
 
 function readSwitches(): TestSwitches {
@@ -230,6 +243,7 @@ function readSwitches(): TestSwitches {
   return {
     handful: q.get("crew") === "handful",
     ads: q.get("ads") === "preview" || (import.meta.env.DEV && q.get("ads") !== "off"),
+    liftoff: readLook(q.get("look")),
   };
 }
 

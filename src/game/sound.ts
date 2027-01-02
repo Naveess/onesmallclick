@@ -10,6 +10,8 @@ import { useSyncExternalStore } from "react";
 
 export type SfxName =
   | "thrust"
+  | "turbine"
+  | "turbineUp"
   | "level"
   | "shock"
   | "heat"
@@ -314,6 +316,21 @@ const SFX: Record<SfxName, (n?: number) => Tone[]> = {
     { wave: "noise", f: 0, dur: 0.07, vol: 0.45, attack: 0.003, filter: { type: "bandpass", f: 1500, f2: 500, q: 1.1 } },
     { wave: "triangle", f: 190, f2: 95, dur: 0.06, vol: 0.22 },
   ],
+  // Liftoff's turbine (prompt 414): a thud, a click of the wheel, a whoosh that brightens with the streak (`n`), and a
+  // note that climbs a five-note scale as it goes.
+  turbine: (n = 1) => {
+    const s = Math.floor(Math.min(n, 50) / 3);
+    const up = Math.pow(2, ([0, 2, 4, 7, 9][s % 5] + 12 * Math.floor(s / 5)) / 12);
+    return [
+      { wave: "sine", f: 155, f2: 44, dur: 0.18, vol: 0.7, attack: 0.002 },
+      { wave: "noise", f: 0, dur: 0.03, vol: 0.42, attack: 0.001, filter: { type: "bandpass", f: 2700, q: 4 } },
+      { wave: "noise", f: 0, dur: 0.17, vol: 0.34, filter: { type: "bandpass", f: 700 + Math.min(n, 50) * 26, q: 1.2 } },
+      { at: 0.01, wave: "triangle", f: 262 * up, f2: 256 * up, dur: 0.16, vol: 0.08 },
+      { at: 0.015, wave: "pulse", f: 523 * up, f2: 510 * up, dur: 0.09, vol: 0.03 },
+    ];
+  },
+  // Its cap springing back up: a small tick.
+  turbineUp: () => [{ wave: "noise", f: 0, dur: 0.022, vol: 0.14, attack: 0.001, filter: { type: "bandpass", f: 1500, q: 3 } }],
   // The streak's levels (Boost, Overdrive, Max Q): two notes, higher at each level.
   level: (n = 2) => {
     const base = NOTE(72 + (n - 2) * 4);
@@ -509,7 +526,7 @@ export function sfx(name: SfxName, n?: number) {
   if (!soundOn() || settings.sfx === 0) return;
   const c = ctx!;
   let pitch = 1;
-  if (name === "thrust") {
+  if (name === "thrust" || name === "turbine") {
     const now = performance.now();
     if (now - lastThrust < THRUST_GAP_MS) return;
     lastThrust = now;

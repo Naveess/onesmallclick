@@ -2329,7 +2329,7 @@ Where the old Reports cards go: feedback, Discord and sharing to Community; the 
 
 ## LO: Liftoff, the new Mission page (planned 2 Jan 2027, prompt 413)
 
-Nav picked mock-up W, Liftoff, with the turbine THRUST button standing on the launch spot (not bolted to the probe): design/mockups/mission-412, tab "The Turbine". Hidden behind `/play?look=liftoff` until stage 4. Aim: done by 10 Jan, nothing new in rehearsal week; otherwise after launch. Waiting for Nav's OK to start stage 1.
+Nav picked mock-up W, Liftoff, with the turbine THRUST button standing on the launch spot (not bolted to the probe): design/mockups/mission-412, tab "The Turbine". Hidden behind `/play?look=liftoff` until stage 4. Aim: done by 10 Jan, nothing new in rehearsal week; otherwise after launch. Stage 1 is built (prompt 414); waiting for Nav's OK to start stage 2.
 
 Choices proposed: **A tap counts the moment your thumb lands.** Today it counts when you lift your thumb, so that scrolling doesn't count as a tap. Landing feels much better. The catch: you can't scroll the page by dragging on the wheel itself, only around it. **Space stays dark in light mode.** The sunrise and flames need a dark sky. Everything around it still goes light. **The route strip moves to the Map.** The little line with Earth, Mars and the fork isn't on this screen. Just your next milestone is, in one line. The Map page already shows the full route.
 
@@ -2337,12 +2337,18 @@ Measured on the mock-up at 390px: 37 ms a frame at 4x CPU slowdown (89 ms at 144
 
 ### Stage 1: The screen and the button
 Liftoff with the turbine on the real Mission page, working with the real game, but at an address nothing links to, so players don't see it yet.
-- [ ] **The scene.** Earth falling away, the stars, the sunrise and the probe, for phone and desktop.
-- [ ] **The turbine.** The raised cap, turning blades, flames and bolts. It keeps every rule THRUST has now: 15 counted taps a second, one tap for a held key, and grey when the game is paused.
-- [ ] **Real numbers.** Your real distance, crew speed, KM | MI, streak and km per tap. Nothing made up.
-- [ ] **The page around it.** The shop row sits under the button on a phone, and the Shop is at the side on desktop. The vote, signal, daily jobs and your crew follow when you scroll down, with nothing removed.
-- [ ] **Sound.** The turbine's thud, click and whoosh replace today's soft puff. Sound still stays off until a player turns it on.
-- [ ] **Make it lighter.** The mock-up is too heavy for an older phone: about 20 frames a second in a slowed-down test. The real one needs to be about three times lighter.
+- [x] **The scene.** Earth falling away, the stars, the sunrise and the probe, for phone and desktop.
+- [x] **The turbine.** The raised cap, turning blades, flames and bolts. It keeps every rule THRUST has now: 15 counted taps a second, one tap for a held key, and grey when the game is paused.
+- [x] **Real numbers.** Your real distance, crew speed, KM | MI, streak and km per tap. Nothing made up.
+- [x] **The page around it.** The shop row sits under the button on a phone, and the Shop is at the side on desktop. The vote, signal, daily jobs and your crew follow when you scroll down, with nothing removed.
+- [x] **Sound.** The turbine's thud, click and whoosh replace today's soft puff. Sound still stays off until a player turns it on.
+- [x] **Make it lighter.** The mock-up was too heavy for an older phone. Flat out at 390px on a CPU four times slower, a picture now takes about 10 ms (the mock-up: 37).
+
+**As built (2 Jan, prompt 414), not deployed.** `/play?look=liftoff` (kept for the tab; `?look=classic` goes back). Code in `src/liftoff/`: `engine.ts` (the loop, the layout, the probe and the wheel's spring), `sky.ts`, `turbine.ts`, `paint.ts`, and `LiftoffStage.tsx` (the words and the real button over the picture). It loads only when asked for, so the usual page doesn't change. The press rules are shared with the old button (`src/components/useThrustInput.ts`).
+- The world below is Earth for the first half of the trip and Mars for the second.
+- On a phone toasts come in at the top on this page, so they don't land on the turbine; the banners come after the screen on desktop too; "Bring your crew" moved to the middle column, in the flight view's place.
+- Safe mode, orbit, the landing burn's screen and the other legs still show today's look (stages 2 and 3). Maintenance and a time-out already turn the wheel grey, and light mode and reduced motion already work; stage 2 finishes them.
+- Checks: `scripts/check-liftoff.mjs` (new). `LOOK=liftoff` in front of check-f2, check-sound, check-sound-moments, check-p1d and check-visibility runs them on this page.
 
 ### Stage 2: Every mood of the game
 The same screen for all the other things that can happen.

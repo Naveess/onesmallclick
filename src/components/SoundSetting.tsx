@@ -87,6 +87,10 @@ export function SoundSetting() {
 
 const BOARD: { name: SfxName; label: string; n?: number }[] = [
   { name: "thrust", label: "THRUST" },
+  { name: "turbine", label: "Turbine", n: 1 },
+  { name: "turbine", label: "Turbine, Boost", n: 12 },
+  { name: "turbine", label: "Turbine, Max Q", n: 50 },
+  { name: "turbineUp", label: "Turbine springs back" },
   { name: "level", label: "Boost", n: 2 },
   { name: "level", label: "Overdrive", n: 3 },
   { name: "level", label: "Max Q", n: 4 },

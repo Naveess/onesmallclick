@@ -11,12 +11,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// LOOK=liftoff checks only /play, on the new Mission page (docs/plan.md "LO").
+const LOOK = process.env.LOOK ? `look=${process.env.LOOK}` : "";
 const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const KEY = /^ADMIN_KEY\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(`${ROOT}/.dev.vars`, "utf-8"))[1];
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
-const PAGES = ["/play", "/?about", "/map", "/upgrades", "/ranks", "/profile", "/profile#locker", "/profile#settings", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin", "/nonsense-page", "/tour", "/faq", "/about", "/milestones/halfway", "/journal"]; // AD1a: the 404 page too; AD1b: the new pages; AD1c: the journal (run the dev server with OSC_DRAFTS=1 to check the drafts too)
+const PAGES = LOOK ? ["/play"] : ["/play", "/?about", "/map", "/upgrades", "/ranks", "/profile", "/profile#locker", "/profile#settings", "/log", "/how-to-play", "/destinations/mars", "/privacy", "/admin", "/nonsense-page", "/tour", "/faq", "/about", "/milestones/halfway", "/journal"]; // AD1a: the 404 page too; AD1b: the new pages; AD1c: the journal (run the dev server with OSC_DRAFTS=1 to check the drafts too)
 // [width, height, mobile, theme, text size (decision 61)]
 const VIEWS = [
   [375, 812, true, "dark", "normal"],
@@ -66,6 +68,11 @@ await cdp("Network.enable");
 await cdp("Network.setCacheDisabled", { cacheDisabled: true });
 await cdp("Network.setExtraHTTPHeaders", { headers: { Authorization: `Bearer ${KEY}` } });
 await cdp("Page.enable");
+if (LOOK) {
+  // The look is kept for the tab, so every /play after this has it.
+  await cdp("Page.navigate", { url: `${base}/play?${LOOK}` });
+  await wait(3000);
+}
 
 // Runs in the page: every visible element that holds text directly, too small for its kind.
 const MEASURE = `(() => {
@@ -135,7 +142,7 @@ const MEASURE = `(() => {
     // THRUST keeps its fixed colours, outlined by a dark shadow (agreed 2026-11-18); a disabled control isn't held to a
     // contrast minimum. The landing's Start pushing is checked since prompt 314 (its face went two steps darker).
     // .htp-oct: How to play's practice THRUST and PING, in the game's same fixed colours.
-    const fixed = el.closest(".thrust, .htp-oct, :disabled, [aria-disabled='true']");
+    const fixed = el.closest(".thrust, .lift__button, .htp-oct, :disabled, [aria-disabled='true']");
     if (fg && bgs && !fixed) {
       const need = size < 16 ? 7 : 4.5;
       const scored = bgs.map((b) => [ratio(mix(fg, b, fg[3] * op), b), b]).sort((x, y) => x[0] - y[0]);
@@ -145,7 +152,7 @@ const MEASURE = `(() => {
     }
     if (size < min) bad.push(size + "px " + (alone ? "number" : "text") + " ." + (typeof el.className === "string" && el.className ? el.className.split(" ")[0] : el.tagName.toLowerCase()) + ' "' + t.slice(0, 30) + '"');
   }
-  const thrust = document.querySelector(".thrust__button")?.getBoundingClientRect();
+  const thrust = document.querySelector("[data-thrust]")?.getBoundingClientRect();
   const dock = document.querySelector(".dock")?.getBoundingClientRect();
   const head = document.querySelector(".game-head")?.getBoundingClientRect();
   return {
@@ -191,7 +198,7 @@ for (const [w, h, mobile, theme, textSize] of VIEWS) {
 
 // E4b part 2c: the cosmetic skies behind the game pages (each is drawn on the page's own sky, as if it were on).
 const COSMETIC_SKIES = ["mars-dust", "signal-orange", "storm-bands", "salt-glow"];
-const GAME_PAGES = ["/play", "/map", "/upgrades", "/ranks", "/profile", "/log"];
+const GAME_PAGES = LOOK ? ["/play"] : ["/play", "/map", "/upgrades", "/ranks", "/profile", "/log"];
 for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
   await cdp("Page.navigate", { url: base + "/privacy" });
@@ -217,7 +224,7 @@ for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
 
 // Prompt 350: the plain HTML pages that follow the probe too (worker/planet.ts); the guides and milestone pages are
 // always in their own planet's colours, so PAGES above already looks at those.
-const FOLLOW_PAGES = ["/?about", "/how-to-play", "/tour", "/faq", "/about", "/journal"];
+const FOLLOW_PAGES = LOOK ? [] : ["/?about", "/how-to-play", "/tour", "/faq", "/about", "/journal"];
 // Prompt 347: the game pages in planet colours (?planet=, src/game/planetTheme.ts). scripts/check-planets.mjs checks every
 // leg's colours by the numbers; this looks at real pages in one warm and one cool planet, halfway and there.
 for (const [w, h, mobile, theme] of [VIEWS[0], VIEWS[1]]) {
@@ -260,7 +267,7 @@ const OVERLAPS = `(() => {
   }
   return { views, out };
 })()`;
-for (const [w, mobile, theme, ts] of [[360, true, "light", "normal"], [375, true, "dark", "normal"], [390, true, "light", "larger"], [1024, false, "dark", "normal"], [1440, false, "light", "large"]]) {
+for (const [w, mobile, theme, ts] of LOOK ? [] : [[360, true, "light", "normal"], [375, true, "dark", "normal"], [390, true, "light", "larger"], [1024, false, "dark", "normal"], [1440, false, "light", "large"]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile });
   await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
   await cdp("Page.navigate", { url: base + "/privacy" });

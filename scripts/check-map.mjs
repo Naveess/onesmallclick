@@ -114,7 +114,7 @@ await wait(4000);
 check((await a.js("window.__kicks")) === k0, "4 s with nobody tapping: no sparks, no kicks");
 const b = await player("/play");
 await b.js("document.getElementById('thrust')?.scrollIntoView({ block: 'center' })");
-const t = await b.js(`(() => { const r = document.querySelector(".thrust__button").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+const t = await b.js(`(() => { const r = document.querySelector("[data-thrust]").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 for (let i = 0; i < 40; i++) {
   for (const type of ["mousePressed", "mouseReleased"]) await b.cdp("Input.dispatchMouseEvent", { type, x: t[0], y: t[1], button: "left", clickCount: 1 });
   await wait(120);

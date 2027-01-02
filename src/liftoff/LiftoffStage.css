@@ -1,0 +1,311 @@
+/* Liftoff (docs/plan.md "LO"): the Mission page's top screen. The picture is drawn by engine.ts at two screen pixels to
+   an art pixel; these are the words, the button's place over the wheel, and the numbers that jump off it. */
+
+/* Edge to edge, right under the header. */
+.game__main:has(.lift) {
+  gap: 0;
+}
+
+/* The banners over it keep a little air. */
+.game__main:has(.lift) > :not(.game-head, main, footer) {
+  margin: 8px 0;
+}
+
+.game__main:has(.lift) > footer {
+  margin-top: 20px;
+}
+
+/* On a phone a toast would land on the turbine, mid-tap: it comes in at the top, over the words, instead. */
+.has-dock:has(.lift) .toast-region:not(.toast-region--wide) {
+  top: calc(98px + env(safe-area-inset-top));
+  bottom: auto;
+}
+
+.lift {
+  position: relative;
+  width: var(--lift-w, 100vw);
+  margin-left: calc(50% - var(--lift-w, 100vw) / 2);
+  height: calc(100svh - var(--lift-above, 184px) - 72px - env(safe-area-inset-bottom));
+  min-height: 452px;
+  max-height: 900px;
+  overflow: hidden;
+  background: #02040b;
+  color: var(--text);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lift--wide {
+  --lift-edge: 24px; /* the page's own margins (GameShell.css) */
+  height: calc(100svh - var(--lift-above, 60px));
+  min-height: 560px;
+  max-height: 1200px;
+}
+
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .lift--wide {
+    --lift-edge: 48px;
+  }
+}
+
+.lift__picture {
+  position: absolute;
+  inset: 0;
+}
+
+.lift__canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* --- The words --- */
+.lift__words {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 6px 14px 0;
+  text-shadow: 2px 2px 0 var(--sky-6);
+}
+
+.lift .hero {
+  padding: 0;
+  gap: 0;
+}
+
+.lift .hero__num {
+  font-size: min(64px, 14.4cqi);
+}
+
+.lift--wide .lift__words {
+  right: auto;
+  left: max(var(--lift-edge), 50% - 696px);
+  top: 20px;
+  width: min(500px, 42%);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lift--wide .hero__label,
+.lift--wide .hero__sub {
+  font-size: calc(18px * var(--ts));
+}
+
+.lift--wide .hero__num {
+  font-size: min(84px, 14.4cqi);
+}
+
+.lift--wide .hero__speed {
+  font-size: calc(26px * var(--ts));
+}
+
+.lift .home__rates,
+.lift__next {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  font-size: calc(16px * var(--ts));
+  color: var(--text-soft);
+}
+
+.lift .home__rates .num,
+.lift__next .num {
+  font-size: calc(22px * var(--ts));
+  line-height: 1;
+}
+
+.lift__next .num {
+  color: var(--text-orange);
+}
+
+/* A phone: the next milestone starts the scroll, in the page's own colours. */
+.home > .lift__next {
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding-top: 2px;
+  color: var(--text);
+}
+
+/* --- The button: the wheel's own circle --- */
+.lift__button {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--lift-x, 50%) - var(--lift-r, 110px) - 4px);
+  top: calc(var(--lift-y, 400px) - var(--lift-r, 110px) - 4px);
+  width: calc(var(--lift-r, 110px) * 2 + 8px);
+  height: calc(var(--lift-r, 110px) * 2 + 8px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  /* A thumb counts as it lands, so a drag on the wheel is never a scroll (around it, it is). */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.lift__button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.lift__button--frozen {
+  cursor: default;
+}
+
+.lift__hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translateY(-13px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.lift__word {
+  font: 600 calc(var(--lift-r, 110px) * 0.272)/1 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--thrust-label);
+  text-shadow: 2px 2px 0 var(--thrust-6);
+}
+
+.lift__hint {
+  font: 400 calc(16px * var(--ts))/1 var(--font-ui);
+  color: #ffe9cf;
+  text-shadow: 1px 1px 0 var(--thrust-6);
+}
+
+.lift .tfx-streak {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: calc(16px * var(--ts));
+  color: var(--white);
+}
+
+.lift .tfx-streak--l3,
+.lift .tfx-streak--l4 {
+  color: var(--text-orange-soft);
+}
+
+.lift__button--frozen .lift__word,
+.lift__button--frozen .lift__hint {
+  color: var(--text-soft);
+  text-shadow: 2px 2px 0 var(--outline);
+}
+
+/* --- What the streak has added, and the numbers that jump off the wheel --- */
+.lift__run {
+  position: absolute;
+  z-index: 5;
+  right: 6px;
+  top: calc(var(--lift-y) - var(--lift-r) - 34px);
+  margin: 0;
+  padding: 5px 8px;
+  font-size: calc(20px * var(--ts));
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-orange);
+  background: var(--sky-6);
+  border: 2px solid var(--orange);
+  pointer-events: none;
+}
+
+.lift--wide .lift__run {
+  /* On the left: the Shop is on the right, and at 1280 there's no room between them. */
+  right: calc(100% - var(--lift-x) + var(--lift-r) + 76px);
+  top: calc(var(--lift-y) - 24px);
+  padding: 9px 13px;
+  font-size: calc(30px * var(--ts));
+}
+
+.lift__pops {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.lift__pop {
+  position: absolute;
+  font: 600 28px/1 var(--font-ui);
+  color: var(--text);
+  transform: translate(-50%, 0);
+  text-shadow:
+    2px 2px 0 var(--thrust-6),
+    -2px 0 0 var(--thrust-6),
+    0 -2px 0 var(--thrust-6);
+  animation: lift-pop 0.62s steps(9) forwards;
+}
+
+.lift--wide .lift__pop {
+  font-size: 38px;
+}
+
+.lift__pop--hot {
+  color: var(--text-orange-soft);
+}
+
+@keyframes lift-pop {
+  30% {
+    transform: translate(-50%, -44px);
+  }
+  100% {
+    transform: translate(-50%, -74px);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift__pop {
+    display: none;
+  }
+}
+
+/* --- Around it --- */
+/* The lucky comet's bar sits under the words, never over the wheel. */
+.lift .lucky-bar {
+  position: absolute;
+  z-index: 5;
+  left: 8px;
+  right: 8px;
+  bottom: auto;
+  top: 122px;
+}
+
+.lift--wide .lucky-bar {
+  left: calc(var(--lift-x) - 190px);
+  right: auto;
+  width: 380px;
+  top: 12px;
+}
+
+.home--lift .home__grid {
+  margin-top: 4px;
+}
+
+.lift-row {
+  position: relative;
+}
+
+/* Desktop: the Shop at the side, over the sky (which stays dark) in the page's own theme. */
+.lift-row__shop {
+  position: absolute;
+  z-index: 6;
+  top: 20px;
+  right: max(0px, 50% - 696px);
+  width: 288px;
+}

@@ -9,6 +9,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+// LOOK=liftoff runs it on the new Mission page (docs/plan.md "LO").
+const LOOK = process.env.LOOK ? `?look=${process.env.LOOK}` : "";
 const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
@@ -59,7 +61,7 @@ await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, devic
 await cdp("Page.addScriptToEvaluateOnNewDocument", {
   source: `window.__batches = []; const s = WebSocket.prototype.send; WebSocket.prototype.send = function (d) { try { const m = JSON.parse(d); if (m.t === "taps") window.__batches.push({ n: m.n, at: performance.now() }); } catch {} return s.call(this, d); };`,
 });
-await cdp("Page.navigate", { url: base + "/play" });
+await cdp("Page.navigate", { url: base + "/play" + LOOK });
 await cdp("Page.bringToFront");
 await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
 await wait(3500);
@@ -67,7 +69,7 @@ check((await js("typeof window.__oscTaps")) === "object", "the page has THRUST's
 
 await js("document.getElementById('thrust')?.scrollIntoView({ block: 'center' })");
 await wait(300);
-const t = await js(`(() => { const r = document.querySelector(".thrust__button")?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
+const t = await js(`(() => { const r = document.querySelector("[data-thrust]")?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
 check(!!t, "THRUST is on /play");
 const click = async () => {
   await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: t[0], y: t[1], button: "left", clickCount: 1 });
@@ -86,7 +88,7 @@ let n0 = await taps();
 await click();
 await wait(1100);
 check((await taps()) - n0 === 1, "a mouse click is one tap");
-check((await js("document.activeElement?.classList.contains('thrust__button')")) === true, "THRUST keeps focus after the click");
+check((await js("document.activeElement?.hasAttribute('data-thrust')")) === true, "THRUST keeps focus after the click");
 
 // 2. Holding Enter, then Space, for 10 seconds each (the key repeat at ~30 a second): one tap each.
 for (const k of ["Enter", "Space"]) {
@@ -134,7 +136,7 @@ check(worst <= MAX, `150 clicks in ${ms} ms: at most ${MAX} in any second on scr
 check(ms > 3000 || (await js("window.__oscTaps.refused")) > r0, "the clicks over the limit were refused");
 const fxWorst = await worstSecond(from, "effectTimes");
 check(fxWorst > MAX && fxWorst <= FX, `P1b: those clicks still showed THRUST's effects past ${MAX} a second, never over ${FX} (worst ${fxWorst})`);
-check((await js("document.querySelectorAll('.thrust__popup:not(.thrust__popup--level)').length")) <= 6, "and only counted taps made a \"+km\"");
+check((await js("document.querySelectorAll('.thrust__popup:not(.thrust__popup--level), .lift__pop').length")) <= (LOOK ? 8 : 6), "and only counted taps made a \"+km\"");
 
 // 4. Very fast key taps (Enter, each released): the same limit.
 await wait(1100);

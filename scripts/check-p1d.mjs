@@ -8,6 +8,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+// LOOK=liftoff runs it on the new Mission page (docs/plan.md "LO").
+const LOOK = process.env.LOOK ? `?look=${process.env.LOOK}` : "";
 const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
@@ -54,15 +56,15 @@ async function player(name, { reducedMotion = false } = {}) {
   await cdp("Runtime.enable");
   await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   if (reducedMotion) await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await cdp("Page.navigate", { url: base + "/play" });
+  await cdp("Page.navigate", { url: base + "/play" + LOOK });
   await cdp("Page.bringToFront");
   await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
   await wait(2000);
-  for (let i = 0; i < 50 && !(await js("!!document.querySelector('.thrust__button') && !!window.__oscPulses")); i++) await wait(300);
+  for (let i = 0; i < 50 && !(await js("!!document.querySelector('[data-thrust]') && !!window.__oscPulses")); i++) await wait(300);
   await wait(1000);
   await js("document.getElementById('thrust')?.scrollIntoView({ block: 'center' })");
   await wait(300);
-  const t = await js(`(() => { const r = document.querySelector(".thrust__button")?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
+  const t = await js(`(() => { const r = document.querySelector("[data-thrust]")?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
   const click = async () => {
     await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: t[0], y: t[1], button: "left", clickCount: 1 });
     await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x: t[0], y: t[1], button: "left", clickCount: 1 });
@@ -139,7 +141,7 @@ await b.js("clearInterval(window.__watch)");
 check((await a.pulses()).length === a0, "A's own taps never pulse A's counter");
 check((await b.pulses()).length - b0 >= 2, `A tapped: B's counter pulsed (${(await b.pulses()).length - b0} times)`);
 const anims = [...new Set(await b.js("window.__anim"))];
-const blue = await b.js(`(() => { const e = document.createElement("span"); e.style.color = "var(--text-blue)"; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`);
+const blue = await b.js(`(() => { const e = document.createElement("span"); e.style.color = "var(--text-blue)"; document.querySelector(".hero__num").parentElement.append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`);
 check(anims.length > 0 && anims.every((n) => n === `none ${blue}`), `with reduced motion the pulse is one colour change, no animation (${anims.join(", ") || "none seen"})`);
 
 // 4. Quiet again: no pulses.

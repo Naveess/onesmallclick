@@ -9,6 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const KEY = /^ADMIN_KEY\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(new URL("../.dev.vars", import.meta.url), "utf-8"))[1];
+// LOOK=liftoff runs it on the new Mission page (docs/plan.md "LO").
+const LOOK = process.env.LOOK ? `?look=${process.env.LOOK}` : "";
 const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
 const EDGE = process.env.EDGE ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
@@ -68,7 +70,7 @@ await cdp("Runtime.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 
 // 1. Nothing before the first tap.
-await open("/play");
+await open("/play" + LOOK);
 await js("localStorage.removeItem('osc-sound'); location.reload()");
 await wait(3500);
 check((await js("window.__oscSound.unlocked")) === false, "before any tap the audio hasn't started");
@@ -78,26 +80,26 @@ check((await js("document.querySelector('.sound-btn')?.getAttribute('aria-label'
 // 2. P1c (decision 78): a THRUST tap plays nothing until the player turns sound on with the speaker.
 await js("document.getElementById('thrust')?.scrollIntoView({ block: 'center' })");
 await wait(300);
-let t = await center(".thrust__button");
+let t = await center("[data-thrust]");
 check(!!t, "THRUST is on /play");
 await tap(...t);
 await wait(2500);
-check((await plays("thrust")) === 0 && (await js("window.__oscSound.music")) === false, "P1c: the first THRUST tap plays nothing and starts no theme");
+check((await plays(LOOK ? "turbine" : "thrust")) === 0 && (await js("window.__oscSound.music")) === false, "P1c: the first THRUST tap plays nothing and starts no theme");
 await tap(...(await center(".sound-btn")));
 await wait(2500);
 check((await js("JSON.parse(localStorage.getItem('osc-sound')).muted")) === false, "the speaker turns sound on, and it's saved");
 check((await js("window.__oscSound.unlocked")) === true && (await js("window.__oscSound.music")) === true, "turning sound on starts the audio and the cruise theme");
-t = await center(".thrust__button"); // the speaker's tap scrolled the page
+t = await center("[data-thrust]"); // the speaker's tap scrolled the page
 await tap(...t);
 await wait(500);
-check((await plays("thrust")) === 1, "then a tap plays THRUST once");
+check((await plays(LOOK ? "turbine" : "thrust")) === 1, "then a tap plays THRUST once");
 
 // 3. Fast tapping: at most one puff per 80 ms.
-const before = await plays("thrust");
+const before = await plays(LOOK ? "turbine" : "thrust");
 const t0 = Date.now();
 for (let i = 0; i < 30; i++) await tap(...t);
 const ms = Date.now() - t0;
-const fast = (await plays("thrust")) - before;
+const fast = (await plays(LOOK ? "turbine" : "thrust")) - before;
 check(fast >= 1 && fast <= Math.ceil(ms / 80) + 1, `30 fast taps in ${ms} ms play THRUST ${fast} times (at most ${Math.ceil(ms / 80) + 1})`);
 
 // 4. The tab hidden: the theme stops; shown again: it comes back.
@@ -123,12 +125,12 @@ await wait(500);
 check((await js("JSON.parse(localStorage.getItem('osc-sound')).muted")) === true, "the speaker button saves the mute");
 check((await js("window.__oscSound.music")) === false, "muted: the theme stops");
 await wait(200);
-const mutedBefore = await plays("thrust");
-t = await center(".thrust__button");
+const mutedBefore = await plays(LOOK ? "turbine" : "thrust");
+t = await center("[data-thrust]");
 await tap(...t);
 await wait(300);
-check((await plays("thrust")) === mutedBefore, "muted: THRUST is silent");
-await open("/play");
+check((await plays(LOOK ? "turbine" : "thrust")) === mutedBefore, "muted: THRUST is silent");
+await open("/play" + LOOK);
 check((await js("document.querySelector('.sound-btn')?.getAttribute('aria-label')")) === "Turn sound on", "the mute is still on after a reload");
 
 // 6. The profile: unmute, then Music at 0 stops the theme.
@@ -155,9 +157,11 @@ check((await js("window.__oscSound.music")) === false, "no theme on /kit until P
 const n = await js("document.querySelectorAll('.sound-board__btn.pbtn--outline').length");
 await js("[...document.querySelectorAll('.sound-board__btn.pbtn--outline')].forEach((b) => b.click())");
 await wait(300);
-const heard = await js("Object.keys(window.__oscSound.plays).length");
-check(n === 33 && heard === 31, `the board's ${n} buttons play all ${heard} sounds`);
 const board = (label) => js(`[...document.querySelectorAll('.sound-board__btn')].find((b) => b.textContent.startsWith(${JSON.stringify(label)}))?.click()`);
+await board("Turbine"); // on its own: it shares THRUST's 80 ms gap, so all at once only one of the two plays
+await wait(200);
+const heard = await js("Object.keys(window.__oscSound.plays).length");
+check(n === 37 && heard === 33, `the board's ${n} buttons play all ${heard} sounds`);
 await board("Play theme");
 await wait(500);
 check((await js("window.__oscSound.music")) === true, "Play theme plays it on /kit");

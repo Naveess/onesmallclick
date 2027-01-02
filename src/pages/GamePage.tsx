@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { preloadTabs } from "./lazyPages";
+import { LiftoffStage, loadLiftoff, preloadTabs } from "./lazyPages";
 import { ClickCounter } from "../components/ClickCounter";
 import { FlightView, type FlightHandle } from "../components/FlightView";
 import { AdSlot, ArrivalEstimate, GoalCard, HomeHero, SignalCard, VoteCard } from "../components/GameCards";
@@ -37,10 +37,17 @@ export function GamePage() {
   useDocumentTitle("OneSmallClick · push one probe to Mars together");
   // Prompt 294: once the game is up, fetch the tabs' files in the background so they open at once.
   useEffect(preloadTabs, []);
+  // Liftoff (docs/plan.md "LO"), behind ?look=liftoff: its file loads only when it's asked for.
+  const [liftReady, setLiftReady] = useState(false);
+  useEffect(() => {
+    if (switches.liftoff) void loadLiftoff().then(() => setLiftReady(true));
+  }, []);
   const { probe, player, view, connection, now, crewPulse } = useGame();
   const units = useUnits();
   // 3b's three columns start at 1440: the Shop heads the right column. Below that it follows Your fleet.
   const threeCols = useMediaQuery("(min-width: 1440px)");
+  // Liftoff: the Shop sits beside the turbine when there's room for both; below that it follows Your fleet.
+  const roomForShop = useMediaQuery("(min-width: 1160px)");
   const flight = useRef<FlightHandle>(null);
   // The landing burn screen (1o), opened from the home card's "Join the burn".
   const [burnOpen, setBurnOpen] = useState(false);
@@ -232,6 +239,110 @@ export function GamePage() {
           </div>
         );
 
+        // Liftoff, stage 1: Earth to Mars under way. Safe mode, orbit, the landing burn's screen and the other legs still
+        // show the look everyone has (stages 2 and 3).
+        if (switches.liftoff && liftReady && !view.orbit && probe.stop === "mars") {
+          const next = view.nextMilestone && (
+            <p className="lift__next">
+              <span>Next: {view.nextMilestone.name}</span>
+              <span className="num">in {units.millions(view.toNextKm)}</span>
+            </p>
+          );
+          const stage = (
+            <LiftoffStage
+              wide={wide}
+              world={view.progress < 0.5 ? "earth" : "mars"}
+              hero={hero}
+              more={
+                wide && (
+                  <>
+                    {next}
+                    {rates}
+                    <EngineHeat tapsToday={player.tapsToday} now={now} />
+                  </>
+                )
+              }
+              frozen={frozen || held}
+              onThrust={thrust}
+            >
+              {!frozen && !held && <LuckyComet comet={player.comet} now={now} />}
+              <LuckyBar until={player.luckyUntil} now={now} />
+            </LiftoffStage>
+          );
+          if (!wide) {
+            return (
+              <main className="home home--docked home--lift" aria-label="Mission">
+                <h1 className="visually-hidden">OneSmallClick mission control</h1>
+                {invite}
+                {burnCard}
+                {stage}
+                <ShopDock {...shop} rates={rates} heat={<EngineHeat tapsToday={player.tapsToday} now={now} short />} lights={false} />
+                {next}
+                {news}
+                <EngineHeat tapsToday={player.tapsToday} now={now} />
+                {notices}
+                {today}
+                {signal}
+                {askPing}
+                {vote}
+                <CrewCard />
+                {goal}
+                {arrival}
+                {clicks}
+                <ShopPanel {...shop} wide={false} />
+                {destFile}
+                <CrewEmailsCard />
+                <AlertsCard />
+                {switches.ads && <AdSlot width={320} height={50} />}
+              </main>
+            );
+          }
+          return (
+            <main className="home home--wide home--lift" aria-label="Mission">
+              <h1 className="visually-hidden">OneSmallClick mission control</h1>
+              {invite}
+              {burnCard}
+              <div className="lift-row">
+                {stage}
+                {roomForShop && (
+                  <div className="lift-row__shop">
+                    <ShopPanel {...shop} wide />
+                  </div>
+                )}
+              </div>
+              {notices}
+              {news}
+              <div className="home__grid">
+                <div className="home__col home__col--mission">
+                  {today}
+                  {signal}
+                  {askPing}
+                  {arrival}
+                </div>
+                <div className="home__col home__col--middle">
+                  <FleetPanel items={view.upgrades} />
+                  {!roomForShop && <ShopPanel {...shop} wide />}
+                  {clicks}
+                  {goal}
+                  {roomForShop && <CrewCard wide />}
+                </div>
+                <div className="home__col home__col--side">
+                  {vote}
+                  {!roomForShop && <CrewCard wide />}
+                  {destFile}
+                  <CrewEmailsCard wide />
+                  <AlertsCard wide />
+                </div>
+              </div>
+              {switches.ads && (
+                <div className="home__ad">
+                  <AdSlot wide width={728} height={90} />
+                </div>
+              )}
+            </main>
+          );
+        }
+
         if (!wide) {
           return (
             <main className="home home--docked" aria-label="Mission">
@@ -274,6 +385,7 @@ export function GamePage() {
             <h1 className="visually-hidden">OneSmallClick mission control</h1>
             {invite}
             {burnCard}
+            {notices}
             {news}
             <div className="home__grid">
               <div className="home__col home__col--mission">

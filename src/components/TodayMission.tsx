@@ -33,7 +33,7 @@ function jumpToThrust() {
   if (!thrust) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   thrust.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
-  thrust.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+  thrust.querySelector<HTMLElement>("[data-thrust]")?.focus({ preventScroll: true });
 }
 
 export function TodayMission({ tapsToday, pinged, voted, signalId = "signal-label", voteId = "vote-label", wide = false }: TodayMissionProps) {
