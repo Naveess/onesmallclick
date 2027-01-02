@@ -92,7 +92,9 @@ await btn("Keep flying");
 await wait(800);
 await btn("Keep flying");
 await wait(800);
-check(await btn("Join the burn"), "Join the burn button");
+// On Liftoff (LOOK=liftoff) the home is the burn screen, so there's nothing to open.
+if (process.env.LOOK === "liftoff") check(await js("document.querySelector('.lift--burn') !== null"), "the burn is on the home");
+else check(await btn("Join the burn"), "Join the burn button");
 await wait(1500);
 check((await js("window.__oscSound.drones.burn")) > 0, `burn rumble ${await js("window.__oscSound.drones.burn")}`);
 // AU2b: the theme turns tense while the burn screen is open (from the next bar, ~2.9 s).

@@ -76,6 +76,22 @@ export function BurnCard({ burn, wide, onJoin }: { burn: BurnView; wide: boolean
   );
 }
 
+/** The burn's sound while it's on screen: a rumble that builds as the bar fills, a tick a second for the last ten (AU2a),
+ * and the theme turned tense (AU2b). Nothing while `burn` is null. */
+export function useBurnSound(burn: BurnView | null) {
+  const on = burn !== null;
+  const level = burn ? 0.15 + 0.85 * Math.min(1, burn.share) : 0;
+  useEffect(() => setDrone("burn", level), [level]);
+  useEffect(() => () => setDrone("burn", 0), []);
+  useEffect(() => {
+    if (!on) return;
+    setTense("burnScreen", true);
+    return () => setTense("burnScreen", false);
+  }, [on]);
+  const secs = burn ? Math.ceil(burn.leftS) : 0;
+  useEffect(() => (secs > 0 && secs <= 10 ? sfxAfter("countdown", 0) : undefined), [secs]);
+}
+
 interface BurnScreenProps {
   burn: BurnView;
   wide: boolean;
@@ -95,17 +111,7 @@ export function BurnScreen({ burn, wide, online, stop, probeId, probeTag, onThru
   const dest = stopName(stop);
   const units = useUnits();
   const pct = Math.floor(Math.min(1, burn.share) * 100);
-  // AU2a: a rumble that builds as the bar fills, and a tick a second for the last ten.
-  const level = 0.15 + 0.85 * Math.min(1, burn.share);
-  useEffect(() => setDrone("burn", level), [level]);
-  useEffect(() => () => setDrone("burn", 0), []);
-  // AU2b: the theme turns tense while the burn screen is open.
-  useEffect(() => {
-    setTense("burnScreen", true);
-    return () => setTense("burnScreen", false);
-  }, []);
-  const secs = Math.ceil(burn.leftS);
-  useEffect(() => (secs > 0 && secs <= 10 ? sfxAfter("countdown", 0) : undefined), [secs]);
+  useBurnSound(burn);
   return (
     <main className={wide ? "burn burn--wide" : "burn"} aria-labelledby="burn-title">
       <div className="burn__art" aria-hidden="true">

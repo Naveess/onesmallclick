@@ -5,7 +5,7 @@ import { FlightView, type FlightHandle } from "../components/FlightView";
 import { AdSlot, ArrivalEstimate, GoalCard, HomeHero, SignalCard, VoteCard } from "../components/GameCards";
 import { Window } from "../components/Window";
 import { GameShell } from "../components/GameShell";
-import { SafeMode } from "../components/SafeMode";
+import { SafeMode, SignalLost, WakeNote } from "../components/SafeMode";
 import { ThrustButton } from "../components/ThrustButton";
 import { LuckyBar, LuckyComet } from "../components/LuckyComet";
 import { NewsTicker } from "../components/NewsTicker";
@@ -20,7 +20,8 @@ import { useUnits } from "../game/units";
 import { AlertsCard } from "../components/Alerts";
 import { CrewEmailsCard } from "../components/CrewEmails";
 import { CrewCard } from "../components/CrewCard";
-import { TodayMission } from "../components/TodayMission";
+import { TodayMission, jumpTo } from "../components/TodayMission";
+import { LocalTime } from "../components/LocalTime";
 import { useDocumentTitle } from "./useDocumentTitle";
 import { DockLights } from "../components/ThrustFxViews";
 import { FleetPanel, ShopDock, ShopPanel } from "../components/Shop";
@@ -107,8 +108,10 @@ export function GamePage() {
         // Phase H3: the mission news ticker: under the banners on desktop, at the top of the scroll on a phone.
         const news = <NewsTicker stop={probe.stop} destName={view.destName} />;
         const invite = <InviteBanner known={player.known} destName={view.destName} />;
-        // The landing burn (E4b part 2b): the final hour before arrival.
-        if (view.burn && burnOpen) {
+        // Liftoff: Earth to Mars, in every mood (stages 1 and 2). The other legs still show the look everyone has (stage 3).
+        const lifted = switches.liftoff && liftReady && probe.stop === "mars";
+        // The landing burn (E4b part 2b): the final hour before arrival. On Liftoff the home is the burn screen.
+        if (view.burn && burnOpen && !lifted) {
           return (
             <>
             {notices}
@@ -126,7 +129,7 @@ export function GamePage() {
           );
         }
         const burnCard = view.burn && <BurnCard burn={view.burn} wide={wide} onJoin={() => setBurnOpen(true)} />;
-        if (view.safe) {
+        if (view.safe && !lifted) {
           return (
             <>
             {notices}
@@ -239,22 +242,62 @@ export function GamePage() {
           </div>
         );
 
-        // Liftoff, stage 1: Earth to Mars under way. Safe mode, orbit, the landing burn's screen and the other legs still
-        // show the look everyone has (stages 2 and 3).
-        if (switches.liftoff && liftReady && !view.orbit && probe.stop === "mars") {
-          const next = view.nextMilestone && (
+        if (lifted) {
+          const { safe, burn } = view;
+          const waiting = view.orbit ? "orbit" : view.paused ? "idle" : null;
+          const next = !safe && !burn && !view.orbit && view.nextMilestone && (
             <p className="lift__next">
               <span>Next: {view.nextMilestone.name}</span>
               <span className="num">in {units.millions(view.toNextKm)}</span>
             </p>
           );
+          const voted = player.voteChoice !== null;
+          const line = frozen ? (
+            "Paused for maintenance. Back soon."
+          ) : view.orbit ? (
+            <>
+              <span>{voted ? "You've voted on where next" : wide ? "The crew is voting on where next" : "Where next? The crew votes"}</span>
+              <button type="button" className={voted ? "pbtn pbtn--outline lift__go" : "pbtn pbtn--blue lift__go"} onClick={() => jumpTo("branch-label")}>
+                {voted ? "See the vote" : "Vote now"}
+              </button>
+            </>
+          ) : view.signalUrgent && !burn ? (
+            <>
+              <span>
+                Signal lost in <span className="num">{Math.ceil(view.signalLeftS)}</span> s
+              </span>
+              <button type="button" className="pbtn pbtn--orange lift__go" disabled={player.pinging} onClick={() => void ping()}>
+                {player.pinging ? "Pinging…" : "Ping now"}
+              </button>
+            </>
+          ) : waiting ? (
+            `The probe is waiting. One ${wide ? "click" : "tap"} wakes it.`
+          ) : null;
           const stage = (
             <LiftoffStage
+              key="stage"
               wide={wide}
+              waiting={waiting}
+              safe={
+                safe
+                  ? {
+                      quietS: view.quietS,
+                      arrivalAt: view.arrivalAt,
+                      arrivalBeforeAt: view.arrivalBeforeAt,
+                      setbackMs: view.setbackMs,
+                      pinged: player.pingedToday,
+                      pinging: player.pinging,
+                      onPing: () => void ping(),
+                    }
+                  : null
+              }
+              burn={burn && { ...burn, online: probe.online, destName: view.destName }}
+              state={!safe && line && <div className="lift__state">{line}</div>}
               world={view.progress < 0.5 ? "earth" : "mars"}
               hero={hero}
               more={
-                wide && (
+                wide &&
+                !safe && (
                   <>
                     {next}
                     {rates}
@@ -265,35 +308,67 @@ export function GamePage() {
               frozen={frozen || held}
               onThrust={thrust}
             >
-              {!frozen && !held && <LuckyComet comet={player.comet} now={now} />}
+              {!frozen && !held && !safe && <LuckyComet comet={player.comet} now={now} />}
               <LuckyBar until={player.luckyUntil} now={now} />
             </LiftoffStage>
+          );
+          // Safe mode has one job: what it costs, and waking the probe. The day's cards come back with the signal.
+          const wake = safe && (
+            // Beside the button it's over space, so it wears the dark theme like everything else there.
+            <div className="lift-wake" data-theme={roomForShop ? "dark" : undefined}>
+              {wide && <SignalLost />}
+              <WakeNote pinged={player.pingedToday} />
+              {!wide && <SignalLost />}
+            </div>
+          );
+          // The burn: under the button, what's at stake, and calling the crew in.
+          const callIn = burn && (
+            <section className={wide ? "lift-call lift-call--wide" : "lift-call"} aria-label="Call the crew in">
+              <p>
+                {!wide && (
+                  <>
+                    Lands at <LocalTime at={burn.landAt} />. Everyone's taps count double.{" "}
+                  </>
+                )}
+                {burn.filled
+                  ? "The bar's full: the landing is stuck and the postcard is gold. Every km still counts for your own total."
+                  : "Fill the bar for a gold-framed postcard. Miss it and we still land, and the postcard is still yours."}
+              </p>
+              <ShareNudge moment="burn" variant="orange" fill={{ probe: view.probeTag, dest: view.destName }} label="Call the crew in" title="Share the landing burn" />
+            </section>
           );
           if (!wide) {
             return (
               <main className="home home--docked home--lift" aria-label="Mission">
                 <h1 className="visually-hidden">OneSmallClick mission control</h1>
                 {invite}
-                {burnCard}
                 {stage}
-                <ShopDock {...shop} rates={rates} heat={<EngineHeat tapsToday={player.tapsToday} now={now} short />} lights={false} />
-                {next}
-                {news}
-                <EngineHeat tapsToday={player.tapsToday} now={now} />
-                {notices}
-                {today}
-                {signal}
-                {askPing}
-                {vote}
-                <CrewCard />
-                {goal}
-                {arrival}
-                {clicks}
-                <ShopPanel {...shop} wide={false} />
-                {destFile}
-                <CrewEmailsCard />
-                <AlertsCard />
-                {switches.ads && <AdSlot width={320} height={50} />}
+                {wake}
+                {safe && notices}
+                {!safe && (
+                  <>
+                    <ShopDock {...shop} rates={rates} heat={<EngineHeat tapsToday={player.tapsToday} now={now} short />} lights={false} />
+                    {next}
+                    {callIn}
+                    {view.orbit && vote}
+                    {news}
+                    <EngineHeat tapsToday={player.tapsToday} now={now} />
+                    {notices}
+                    {today}
+                    {signal}
+                    {askPing}
+                    {!view.orbit && vote}
+                    <CrewCard />
+                    {goal}
+                    {arrival}
+                    {clicks}
+                    <ShopPanel {...shop} wide={false} />
+                    {destFile}
+                    <CrewEmailsCard />
+                    <AlertsCard />
+                    {switches.ads && <AdSlot width={320} height={50} />}
+                  </>
+                )}
               </main>
             );
           }
@@ -301,43 +376,44 @@ export function GamePage() {
             <main className="home home--wide home--lift" aria-label="Mission">
               <h1 className="visually-hidden">OneSmallClick mission control</h1>
               {invite}
-              {burnCard}
               <div className="lift-row">
                 {stage}
-                {roomForShop && (
-                  <div className="lift-row__shop">
-                    <ShopPanel {...shop} wide />
-                  </div>
-                )}
+                {roomForShop && <div className="lift-row__shop">{safe ? wake : <ShopPanel {...shop} wide />}</div>}
               </div>
+              {safe && !roomForShop && wake}
+              {callIn}
               {notices}
-              {news}
-              <div className="home__grid">
-                <div className="home__col home__col--mission">
-                  {today}
-                  {signal}
-                  {askPing}
-                  {arrival}
-                </div>
-                <div className="home__col home__col--middle">
-                  <FleetPanel items={view.upgrades} />
-                  {!roomForShop && <ShopPanel {...shop} wide />}
-                  {clicks}
-                  {goal}
-                  {roomForShop && <CrewCard wide />}
-                </div>
-                <div className="home__col home__col--side">
-                  {vote}
-                  {!roomForShop && <CrewCard wide />}
-                  {destFile}
-                  <CrewEmailsCard wide />
-                  <AlertsCard wide />
-                </div>
-              </div>
-              {switches.ads && (
-                <div className="home__ad">
-                  <AdSlot wide width={728} height={90} />
-                </div>
+              {!safe && (
+                <>
+                  {news}
+                  <div className="home__grid">
+                    <div className="home__col home__col--mission">
+                      {today}
+                      {signal}
+                      {askPing}
+                      {arrival}
+                    </div>
+                    <div className="home__col home__col--middle">
+                      <FleetPanel items={view.upgrades} />
+                      {!roomForShop && <ShopPanel {...shop} wide />}
+                      {clicks}
+                      {goal}
+                      {roomForShop && <CrewCard wide />}
+                    </div>
+                    <div className="home__col home__col--side">
+                      {vote}
+                      {!roomForShop && <CrewCard wide />}
+                      {destFile}
+                      <CrewEmailsCard wide />
+                      <AlertsCard wide />
+                    </div>
+                  </div>
+                  {switches.ads && (
+                    <div className="home__ad">
+                      <AdSlot wide width={728} height={90} />
+                    </div>
+                  )}
+                </>
               )}
             </main>
           );

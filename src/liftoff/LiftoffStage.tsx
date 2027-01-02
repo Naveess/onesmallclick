@@ -6,7 +6,9 @@ import { sfx } from "../game/sound";
 import { takeEffectPress, takeThrustTap } from "../game/tapRate";
 import { useUnits } from "../game/units";
 import { usePrefersReducedMotion } from "../theme";
-import { Liftoff } from "./engine";
+import { Liftoff, type Mood } from "./engine";
+import { BurnWords, SafeWords, type SafeInfo } from "./MoodWords";
+import { useBurnSound, type BurnView } from "../components/LandingBurn";
 import type { World } from "./sky";
 import "./LiftoffStage.css";
 
@@ -16,6 +18,14 @@ import "./LiftoffStage.css";
 
 interface LiftoffStageProps {
   wide: boolean;
+  /** Waiting on a pilot flame, or circling the planet; safe mode and the burn say so themselves, below. */
+  waiting?: "idle" | "orbit" | null;
+  /** Safe mode: what it cost, and PING in the button's place. */
+  safe?: (SafeInfo & { pinged: boolean; pinging: boolean; onPing: () => void }) | null;
+  /** The landing burn, with its bar. */
+  burn?: (BurnView & { online: number; destName: string }) | null;
+  /** One line (or button) about what's going on, under the big number. */
+  state?: ReactNode;
   /** The world below: Earth on the way out, Mars once it's the nearer one. */
   world: World;
   /** The big number, its label and the speed (HomeHero). */
@@ -29,7 +39,7 @@ interface LiftoffStageProps {
   children?: ReactNode;
 }
 
-export function LiftoffStage({ wide, world, hero, more, frozen, onThrust, children }: LiftoffStageProps) {
+export function LiftoffStage({ wide, waiting = null, safe = null, burn = null, state, world, hero, more, frozen, onThrust, children }: LiftoffStageProps) {
   const root = useRef<HTMLElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
   const top = useRef<HTMLCanvasElement>(null);
@@ -39,6 +49,8 @@ export function LiftoffStage({ wide, world, hero, more, frozen, onThrust, childr
   const hub = useRef<HTMLSpanElement>(null);
   const pops = useRef<HTMLDivElement>(null);
   const engine = useRef<Liftoff | null>(null);
+  const mood: Mood = safe ? "safe" : burn ? "burn" : (waiting ?? "fly");
+  useBurnSound(burn);
   const calm = usePrefersReducedMotion();
   const units = useUnits();
   const wideRef = useRef(wide);
@@ -79,7 +91,10 @@ export function LiftoffStage({ wide, world, hero, more, frozen, onThrust, childr
     };
   }, [wide]);
 
-  useLayoutEffect(() => engine.current?.setGame({ world, frozen, calm }), [world, frozen, calm, wide]);
+  const canPing = safe !== null && !safe.pinged;
+  const pinging = safe?.pinging ?? false;
+  const down = burn ? Math.max(0, 1 - burn.leftS / 3600) : 0;
+  useLayoutEffect(() => engine.current?.setGame({ world, mood, frozen, calm, canPing, pinging, down }), [world, mood, frozen, calm, canPing, pinging, down, wide]);
   useThrustTaps(
     () => {},
     () => engine.current?.endStreak(),
@@ -89,7 +104,7 @@ export function LiftoffStage({ wide, world, hero, more, frozen, onThrust, childr
   const lastKm = useRef(1);
   const press = (at: { clientX: number; clientY: number } | null) => {
     const box = root.current?.getBoundingClientRect();
-    if (frozen || !box || !takeEffectPress()) return;
+    if (frozen || safe || !box || !takeEffectPress()) return;
     const counted = takeThrustTap();
     const km = counted ? onThrust() : 0;
     if (counted) lastKm.current = km;
@@ -112,14 +127,14 @@ export function LiftoffStage({ wide, world, hero, more, frozen, onThrust, childr
     if (counted && !calm) navigator.vibrate?.(tap.levelUp ? [18, 30, 40] : tap.level >= 3 ? 16 : 10);
   };
 
-  const input = useThrustInput({ spaceKey: wide, touchDown: true, onPress: press, onKey: (down) => hold(down) });
+  const input = useThrustInput({ spaceKey: wide && !safe, touchDown: true, onPress: press, onKey: (down) => hold(down) });
   // The cap stays down while the thumb does, and ticks as it springs back.
   const held = useRef(false);
   const hold = (on: boolean) => {
     if (held.current === on) return;
     held.current = on;
     engine.current?.hold(on && !frozen);
-    if (!on && !frozen) sfx("turbineUp");
+    if (!on && !frozen && !safe) sfx("turbineUp");
   };
   const holdRef = useRef(hold);
   holdRef.current = hold;
@@ -135,35 +150,62 @@ export function LiftoffStage({ wide, world, hero, more, frozen, onThrust, childr
     };
   }, []);
 
+  const verb = wide ? "click" : "tap";
+  const hint =
+    mood === "idle" ? `${verb} to wake` : mood === "orbit" ? (wide ? "click for credits" : "for credits") : mood === "burn" ? (wide ? "burn, burn, burn" : "burn, burn") : wide ? "click or space" : "tap to push";
+
   return (
-    <section ref={root} id="thrust" tabIndex={-1} className={wide ? "lift lift--wide" : "lift"} aria-label="Thrust" data-theme="dark">
+    <section ref={root} id="thrust" tabIndex={-1} className={["lift", wide && "lift--wide", `lift--${mood}`, state && "lift--state"].filter(Boolean).join(" ")} aria-label={safe ? "Ping" : "Thrust"} data-theme="dark">
       <div ref={shaker} className="lift__picture" aria-hidden="true">
         <canvas ref={sky} className="lift__canvas" />
         <canvas ref={top} className="lift__canvas" />
       </div>
       <div ref={words} className="lift__words">
-        {hero}
+        {safe ? <SafeWords {...safe} /> : burn ? <BurnWords burn={burn} online={burn.online} destName={burn.destName} wide={wide} /> : hero}
+        {state}
         {more}
       </div>
-      <button
-        ref={button}
-        type="button"
-        data-thrust=""
-        className={frozen ? "lift__button lift__button--frozen" : "lift__button"}
-        aria-label={frozen ? "Thrust, paused" : "Thrust"}
-        disabled={frozen}
-        onContextMenu={(e) => e.preventDefault()}
-        {...input}
-        onPointerDown={(e) => {
-          input.onPointerDown(e);
-          if (e.pointerType !== "mouse" || e.button === 0) hold(true);
-        }}
-      >
-        <span ref={hub} className="lift__hub">
-          <span className="lift__word">THRUST</span>
-          <span className="lift__hint">{frozen ? "paused" : <StreakHint hint={wide ? "click or space" : "tap to push"} />}</span>
-        </span>
-      </button>
+      {safe ? (
+        <button
+          key="ping"
+          ref={button}
+          type="button"
+          className={canPing && !frozen ? "lift__button lift__button--ping" : "lift__button lift__button--ping lift__button--frozen"}
+          aria-label={safe.pinged ? "Ping, used today" : pinging ? "Ping, sending" : "Ping, wake the probe"}
+          disabled={!canPing || pinging}
+          onClick={() => {
+            engine.current?.call();
+            if (!calm) navigator.vibrate?.(18);
+            safe.onPing();
+          }}
+        >
+          <span ref={hub} className="lift__hub">
+            <span className="lift__word">PING</span>
+            <span className="lift__hint">{safe.pinged ? "used today" : pinging ? "calling…" : frozen ? "paused" : wide ? "wake the probe" : "wake it up"}</span>
+          </span>
+        </button>
+      ) : (
+        <button
+          key="thrust"
+          ref={button}
+          type="button"
+          data-thrust=""
+          className={frozen ? "lift__button lift__button--frozen" : "lift__button"}
+          aria-label={frozen ? "Thrust, paused" : "Thrust"}
+          disabled={frozen}
+          onContextMenu={(e) => e.preventDefault()}
+          {...input}
+          onPointerDown={(e) => {
+            input.onPointerDown(e);
+            if (e.pointerType !== "mouse" || e.button === 0) hold(true);
+          }}
+        >
+          <span ref={hub} className="lift__hub">
+            <span className="lift__word">THRUST</span>
+            <span className="lift__hint">{frozen ? "paused" : <StreakHint hint={hint} />}</span>
+          </span>
+        </button>
+      )}
       <RunTotal />
       <div ref={pops} className="lift__pops" aria-hidden="true" />
       {children}

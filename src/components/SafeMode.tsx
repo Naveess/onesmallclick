@@ -28,7 +28,7 @@ interface SafeModeProps {
 }
 
 /** "12 min ago", "3 hours ago", "2 days ago". */
-function ago(s: number): string {
+export function ago(s: number): string {
   if (s < 3600) return `${Math.max(1, Math.floor(s / 60))} min ago`;
   if (s < 2 * 86_400) {
     const h = Math.floor(s / 3600);
@@ -38,13 +38,44 @@ function ago(s: number): string {
 }
 
 /** "+5 DAYS", or hours while it's under two days. */
-function later(ms: number): string {
+export function later(ms: number): string {
   const h = ms / 3_600_000;
   if (h < 48) {
     const n = Math.max(1, Math.round(h));
     return `+${n} HOUR${n === 1 ? "" : "S"}`;
   }
   return `+${Math.round(h / 24)} DAYS`;
+}
+
+/** The signal's timer at zero, and what a quiet hour costs (shared with Liftoff's safe mode). */
+export function SignalLost() {
+  return (
+    <Window tone="muted" as="section" className="safe__signal" aria-labelledby="safe-signal-label">
+      <div>
+        <h2 id="safe-signal-label" className="safe__label">
+          Signal
+        </h2>
+        <div className="safe__timer num" role="timer" aria-label="Signal time left 00:00:00">
+          00:00:00
+        </div>
+      </div>
+      <p className="safe__rule">Every quiet hour adds about {SETBACK_HOURS_PER_QUIET_HOUR} hours to the trip.</p>
+    </Window>
+  );
+}
+
+/** What one ping does, and asking the crew for it. */
+export function WakeNote({ pinged }: { pinged: boolean }) {
+  return (
+    <>
+      <p className="safe__note">
+        {pinged
+          ? "You've used today's ping. Nothing is lost: one ping from anyone else brings it back."
+          : "Nothing is lost. The distance is safe. One ping from anyone brings it back. You have 1 left today."}
+      </p>
+      <ShareNudge moment="safe" label="Ask the crew to wake it" title="Ask the crew to wake the probe" />
+    </>
+  );
 }
 
 /** Safe mode (1f): the signal was lost. A setback, not game over; one ping from anyone wakes the probe. */
@@ -91,26 +122,11 @@ export function SafeMode({
         </p>
       </div>
 
-      <Window tone="muted" as="section" className="safe__signal" aria-labelledby="safe-signal-label">
-        <div>
-          <h2 id="safe-signal-label" className="safe__label">
-            Signal
-          </h2>
-          <div className="safe__timer num" role="timer" aria-label="Signal time left 00:00:00">
-            00:00:00
-          </div>
-        </div>
-        <p className="safe__rule">Every quiet hour adds about {SETBACK_HOURS_PER_QUIET_HOUR} hours to the trip.</p>
-      </Window>
+      <SignalLost />
 
       <section className="safe__wake" aria-label="Wake the probe">
         <PingButton onPing={onPing} disabled={pinged || pinging} hint={pinging ? "pinging…" : "wake the probe"} />
-        <p className="safe__note">
-          {pinged
-            ? "You've used today's ping. Nothing is lost: one ping from anyone else brings it back."
-            : "Nothing is lost. The distance is safe. One ping from anyone brings it back. You have 1 left today."}
-        </p>
-        <ShareNudge moment="safe" label="Ask the crew to wake it" title="Ask the crew to wake the probe" />
+        <WakeNote pinged={pinged} />
       </section>
     </main>
   );

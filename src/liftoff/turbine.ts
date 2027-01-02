@@ -7,6 +7,10 @@ const STEEL = ramp("04060f 0c2448 11305c 1a427c 25599f 3474c4 4a8fe0 5aa4e0 8ccf
 const GREY = ramp("04060f 090b13 121522 1a1f30 3c4560 4a5170 6f7ca0 8b98ba a8b6d6 c9d4ee eef3ff");
 const GOLD = ramp("1a0d06 5a2c12 a8582a e8894a ffb37a ffd9a8 eef3ff");
 const ICE = ramp("0a1636 13305e 25599f 5aa4e0 8ccfff b9e2ff eef3ff");
+/** PING's own colours (theme.css --ping-*), for the cap in safe mode. */
+const EMBER = ramp("04060f 1f0f08 3e1e0c 5a2c12 7c401c a2582a c8743e e8945a ffb37a ffd2ad fff4ea");
+const EMBER_LIGHT = colour("#ffd2ad");
+const EMBER_SHADE = colour("#e8945a");
 const FIRE = ["#eef3ff", "#b9e2ff", "#8ccfff", "#4a8fe0", "#25599f"].map(colour);
 const BLACK = colour("#04060f");
 const RIM_LIGHT = colour("#b9e2ff");
@@ -29,8 +33,10 @@ export interface TurbineState {
   lit: number;
   /** From Overdrive everything burns orange. */
   hot: boolean;
-  /** Paused or timed out: grey, no fire. */
+  /** Paused, timed out or in safe mode: grey, no fire. */
   cold: boolean;
+  /** Safe mode: the cap is PING, glowing orange in the cold wheel (0..1, how brightly); null is THRUST. */
+  ember: number | null;
   glow: number;
   /** The flames' length, in art pixels. */
   flame: number;
@@ -101,16 +107,33 @@ export class Turbine {
 
   /** New lengths for the tongues of flame. */
   flicker(len: number, t: number, still = false) {
+    this.small = false;
     const f = this.flames;
     for (let i = 0; i < FLAME_POINTS; i++)
       f[i] = Math.max(2, still ? len * (0.42 + 0.2 * Math.sin(i * 0.98)) : len * (0.34 + 0.26 * Math.sin(i * 0.98 + t * 0.9) * Math.sin(i * 0.35 - t * 0.6) + 0.55 * Math.random() * Math.abs(Math.sin(i * 0.589 + t * 0.35))));
     f[FLAME_POINTS] = f[0];
   }
 
+  /** The pilot light: a thin blue tongue at every rivet, each leaning and sinking a little in turn. */
+  pilot(len: number, t: number) {
+    const f = this.flames;
+    const every = FLAME_POINTS / BLADES;
+    for (let i = 0; i < FLAME_POINTS; i++) {
+      const n = (i / every) | 0;
+      const at = Math.abs((i % every) - every / 2);
+      const tall = len * (0.72 + 0.28 * Math.sin(n * 2.4 + t * 0.8));
+      f[i] = at === 0 ? tall : at === 1 ? tall * 0.34 : 0.01;
+    }
+    f[FLAME_POINTS] = f[0];
+    this.small = true;
+  }
+  private small = false;
+
   draw(s: TurbineState) {
     const d = this.px.d;
     const metal: Ramp = s.cold ? GREY : STEEL;
     const glow: Ramp = s.cold ? GREY : s.hot ? GOLD : ICE;
+    const ember = s.ember !== null;
     const F = s.flash;
     d.fill(0);
 
@@ -123,7 +146,8 @@ export class Turbine {
       for (let i = 0; i < k.length && r[i] <= longest; i++) {
         const at = a[i] | 0;
         const w = a[i] - at;
-        const q = r[i] / (f[at] + (f[at + 1] - f[at]) * w);
+        let q = r[i] / (f[at] + (f[at + 1] - f[at]) * w);
+        if (this.small) q = 0.3 + q * 0.7; // a pilot light is blue to its root
         if (q <= 1) d[k[i]] = FIRE[q < 0.24 ? 0 : q < 0.44 ? 1 : q < 0.64 ? 2 : q < 0.84 ? 3 : 4];
       }
     }
@@ -161,9 +185,10 @@ export class Turbine {
     // The well under the cap, and the pale ring round it.
     {
       const { k, kind, x } = this.ring;
-      const pale = s.cold ? GREY_LIGHT : s.hot ? RING_HOT : RIM_LIGHT;
-      const q = (0.06 + F * 0.8) * glow.n;
-      for (let i = 0; i < k.length; i++) d[k[i]] = kind[i] === 1 ? pale : kind[i] === 2 ? BLACK : glow.c[(Math.min(glow.n, q) + DITHER[x[i]]) | 0];
+      const pale = ember ? shade(EMBER, 0.5 + s.ember! * 0.4, 0, 0) : s.cold ? GREY_LIGHT : s.hot ? RING_HOT : RIM_LIGHT;
+      const well = ember ? EMBER : glow;
+      const q = (0.06 + F * 0.8 + (s.ember ?? 0) * 0.3) * glow.n;
+      for (let i = 0; i < k.length; i++) d[k[i]] = kind[i] === 1 ? pale : kind[i] === 2 ? BLACK : well.c[(Math.min(glow.n, q) + DITHER[x[i]]) | 0];
     }
 
     // The cap, standing up on its wall.
@@ -172,8 +197,10 @@ export class Turbine {
     const R = this.capR * (1 - Math.max(0, p) * 0.05 + Math.max(0, -p) * 0.05);
     const half = this.half;
     const size = this.px.w;
-    const light = s.cold ? GREY_LIGHT : RIM_LIGHT;
-    const dark = s.cold ? GREY.c[4] : RIM_SHADE;
+    const cap = ember ? EMBER : metal;
+    const light = ember ? EMBER_LIGHT : s.cold ? GREY_LIGHT : RIM_LIGHT;
+    const dark = ember ? EMBER_SHADE : s.cold ? GREY.c[4] : RIM_SHADE;
+    const down = ember ? -0.03 : s.cold ? 0.12 : 0;
     const lip = R - 2.4 * Math.max(1, (this.r / 52) * 0.8);
     const reach = Math.ceil(R);
     for (let dy = -reach - Math.ceil(up); dy <= reach; dy++) {
@@ -188,9 +215,9 @@ export class Turbine {
           else if (rr > lip) d[k] = hy < 0 ? light : dark;
           else {
             const q = Math.sqrt((dx / R) ** 2 + ((hy / R + 0.3) * 0.96) ** 2);
-            d[k] = shade(metal, (q < 0.26 ? 0.66 : q < 0.5 ? 0.57 : q < 0.74 ? 0.48 : q < 1 ? 0.38 : 0.29) + F * 0.13 + s.glow * 0.03 - (s.cold ? 0.12 : 0), X, Y);
+            d[k] = shade(cap, (q < 0.26 ? 0.66 : q < 0.5 ? 0.57 : q < 0.74 ? 0.48 : q < 1 ? 0.38 : 0.29) + F * 0.13 + s.glow * 0.03 - down, X, Y);
           }
-        } else if (hy > 0 && dy > -2 && dx * dx + Math.max(0, dy) ** 2 <= R * R) d[k] = Math.abs(dx) > R - 1 ? BLACK : shade(metal, 0.27 - Math.abs(dx / R) * 0.12, X, Y);
+        } else if (hy > 0 && dy > -2 && dx * dx + Math.max(0, dy) ** 2 <= R * R) d[k] = Math.abs(dx) > R - 1 ? BLACK : shade(cap, 0.27 - Math.abs(dx / R) * 0.12, X, Y);
       }
     }
   }

@@ -162,6 +162,8 @@ export interface SkyLayout {
   far: [number, number];
   /** Where the words sit: middle and half-size. It stays dark there so they always read. */
   words: [number, number, number, number];
+  /** In orbit: the planet's middle and radius. */
+  planet: [number, number, number];
 }
 
 /** What the sky shows this frame. */
@@ -171,6 +173,10 @@ export interface SkyState {
   glow: number;
   /** 0..1: how far the ground has fallen away into the tunnel. */
   away: number;
+  /** 0..1: how far below its usual place the ground still is, on the way down to it. */
+  sink: number;
+  /** 0..1: how far the sun has gone down (safe mode, and a little while the probe waits). */
+  dim: number;
   /** A tap just landed. */
   flash: boolean;
   /** Steps of 33 ms since the start. */
@@ -321,12 +327,13 @@ export class Sky {
     const { px, alt, ang, sun, tex, wall, depth, bright, dark, pulse } = this;
     const d = px.d;
     const m = s.away;
-    const g = 0.16 + s.glow * 0.84 + (s.flash ? 0.07 : 0) + Math.sin(s.t / 40) * 0.015;
+    const day = 1 - s.dim;
+    const g = (0.16 + s.glow * 0.84 + (s.flash ? 0.07 : 0) + Math.sin(s.t / 40) * 0.015) * (0.25 + day * 0.75);
     const sky = SKY[s.world];
     const land = LAND[s.world];
     const ground = worlds[s.world];
     const earth = s.world === "earth";
-    const lift = Math.round(ease(m) * drop * 0.94);
+    const lift = Math.round(Math.min(1, ease(m) * 0.94 + s.sink) * drop);
     const driftX = Math.round(Math.sin(s.t / 70) * this.margin * 0.8 * m);
     const driftY = Math.round(Math.cos(s.t / 95) * this.margin * 0.6 * m);
 
@@ -338,7 +345,7 @@ export class Sky {
     const halo = (wide ? 74 : 52) * (0.4 + g);
     const reach = (wide ? 44 : 30) * (0.35 + g * 1.2);
     const { tAlt, tHaze, tFade, tAng, tGround, tSun, tDeep, tDeepHaze, tWall, tRing, tCore } = this;
-    const keep = (1 - m * 0.25) * ns;
+    const keep = (1 - m * 0.25) * ns * (0.3 + day * 0.7);
     for (let i = 0; i < tAlt.length; i++) {
       const e = i / Q;
       tAlt[i] = fall(e * tall) * 1.08 * keep;
@@ -437,6 +444,7 @@ export class Sky {
     const r = (wide ? 10 : 7) * (0.35 + g * 1.05);
     const up = (wide ? 15 : 10) * (g - 0.3);
     const cut = Math.round(sy + 3);
+    if (s.dim > 0.7) return; // the sun has set
     px.disc(sx, sy - up * 0.6, r + 2, WARM, cut);
     px.disc(sx, sy - up * 0.6, r, WHITE, cut);
     const ray = (wide ? 150 : 82) * g;
@@ -449,5 +457,57 @@ export class Sky {
       if (i < ray * 0.5) px.dot(sx, sy - up * 0.5 - i, c);
     }
     if (!earth && m > 0.05) px.disc(this.farX, this.farY, 1 + m * (wide ? 4 : 3), WHITE);
+  }
+
+  private haze: Float32Array | null = null;
+
+  /** In orbit: open space, lit round the planet, with the sun just over its shoulder. The planet itself is a sprite. */
+  space(s: { glow: number; t: number }) {
+    const { w, h, top, drop, wide, planet } = this.at;
+    const [X, Y, R] = planet;
+    const { px } = this;
+    const sky = SKY.mars;
+    // The haze never changes, so it's worked out once: a thin band of dust, and light falling away from the planet.
+    if (!this.haze) {
+      const a = (this.haze = new Float32Array(w * h * 2));
+      for (let y = 0, k = 0; y < h; y++)
+        for (let x = 0; x < w; x++, k++) {
+          const band = fall(Math.abs((x - X) * 0.42 + (y - Y) * 0.9) / (wide ? 90 : 52));
+          const q = band > 0.03 ? noise(x / 26, y / 20, 51) * 0.65 + noise(x / 9, y / 8, 52) * 0.35 : 0;
+          a[k * 2] = (0.035 + band * q * 0.24) * sky.n * (0.35 + this.dark[k] * 0.65);
+          a[k * 2 + 1] = fall(Math.max(0, Math.hypot(x - X + R * 0.25, y - Y + R * 0.25) - R) / (R * 0.55)) * 0.42 * sky.n * (0.15 + this.dark[k] * 0.85);
+        }
+    }
+    const a = this.haze;
+    const g = 0.55 + s.glow * 0.6 + Math.sin(s.t / 40) * 0.02;
+    const c = sky.c;
+    const last = c.length - 1;
+    for (let y = 0, k = 0; y < h; y++) {
+      const bay = (y & 7) * 8;
+      for (let x = 0; x < w; x++, k++) px.d[k] = c[Math.min(last, (a[k * 2] + a[k * 2 + 1] * g + DITHER[bay + (x & 7)]) | 0)];
+    }
+    for (const [x, b, size] of this.stars) {
+      const y = (b * h) / (top + drop);
+      if (((s.t >> 3) + x) % 9) px.dot(x, y, size > 0.75 ? PALE : size > 0.4 ? BLUE : DIM);
+    }
+    // The sun, half behind the planet, and its flare.
+    const sx = X - R * 0.72;
+    const sy = Y - R * 0.72;
+    const size = (wide ? 7 : 4) * (0.8 + s.glow * 0.5);
+    px.disc(sx, sy, size + 2, WARM, h);
+    px.disc(sx, sy, size, WHITE, h);
+    const floor = wide ? 0 : this.at.words[1] / 0.48 + 2; // never up through the words
+    const ray = R * (0.55 + s.glow * 0.7);
+    for (let i = 0; i < ray; i++) {
+      const q = 1 - i / ray;
+      const t = q > 0.55 ? WHITE : q > 0.3 ? WARM : ORANGE;
+      if (q < 0.45 && i & 1) continue;
+      px.dot(sx + i, sy, t);
+      px.dot(sx - i, sy, t);
+      if (i < ray * 0.6) {
+        if (sy - i > floor) px.dot(sx, sy - i, t);
+        px.dot(sx, sy + i, t);
+      }
+    }
   }
 }

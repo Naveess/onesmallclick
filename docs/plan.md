@@ -2329,7 +2329,7 @@ Where the old Reports cards go: feedback, Discord and sharing to Community; the 
 
 ## LO: Liftoff, the new Mission page (planned 2 Jan 2027, prompt 413)
 
-Nav picked mock-up W, Liftoff, with the turbine THRUST button standing on the launch spot (not bolted to the probe): design/mockups/mission-412, tab "The Turbine". Hidden behind `/play?look=liftoff` until stage 4. Aim: done by 10 Jan, nothing new in rehearsal week; otherwise after launch. Stage 1 is live at its unlinked address (prompts 414-415); waiting for Nav's OK to start stage 2.
+Nav picked mock-up W, Liftoff, with the turbine THRUST button standing on the launch spot (not bolted to the probe): design/mockups/mission-412, tab "The Turbine". Hidden behind `/play?look=liftoff` until stage 4. Aim: done by 10 Jan, nothing new in rehearsal week; otherwise after launch. Stage 1 is live at its unlinked address (prompts 414-415); stage 2 is built (prompt 416), waiting for Nav's OK to deploy it there and start stage 3.
 
 Choices proposed: **A tap counts the moment your thumb lands.** Today it counts when you lift your thumb, so that scrolling doesn't count as a tap. Landing feels much better. The catch: you can't scroll the page by dragging on the wheel itself, only around it. **Space stays dark in light mode.** The sunrise and flames need a dark sky. Everything around it still goes light. **The route strip moves to the Map.** The little line with Earth, Mars and the fork isn't on this screen. Just your next milestone is, in one line. The Map page already shows the full route.
 
@@ -2352,12 +2352,20 @@ Liftoff with the turbine on the real Mission page, working with the real game, b
 
 ### Stage 2: Every mood of the game
 The same screen for all the other things that can happen.
-- [ ] **Light mode.** Space stays dark, and the header, shop and cards go light. Today's flight view works that way too.
-- [ ] **Safe mode.** The engine goes cold: blades stopped, flames out, probe dark. Ping takes the button's place, in orange.
-- [ ] **Idle and paused.** A small pilot flame while the probe waits. Grey and still during maintenance or a time-out.
-- [ ] **In orbit.** The probe circles the planet while the crew votes on where next.
-- [ ] **The landing burn.** The last hour before arrival gets the same turbine, with the burn bar.
-- [ ] **Calm version.** For people who turn motion off: no shaking, no sparks and a still sky. Also the bigger text sizes.
+- [x] **Light mode.** Space stays dark, and the header, shop and cards go light. Today's flight view works that way too.
+- [x] **Safe mode.** The engine goes cold: blades stopped, flames out, probe dark. Ping takes the button's place, in orange.
+- [x] **Idle and paused.** A small pilot flame while the probe waits. Grey and still during maintenance or a time-out.
+- [x] **In orbit.** The probe circles the planet while the crew votes on where next.
+- [x] **The landing burn.** The last hour before arrival gets the same turbine, with the burn bar.
+- [x] **Calm version.** For people who turn motion off: no shaking, no sparks and a still sky. Also the bigger text sizes.
+
+**As built (2 Jan, prompt 416); not deployed yet.** One picture for every mood: `engine.ts` has a `Mood` (fly, idle, safe, orbit, burn), and the stage stays on the page when it changes, so the probe really wakes up or goes dark in front of you.
+- **Safe mode:** the sun sets, the wheel goes grey, and its cap is PING, calling up to the dark probe with rings of light. The words are the new arrival date and what the silence cost (`src/liftoff/MoodWords.tsx`). One ping and the engine catches. "Used today" when yours is gone.
+- **Waiting:** twelve small blue tongues on the wheel, the sun half down, "One tap wakes it". **The signal's last minute** has a "Ping now" button under the number (new: today's page has that line in the flight view).
+- **The landing burn is the home itself:** no "Join the burn" and no second screen. The clock and the bar sit over the same THRUST, the engine burns orange, and Mars comes up as the hour runs out. What's at stake and "Call the crew in" are right under it. Its sounds moved into `useBurnSound` (LandingBurn.tsx), shared with today's burn screen.
+- **In orbit:** Mars whole, with OSC-1 going round behind it and back in front (faster as you tap), "Vote now", and on a phone the vote comes first under the button. Taps still earn credits, so the button says so.
+- **Bigger text and small phones:** the wheel gives way a little, the probe stands aside, and the cap's small line stops growing where the cap ends. Between 900 and 1160px wide the wheel sits right of the words. Fixed from stage 1: a 10px strip under the header on short phones.
+- Checks: `scripts/check-liftoff-moods.mjs` (new; resets the local mission). Other legs still show today's look (stage 3).
 
 ### Stage 3: Every planet and every probe
 So it still looks right after Mars.

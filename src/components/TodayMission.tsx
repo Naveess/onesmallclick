@@ -18,7 +18,7 @@ interface TodayMissionProps {
 }
 
 /** Scroll to a card (by its heading's id) and put the keyboard on its first button. */
-function jumpTo(headingId: string) {
+export function jumpTo(headingId: string) {
   const heading = document.getElementById(headingId);
   const card = heading?.closest("section") ?? heading;
   if (!card) return;

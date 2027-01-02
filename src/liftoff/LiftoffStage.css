@@ -1,8 +1,8 @@
 /* Liftoff (docs/plan.md "LO"): the Mission page's top screen. The picture is drawn by engine.ts at two screen pixels to
    an art pixel; these are the words, the button's place over the wheel, and the numbers that jump off it. */
 
-/* Edge to edge, right under the header. */
-.game__main:has(.lift) {
+/* Edge to edge, right under the header (the class twice, to beat GameShell.css's gap on short phones). */
+.game .game__main.game__main:has(.lift) {
   gap: 0;
 }
 
@@ -135,6 +135,117 @@
   color: var(--text);
 }
 
+/* --- Safe mode and the landing burn say something else there --- */
+.lift-say {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lift-say p,
+.lift-say h2 {
+  margin: 0;
+}
+
+.lift-say__label {
+  font: 400 calc(16px * var(--ts))/1.35 var(--font-ui);
+  color: var(--text-soft);
+}
+
+.lift-say__label--hot,
+.lift-say__big {
+  color: var(--text-orange-soft);
+}
+
+.lift-say__big {
+  font: 400 min(64px, 16cqi)/1 var(--font-num);
+  text-shadow: 3px 3px 0 var(--orange-text-shadow);
+}
+
+.lift-say__big--date {
+  font-size: min(48px, 11.6cqi);
+}
+
+.lift-say__was,
+.lift-say__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-size: calc(18px * var(--ts));
+  color: var(--text-soft);
+}
+
+.lift-say__row {
+  justify-content: space-between;
+  font-size: calc(16px * var(--ts));
+}
+
+.lift-say__row .num {
+  font-size: calc(20px * var(--ts));
+  color: var(--text);
+}
+
+.lift-say__later {
+  padding: 0 6px;
+  color: var(--text-orange);
+  border: 2px solid var(--orange);
+}
+
+.lift-say .burn-bar {
+  margin: 6px 2px 2px;
+}
+
+.lift-say .burn-bar__seg {
+  height: 14px;
+}
+
+.lift--wide .lift-say {
+  gap: 10px;
+}
+
+.lift--wide .lift-say__label,
+.lift--wide .lift-say__row {
+  font-size: calc(18px * var(--ts));
+}
+
+.lift--wide .lift-say__row .num {
+  font-size: calc(24px * var(--ts));
+}
+
+.lift--wide .lift-say__big {
+  font-size: min(96px, 19cqi);
+}
+
+.lift--wide .lift-say__big--date {
+  font-size: min(64px, 12.4cqi);
+}
+
+.lift--wide .lift-say .burn-bar__seg {
+  height: 22px;
+}
+
+/* One line about what's going on. On a phone it takes the speed's line, so the wheel keeps its room. */
+.lift__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  min-height: 24px;
+  font-size: calc(16px * var(--ts));
+  color: var(--text-orange-soft);
+}
+
+.lift--state:not(.lift--wide) .hero__sub {
+  display: none;
+}
+
+.lift--wide .lift__state {
+  font-size: calc(18px * var(--ts));
+}
+
 /* --- The button: the wheel's own circle --- */
 .lift__button {
   position: absolute;
@@ -184,7 +295,9 @@
 }
 
 .lift__hint {
-  font: 400 calc(16px * var(--ts))/1 var(--font-ui);
+  /* It has to fit across the cap, so the biggest text stops growing where the cap ends. */
+  --lift-hint: max(14px, min(16px * var(--ts), var(--lift-r, 110px) * 0.166));
+  font: 400 var(--lift-hint)/1 var(--font-ui);
   color: #ffe9cf;
   text-shadow: 1px 1px 0 var(--thrust-6);
 }
@@ -192,7 +305,7 @@
 .lift .tfx-streak {
   letter-spacing: 0;
   text-transform: none;
-  font-size: calc(16px * var(--ts));
+  font-size: var(--lift-hint);
   color: var(--white);
 }
 
@@ -203,6 +316,25 @@
 
 .lift__button--frozen .lift__word,
 .lift__button--frozen .lift__hint {
+  color: var(--text-soft);
+  text-shadow: 2px 2px 0 var(--outline);
+}
+
+/* PING, in the signal's orange, where THRUST was. */
+.lift__button--ping .lift__word {
+  font-size: calc(var(--lift-r, 110px) * 0.34);
+  letter-spacing: 0.08em;
+  margin-right: -0.08em;
+  color: var(--ping-label);
+  text-shadow: 2px 2px 0 var(--ping-6);
+}
+
+.lift__button--ping .lift__hint {
+  color: var(--ping-label);
+  text-shadow: 1px 1px 0 var(--ping-6);
+}
+
+.lift__button--ping.lift__button--frozen :is(.lift__word, .lift__hint) {
   color: var(--text-soft);
   text-shadow: 2px 2px 0 var(--outline);
 }
@@ -230,6 +362,13 @@
   top: calc(var(--lift-y) - 24px);
   padding: 9px 13px;
   font-size: calc(30px * var(--ts));
+}
+
+@media (max-width: 1159px) {
+  .lift--wide .lift__run {
+    right: auto;
+    left: calc(var(--lift-x) + var(--lift-r) + 60px);
+  }
 }
 
 .lift__pops {
@@ -308,4 +447,54 @@
   top: 20px;
   right: max(0px, 50% - 696px);
   width: 288px;
+}
+
+/* --- Under it, or beside it: what safe mode costs, and calling the crew into the burn --- */
+.lift__go {
+  min-height: 44px;
+}
+
+.lift-wake {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.lift-wake .safe__signal {
+  width: 100%;
+}
+
+.lift-row__shop .lift-wake {
+  padding-top: 0;
+}
+
+.lift-row__shop .safe__note {
+  color: var(--text);
+}
+
+.lift-call {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  font-size: calc(16px * var(--ts));
+  color: var(--text-soft);
+}
+
+.lift-call p {
+  margin: 0;
+}
+
+.lift-call--wide {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* A phone in safe mode: the wake-up note shows under the picture, so nobody thinks that's all there is. */
+.lift--safe:not(.lift--wide) {
+  height: calc(100svh - var(--lift-above, 184px) - 72px - 92px - env(safe-area-inset-bottom));
 }
