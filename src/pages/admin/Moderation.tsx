@@ -11,7 +11,7 @@ import {
   type ModerationView,
 } from "../../../shared/moderation";
 import { PixelButton } from "../../components/PixelButton";
-import { Window } from "../../components/Window";
+import { Part } from "./Split";
 
 // Phase A2a (decisions 36-40 and 45): the player page's Moderation card. Warn, time out (1, 3, 7 or 14 days), hide from the
 // boards, ban (permanent until lifted; the network too for 1-7 days). Each needs the reason the player will see; a ban
@@ -41,7 +41,7 @@ function line(m: ModItem): string {
   return parts.join(" · ");
 }
 
-export function Moderation({ p, onChanged }: { p: PlayerDetail; onChanged: () => void }) {
+export function Moderation({ p, onChanged }: { p: PlayerDetail; onChanged: (what?: string) => void }) {
   const [v, setV] = useState<ModerationView | null>(null);
   const [error, setError] = useState("");
   const load = () => call<ModerationView>(`/api/admin/moderation?key=${encodeURIComponent(p.key)}`).then(setV, (e: Error) => setError(e.message));
@@ -49,13 +49,13 @@ export function Moderation({ p, onChanged }: { p: PlayerDetail; onChanged: () =>
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.key]);
-  const done = (next: ModerationView) => {
+  const done = (next: ModerationView, what?: string) => {
     setV(next);
-    onChanged();
+    onChanged(what);
   };
 
   return (
-    <Window as="section" tone="orange" className="admin__card" aria-labelledby="pl-mod">
+    <Part aria-labelledby="pl-mod">
       <h2 id="pl-mod" className="admin__h2">
         Moderation
       </h2>
@@ -67,11 +67,11 @@ export function Moderation({ p, onChanged }: { p: PlayerDetail; onChanged: () =>
           <RemoveKm p={p} v={v} onDone={done} />
         </>
       )}
-    </Window>
+    </Part>
   );
 }
 
-function ModItems({ items, onDone }: { items: ModItem[]; onDone: (v: ModerationView) => void }) {
+function ModItems({ items, onDone }: { items: ModItem[]; onDone: (v: ModerationView, what?: string) => void }) {
   const [lifting, setLifting] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -82,7 +82,7 @@ function ModItems({ items, onDone }: { items: ModItem[]; onDone: (v: ModerationV
     setBusy(true);
     setError("");
     try {
-      onDone(await call<ModerationView>("/api/admin/moderation-lift", { id: lifting, reason }));
+      onDone(await call<ModerationView>("/api/admin/moderation-lift", { id: lifting, reason }), "Lifted.");
       setLifting(null);
       setReason("");
     } catch (err) {
@@ -101,7 +101,7 @@ function ModItems({ items, onDone }: { items: ModItem[]; onDone: (v: ModerationV
           </span>
           <span className="admin__mod-reason">“{m.reason}”</span>
           {m.active && lifting !== m.id && (
-            <button type="button" className="admin__link" onClick={() => setLifting(m.id)}>
+            <button type="button" className="admin__link adm__tap" onClick={() => setLifting(m.id)}>
               {m.kind === "warn" ? "Withdraw" : "Lift"}
             </button>
           )}
@@ -114,7 +114,7 @@ function ModItems({ items, onDone }: { items: ModItem[]; onDone: (v: ModerationV
               <PixelButton type="submit" disabled={busy || reason.trim().length < 3}>
                 {m.kind === "warn" ? "Withdraw the warning" : `Lift the ${KIND_LABEL[m.kind].toLowerCase()}`}
               </PixelButton>
-              <button type="button" className="admin__link" onClick={() => setLifting(null)}>
+              <button type="button" className="admin__link adm__tap" onClick={() => setLifting(null)}>
                 Cancel
               </button>
               {error && <p className="admin__error" role="alert">{error}</p>}
@@ -126,51 +126,50 @@ function ModItems({ items, onDone }: { items: ModItem[]; onDone: (v: ModerationV
   );
 }
 
-/** Warn, time out, hide or ban. Phase A2c: also the Flags tab's quick actions (with the flag's id, which closes it). */
+/** Warn, time out, hide or ban. Also the Flags page's quick actions, with the flags each one closes. `start`: the action it opens with. */
 export function Act({
   target,
-  flagId,
+  flagIds,
+  start = "warn",
   onDone,
 }: {
   target: { key: string; name: string; account: boolean };
-  flagId?: number;
-  onDone: (v: ModerationView) => void;
+  flagIds?: number[];
+  start?: ModKind;
+  /** With what was done, in words. */
+  onDone: (v: ModerationView, what: string) => void;
 }) {
-  const [kind, setKind] = useState<ModKind>("warn");
+  const [kind, setKind] = useState<ModKind>(start);
   const [days, setDays] = useState<number>(1);
   const [net, setNet] = useState(0);
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [msg, setMsg] = useState("");
   const name = target.name;
   const needName = kind === "ban";
   const go = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError("");
-    setMsg("");
     try {
       const r = await call<ModerationView>("/api/admin/moderate", {
         key: target.key,
         kind,
         reason,
-        ...(flagId !== undefined ? { flagId } : {}),
+        ...(flagIds ? { flagIds } : {}),
         ...(kind === "timeout" ? { days } : {}),
         ...(kind === "ban" && net > 0 ? { netDays: net } : {}),
         ...(needName ? { confirm: typed } : {}),
       });
-      setMsg(
+      onDone(
+        r,
         kind === "warn"
-          ? "Warned. They'll see it next time they play."
+          ? `Warned ${name}. They'll see it next time they play.`
           : kind === "hide"
-            ? "Hidden from the boards. Their Ranks page tells them."
-            : "Done. Their open screens have reloaded with it (a save state was taken first).",
+            ? `${name} is hidden from the boards. Their Ranks page tells them.`
+            : `${kind === "ban" ? "Banned" : "Timed out"} ${name}. Their open screens have reloaded with it (a save state was taken first).`,
       );
-      setReason("");
-      setTyped("");
-      onDone(r);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -235,13 +234,12 @@ export function Act({
       <PixelButton type="submit" variant={kind === "ban" || kind === "timeout" ? "orange" : "blue"} disabled={busy || reason.trim().length < 3 || (needName && typed !== name)}>
         {kind === "warn" ? "Send the warning" : kind === "timeout" ? `Time out for ${days} day${days === 1 ? "" : "s"}` : kind === "hide" ? "Hide from the boards" : "Ban"}
       </PixelButton>
-      {msg && <p className="admin__note" role="status">{msg}</p>}
       {error && <p className="admin__error" role="alert">{error}</p>}
     </form>
   );
 }
 
-function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone: (v: ModerationView) => void }) {
+function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone: (v: ModerationView, what?: string) => void }) {
   const [day, setDay] = useState(v.days[0]?.day ?? "");
   const [pv, setPv] = useState<KmPreview | null>(null);
   const [amount, setAmount] = useState("");
@@ -252,9 +250,7 @@ function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone
   const [typed2, setTyped2] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [msg, setMsg] = useState("");
   const [undo, setUndo] = useState<number | null>(null);
-  const [ver, setVer] = useState(0);
   const name = p.profile.name;
 
   useEffect(() => {
@@ -268,13 +264,12 @@ function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone
       },
       (e: Error) => setError(e.message),
     );
-  }, [day, p.key, ver]);
+  }, [day, p.key]);
 
   const go = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError("");
-    setMsg("");
     try {
       const r =
         undo !== null
@@ -288,14 +283,12 @@ function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone
               confirm: typed,
               ...(probe ? { confirmProbe: typed2 } : {}),
             });
-      setMsg(undo !== null ? "Put back." : "Removed. A save state was taken first; it's listed below with Undo.");
       setUndo(null);
       setReason("");
       setTyped("");
       setTyped2("");
       setProbe(false);
-      onDone(r);
-      setVer((n) => n + 1); // the preview reloads with the new numbers
+      onDone(r, undo !== null ? "Their km are back." : "Removed. A save state was taken first; it's listed below with Undo.");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -310,7 +303,7 @@ function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone
       {undo !== null ? (
         <p className="admin__note">
           Undoing a removal: their km go back on that day's boards (and on the probe, if it was taken off).{" "}
-          <button type="button" className="admin__link" onClick={() => setUndo(null)}>
+          <button type="button" className="admin__link adm__tap" onClick={() => setUndo(null)}>
             Cancel
           </button>
         </p>
@@ -379,7 +372,6 @@ function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone
           </PixelButton>
         </>
       )}
-      {msg && <p className="admin__note" role="status">{msg}</p>}
       {error && <p className="admin__error" role="alert">{error}</p>}
       {v.removals.length > 0 && (
         <ul className="admin__days">
@@ -392,7 +384,7 @@ function RemoveKm({ p, v, onDone }: { p: PlayerDetail; v: ModerationView; onDone
               ) : (
                 <>
                   {" "}
-                  <button type="button" className="admin__link" onClick={() => setUndo(r.logId)}>
+                  <button type="button" className="admin__link adm__tap" onClick={() => setUndo(r.logId)}>
                     Undo
                   </button>
                 </>

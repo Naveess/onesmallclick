@@ -12,10 +12,12 @@
 //   POST /api/name-report               { name } → NameReportResult
 //   GET  /api/admin/flags               → FlagsView
 //   POST /api/admin/flag-dismiss        { id } → FlagsView
+//   POST /api/admin/flags-dismiss       { ids } → FlagsView (prompt 396: all of one player's, or all the old ones)
+//   POST /api/admin/flags-reopen        { ids } → FlagsView (undo a dismissal)
 //   GET  /api/admin/blocklist-check     ?word= → BlockCheck
 //   POST /api/admin/blocklist           { word, add } → FlagsView (owner)
 //   POST /api/admin/flags-scan          → runs the hourly fast-climb check now (owner) → FlagsView
-// The quick actions (warn, time out, hide, ban) are /api/admin/moderate with a flagId (worker/moderation.ts).
+// The quick actions (warn, time out, hide, ban) are /api/admin/moderate with a flagId or flagIds (worker/moderation.ts).
 
 import type { AdminWho } from "../shared/admin";
 import {
@@ -115,10 +117,13 @@ export async function raiseFlag(
   }
 }
 
-/** A moderation quick action from the Flags tab closes its flag (worker/moderation.ts). */
-export async function closeFlag(env: Env, id: number, who: AdminWho, action: FlagAction): Promise<void> {
-  await env.DB.prepare(`UPDATE flags SET status = ?, closed_at = ?, closed_by = ?, action = ? WHERE id = ? AND status = 'open'`)
-    .bind(action === "dismiss" ? "dismissed" : "acted", Date.now(), who.email, action, id)
+/** A moderation quick action from the Flags page closes the player's flags it was about (worker/moderation.ts). */
+export async function closeFlags(env: Env, ids: number[], playerKey: string, who: AdminWho, action: FlagAction): Promise<void> {
+  if (ids.length === 0) return;
+  await env.DB.prepare(
+    `UPDATE flags SET status = 'acted', closed_at = ?, closed_by = ?, action = ? WHERE status = 'open' AND player_key = ? AND id IN (SELECT value FROM json_each(?))`,
+  )
+    .bind(Date.now(), who.email, action, playerKey, JSON.stringify(ids))
     .run();
 }
 
@@ -379,7 +384,7 @@ function item(r: FlagRow): FlagItem {
 async function view(env: Env): Promise<FlagsView> {
   const db = env.DB;
   const [open, closed, block] = await db.batch([
-    db.prepare(`SELECT f.*, ${NAME_NOW} FROM flags f WHERE f.status = 'open' ORDER BY f.last_at DESC LIMIT 200`),
+    db.prepare(`SELECT f.*, ${NAME_NOW} FROM flags f WHERE f.status = 'open' ORDER BY f.last_at DESC LIMIT 500`),
     db.prepare(`SELECT f.*, ${NAME_NOW} FROM flags f WHERE f.status <> 'open' ORDER BY f.closed_at DESC LIMIT 50`),
     db.prepare(`SELECT word, added_at, added_by FROM name_blocklist ORDER BY word`),
   ]);
@@ -407,9 +412,14 @@ async function blockCheck(env: Env, word: string): Promise<BlockCheck> {
   };
 }
 
+/** Flag ids from a request: whole numbers, at most 500 (what the page can show). */
+export function flagIds(v: unknown): number[] {
+  return Array.isArray(v) ? [...new Set(v.filter((x): x is number => Number.isInteger(x)))].slice(0, 500) : [];
+}
+
 /** The Flags tab's routes, or null for anything else. Looking and dismissing: any admin; the blocklist: the owner. */
 export async function flagsPanel(request: Request, env: Env, action: string, who: AdminWho): Promise<Response | null> {
-  if (!["flags", "flag-dismiss", "blocklist", "blocklist-check", "flags-scan"].includes(action)) return null;
+  if (!["flags", "flag-dismiss", "flags-dismiss", "flags-reopen", "blocklist", "blocklist-check", "flags-scan"].includes(action)) return null;
   const url = new URL(request.url);
   if (action === "flags" && request.method === "GET") return json(await view(env));
   if (action === "flag-dismiss" && request.method === "POST") {
@@ -417,8 +427,31 @@ export async function flagsPanel(request: Request, env: Env, action: string, who
     if (!Number.isInteger(b.id)) return json({ error: "id" }, 400);
     const row = await env.DB.prepare(`SELECT kind, player_key FROM flags WHERE id = ? AND status = 'open'`).bind(b.id).first<{ kind: string; player_key: string | null }>();
     if (!row) return json({ error: "That flag is already closed." }, 409);
-    await closeFlag(env, b.id as number, who, "dismiss");
+    await env.DB.prepare(`UPDATE flags SET status = 'dismissed', closed_at = ?, closed_by = ?, action = 'dismiss' WHERE id = ? AND status = 'open'`)
+      .bind(Date.now(), who.email, b.id)
+      .run();
     await adminLog(env, who.email, "flag-dismiss", row.player_key, null, { id: b.id, kind: row.kind });
+    return json(await view(env));
+  }
+  if ((action === "flags-dismiss" || action === "flags-reopen") && request.method === "POST") {
+    const ids = flagIds(((await request.json().catch(() => ({}))) as { ids?: unknown }).ids);
+    if (ids.length === 0) return json({ error: "ids" }, 400);
+    const list = JSON.stringify(ids);
+    // OR IGNORE: one raised again since keeps its new open flag (one open flag per subject).
+    const res =
+      action === "flags-dismiss"
+        ? await env.DB.prepare(`UPDATE flags SET status = 'dismissed', closed_at = ?, closed_by = ?, action = 'dismiss' WHERE status = 'open' AND id IN (SELECT value FROM json_each(?))`)
+            .bind(Date.now(), who.email, list)
+            .run()
+        : await env.DB.prepare(
+            `UPDATE OR IGNORE flags SET status = 'open', closed_at = NULL, closed_by = NULL, action = NULL WHERE status = 'dismissed' AND id IN (SELECT value FROM json_each(?))`,
+          )
+            .bind(list)
+            .run();
+    const changed = res.meta.changes ?? 0;
+    if (changed === 0) return json({ error: action === "flags-dismiss" ? "Those flags are already closed." : "Those flags are open already." }, 409);
+    const keys = (await env.DB.prepare(`SELECT DISTINCT player_key AS key FROM flags WHERE id IN (SELECT value FROM json_each(?))`).bind(list).all<{ key: string | null }>()).results;
+    await adminLog(env, who.email, action, keys.length === 1 ? keys[0].key : null, null, { ids, changed });
     return json(await view(env));
   }
   if (action === "blocklist-check" && request.method === "GET") {

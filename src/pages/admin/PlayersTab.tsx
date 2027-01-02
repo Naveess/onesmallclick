@@ -1,415 +1,261 @@
-import { PlayerMessages } from "./Messages";
-import { useEffect, useState, type FormEvent } from "react";
-import { ADMIN_TEXT_MAX, PLAYER_LISTS, type PlayerDetail, type PlayerList, type PlayerRow } from "../../../shared/admin";
-import { stopName } from "../../../shared/campaign";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { PLAYERS_SHOWN, PLAYERS_SHOWN_MORE, PLAYER_LISTS, type PlayerCounts, type PlayerList, type PlayerRow } from "../../../shared/admin";
+import { BETA_ENDS_MS } from "../../../shared/beta";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
-import { int } from "../../game/format";
-import { Fixes, LogLine, SaveStates } from "./Fixes";
-import { Moderation } from "./Moderation";
-import { EarlyBeta } from "./Reports";
+import { adminCall } from "./api";
+import { ago, dm, int } from "./bits";
+import { adminHref } from "./pages";
+import { HELD_NAMES, Player, signInName } from "./Player";
+import { Split, useWide } from "./Split";
 
-// Phase A1a: the Players tab. Find anyone (search, or a list), then one screen with everything about them, and
-// private notes. From A1b-1: the fixes, their save states, name history, and Undo in the admin history (Fixes.tsx).
+// The Players page (phase A1a; a table with the picked player beside it since prompt 396): find anyone by a search or a
+// list, then everything about them in Player.tsx. On a wide screen the first one in the list opens by itself, without
+// going into the address, so a search for one name shows that player straight away.
 
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(path, { cache: "no-store" });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Error ${res.status}`);
-  return data as T;
+interface PlayersProps {
+  /** The player and the tab in the address. */
+  open: string | null;
+  tab: string | null;
+  onOpen: (key: string | null, tab?: string | null) => void;
+  /** A search from the frame's box. */
+  find: { q: string; n: number };
 }
 
-const when = (ms: number | null) => (ms ? new Date(ms).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "never");
-const ago = (ms: number | null) => {
-  if (!ms) return "never";
-  const m = Math.round((Date.now() - ms) / 60_000);
-  return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
-};
-const mask = (email: string) => email.replace(/^(.)[^@]*(@.*)$/, "$1•••$2");
+type Shown = { q: string } | { list: PlayerList };
 
-/** An email, masked until tapped (it's personal data: shown only when needed). */
-function Email({ email }: { email: string }) {
-  const [shown, setShown] = useState(false);
-  return (
-    <button type="button" className="admin__link" onClick={() => setShown(!shown)} aria-label={shown ? "Hide email" : "Show email"}>
-      {shown ? email : mask(email)}
-    </button>
-  );
-}
-
-function Results({ rows, onOpen }: { rows: PlayerRow[]; onOpen: (key: string) => void }) {
-  if (rows.length === 0) return <p className="admin__note">Nobody found.</p>;
-  return (
-    <ul className="admin__players">
-      {rows.map((r) => (
-        <li key={r.key}>
-          <button type="button" className="admin__player" onClick={() => onOpen(r.key)}>
-            <span className="admin__player-name">
-              {r.name}
-              {r.country ? ` · ${r.country}` : ""}
-              {r.kind === "guest" ? " · guest" : r.google ? " · Google" : " · email"}
-            </span>
-            <span className="admin__player-meta num">
-              today {int(r.kmToday)} km, {int(r.tapsToday)} taps · seen {ago(r.lastSeen)}
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The last 30 days as small bars (km), with the taps and pings in the title of each. */
-function DayBars({ days }: { days: PlayerDetail["days"] }) {
-  const max = Math.max(1, ...days.map((d) => d.km));
-  const list = [...days].reverse();
-  return (
-    <div className="admin__bars" role="img" aria-label={`km a day, last ${days.length} days with play`}>
-      {list.map((d) => (
-        <span
-          key={d.day}
-          className={d.pinged ? "admin__bar admin__bar--ping" : "admin__bar"}
-          style={{ height: `${Math.max(4, Math.round((d.km / max) * 60))}px` }}
-          title={`${d.day}: ${int(d.km)} km, ${int(d.taps)} taps${d.pinged ? ", pinged" : ""}`}
-        />
-      ))}
-    </div>
-  );
-}
-
-export function Player({ playerKey, onBack, onOpen }: { playerKey: string; onBack: () => void; onOpen: (key: string) => void }) {
-  const [p, setP] = useState<PlayerDetail | null>(null);
-  const [error, setError] = useState("");
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [version, setVersion] = useState(0);
-  const [gone, setGone] = useState(false);
-  useEffect(() => {
-    setError("");
-    get<PlayerDetail>(`/api/admin/player?key=${encodeURIComponent(playerKey)}`).then(setP, (e: Error) => setError(e.message));
-  }, [playerKey, version]);
-  useEffect(() => setP(null), [playerKey]);
-  const reload = () => setVersion((v) => v + 1);
-
-  const addNote = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      const res = await fetch("/api/admin/note", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: playerKey, text: note }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? `Error ${res.status}`);
-      setP(data as PlayerDetail);
-      setNote("");
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (gone)
-    return (
-      <>
-        <p className="admin__note" role="status">
-          The account was deleted. Its save state stays 90 days.
-        </p>
-        <PixelButton variant="outline" onClick={onBack}>
-          ← Back to the list
-        </PixelButton>
-      </>
-    );
-  if (error) return <p className="admin__error">{error}</p>;
-  if (!p) return <p className="admin__note">Loading…</p>;
-  const pr = p.profile;
-  const tapsDay = p.days.reduce((m, d) => Math.max(m, d.taps), 0);
-  return (
-    <>
-      <div className="admin__row">
-        <PixelButton variant="outline" onClick={onBack}>
-          ← Back to the list
-        </PixelButton>
-      </div>
-
-      <div className="admin__cols">
-        <div className="admin__col">
-          <Window as="section" className="admin__card" aria-labelledby="pl-name">
-            <h2 id="pl-name" className="admin__h2">
-              {pr.name}
-              {pr.country ? ` · ${pr.country}` : ""}
-            </h2>
-            <dl className="admin__stats">
-              <div>
-                <dt>Kind</dt>
-                <dd>
-                  {p.kind === "guest" ? "Guest (no account)" : pr.google ? "Account · Google" : "Account · email link"}
-                  {pr.nameChosen === false ? " · name not chosen yet" : ""}
-                </dd>
-              </div>
-              {pr.email && (
-                <div>
-                  <dt>Email</dt>
-                  <dd>
-                    <Email email={pr.email} />
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt>Joined · last seen</dt>
-                <dd className="num">
-                  {when(pr.createdAt)} · {ago(pr.lastSeen)}
-                </dd>
-              </div>
-              {pr.countryChangedAt && (
-                <div>
-                  <dt>Country changed</dt>
-                  <dd className="num">{when(pr.countryChangedAt)}</dd>
-                </div>
-              )}
-              <div>
-                <dt>Came from</dt>
-                <dd>
-                  {pr.signupSource ? `sign-in nudge: ${pr.signupSource}` : "—"}
-                  {pr.recruitedBy && (
-                    <>
-                      {" · recruited by "}
-                      <button type="button" className="admin__link" onClick={() => onOpen(pr.recruitedBy!.key)}>
-                        {pr.recruitedBy.name ?? pr.recruitedBy.key}
-                      </button>{" "}
-                      ({pr.recruitedBy.moment} via {pr.recruitedBy.channel})
-                    </>
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>Crew link · recruits · alerts</dt>
-                <dd className="num">
-                  {pr.crewCode ? `/c/${pr.crewCode}` : "none"} · {pr.recruits.recruits} of {pr.recruits.arrived} arrived · crew rewards {pr.recruits.rewarded} (same network {pr.recruits.sameNetwork}, over the weekly 5 {pr.recruits.overWeek}) · {pr.alerts ? "alerts on" : "no alerts"}
-                </dd>
-              </div>
-              {p.nameHistory.length > 0 && (
-                <div>
-                  <dt>Name history</dt>
-                  <dd>
-                    {p.nameHistory.map((n) => `${n.oldName ?? "?"} → ${n.newName} (${when(n.at).slice(0, 10)}, ${n.by})`).join(" · ")}
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt>Key</dt>
-                <dd className="admin__mono">{p.key}</dd>
-              </div>
-            </dl>
-          </Window>
-
-          <Window as="section" className="admin__card" aria-labelledby="pl-progress">
-            <h2 id="pl-progress" className="admin__h2">
-              Progress
-            </h2>
-            {p.progress ? (
-              <dl className="admin__stats">
-                <div>
-                  <dt>Credits</dt>
-                  <dd className="num">{int(p.progress.credits)} cr</dd>
-                </div>
-                <div>
-                  <dt>Upgrades</dt>
-                  <dd className="num">
-                    {Object.entries(p.progress.levels)
-                      .map(([k, v]) => `${k} ${v}`)
-                      .join(" · ")}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Patches (handovers)</dt>
-                  <dd className="num">
-                    {p.progress.patches} ({p.progress.patches / 3}) · {int(p.progress.kmSinceShift)} km toward the next
-                  </dd>
-                </div>
-                <div>
-                  <dt>As of</dt>
-                  <dd className="num">{when(p.progress.savedAt)}</dd>
-                </div>
-              </dl>
-            ) : (
-              <p className="admin__note">No saved progress yet.</p>
-            )}
-          </Window>
-
-
-          <Window as="section" className="admin__card" aria-labelledby="pl-rewards">
-            <h2 id="pl-rewards" className="admin__h2">
-              Rewards
-            </h2>
-            <p className="admin__note">
-              {p.badges.length ? p.badges.map((b) => `${b.name} (${when(b.at).slice(0, 10)})`).join(" · ") : "No badges yet."}
-            </p>
-            <p className="admin__note">
-              {p.legs.length
-                ? p.legs.map((l) => `${l.stop ? stopName(l.stop) : `mission ${l.missionId}`}${l.medal ? ` ${l.medal}` : ""}: ${int(l.km)} km`).join(" · ")
-                : "No legs crewed to arrival yet."}
-            </p>
-          </Window>
-
-          <Window as="section" className="admin__card" aria-labelledby="pl-devices">
-            <h2 id="pl-devices" className="admin__h2">
-              Devices and sessions
-            </h2>
-            <ul className="admin__days">
-              {p.devices.map((d) => (
-                <li key={d.id}>
-                  <span className="admin__mono">{d.id.slice(0, 8)}</span> {d.name}
-                  {d.country ? ` · ${d.country}` : ""} · first {when(d.createdAt).slice(0, 10)} · last {ago(d.lastSeen)}
-                </li>
-              ))}
-            </ul>
-            {p.kind === "account" && (
-              <p className="admin__note">
-                {p.sessions.count} signed-in browser{p.sessions.count === 1 ? "" : "s"}
-                {p.sessions.lastCreated ? `, the newest from ${when(p.sessions.lastCreated)}` : ""}.
-              </p>
-            )}
-          </Window>
-
-          <Window as="section" className="admin__card" aria-labelledby="pl-notes">
-            <h2 id="pl-notes" className="admin__h2">
-              Notes and history
-            </h2>
-            {/* Its own form: the history's Undo lines below have forms of their own, and forms can't nest. */}
-            <form className="admin__fix" onSubmit={addNote}>
-              <label className="admin__field">
-                <span className="label">Add a private note</span>
-                <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, ADMIN_TEXT_MAX))} rows={2} />
-              </label>
-              <PixelButton type="submit" disabled={busy || !note.trim()}>
-                Save note
-              </PixelButton>
-            </form>
-            {p.notes.map((n) => (
-              <p key={n.id} className="admin__note">
-                <strong>{when(n.at)}</strong> · {n.admin}: {n.text}
-              </p>
-            ))}
-            {p.log.length > 0 && (
-              <ul className="admin__days">
-                {p.log.map((l) => (
-                  <LogLine key={l.id} l={l} name={pr.name} onChanged={reload} />
-                ))}
-              </ul>
-            )}
-            {p.notes.length === 0 && p.log.length === 0 && <p className="admin__note">No notes or admin changes yet.</p>}
-          </Window>
-        </div>
-
-        <div className="admin__col">
-          <Window as="section" className="admin__card" aria-labelledby="pl-activity">
-            <h2 id="pl-activity" className="admin__h2">
-              Activity
-            </h2>
-            <dl className="admin__stats">
-              <div>
-                <dt>All time</dt>
-                <dd className="num">
-                  {int(p.totals.km)} km · {int(p.totals.taps)} taps · {p.totals.pings} pings · {p.totals.votes} votes · {p.totals.feedback} reports
-                </dd>
-              </div>
-              <div>
-                <dt>Busiest day (last 30)</dt>
-                <dd className="num">
-                  {int(tapsDay)} taps{tapsDay > 15 * 3600 * 2 ? " · over 2 hours at the 15-a-second cap" : ""}
-                </dd>
-              </div>
-            </dl>
-            {p.days.length > 0 && <DayBars days={p.days} />}
-            <ul className="admin__days">
-              {p.days.slice(0, 10).map((d) => (
-                <li key={d.day} className="num">
-                  {d.day}: {int(d.km)} km · {int(d.taps)} taps{d.pinged ? " · pinged" : ""}
-                </li>
-              ))}
-            </ul>
-          </Window>
-
-          <Moderation key={`m${version}`} p={p} onChanged={reload} />
-        </div>
-
-        <div className="admin__col">
-          <Fixes key={version} p={p} onChanged={reload} onGone={() => setGone(true)} />
-          <SaveStates key={`s${version}`} p={p} onChanged={reload} />
-          <PlayerMessages key={`msg${version}`} p={p} />
-
-        </div>
-      </div>
-    </>
-  );
-}
-
-/** The Players page: search or a list, then one player (`open`, from the address). `find`: a search from the frame's box. */
-export function PlayersTab({ open, onOpen, find }: { open: string | null; onOpen: (key: string | null) => void; find: { q: string; n: number } }) {
-  const [q, setQ] = useState("");
-  const [list, setList] = useState<PlayerList>("active");
+export function PlayersTab({ open, tab, onOpen, find }: PlayersProps) {
+  const wide = useWide();
+  const [q, setQ] = useState(find.q);
+  const [shown, setShown] = useState<Shown>(find.q ? { q: find.q } : { list: "active" });
+  const [more, setMore] = useState(false);
   const [rows, setRows] = useState<PlayerRow[] | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [counts, setCounts] = useState<PlayerCounts | null>(null);
   const [error, setError] = useState("");
+  const asked = useRef(0);
 
-  const load = async (path: string) => {
+  const load = async (what: Shown, all: boolean, quiet = false) => {
+    const mine = ++asked.current;
+    setShown(what);
+    setMore(all);
     setError("");
-    setRows(null);
+    if (!quiet) setRows(null);
     try {
-      setRows(await get<PlayerRow[]>(path));
+      const r = await adminCall<PlayerRow[]>(`search?${"q" in what ? `q=${encodeURIComponent(what.q)}` : `list=${what.list}`}${all ? "&more=1" : ""}`);
+      if (mine !== asked.current) return;
+      setRows(r);
+      if (!quiet) setPreview(r[0]?.key ?? null);
     } catch (err) {
+      if (mine !== asked.current) return;
       setError((err as Error).message);
-      setRows([]);
+      if (!quiet) setRows([]);
     }
   };
+  const count = () => void adminCall<PlayerCounts>("player-counts").then(setCounts, () => {});
+  useEffect(count, []);
   useEffect(() => {
-    if (!q && !find.q) void load(`/api/admin/search?list=${list}`);
-  }, [list]);
-  useEffect(() => {
-    if (!find.q) return;
-    setQ(find.q);
-    void load(`/api/admin/search?q=${encodeURIComponent(find.q)}`);
+    if (find.q) setQ(find.q);
+    void load(find.q ? { q: find.q } : shown, false);
   }, [find.n]);
 
-  if (open) return <Player playerKey={open} onBack={() => onOpen(null)} onOpen={onOpen} />;
+  /** Another list or search: the player picked before isn't in the way of its first one. */
+  const look = (what: Shown) => {
+    if (open) onOpen(null);
+    void load(what, false);
+  };
+  const search = (e: FormEvent) => {
+    e.preventDefault();
+    if (q.trim()) look({ q: q.trim() });
+  };
+  const list = "list" in shown ? shown.list : null;
+  const picked = open ?? (wide ? preview : null);
+
   return (
-    <div className="admin__cols admin__cols--2 admin__cols--wide-left">
-      <Window as="section" className="admin__card" aria-labelledby="admin-players-tab">
-        <h2 id="admin-players-tab" className="admin__h2">
-          Find a player
-        </h2>
-        <form
-          className="admin__search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (q.trim()) void load(`/api/admin/search?q=${encodeURIComponent(q.trim())}`);
-          }}
-        >
-          <label className="admin__field">
-            <span className="label">Name, email, account or device id, crew code, or country (GB)</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false} />
-          </label>
-          <PixelButton type="submit" disabled={!q.trim()}>
-            Search
-          </PixelButton>
-        </form>
-        <div className="admin__row">
-          {PLAYER_LISTS.map((l) => (
-            <PixelButton
-              key={l.id}
-              variant={!q && list === l.id ? "blue" : "outline"}
-              onClick={() => {
-                setQ("");
-                if (list === l.id) void load(`/api/admin/search?list=${l.id}`);
-                else setList(l.id);
-              }}
-            >
-              {l.label}
+    <Split
+      wide={wide}
+      picked={picked}
+      label="The picked player"
+      list={
+        <Window as="section" className="admin__card adm__table-card" aria-labelledby="admin-players-tab">
+          <div className="adm__head">
+            <h2 id="admin-players-tab" className="admin__h2">
+              Find a player
+            </h2>
+            {counts && (
+              <p className="adm__small">
+                {int(counts.accounts)} {counts.accounts === 1 ? "account" : "accounts"} · {int(counts.guests)} {counts.guests === 1 ? "guest" : "guests"}
+              </p>
+            )}
+          </div>
+          <form className="adm__search" onSubmit={search}>
+            <label className="admin__field">
+              <span className="label">Name, email, account or device id, crew code, or country (GB)</span>
+              <input value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false} />
+            </label>
+            <PixelButton type="submit" disabled={!q.trim()}>
+              Search
             </PixelButton>
-          ))}
-        </div>
-        {error && <p className="admin__error">{error}</p>}
-        {rows === null ? <p className="admin__note">Loading…</p> : <Results rows={rows} onOpen={onOpen} />}
-      </Window>
-      <EarlyBeta />
-    </div>
+          </form>
+          <div className="adm__tabs" role="group" aria-label="Lists">
+            {PLAYER_LISTS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                aria-pressed={list === l.id}
+                onClick={() => {
+                  setQ("");
+                  look({ list: l.id });
+                }}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+          {list === "beta" && counts && (
+            <p className="admin__note">
+              {int(counts.beta)} of {int(counts.accounts)} accounts have the Early Beta badge. Every account signed in before{" "}
+              {new Date(BETA_ENDS_MS).toISOString().slice(0, 16).replace("T", " ")} UTC gets it; guests don't, until they sign in.
+            </p>
+          )}
+          {list === "changed" && <p className="admin__note">Anyone an admin has changed or written a note about, the latest first.</p>}
+          {list === "held" && <p className="admin__note">Hidden from the boards, timed out or banned now. Warnings aren't listed.</p>}
+          {error && (
+            <p className="admin__error" role="alert">
+              {error}
+            </p>
+          )}
+          {rows === null ? (
+            <p className="admin__note">Loading…</p>
+          ) : rows.length === 0 ? (
+            !error && <p className="admin__note">{"q" in shown ? `Nobody found for “${shown.q}”.` : list === "active" || list === "top" ? "Nobody has played yet today." : "Nobody here."}</p>
+          ) : (
+            <>
+              <Table rows={rows} picked={picked} by={list === "top" ? "km" : "taps"} onOpen={onOpen} />
+              <div className="admin__row">
+                {!more && rows.length >= PLAYERS_SHOWN && (
+                  <PixelButton variant="outline" onClick={() => void load(shown, true, true)}>
+                    Show up to {PLAYERS_SHOWN_MORE}
+                  </PixelButton>
+                )}
+                <PixelButton variant="outline" onClick={() => download(rows, "q" in shown ? "search" : shown.list)}>
+                  Download this list
+                </PixelButton>
+              </div>
+            </>
+          )}
+        </Window>
+      }
+      detail={
+        picked ? (
+          <Player
+            key={picked}
+            playerKey={picked}
+            tab={open ? tab : null}
+            onBack={wide ? undefined : () => onOpen(null)}
+            onOpen={onOpen}
+            onChanged={() => (void load(shown, more, true), count())}
+          />
+        ) : (
+          <Window as="section" className="admin__card">
+            <p className="admin__note">{rows === null ? "Loading…" : "Pick a player to see everything about them here."}</p>
+          </Window>
+        )
+      }
+    />
   );
+}
+
+/** `by`: the number a phone has room for. */
+function Table({ rows, picked, by, onOpen }: { rows: PlayerRow[]; picked: string | null; by: "km" | "taps"; onOpen: (key: string) => void }) {
+  const flag = (r: PlayerRow) => (
+    <>
+      <span className="adm__count">{r.flags}</span>
+      <span className="visually-hidden"> open {r.flags === 1 ? "flag" : "flags"}</span>
+    </>
+  );
+  // The whole row opens the player; the name is a real link, for the keyboard and for a new tab.
+  const row = (e: MouseEvent, key: string) => {
+    if (!(e.target as HTMLElement).closest("a")) onOpen(key);
+  };
+  return (
+    <table className={`adm__table adm__table--${by}`}>
+      <thead>
+        <tr>
+          <th scope="col">Player</th>
+          <th scope="col" className="adm__roomy">
+            Country
+          </th>
+          <th scope="col" className="adm__roomy">
+            Sign-in
+          </th>
+          <th scope="col" className="adm__roomier">
+            Joined
+          </th>
+          <th scope="col" className="adm__n adm__km">
+            Km today
+          </th>
+          <th scope="col" className="adm__n adm__taps">
+            Taps today
+          </th>
+          <th scope="col" className="adm__roomy">
+            Seen
+          </th>
+          <th scope="col" className="adm__roomy">
+            Flags
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.key} className={r.key === picked ? "adm__picked" : undefined} onClick={(e) => row(e, r.key)}>
+            <th scope="row">
+              <a className="admin__player" href={adminHref("players", r.key)} aria-current={r.key === picked ? "true" : undefined}>
+                <span className="admin__player-name">{r.name}</span>
+              </a>
+              {r.standing && <span className="adm__tag adm__tag--orange">{HELD_NAMES[r.standing]}</span>}
+              {r.flags > 0 && <span className="adm__tight">{flag(r)}</span>}
+              <span className="adm__small adm__tight adm__under">
+                {[r.country, signInName(r).toLowerCase(), r.lastSeen ? ago(r.lastSeen) : "never seen"].filter(Boolean).join(" · ")}
+              </span>
+            </th>
+            <td className="adm__roomy">{r.country ?? "–"}</td>
+            <td className="adm__roomy">{signInName(r)}</td>
+            <td className="adm__roomier">{dm(new Date(r.createdAt).toISOString().slice(0, 10))}</td>
+            <td className="adm__n adm__km">{int(r.kmToday)}</td>
+            <td className="adm__n adm__taps">{int(r.tapsToday)}</td>
+            <td className="adm__roomy">{r.lastSeen ? ago(r.lastSeen) : "never"}</td>
+            <td className="adm__roomy">{r.flags > 0 && flag(r)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** The list on screen as a spreadsheet file, made in the browser. No emails. */
+function download(rows: PlayerRow[], what: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  const line = (v: (string | number | null)[]) => v.map((x) => x ?? "").join(",");
+  const csv = [
+    line(["name", "country", "sign_in", "joined", "last_seen", "km_today", "taps_today", "open_flags", "standing"]),
+    ...rows.map((r) =>
+      line([
+        r.name,
+        r.country,
+        signInName(r).toLowerCase(),
+        new Date(r.createdAt).toISOString(),
+        r.lastSeen ? new Date(r.lastSeen).toISOString() : null,
+        Math.round(r.kmToday),
+        r.tapsToday,
+        r.flags,
+        r.standing,
+      ]),
+    ),
+  ].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv + "\n"], { type: "text/csv" }));
+  a.download = `players-${what}-${day}.csv`;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }

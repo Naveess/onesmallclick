@@ -301,10 +301,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
-
-  .admin__cols--wide-left {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  }
 }
 
 @media (min-width: 1000px) {
@@ -733,4 +729,510 @@
     grid-row: 1;
     flex-wrap: nowrap;
   }
+}
+
+/* Players and Flags (prompt 396): the list, the picked one, and the cards at the side. The width is Split.tsx's WIDE. */
+.adm__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.adm__split-list,
+.adm__split-detail,
+.adm__split-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.adm__split-detail:focus {
+  outline: none;
+}
+
+.adm__back {
+  justify-self: start;
+}
+
+@media (min-width: 1280px) {
+  .adm__split {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+
+  .adm__split--side {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .adm__split-side {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* The picked one stays while the list scrolls; if it's taller than the screen, it scrolls by itself. */
+  .adm__split-detail {
+    position: sticky;
+    top: 86px;
+    max-height: calc(100vh - 100px);
+    margin: -2px;
+    padding: 2px;
+    overflow-y: auto;
+    scrollbar-color: var(--line) var(--field);
+  }
+}
+
+@media (min-width: 1680px) {
+  .adm__split--side {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.8fr);
+  }
+
+  .adm__split-side {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.adm__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 100%;
+}
+
+.adm__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.adm__search .admin__field {
+  flex: 1 1 220px;
+  width: auto;
+}
+
+/* A row of choices: the lists, a player's tabs, km or taps. */
+.adm__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.adm__tabs > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font: 500 16px/1.1 var(--font-ui);
+  color: var(--text-soft);
+  text-decoration: none;
+  background: var(--field);
+  border: 2px solid var(--line-blue);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.adm__tabs > *:hover {
+  color: var(--text);
+}
+
+.adm__tabs > [aria-pressed="true"],
+.adm__tabs > [aria-current] {
+  color: var(--text-blue);
+  background: var(--window-active-top);
+  border-color: var(--blue);
+}
+
+.adm__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adm__tag {
+  display: inline-block;
+  padding: 3px 7px;
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text-soft);
+  background: var(--field);
+  border: 2px solid var(--line);
+}
+
+.adm__tag--blue {
+  color: var(--text-blue);
+  border-color: var(--blue);
+}
+
+.adm__tag--orange,
+.adm__tag--flag {
+  color: var(--text-orange);
+  background: var(--window-orange-bottom);
+  border-color: var(--orange);
+}
+
+/* A link to their flags: as tall as a button. */
+.adm__tag--flag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+}
+
+.adm__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.adm__who .admin__h2 {
+  margin-right: 4px;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.adm__said {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--window-active-top);
+  border: 2px solid var(--blue);
+}
+
+.adm__said .admin__link {
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.adm__pane:not([hidden]),
+.adm__part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.stats__bigs.adm__bigs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.adm__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 14px;
+}
+
+.adm__row2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.adm__days30 {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.adm__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 24px;
+  width: 100%;
+  margin: 0;
+}
+
+.adm__fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  padding: 9px 0;
+  border-bottom: 2px solid var(--line-dim);
+}
+
+.adm__fact dt {
+  color: var(--text-muted);
+}
+
+.adm__fact dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.adm__fact dd .admin__link {
+  margin: -10px 0;
+}
+
+.adm__fact--wide {
+  display: grid;
+  gap: 2px;
+}
+
+.adm__fact--wide dd {
+  text-align: left;
+}
+
+.adm__device {
+  display: block;
+}
+
+@container (min-width: 560px) {
+  .stats__bigs.adm__bigs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .adm__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm__fact--wide {
+    grid-column: 1 / -1;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+/* The players table. A phone has room for the name and one number; what's left goes under the name. */
+.adm__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.adm__table th,
+.adm__table td {
+  padding: 6px 12px 6px 0;
+  font-weight: 400;
+  text-align: left;
+  border-bottom: 2px solid var(--line-dim);
+}
+
+.adm__table thead th {
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.adm__table .adm__n {
+  text-align: right;
+}
+
+.adm__table td.adm__n {
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.adm__table .adm__n + .adm__roomy {
+  padding-left: 12px;
+}
+
+.adm__table-card tbody tr {
+  cursor: pointer;
+}
+
+.adm__table-card tbody tr:hover {
+  background: var(--field);
+}
+
+.adm__table-card th:first-child {
+  padding-left: 10px;
+}
+
+.adm__table tr.adm__picked {
+  background: var(--window-active-top);
+  box-shadow: inset 4px 0 0 var(--blue);
+}
+
+.adm__table .adm__picked .adm__small {
+  color: var(--text-soft);
+}
+
+.admin__player {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 8px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.admin__player:hover {
+  text-decoration: underline;
+}
+
+.adm__table .adm__count {
+  margin-left: 0;
+}
+
+.adm__under {
+  display: block;
+}
+
+.adm__roomy,
+.adm__roomier,
+.adm__table--taps .adm__km,
+.adm__table--km .adm__taps {
+  display: none;
+}
+
+.adm__table .adm__tight.adm__under {
+  margin-top: -6px;
+  padding-bottom: 6px;
+}
+
+@container (min-width: 440px) {
+  .adm__table--taps .adm__km,
+  .adm__table--km .adm__taps {
+    display: table-cell;
+  }
+}
+
+@container (min-width: 660px) {
+  .adm__roomy {
+    display: table-cell;
+  }
+
+  .adm__table .adm__tight {
+    display: none;
+  }
+}
+
+@container (min-width: 800px) {
+  .adm__roomier {
+    display: table-cell;
+  }
+}
+
+/* The flagged players. */
+.adm__flagged {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm__flag {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  font: 400 16px/1.3 var(--font-ui);
+  text-align: left;
+  color: var(--text);
+  background: var(--field);
+  border: 2px solid var(--line-blue);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.adm__flag:hover {
+  border-color: var(--blue);
+}
+
+.adm__flag[aria-pressed="true"] {
+  background: var(--window-orange-bottom);
+  border-color: var(--orange);
+}
+
+.adm__flag-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm__flag-head .adm__count {
+  margin-left: 0;
+}
+
+.adm__flag-head .adm__small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.adm__strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 22px;
+}
+
+.adm__strip i {
+  flex: 1;
+  height: 4px;
+  background: var(--line-dim);
+}
+
+.adm__strip .adm__strip-1 {
+  height: 12px;
+  background: var(--orange);
+}
+
+.adm__strip .adm__strip-2 {
+  height: 22px;
+  background: var(--orange);
+}
+
+.adm__reading {
+  width: 100%;
+  padding: 12px;
+  background: var(--window-orange-bottom);
+  border: 2px solid var(--orange);
+}
+
+.adm__evidence th:last-child,
+.adm__evidence td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.adm__evidence td {
+  vertical-align: top;
+  padding-top: 10px;
+}
+
+.adm__evidence td:first-child {
+  white-space: nowrap;
+}
+
+.adm__evidence td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+/* A link you tap in a list: a button's height, without moving the lines apart. */
+.adm__tap {
+  min-height: 44px;
+}
+
+.adm__evidence .adm__tap {
+  margin: -10px 0;
+}
+
+.adm__plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

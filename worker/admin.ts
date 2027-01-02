@@ -10,14 +10,15 @@
 //   POST /api/admin/session     { key } → signs in (the player's own session must be an allowed account)
 //   POST /api/admin/signout
 //   GET  /api/admin/whoami      → AdminWho
-//   GET  /api/admin/search      ?q= | ?list=newest|active|top|changed → PlayerRow[]
+//   GET  /api/admin/search      ?q= | ?list=newest|active|top|changed|beta|held, &more=1 for 200 → PlayerRow[]
+//   GET  /api/admin/player-counts → PlayerCounts
 //   GET  /api/admin/player      ?key= → PlayerDetail
 //   POST /api/admin/note        { key, text }
 //   GET  /api/admin/log         ?target= → AdminLogItem[] (the latest 100)
 //   Phase A1b: the fixes, undo, export and name offers are in worker/fixes.ts.
 
 import { BADGE_INFO, type BadgeId } from "../shared/badges";
-import { ADMIN_TEXT_MAX, isAccountKey, type AdminLogItem, type AdminRole, type AdminWho, type PlayerDetail, type PlayerList, type PlayerRow, type SnapshotItem } from "../shared/admin";
+import { ADMIN_TEXT_MAX, PLAYERS_SHOWN, PLAYERS_SHOWN_MORE, isAccountKey, type AdminLogItem, type AdminRole, type AdminWho, type PlayerCounts, type PlayerDetail, type PlayerList, type PlayerRow, type SnapshotItem } from "../shared/admin";
 import { cookieValue, randomToken, readSession, sha256 } from "./auth";
 import { capCheck, capCount } from "./caps";
 import { fixesPanel } from "./fixes";
@@ -154,6 +155,19 @@ const PLAYERS_SQL = `
   SELECT d.id AS key, 'guest' AS kind, d.name, d.country, NULL AS email, 0 AS google, d.created_at, d.last_seen
   FROM devices d WHERE d.account_id IS NULL`;
 
+/** Active hides, time outs and bans (not warnings), and the strongest of a player's: an index into HELD_KINDS. */
+const HELD_NOW = `lifted_at IS NULL AND kind <> 'warn' AND (until IS NULL OR until > ?)`;
+const HELD_SQL = `MAX(CASE kind WHEN 'ban' THEN 2 WHEN 'timeout' THEN 1 ELSE 0 END)`;
+const HELD_KINDS = ["hide", "timeout", "ban"] as const;
+
+/** The players with these keys, in the keys' order. (One JSON value: D1 takes at most 100 bound values.) */
+async function playersByKey(env: Env, keys: string[]): Promise<RawRow[]> {
+  if (keys.length === 0) return [];
+  const found = (await env.DB.prepare(`SELECT * FROM (${PLAYERS_SQL}) WHERE key IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(keys)).all<RawRow>()).results;
+  const at = new Map(keys.map((k, i) => [k, i]));
+  return found.sort((a, b) => (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0));
+}
+
 async function withToday(env: Env, rows: RawRow[]): Promise<PlayerRow[]> {
   if (rows.length === 0) return [];
   const day = utcDay(Date.now());
@@ -166,6 +180,13 @@ async function withToday(env: Env, rows: RawRow[]): Promise<PlayerRow[]> {
       .all<{ key: string; km: number; taps: number }>()
   ).results;
   const by = new Map(today.map((t) => [t.key, t]));
+  // Prompt 396: open flags and standing, for the Players table.
+  const [flagRows, heldRows] = await env.DB.batch([
+    env.DB.prepare(`SELECT player_key AS key, COUNT(*) AS n FROM flags WHERE status = 'open' AND player_key IS NOT NULL GROUP BY player_key`),
+    env.DB.prepare(`SELECT player_key AS key, ${HELD_SQL} AS held FROM moderation WHERE ${HELD_NOW} GROUP BY player_key`).bind(Date.now()),
+  ]);
+  const flags = new Map((flagRows.results as { key: string; n: number }[]).map((f) => [f.key, f.n]));
+  const held = new Map((heldRows.results as { key: string; held: number }[]).map((h) => [h.key, HELD_KINDS[h.held]]));
   return rows.map((r) => ({
     key: r.key,
     kind: r.kind,
@@ -177,12 +198,15 @@ async function withToday(env: Env, rows: RawRow[]): Promise<PlayerRow[]> {
     lastSeen: r.last_seen,
     kmToday: by.get(r.key)?.km ?? 0,
     tapsToday: by.get(r.key)?.taps ?? 0,
+    flags: flags.get(r.key) ?? 0,
+    standing: held.get(r.key) ?? null,
   }));
 }
 
 async function search(env: Env, url: URL): Promise<Response> {
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 120);
   const list = url.searchParams.get("list") as PlayerList | null;
+  const limit = url.searchParams.get("more") === "1" ? PLAYERS_SHOWN_MORE : PLAYERS_SHOWN;
   const db = env.DB;
   let rows: RawRow[] = [];
   if (q) {
@@ -202,38 +226,38 @@ async function search(env: Env, url: URL): Promise<Response> {
       await db
         .prepare(
           `SELECT * FROM (${PLAYERS_SQL}) WHERE lower(name) LIKE ? ESCAPE '!' OR lower(COALESCE(email, '')) LIKE ? ESCAPE '!' OR country = ? OR key IN (${[...keys].map(() => "?").join(",") || "''"})
-           ORDER BY created_at DESC LIMIT 50`,
+           ORDER BY created_at DESC LIMIT ${limit}`,
         )
         .bind(like, like, country ?? "", ...keys)
         .all<RawRow>()
     ).results;
   } else if (list === "newest") {
-    rows = (await db.prepare(`SELECT * FROM (${PLAYERS_SQL}) ORDER BY created_at DESC LIMIT 50`).all<RawRow>()).results;
+    rows = (await db.prepare(`SELECT * FROM (${PLAYERS_SQL}) ORDER BY created_at DESC LIMIT ${limit}`).all<RawRow>()).results;
   } else if (list === "active" || list === "top") {
     const order = list === "active" ? "taps" : "km";
     const top = (
       await db
         .prepare(
           `SELECT CASE WHEN account_id IS NOT NULL THEN 'a:' || account_id ELSE device_id END AS key, SUM(km) AS km, SUM(taps) AS taps
-           FROM daily_km WHERE day = ? GROUP BY key ORDER BY ${order} DESC LIMIT 50`,
+           FROM daily_km WHERE day = ? GROUP BY key ORDER BY ${order} DESC LIMIT ${limit}`,
         )
         .bind(utcDay(Date.now()))
         .all<{ key: string }>()
     ).results.map((r) => r.key);
-    if (top.length > 0) {
-      const found = (await db.prepare(`SELECT * FROM (${PLAYERS_SQL}) WHERE key IN (${top.map(() => "?").join(",")})`).bind(...top).all<RawRow>()).results;
-      const at = new Map(top.map((k, i) => [k, i]));
-      rows = found.sort((a, b) => (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0));
-    }
+    rows = await playersByKey(env, top);
+  } else if (list === "beta") {
+    const keys = (await db.prepare(`SELECT player_key AS key FROM badges WHERE badge = 'early-beta' ORDER BY earned_at DESC LIMIT ${limit}`).all<{ key: string }>()).results;
+    rows = await playersByKey(env, keys.map((r) => r.key));
+  } else if (list === "held") {
+    const keys = (
+      await db.prepare(`SELECT player_key AS key FROM moderation WHERE ${HELD_NOW} GROUP BY player_key ORDER BY MAX(at) DESC LIMIT ${limit}`).bind(Date.now()).all<{ key: string }>()
+    ).results;
+    rows = await playersByKey(env, keys.map((r) => r.key));
   } else if (list === "changed") {
     const keys = (
-      await db.prepare(`SELECT target FROM admin_log WHERE target IS NOT NULL GROUP BY target ORDER BY MAX(at) DESC LIMIT 50`).all<{ target: string }>()
+      await db.prepare(`SELECT target FROM admin_log WHERE target IS NOT NULL GROUP BY target ORDER BY MAX(at) DESC LIMIT ${limit}`).all<{ target: string }>()
     ).results.map((r) => r.target);
-    if (keys.length > 0) {
-      const found = (await db.prepare(`SELECT * FROM (${PLAYERS_SQL}) WHERE key IN (${keys.map(() => "?").join(",")})`).bind(...keys).all<RawRow>()).results;
-      const at = new Map(keys.map((k, i) => [k, i]));
-      rows = found.sort((a, b) => (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0));
-    }
+    rows = await playersByKey(env, keys);
   } else {
     return json({ error: "q or list" }, 400);
   }
@@ -266,7 +290,7 @@ async function player(env: Env, key: string): Promise<Response> {
   // Whose rows: an account's are by account_id; a guest's by device_id.
   const col = account ? "account_id" : "device_id";
   const since = utcDay(Date.now() - 29 * DAY_MS);
-  const [devices, sessions, progress, badges, legs, days, pings, totals, votes, code, recruits, push, feedback, log, notes, names, snaps, arrived] = await db.batch([
+  const [devices, sessions, progress, badges, legs, days, pings, totals, votes, code, recruits, push, feedback, log, notes, names, snaps, arrived, flagged, held, source] = await db.batch([
     account
       ? db.prepare(`SELECT id, name, country, created_at, last_seen FROM devices WHERE account_id = ? ORDER BY last_seen DESC`).bind(id)
       : db.prepare(`SELECT id, name, country, created_at, last_seen FROM devices WHERE id = ?`).bind(id),
@@ -290,6 +314,12 @@ async function player(env: Env, key: string): Promise<Response> {
     db.prepare(`SELECT at, old_name, new_name, changed_by FROM name_history WHERE player_key = ? ORDER BY at DESC LIMIT 50`).bind(key),
     db.prepare(`SELECT id, at, reason, admin, bytes FROM snapshots WHERE player_key = ? ORDER BY at DESC LIMIT 50`).bind(key),
     db.prepare(`SELECT id, stop FROM missions WHERE arrived_at IS NOT NULL ORDER BY id`),
+    // Prompt 396: open flags, standing, and where their first browser came from.
+    db.prepare(`SELECT COUNT(*) AS n FROM flags WHERE player_key = ? AND status = 'open'`).bind(key),
+    db.prepare(`SELECT ${HELD_SQL} AS held FROM moderation WHERE ${HELD_NOW} AND player_key = ?`).bind(Date.now(), key),
+    db
+      .prepare(`SELECT s.source FROM device_sources s JOIN devices d ON d.id = s.device_id WHERE ${account ? "d.account_id" : "d.id"} = ? ORDER BY s.first_at LIMIT 1`)
+      .bind(id),
   ]);
   type R<T> = { results: T[] };
   const devs = (devices as R<{ id: string; name: string; country: string | null; created_at: number; last_seen: number }>).results;
@@ -379,8 +409,20 @@ async function player(env: Env, key: string): Promise<Response> {
     })),
     snapshots: (snaps as R<SnapshotItem>).results,
     arrivedLegs: (arrived as R<{ id: number; stop: string | null }>).results.map((m) => ({ missionId: m.id, stop: m.stop })),
+    openFlags: (flagged as R<{ n: number }>).results[0]?.n ?? 0,
+    standing: HELD_KINDS[(held as R<{ held: number | null }>).results[0]?.held ?? -1] ?? null,
+    source: (source as R<{ source: string }>).results[0]?.source ?? null,
   };
   return json(out);
+}
+
+/** How many accounts and guests there are, and how many have the Early Beta badge. */
+async function playerCounts(env: Env): Promise<Response> {
+  const r = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM accounts) AS accounts, (SELECT COUNT(*) FROM devices WHERE account_id IS NULL) AS guests,
+            (SELECT COUNT(*) FROM badges WHERE badge = 'early-beta') AS beta`,
+  ).first<PlayerCounts>();
+  return json(r);
 }
 
 async function addNote(request: Request, env: Env, who: AdminWho): Promise<Response> {
@@ -404,6 +446,7 @@ export async function adminPanel(request: Request, env: Env, action: string, who
   if (!who) return null;
   if (action === "whoami" && request.method === "GET") return json(who);
   if (action === "search" && request.method === "GET") return search(env, url);
+  if (action === "player-counts" && request.method === "GET") return playerCounts(env);
   if (action === "player" && request.method === "GET") return player(env, (url.searchParams.get("key") ?? "").slice(0, 80));
   if (action === "note" && request.method === "POST") return addNote(request, env, who);
   const fixed = await fixesPanel(request, env, action, who); // phase A1b: fixes, undo, export, name offers

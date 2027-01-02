@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type HTMLAttributes } from "react";
 import { ADMIN_TEXT_MAX, type PlayerDetail, type PlayerRow } from "../../../shared/admin";
 import { BADGE_INFO, type BadgeId } from "../../../shared/badges";
 import {
@@ -15,6 +15,7 @@ import {
 import type { CrewEmailKind, CrewEmailsReport, CrewPreviewResult, CrewSendsReport, CrewTestResult } from "../../../shared/crewEmails";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
+import { Part } from "./Split";
 import { AnnounceCard } from "./Announce";
 
 // Phase A2b-1 (decisions 39 and 40): messages from mission control. On a player's page, the Messages card (to them).
@@ -39,9 +40,9 @@ const giftText = (g: Gift) => ("credits" in g ? `${n(g.credits)} credits` : `bad
 
 type Target = { key: string; name: string };
 
-/** The player page's card: messages to this player. */
-export function PlayerMessages({ p }: { p: PlayerDetail }) {
-  return <MessagesCard player={{ key: p.key, name: p.profile.name }} />;
+/** The player's Messages tab: messages to this player. `credits`: starts with a credits gift picked. */
+export function PlayerMessages({ p, credits = false }: { p: PlayerDetail; credits?: boolean }) {
+  return <MessagesCard player={{ key: p.key, name: p.profile.name }} credits={credits} />;
 }
 
 /** The Messages tab: send to everyone or to one player; every recent message. */
@@ -230,8 +231,11 @@ function CrewSendsCard() {
   );
 }
 
+/** On the Messages page this is a window of its own. */
+const Card = (props: HTMLAttributes<HTMLElement>) => <Window as="section" className="admin__card" {...props} />;
+
 /** `player`: the player page's card (to them only). null: the Messages tab. */
-function MessagesCard({ player }: { player: Target | null }) {
+function MessagesCard({ player, credits = false }: { player: Target | null; credits?: boolean }) {
   const [v, setV] = useState<AdminMessagesView | null>(null);
   const [error, setError] = useState("");
   const path = `/api/admin/messages${player ? `?key=${encodeURIComponent(player.key)}` : ""}`;
@@ -239,8 +243,9 @@ function MessagesCard({ player }: { player: Target | null }) {
     call<AdminMessagesView>(path).then(setV, (e: Error) => setError(e.message));
   }, [path]);
   const id = player ? "pl-messages" : "admin-messages-tab";
+  const Box = player ? Part : Card;
   return (
-    <Window as="section" className="admin__card" aria-labelledby={id}>
+    <Box aria-labelledby={id}>
       <h2 id={id} className="admin__h2">
         Messages
       </h2>
@@ -251,12 +256,12 @@ function MessagesCard({ player }: { player: Target | null }) {
       )}
       {v && (
         <>
-          <Compose player={player} v={v} onSent={setV} />
+          <Compose player={player} v={v} gift={credits} onSent={setV} />
           <h3 className="admin__h3">{player ? `Sent to ${player.name}` : "Sent recently"}</h3>
           <List tab={!player} items={v.messages} onDone={setV} />
         </>
       )}
-    </Window>
+    </Box>
   );
 }
 
@@ -325,13 +330,13 @@ function PickPlayer({ picked, onPick }: { picked: Target | null; onPick: (t: Tar
   );
 }
 
-function Compose({ player, v, onSent }: { player: Target | null; v: AdminMessagesView; onSent: (v: AdminMessagesView) => void }) {
+function Compose({ player, v, gift: startGift, onSent }: { player: Target | null; v: AdminMessagesView; gift: boolean; onSent: (v: AdminMessagesView) => void }) {
   const [to, setTo] = useState<"everyone" | "one">(player ? "one" : "everyone");
   const [picked, setPicked] = useState<Target | null>(player);
   const [template, setTemplate] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [giftKind, setGiftKind] = useState<"none" | "credits" | "badge">("none");
+  const [giftKind, setGiftKind] = useState<"none" | "credits" | "badge">(startGift ? "credits" : "none");
   const [credits, setCredits] = useState("");
   const [badge, setBadge] = useState<BadgeId>(Object.keys(BADGE_INFO)[0] as BadgeId);
   const [reason, setReason] = useState("");

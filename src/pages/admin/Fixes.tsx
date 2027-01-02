@@ -15,7 +15,7 @@ import { BADGE_INFO, type BadgeId } from "../../../shared/badges";
 import { stopName } from "../../../shared/campaign";
 import { UPGRADES } from "../../../shared/upgrades";
 import { PixelButton } from "../../components/PixelButton";
-import { Window } from "../../components/Window";
+import { Part } from "./Split";
 
 // Phase A1b-1: the player page's fixes, their save states, and Undo in their admin history. Every fix needs a reason
 // and saves a save state first (the server does that); reset and delete, and every undo, ask for the name typed out.
@@ -29,9 +29,9 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 const when = (ms: number) => new Date(ms).toISOString().replace("T", " ").slice(0, 16) + " UTC";
 
-type Kind = FixKind | "export" | "merge" | "move";
+export type FixChoice = FixKind | "export" | "merge" | "move";
 
-const FIXES: { id: Kind; label: string; accountOnly?: boolean; guestOnly?: boolean }[] = [
+const FIXES: { id: FixChoice; label: string; accountOnly?: boolean; guestOnly?: boolean }[] = [
   { id: "set", label: "Set values" },
   { id: "reset", label: "Reset" },
   { id: "badge", label: "Badges" },
@@ -149,12 +149,12 @@ function Confirm({ name, needName, busy, label, reason, setReason, typed, setTyp
   );
 }
 
-export function Fixes({ p, onChanged, onGone }: { p: PlayerDetail; onChanged: () => void; onGone: () => void }) {
-  const [kind, setKind] = useState<Kind>("set");
+/** `start`: the fix it opens with. `onChanged` gets what was done, for the player's window to say (this form starts again). */
+export function Fixes({ p, start, onChanged, onGone }: { p: PlayerDetail; start: FixChoice; onChanged: (what?: string) => void; onGone: () => void }) {
+  const [kind, setKind] = useState<FixChoice>(start);
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   // The forms' fields.
   const lv = p.progress?.levels ?? {};
@@ -174,7 +174,6 @@ export function Fixes({ p, onChanged, onGone }: { p: PlayerDetail; onChanged: ()
   const [device, setDevice] = useState(p.devices[0]?.id ?? "");
 
   useEffect(() => {
-    setMsg("");
     setError("");
     setTyped("");
     if (kind === "name" && offers.length === 0)
@@ -221,15 +220,11 @@ export function Fixes({ p, onChanged, onGone }: { p: PlayerDetail; onChanged: ()
     e.preventDefault();
     setBusy(true);
     setError("");
-    setMsg("");
     if (kind === "merge" || kind === "move") {
       try {
         const body = kind === "merge" ? { key: p.key, into: into?.key, reason, confirm: typed } : { key: p.key, device, into: into?.key, reason, confirm: typed };
         await post(`/api/admin/${kind}`, body);
-        setReason("");
-        setTyped("");
-        setMsg(kind === "merge" ? `Merged into ${into?.name}. Save states of both were taken first, and ${into?.name}'s log has Undo.` : "Moved. Save states were taken first, and the log has Undo.");
-        onChanged();
+        onChanged(kind === "merge" ? `Merged into ${into?.name}. Save states of both were taken first, and ${into?.name}'s notes have Undo.` : "Moved. Save states were taken first, and Notes has Undo.");
       } catch (err) {
         setError((err as Error).message);
       } finally {
@@ -241,11 +236,8 @@ export function Fixes({ p, onChanged, onGone }: { p: PlayerDetail; onChanged: ()
     if (!fix) return setBusy(false);
     try {
       const r = await post<{ snapshot: number; notes: string[]; gone: boolean }>("/api/admin/fix", { key: p.key, reason, confirm: typed, fix });
-      setReason("");
-      setTyped("");
       if (r.gone) return onGone();
-      setMsg(["Done. A save state was taken first, and the log has Undo.", ...r.notes].join(" "));
-      onChanged();
+      onChanged(["Done. A save state was taken first, and Notes has Undo.", ...r.notes].join(" "));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -257,7 +249,7 @@ export function Fixes({ p, onChanged, onGone }: { p: PlayerDetail; onChanged: ()
   const list = FIXES.filter((f) => (!f.accountOnly || p.kind === "account") && (!f.guestOnly || p.kind === "guest"));
   const blocked = (kind === "crew" && p.arrivedLegs.length === 0) || ((kind === "merge" || kind === "move") && !into) || (kind === "move" && !device);
   return (
-    <Window as="section" className="admin__card" aria-labelledby="pl-fixes">
+    <Part aria-labelledby="pl-fixes">
       <h2 id="pl-fixes" className="admin__h2">
         Fixes
       </h2>
@@ -280,20 +272,22 @@ export function Fixes({ p, onChanged, onGone }: { p: PlayerDetail; onChanged: ()
         <form className="admin__fix" onSubmit={submit}>
           {kind === "set" && (
             <>
-              <label className="admin__field">
-                <span className="label">Credits</span>
-                <input inputMode="numeric" value={credits} onChange={(e) => setCredits(e.target.value.replace(/[^\d]/g, ""))} />
-              </label>
-              {UPGRADES.map((u) => (
-                <label key={u.key} className="admin__field">
-                  <span className="label">{u.name} level</span>
-                  <input inputMode="numeric" value={levels[u.key]} onChange={(e) => setLevels({ ...levels, [u.key]: e.target.value.replace(/[^\d]/g, "") })} />
+              <div className="adm__fields">
+                <label className="admin__field">
+                  <span className="label">Credits</span>
+                  <input inputMode="numeric" value={credits} onChange={(e) => setCredits(e.target.value.replace(/[^\d]/g, ""))} />
                 </label>
-              ))}
-              <label className="admin__field">
-                <span className="label">Patches (3 a handover)</span>
-                <input inputMode="numeric" value={patches} onChange={(e) => setPatches(e.target.value.replace(/[^\d]/g, ""))} />
-              </label>
+                {UPGRADES.map((u) => (
+                  <label key={u.key} className="admin__field">
+                    <span className="label">{u.name} level</span>
+                    <input inputMode="numeric" value={levels[u.key]} onChange={(e) => setLevels({ ...levels, [u.key]: e.target.value.replace(/[^\d]/g, "") })} />
+                  </label>
+                ))}
+                <label className="admin__field">
+                  <span className="label">Patches (3 a handover)</span>
+                  <input inputMode="numeric" value={patches} onChange={(e) => setPatches(e.target.value.replace(/[^\d]/g, ""))} />
+                </label>
+              </div>
               <p className="admin__note">Only the values you change are set.</p>
             </>
           )}
@@ -443,17 +437,16 @@ export function Fixes({ p, onChanged, onGone }: { p: PlayerDetail; onChanged: ()
           )}
         </form>
       )}
-      {msg && <p className="admin__note" role="status">{msg}</p>}
       {error && <p className="admin__error" role="alert">{error}</p>}
-    </Window>
+    </Part>
   );
 }
 
 /** Their save states (newest first). Compare one with now, then restore the ticked parts. */
-export function SaveStates({ p, onChanged }: { p: PlayerDetail; onChanged: () => void }) {
+export function SaveStates({ p, onChanged }: { p: PlayerDetail; onChanged: (what?: string) => void }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <Window as="section" className="admin__card" aria-labelledby="pl-states">
+    <Part aria-labelledby="pl-states">
       <h2 id="pl-states" className="admin__h2">
         Save states
       </h2>
@@ -476,19 +469,18 @@ export function SaveStates({ p, onChanged }: { p: PlayerDetail; onChanged: () =>
         </ul>
       )}
       <p className="admin__note">Kept 90 days.</p>
-    </Window>
+    </Part>
   );
 }
 
 /** One save state against now, part by part, with a tick box on each part that differs. */
-function Compare({ p, id, onClose, onChanged }: { p: PlayerDetail; id: number; onClose: () => void; onChanged: () => void }) {
+function Compare({ p, id, onClose, onChanged }: { p: PlayerDetail; id: number; onClose: () => void; onChanged: (what?: string) => void }) {
   const [data, setData] = useState<StateCompare | null>(null);
   const [error, setError] = useState("");
   const [ticked, setTicked] = useState<Set<StatePart>>(new Set());
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
   useEffect(() => {
     void fetch(`/api/admin/save-state?id=${id}&key=${encodeURIComponent(p.key)}`, { cache: "no-store" })
       .then(async (r) => {
@@ -504,8 +496,7 @@ function Compare({ p, id, onClose, onChanged }: { p: PlayerDetail; id: number; o
     setError("");
     try {
       const r = await post<{ notes: string[] }>("/api/admin/restore", { key: p.key, snapshot: id, parts: [...ticked], reason, confirm: typed });
-      setMsg(["Restored. A save state was taken first, and the log has Undo.", ...r.notes].join(" "));
-      onChanged();
+      onChanged(["Restored. A save state was taken first, and Notes has Undo.", ...r.notes].join(" "));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -539,7 +530,7 @@ function Compare({ p, id, onClose, onChanged }: { p: PlayerDetail; id: number; o
           </ul>
         </div>
       ))}
-      {changed.length > 0 && !msg && (
+      {changed.length > 0 && (
         <Confirm
           name={p.profile.name}
           needName
@@ -554,7 +545,6 @@ function Compare({ p, id, onClose, onChanged }: { p: PlayerDetail; id: number; o
       <PixelButton variant="outline" onClick={onClose}>
         Close
       </PixelButton>
-      {msg && <p className="admin__note" role="status">{msg}</p>}
       {error && <p className="admin__error" role="alert">{error}</p>}
     </form>
   );

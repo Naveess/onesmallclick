@@ -101,19 +101,19 @@ check((await page.evaluate(() => decodeURIComponent(location.hash))) === `#playe
 await page.reload();
 await page.waitForSelector("#pl-name");
 check((await page.locator("#pl-name").textContent()).includes(newest.name), "and a reload keeps them open");
-await page.getByRole("button", { name: "Back to the list" }).click();
-await page.waitForSelector("#admin-players-tab");
+await page.getByRole("link", { name: "Fixes" }).click();
+await page.waitForSelector("#pl-fixes");
 await page.goBack();
-await page.waitForSelector("#pl-name");
-check(true, "Back to the list, and the browser's Back, both work");
+await page.waitForFunction(() => !document.querySelector("#pl-fixes")?.offsetParent);
+check((await page.evaluate(() => decodeURIComponent(location.hash))) === `#players/${newest.key}`, "a player's tab has an address too, and Back leaves it");
 await page.locator(".adm__link", { hasText: "Messages" }).click();
 await page.waitForLoadState("networkidle"); // the saved texts fill the box when they arrive
 await page.locator(".admin__card textarea").first().fill("a/b");
 await page.locator(".admin__card textarea").first().press("/");
 check((await page.locator(".admin__card textarea").first().inputValue()).replace("a/b", "") === "/", '"/" inside a text box is just a slash');
 await page.locator(".adm__link", { hasText: "Players" }).click();
-await page.waitForSelector(".admin__player");
-check((await page.locator("#admin-players-tab ~ form input").inputValue()) === "", "coming back to Players later starts with the list, not the old search");
+await page.waitForSelector(".adm__search");
+check((await page.locator(".adm__search input").inputValue()) === "", "coming back to Players later starts with the list, not the old search");
 
 // ---------- Counts and the live bar ----------
 const flags = await admin("flags");
@@ -176,7 +176,7 @@ const look = async ([width, theme]) => {
   watch(p);
   await p.goto(`${BASE}/admin`);
   await p.waitForSelector(".adm__live");
-  for (const id of [...PAGES.map((x) => x[0]), `players/${encodeURIComponent(newest.key)}`]) {
+  for (const id of [...PAGES.map((x) => x[0]), `players/${encodeURIComponent(newest.key)}`, `players/${encodeURIComponent(newest.key)}/fixes`]) {
     await p.evaluate((h) => (location.hash = h), id);
     await p.waitForTimeout(900);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { BETA, BETA_ENDS_MS } from "../../../shared/beta";
 import type { PlayersReport } from "../../../shared/nudges";
 import { PixelButton } from "../../components/PixelButton";
 import { Window } from "../../components/Window";
 import { int } from "../../game/format";
 
-// The report cards, in AdminPage.tsx until prompt 392: the player totals on Stats, the network cap on Flags, Early Beta
-// on Players, and sharing on Community. Feedback and Discord are in Community.tsx since prompt 394.
+// The report cards, in AdminPage.tsx until prompt 392: the player totals on Stats, the network cap on Flags, and
+// sharing on Community (Early Beta is a list on Players since prompt 396). Feedback and Discord are in Community.tsx since prompt 394.
 
 interface NetworkReport {
   cap: { ping: number; vote: number };
@@ -166,57 +165,6 @@ export function Players() {
             Players who pushed, by day: {r.pushed.map((x) => `${x.day.slice(5)} ${int(x.players)}`).join(" · ") || "none"}
           </li>
         </ul>
-      )}
-      {error && <p className="admin__note">Couldn't load: {error}</p>}
-      <div className="admin__row">
-        <PixelButton variant="outline" onClick={() => void load()}>
-          Refresh
-        </PixelButton>
-      </div>
-    </Window>
-  );
-}
-
-interface BetaReport {
-  accounts: number;
-  players: { name: string; country: string | null; at: number }[];
-}
-
-/** Prompts 82-83: who has the Early Beta badge (accounts signed in before launch), oldest first. */
-export function EarlyBeta() {
-  const [report, setReport] = useState<BetaReport | null>(null);
-  const [error, setError] = useState("");
-  const load = async () => {
-    setError("");
-    try {
-      const res = await fetch("/api/admin/beta", { cache: "no-store" });
-      if (!res.ok) throw new Error(`Error ${res.status}`);
-      setReport((await res.json()) as BetaReport);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-  useEffect(() => {
-    void load();
-  }, []);
-  return (
-    <Window as="section" className="admin__card" aria-labelledby="admin-beta">
-      <h2 id="admin-beta" className="admin__h2">
-        Early Beta · until {BETA.launchLabel}
-      </h2>
-      <p className="admin__note">
-        {report ? `${int(report.players.length)} of ${int(report.accounts)} accounts have the Early Beta badge.` : "…"} Every
-        account signed in before {new Date(BETA_ENDS_MS).toISOString().slice(0, 16).replace("T", " ")} UTC gets it (content/beta.json).
-        Guests don't, until they sign in.
-      </p>
-      {report && report.players.length > 0 && (
-        <ol className="admin__note">
-          {report.players.map((p) => (
-            <li key={p.name} className="num">
-              {p.name} · {p.country ?? "–"} · {new Date(p.at).toISOString().slice(0, 10)}
-            </li>
-          ))}
-        </ol>
       )}
       {error && <p className="admin__note">Couldn't load: {error}</p>}
       <div className="admin__row">

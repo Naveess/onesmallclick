@@ -226,7 +226,7 @@ export function AdminPage() {
         </p>
       )}
       {place.page === "overview" && <Overview state={state} counts={counts} flags={flags} feedback={feedback} />}
-      {place.page === "players" && <PlayersTab open={place.player} onOpen={(k) => goTo("players", k)} find={find} />}
+      {place.page === "players" && <PlayersTab open={place.player} tab={place.tab} onOpen={(k, tab) => goTo("players", k, tab)} find={find} />}
       {place.page === "flags" && (
         <FlagsTab open={place.player} onOpen={(k) => goTo("flags", k)} onCount={(flags) => setCounts((c) => ({ ...c, flags }))} />
       )}

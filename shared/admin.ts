@@ -1,6 +1,7 @@
 // Phase A1a: the admin panel's types, used by the Worker (worker/admin.ts) and /admin.
 
 import { BADGE_INFO, type BadgeId } from "./badges";
+import type { ModKind } from "./moderation";
 import { UPGRADES } from "./upgrades";
 
 export type AdminRole = "owner" | "moderator";
@@ -30,14 +31,35 @@ export interface PlayerRow {
   lastSeen: number | null;
   kmToday: number;
   tapsToday: number;
+  /** Prompt 396: their open flags, and what moderation has on them now (the strongest; a warning isn't counted). */
+  flags: number;
+  standing: HeldKind;
 }
 
-export type PlayerList = "newest" | "active" | "top" | "changed";
+/** Hidden from the boards, timed out or banned right now. */
+export type HeldKind = Exclude<ModKind, "warn"> | null;
+
+/** GET /api/admin/player-counts */
+export interface PlayerCounts {
+  accounts: number;
+  guests: number;
+  /** Accounts with the Early Beta badge. */
+  beta: number;
+}
+
+/** How many a list or a search gives, and after "Show more". */
+export const PLAYERS_SHOWN = 50;
+export const PLAYERS_SHOWN_MORE = 200;
+
+export type PlayerList = "newest" | "active" | "top" | "changed" | "beta" | "held";
+/** "Changed": by an admin, the latest first. */
 export const PLAYER_LISTS: { id: PlayerList; label: string }[] = [
-  { id: "active", label: "Most taps today" },
-  { id: "top", label: "Top km today" },
+  { id: "active", label: "Most taps" },
+  { id: "top", label: "Top km" },
   { id: "newest", label: "Newest" },
-  { id: "changed", label: "Changed by an admin" },
+  { id: "beta", label: "Early Beta" },
+  { id: "held", label: "Hidden or banned" },
+  { id: "changed", label: "Changed" },
 ];
 
 export interface AdminLogItem {
@@ -97,6 +119,10 @@ export interface PlayerDetail {
   nameHistory: { at: number; oldName: string | null; newName: string; by: string }[];
   snapshots: SnapshotItem[];
   arrivedLegs: { missionId: number; stop: string | null }[];
+  /** Prompt 396: open flags, standing, and where their first browser came from (shared/stats.ts sources). */
+  openFlags: number;
+  standing: HeldKind;
+  source: string | null;
 }
 
 // ---------- Phase A1b: save states and fixes ----------

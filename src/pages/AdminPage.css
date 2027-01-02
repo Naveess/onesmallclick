@@ -113,14 +113,6 @@
   background: var(--well);
   border: 2px solid var(--line-dim);
 }
-/* The open flags, side by side when there's room. */
-@container (min-width: 1000px) {
-  .admin__feedback--wide {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-}
 .admin__fb--done {
   background: transparent;
 }
@@ -141,7 +133,6 @@
 }
 
 /* Phase A1a: the Players page. */
-.admin__player:focus-visible,
 .admin__link:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
@@ -155,65 +146,8 @@
   border: 0;
   cursor: pointer;
 }
-.admin__search {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-}
-.admin__search .admin__field,
 .admin__card textarea {
   width: 100%;
-}
-.admin__players {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.admin__player {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  text-align: left;
-  color: var(--text);
-  background: var(--field);
-  border: 2px solid var(--line-blue);
-  cursor: pointer;
-}
-.admin__player:hover {
-  border-color: var(--blue);
-}
-.admin__player-name {
-  font: 500 16px var(--font-ui);
-}
-.admin__player-meta {
-  font-size: 16px;
-  color: var(--text-muted);
-}
-.admin__bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 64px;
-  width: 100%;
-  padding-bottom: 2px;
-  border-bottom: 2px solid var(--line);
-}
-.admin__bar {
-  flex: 1 1 0;
-  max-width: 14px;
-  background: var(--blue-deep);
-}
-.admin__bar--ping {
-  background: var(--orange);
 }
 .admin__days {
   margin: 0;

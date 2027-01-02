@@ -7,7 +7,7 @@
 // network is taken the next time the banned player visits, as a fixed HMAC (`network_bans`), never the address.
 //
 //   GET  /api/admin/moderation       ?key= → ModerationView (their records, km removals, km per day)
-//   POST /api/admin/moderate         { key, kind, days?, netDays?, reason, confirm?, flagId? } → warn | timeout | hide | ban (A2c: closes the flag)
+//   POST /api/admin/moderate         { key, kind, days?, netDays?, reason, confirm?, flagId?, flagIds? } → warn | timeout | hide | ban (A2c: closes the flag)
 //   POST /api/admin/moderation-lift  { id, reason } → lifts a time out, hide or ban (or withdraws a warning)
 //   GET  /api/admin/remove-km        ?key=&day= → KmPreview
 //   POST /api/admin/remove-km        { key, day, km, probeKm, reason, confirm, confirmProbe? } → off a day's boards (and the probe)
@@ -35,7 +35,7 @@ import { readSession } from "./auth";
 import { clearBoardCache } from "./boards";
 import { banHash } from "./caps";
 import { readDevice } from "./device";
-import { closeFlag } from "./flags";
+import { closeFlags, flagIds } from "./flags";
 import { gameSaveBefore } from "./gamesaves";
 import { capture, saveState } from "./savestates";
 
@@ -253,6 +253,7 @@ async function moderate(request: Request, env: Env, who: AdminWho): Promise<Resp
     reason?: unknown;
     confirm?: unknown;
     flagId?: unknown;
+    flagIds?: unknown;
   };
   const key = typeof b.key === "string" ? b.key.slice(0, 80) : "";
   const reason = text(b.reason);
@@ -284,9 +285,9 @@ async function moderate(request: Request, env: Env, who: AdminWho): Promise<Resp
       await env.DB.batch(devices.map((d) => env.DB.prepare(`INSERT OR IGNORE INTO moderation_devices (mod_id, device_id) VALUES (?, ?)`).bind(id, d)));
     }
   }
-  await adminLog(env, who.email, `mod-${kind}`, key, reason, { id, days: kind === "timeout" ? days : undefined, netDays, saveState: save, flagId: b.flagId });
-  // Phase A2c: a quick action from the Flags tab closes its flag.
-  if (Number.isInteger(b.flagId)) await closeFlag(env, b.flagId as number, who, kind);
+  await adminLog(env, who.email, `mod-${kind}`, key, reason, { id, days: kind === "timeout" ? days : undefined, netDays, saveState: save, flagId: b.flagId, flagIds: b.flagIds });
+  // Phase A2c: a quick action from the Flags tab closes its flag; prompt 396: all the ones shown for the player.
+  await closeFlags(env, flagIds([b.flagId, ...flagIds(b.flagIds)]), key, who, kind);
   await reconnect(env, key);
   return json({ ok: true, id, ...(await view(env, key)) });
 }

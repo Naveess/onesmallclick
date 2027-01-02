@@ -22,11 +22,14 @@ export interface AdminPlace {
   page: AdminPageId;
   /** The player open on Players or Flags. */
   player: string | null;
+  /** That player's tab on Players, as in /admin#players/a:12/fixes. */
+  tab: string | null;
   /** On any other page: the card to jump to (its heading's id), as in /admin#game/admin-maint. */
   spot: string | null;
 }
 
-export const adminHref = (page: AdminPageId, playerOrSpot?: string | null) => `#${page}${playerOrSpot ? `/${encodeURIComponent(playerOrSpot)}` : ""}`;
+export const adminHref = (page: AdminPageId, playerOrSpot?: string | null, tab?: string | null) =>
+  `#${page}${playerOrSpot ? `/${encodeURIComponent(playerOrSpot)}${tab ? `/${tab}` : ""}` : ""}`;
 
 function placeInUrl(): AdminPlace {
   const [id, ...rest] = window.location.hash.slice(1).split("/");
@@ -34,26 +37,30 @@ function placeInUrl(): AdminPlace {
   let player: string | null = null;
   if (page === "players" || page === "flags") {
     try {
-      player = decodeURIComponent(rest.join("/")) || null;
+      player = decodeURIComponent(rest[0] ?? "") || null;
     } catch {
       player = null;
     }
   }
   const spot = page !== "players" && page !== "flags" && /^[a-z-]+$/.test(rest[0] ?? "") ? rest[0] : null;
-  return { page, player, spot };
+  const tab = page === "players" && player && /^[a-z]+$/.test(rest[1] ?? "") ? rest[1] : null;
+  return { page, player, tab, spot };
 }
 
-export function goTo(page: AdminPageId, player?: string | null) {
-  window.location.hash = adminHref(page, player);
+export function goTo(page: AdminPageId, player?: string | null, tab?: string | null) {
+  window.location.hash = adminHref(page, player, tab);
 }
 
 /** Where the address says we are. Links, goTo and the browser's Back all land here. */
 export function useAdminPlace(): AdminPlace {
   const [place, setPlace] = useState(placeInUrl);
   useEffect(() => {
+    let page = placeInUrl().page;
     const sync = () => {
-      setPlace(placeInUrl());
-      window.scrollTo(0, 0);
+      const next = placeInUrl();
+      setPlace(next);
+      if (next.page !== page) window.scrollTo(0, 0); // within Players and Flags, Split.tsx says where to
+      page = next.page;
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);

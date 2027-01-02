@@ -35,16 +35,20 @@ export const NAME_REPORTS_PER_DAY = 10;
 export const FLAG_KEEP_MS = 365 * 86_400_000;
 export const COUNTS_KEEP_DAYS = 7;
 
-export const FLAG_LABEL: Record<FlagKind, string> = {
+/** Each kind, short enough for a tag on the Flags page. */
+export const FLAG_SHORT: Record<FlagKind, string> = {
   "name-report": "Name reported",
-  "tap-cap": "At the tap cap for hours",
-  network: "Many new players on one network",
-  "fast-climb": "New account climbing fast",
+  "tap-cap": "At the tap cap",
+  network: "Shared network",
+  "fast-climb": "New and climbing",
   turnstile: "Failed bot checks",
-  "high-taps": "Very high taps in a day",
-  "steady-rhythm": "Machine-steady tapping",
-  "crew-network": "Crew reward from the same network",
+  "high-taps": "Very high taps",
+  "steady-rhythm": "Steady tapping",
+  "crew-network": "Crewmate, same network",
 };
+
+/** "Dismiss all over this many days old" on the Flags page. */
+export const OLD_FLAG_DAYS = 14;
 
 /** What each kind of flag carries as evidence. */
 export type FlagEvidence =

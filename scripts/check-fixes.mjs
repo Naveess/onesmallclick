@@ -36,7 +36,7 @@ function browser() {
     }
     return { status: res.status, headers: res.headers, body: await res.json().catch(() => ({})) };
   };
-  return { req };
+  return { req, cookie };
 }
 const TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
 async function signInGame(b, email) {
@@ -177,6 +177,9 @@ check(r.status === 200 && (await player.req("/api/session")).body.account === nu
 // ---------- A guest ----------
 const guest = browser();
 const gs = (await guest.req("/api/session")).body;
+// Phase F1b: a guest's devices row comes with its first tap; write it directly, as if this browser had played.
+const gId = /osc_device=([0-9a-f-]{36})/.exec(guest.cookie())[1];
+sqlJson(`INSERT OR IGNORE INTO devices (id, name, country, created_at, last_seen) VALUES ('${gId}', '${gs.name}', NULL, ${Date.now()}, ${Date.now()})`);
 const gKey = (await nav.req(`/api/admin/search?q=${encodeURIComponent(gs.name)}`)).body.find((x) => x.name === gs.name && x.kind === "guest").key;
 r = await fix({ kind: "set", credits: 250 }, "guest check", undefined, gKey);
 check(r.status === 200 && (await page(gKey)).progress?.credits === 250, "a guest's credits can be set");
