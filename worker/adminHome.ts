@@ -154,6 +154,8 @@ export async function adminHomePanel(request: Request, env: Env, action: string)
   const now = Date.now();
   const home: AdminHome = {
     links: content.links,
+    runbook: content.runbook,
+    backups: content.backups,
     upcoming: content.upcoming
       .map((u) => ({ ...u, at: u.at === "launch" ? BETA_ENDS_MS : Date.parse(u.at) }))
       .filter((u) => u.at > now - DAY_MS)

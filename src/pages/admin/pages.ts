@@ -3,7 +3,7 @@ import type { MenuIconName } from "../../components/MenuIcon";
 
 // Prompt 392: each admin page has its own address, in the part after # (which never reaches the server, so a player's
 // key isn't in any request log): /admin is the Overview, /admin#flags the Flags page, /admin#players/a:12 one player,
-// /admin#game/admin-maint one card on a page.
+// /admin#game/admin-maint one card on a page, /admin#saves/412 one save state.
 
 export const ADMIN_PAGES = [
   { id: "overview", name: "Overview", icon: "earth" },
@@ -24,7 +24,7 @@ export interface AdminPlace {
   player: string | null;
   /** That player's tab on Players, as in /admin#players/a:12/fixes. */
   tab: string | null;
-  /** On any other page: the card to jump to (its heading's id), as in /admin#game/admin-maint. */
+  /** On any other page: the card to jump to (its heading's id), as in /admin#game/admin-maint, or on Save states a save state's number. */
   spot: string | null;
 }
 
@@ -42,7 +42,7 @@ function placeInUrl(): AdminPlace {
       player = null;
     }
   }
-  const spot = page !== "players" && page !== "flags" && /^[a-z-]+$/.test(rest[0] ?? "") ? rest[0] : null;
+  const spot = page !== "players" && page !== "flags" && (/^[a-z-]+$/.test(rest[0] ?? "") || (page === "saves" && /^\d{1,12}$/.test(rest[0] ?? ""))) ? rest[0] : null;
   const tab = page === "players" && player && /^[a-z]+$/.test(rest[1] ?? "") ? rest[1] : null;
   return { page, player, tab, spot };
 }
@@ -71,7 +71,7 @@ export function useAdminPlace(): AdminPlace {
 /** Brings the card in the address into view once it's on the page (most load their numbers first), and moves focus to it. */
 export function useSpot({ page, spot }: AdminPlace, ready: boolean) {
   useEffect(() => {
-    if (!spot || !ready || spot.startsWith("write")) return; // "write": the Discord card opens its form, which takes the focus
+    if (!spot || !ready || spot.startsWith("write") || /^\d/.test(spot)) return; // "write": the Discord card opens its form, which takes the focus; a number: the save state beside the list
     let tries = 0;
     const t = window.setInterval(() => {
       const heading = document.getElementById(spot);

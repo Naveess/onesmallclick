@@ -14,7 +14,7 @@ One flat list, in order. Tick items off or delete them when done; history lives 
 - **The profile page (prompts 370-371):** B, the cabin with tabs, is live.
 - **Next in the design chat:** (prompts 352, 358, 359) the share window: LIVE (prompt 360, version 92d8b76b). What your friends will see (the message over the link's real preview picture), pixel app icons, a podium picture for ranks.
 - **Discord (prompts 381-383):** the server is set up and the game links its #welcome invite. Nav still to do: two-factor sign-in on the owner's Discord account, the first hello in #crew-chat, the join test with a second account, the new invite on the socials, then take Administrator off the Mission Control bot and remove its saved token. Keep the bot in the server: it made the invite.
-- **Admin A, stage 2 (prompt 394):** Overview and Community are LIVE (prompt 395, version 671fe531). Stage 3, Players and Flags, is LIVE (prompt 397, version f5df2cd7). Stage 4, Stats and Messages, is LIVE (prompt 399, version d59b2d5d). Next, on Nav's word: 5 Game and Save states (before the 16 Jan rehearsal). Next prompt number: 400.
+- **Admin A, stage 2 (prompt 394):** Overview and Community are LIVE (prompt 395, version 671fe531). Stage 3, Players and Flags, is LIVE (prompt 397, version f5df2cd7). Stage 4, Stats and Messages, is LIVE (prompt 399, version d59b2d5d). Stage 5, Game and Save states, the last one, is BUILT on the branch (prompt 400), waiting for Nav to look and say deploy; no migration. Next prompt number: 401.
 - **Before the rehearsal:** check-goal.mjs (the bonus, 2 lines) and check-broadcast.mjs (who gets the alert, 7 lines) fail on main too; find out whether it's the scripts (guests are only saved from their first tap since F1b) or the game.
 - Each build item starts with Claude explaining the plan and waiting for Nav's OK (CLAUDE.md "Way of working").
 
@@ -48,7 +48,7 @@ Done and live: everything up to AD1a-c, J1-J3, the darker landing button, Ceres'
 
 ## Launch day (Saturday 30 January 2027)
 - If the date moves: change `endsAt`, `launchLabel`, `launchShort` and the dates in `body`/`badgeHowGuest` in content/beta.json, then deploy.
-- At 00:00 UTC: `npm run backup -- pre-launch`, then /admin › Launch wipe, type WIPE EVERYTHING. Check: day 1 and 0 km, log says "Launch day", profile has only Early Beta, empty leaderboard, no banner.
+- At 00:00 UTC: `npm run backup -- pre-launch`, then /admin › Game › Danger zone › Launch wipe › Open, tick that you've backed up, type WIPE EVERYTHING. Check: day 1 and 0 km, log says "Launch day", profile has only Early Beta, empty leaderboard, no banner.
 - Nav writes a "Launch day" journal post.
 - Redeploy once after `endsAt` (How to play drops its early-access box).
 - Day after: check the 00:05 UTC daily save state ran (Workers Logs "daily save state").

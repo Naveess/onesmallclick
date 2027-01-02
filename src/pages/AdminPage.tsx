@@ -65,21 +65,21 @@ export function AdminPage() {
     return true;
   };
 
-  const run = async (action: string, body?: object) => {
+  /** Runs a control and shows the probe as it is after it. Gives back what went wrong, or "". */
+  const act = async (action: string, body?: object): Promise<string> => {
     turn.current++;
     setBusy(true);
-    setError("");
     try {
       show(await adminCall<AdminState>(action, body));
-      return true;
+      return "";
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-      return false;
+      return ended(err) ? "Your admin session has ended. Sign in again." : err instanceof Error ? err.message : String(err);
     } finally {
       turn.current++;
       setBusy(false);
     }
   };
+  const run = async (action: string, body?: object) => setError(await act(action, body));
 
   // An admin session already open? Otherwise, who is signed in to the game (for the sign-in form).
   useEffect(() => {
@@ -244,11 +244,11 @@ export function AdminPage() {
       )}
       {place.page === "game" && (
         <>
-          <p className="admin__lede">Everything here changes the real mission, for everyone.</p>
-          {state ? <GameTab state={state} busy={busy} run={run} /> : <p className="admin__note">Loading…</p>}
+          <p className="admin__lede">What you change here happens to the real mission, for everyone. Times are UTC.</p>
+          {state ? <GameTab state={state} busy={busy} act={act} /> : <p className="admin__note">Loading…</p>}
         </>
       )}
-      {place.page === "saves" && <SaveStatesTab />}
+      {place.page === "saves" && <SaveStatesTab spot={place.spot} frozen={state ? !!state.probe.maintenance : null} />}
     </Frame>
   );
 }

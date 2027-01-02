@@ -7,6 +7,11 @@ export const int = (v: number) => Math.round(v).toLocaleString("en-GB");
 export const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)}%` : "–");
 export const dm = (day: string) => `${Number(day.slice(8))} ${new Date(`${day}T12:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" })}`;
 
+/** "2 Jan, 16:25 UTC": everything the server keeps is in UTC. */
+export const utc = (ms: number) => `${dm(new Date(ms).toISOString().slice(0, 10))}, ${new Date(ms).toISOString().slice(11, 16)} UTC`;
+/** "46 h 14 min". */
+export const hoursMin = (ms: number) => `${Math.floor(ms / 3_600_000)} h ${Math.floor((ms % 3_600_000) / 60_000)} min`;
+
 /** The game's address that counts who came from `from` (shared/stats.ts). */
 export const sourceLink = (from: string) => `${location.origin}/?from=${from}`;
 

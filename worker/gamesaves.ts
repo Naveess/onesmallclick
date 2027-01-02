@@ -4,6 +4,7 @@
 // so it can be undone by restoring that one).
 //
 //   GET  /api/admin/game-states             → GameStatesList
+//   GET  /api/admin/game-km?ids=           → GameKm: where the probe was in each (read from their files)
 //   GET  /api/admin/game-state?id=          → { snapshot, then, now }
 //   POST /api/admin/game-save   { reason? } → take one now
 //   POST /api/admin/game-restore { snapshot, reason, confirm } → put the probe back (players untouched)
@@ -11,9 +12,9 @@
 //        (the game AND everyone's progress) back to a minute in the last 30 days, with Cloudflare's point-in-time
 //        recovery. The log keeps the bookmark that undoes it. docs/runbook.md says when (rarely) and what to do with D1.
 
-import { ADMIN_TEXT_MAX, GAME_RESTORE_PHRASE, PROBE_REWIND_MAX_MIN, PROBE_REWIND_PHRASE, type AdminLogItem, type AdminWho, type GameStatesList, type SnapshotItem } from "../shared/admin";
+import { ADMIN_TEXT_MAX, GAME_KM_MAX, GAME_RESTORE_PHRASE, PROBE_REWIND_MAX_MIN, PROBE_REWIND_PHRASE, summarizeGame, type AdminLogItem, type AdminWho, type GameKm, type GameStatesList, type SnapshotItem } from "../shared/admin";
 import { adminLog } from "./admin";
-import { gameSaveNow, loadGame } from "./savestates";
+import { gameSaveNow, loadGame, loadGameFile } from "./savestates";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -38,7 +39,7 @@ export async function gameSaveBefore(env: Env, action: string, admin: string): P
 async function list(env: Env): Promise<Response> {
   const db = env.DB;
   const [game, groups, restores, rewinds] = await db.batch([
-    db.prepare(`SELECT id, at, reason, admin, bytes FROM snapshots WHERE kind = 'game' ORDER BY at DESC LIMIT 300`),
+    db.prepare(`SELECT id, at, reason, admin, bytes FROM snapshots WHERE kind = 'game' ORDER BY at DESC LIMIT 1000`),
     db.prepare(
       `SELECT file, MAX(reason) AS reason, MAX(at) AS at, COUNT(*) AS players FROM snapshots
        WHERE kind = 'player' AND (file LIKE 'players/daily/%' OR file LIKE 'players/arrival/%') GROUP BY file ORDER BY at DESC LIMIT 120`,
@@ -52,6 +53,25 @@ async function list(env: Env): Promise<Response> {
     restores: restores.results as unknown as AdminLogItem[],
     rewinds: rewinds.results as unknown as AdminLogItem[],
   } satisfies GameStatesList);
+}
+
+/** Where the probe was in each of these. Kept in the files only, so they're opened: a day's worth at a time. */
+async function distances(env: Env, ids: number[]): Promise<Response> {
+  const wanted = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))].slice(0, GAME_KM_MAX);
+  const out: GameKm = {};
+  if (wanted.length === 0) return json(out);
+  const rows = await env.DB.prepare(`SELECT id, file FROM snapshots WHERE kind = 'game' AND id IN (${wanted.map(() => "?").join(", ")})`)
+    .bind(...wanted)
+    .all<{ id: number; file: string }>();
+  await Promise.all(
+    rows.results.map(async (r) => {
+      const dump = await loadGameFile(env, r.file).catch(() => null); // one bad file doesn't lose the others
+      if (!dump) return;
+      const s = summarizeGame(dump);
+      out[r.id] = { km: s.distanceKm, stop: s.stop };
+    }),
+  );
+  return json(out);
 }
 
 async function compare(env: Env, id: number): Promise<Response> {
@@ -121,10 +141,11 @@ async function rewind(request: Request, env: Env, who: AdminWho): Promise<Respon
 
 /** The Save states tab's routes, or null for anything else. Owner only. */
 export async function gameSavesPanel(request: Request, env: Env, action: string, who: AdminWho): Promise<Response | null> {
-  if (!["game-states", "game-state", "game-save", "game-restore", "probe-rewind"].includes(action)) return null;
+  if (!["game-states", "game-km", "game-state", "game-save", "game-restore", "probe-rewind"].includes(action)) return null;
   if (who.role !== "owner") return json({ error: "Only the owner can do that." }, 403);
   const url = new URL(request.url);
   if (action === "game-states" && request.method === "GET") return list(env);
+  if (action === "game-km" && request.method === "GET") return distances(env, (url.searchParams.get("ids") ?? "").split(",").map(Number));
   if (action === "game-state" && request.method === "GET") return compare(env, Number(url.searchParams.get("id")));
   if (action === "game-save" && request.method === "POST") {
     const b = (await request.json().catch(() => ({}))) as { reason?: unknown };

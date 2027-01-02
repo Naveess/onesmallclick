@@ -249,8 +249,11 @@ export async function saveGame(env: Env, dump: GameDump, kind: GameSaveKind, rea
 
 export async function loadGame(env: Env, id: number): Promise<GameDump | null> {
   const row = await env.DB.prepare(`SELECT file FROM snapshots WHERE id = ? AND kind = 'game'`).bind(id).first<{ file: string }>();
-  if (!row) return null;
-  const obj = await env.SNAPSHOTS.get(row.file);
+  return row ? loadGameFile(env, row.file) : null;
+}
+
+export async function loadGameFile(env: Env, file: string): Promise<GameDump | null> {
+  const obj = await env.SNAPSHOTS.get(file);
   return obj ? gunzip<GameDump>(obj.body) : null;
 }
 

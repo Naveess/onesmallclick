@@ -5,12 +5,12 @@ What to do if progress is lost, a deploy breaks the game, the probe jumps, or th
 **Always try the cheapest fix first.** In order:
 
 1. **One player's save state:** `/admin` › Players › the player › Save states › Compare › restore.
-2. **A game save state:** `/admin` › Save states › Compare › Restore the probe.
-3. **Rewind the probe:** `/admin` › Save states › Emergency: rewind the probe. This is Cloudflare's point-in-time recovery, which covers everything in the probe, including players' credits.
+2. **A game save state:** `/admin` › Save states › pick one › Put the probe back to then.
+3. **Rewind the probe:** `/admin` › Save states › Emergency rewind. This is Cloudflare's point-in-time recovery, which covers everything in the probe, including players' credits.
 4. **Rewind the database:** D1 Time Travel (a Wrangler command, below).
 5. **The encrypted backup in Drive:** the last resort.
 
-**Before any of 2–5, switch maintenance mode on:** `/admin` › Game › Maintenance mode. Write a reason and press "Switch on: freeze the game". Everyone sees the banner, and nothing changes while you work. The signal, the vote and any landing burn don't count down, and switching it off moves them later by however long it was on. It stays on through deploys, restarts and restores until you switch it off. Switch it off when you've checked the game looks right.
+**Before any of 2–5, switch maintenance mode on:** `/admin` › Game › Maintenance. Write why and press "Freeze the game". Everyone sees the banner, and nothing changes while you work. The signal, the vote and any landing burn don't count down, and switching it off moves them later by however long it was on. It stays on through deploys, restarts and restores until you switch it off. Switch it off when you've checked the game looks right.
 
 ---
 
@@ -60,14 +60,14 @@ What to do if progress is lost, a deploy breaks the game, the probe jumps, or th
 For example, the distance is far off, the leg is wrong, the vote is stuck, or the signal is wrong.
 
 1. **Maintenance on.**
-2. `/admin` › **Save states**. Under "Daily and before changes" (or **Hourly**), choose the last good one and press **Compare**. It shows the distance, leg, signal, vote, burn, milestones and clock against now.
-3. Type a reason and `RESTORE THE PROBE`, then press **Restore the probe**. A save state of now is taken first. The probe restarts on the restored game and every screen reconnects within a few seconds. Players' progress, badges and km don't change.
+2. `/admin` › **Save states**. Under **Daily and changes** (or **Hourly**), pick the last good one: the newest day is open, and each row says where the probe was. Then and now shows the leg, distance, status, signal, vote, milestones and clock.
+3. Type why and `RESTORE THE PROBE`, then press **Put the probe back to then**. A save state of now is taken first. The probe restarts on the restored game and every screen reconnects within a few seconds. Players' progress, badges and km don't change.
 4. Check the Game tab, then **maintenance off**.
 5. **To undo:** Save states › Restores › "Undo (compare first)".
 
 **If the restore goes back to before a leg arrived** (the compare view warns in red), the database still says that leg arrived, so `/map` and the credits show it:
 - Usually leave it. When the probe arrives again it rewrites that leg's record and crew list.
-- If the next leg had already started, remove it from the database so the map doesn't show two legs. Use the leg number from Compare's "then" side, `<id>`:
+- If the next leg had already started, remove it from the database so the map doesn't show two legs. Use the Mission number from the Then side, `<id>`:
   ```
   npx wrangler d1 execute onesmallclick --remote --command "DELETE FROM mission_crew WHERE mission_id > <id>; DELETE FROM missions WHERE id > <id>"
   ```
@@ -78,7 +78,7 @@ For example, the distance is far off, the leg is wrong, the vote is stuck, or th
 Use this when the probe's storage itself is damaged, or the problem covers both the game and players' progress at once.
 
 1. **Maintenance on.**
-2. `/admin` › **Save states** › **Emergency: rewind the probe**. Enter how many minutes ago (up to 30 days), a reason and `REWIND THE PROBE`. Everything in the probe goes back to that minute, **including every player's credits, upgrades and patches**. A game save state is taken first. Maintenance stays on afterwards: it switches itself back on.
+2. `/admin` › **Save states** › **Emergency rewind** › Open. Pick the minute to go back to (UTC, up to 30 days ago; 10 min, 1 hour, 6 hours and 1 day are buttons), then type why and `REWIND THE PROBE`. Everything in the probe goes back to that minute, **including every player's credits, upgrades and patches**. A game save state is taken first. Maintenance stays on afterwards: it switches itself back on.
 3. **Rewind the database to the same minute** (5 below). Otherwise today's km and pings won't match the probe.
 4. Check, then **maintenance off**.
 5. **To undo:** the Rewinds list on the same card › "Undo this". That uses the bookmark Cloudflare gave when it rewound.

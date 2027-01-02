@@ -33,6 +33,9 @@ export interface Happened {
 /** GET /api/admin/home */
 export interface AdminHome {
   links: AdminLink[];
+  /** What to do when something goes wrong (docs/runbook.md on GitHub), and the full backups: where, and the newest one's day. */
+  runbook: string;
+  backups: { url: string; newest: string };
   upcoming: AdminUpcoming[];
   /** Newest first, up to HAPPENED_MAX from each group. */
   happened: Happened[];

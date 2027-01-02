@@ -1,6 +1,7 @@
 // Phase A1a: the admin panel's types, used by the Worker (worker/admin.ts) and /admin.
 
 import { BADGE_INFO, type BadgeId } from "./badges";
+import { stopName } from "./campaign";
 import type { ModKind } from "./moderation";
 import { UPGRADES } from "./upgrades";
 
@@ -331,12 +332,21 @@ export interface GameCompare {
 export function summarizeGame(d: GameDump) {
   const missions = [...(d.tables.mission ?? [])].sort((a, b) => Number(a.id) - Number(b.id));
   const m = missions[missions.length - 1] ?? {};
-  const vote = [...(d.tables.vote_round ?? [])].sort((a, b) => Number(a.opened_at) - Number(b.opened_at)).pop() ?? {};
+  // The open round, the last one started (as the Probe picks it: rounds opened while the clock was moved ahead have later times).
+  const vote = (d.tables.vote_round ?? []).findLast((r) => r.closed_at === null) ?? (d.tables.vote_round ?? []).at(-1) ?? {};
   const meta = new Map((d.tables.meta ?? []).map((r) => [String(r.key), Number(r.value)]));
   const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  let tallies: unknown[] = [];
+  try {
+    const v: unknown = JSON.parse(String(vote.tallies ?? "[]"));
+    if (Array.isArray(v)) tallies = v;
+  } catch {
+    // an old save state without them: no votes shown
+  }
   return {
     missionId: n(m.id),
-    leg: `${m.from_stop ?? "earth"} → ${m.stop ?? "mars"}`,
+    stop: String(m.stop ?? "mars"),
+    leg: `${stopName(String(m.from_stop ?? "earth"))} to ${stopName(String(m.stop ?? "mars"))}`,
     distanceKm: n(m.distance_km) ?? 0,
     legKm: n(m.leg_km),
     arrivedAt: n(m.arrived_at),
@@ -346,33 +356,80 @@ export function summarizeGame(d: GameDump) {
     burnStartedAt: n(m.burn_started_at),
     clockOffsetH: (meta.get("clock_offset_ms") ?? 0) / 3_600_000,
     voteRound: vote.round === undefined ? null : String(vote.round),
+    votes: tallies.reduce<number>((t, v) => t + (Number(v) || 0), 0),
     voteClosesAt: n(vote.closes_at),
     voteWinner: n(vote.winner),
     milestones: (d.tables.milestone_reached ?? []).filter((r) => r.mission_id === m.id).length,
-    legsArrived: missions.filter((r) => r.arrived_at !== null && r.arrived_at !== undefined).length,
+    // Since the last start from Earth: older missions are earlier tours.
+    legsArrived: missions.slice(Math.max(0, missions.findLastIndex((r) => (r.from_stop ?? "earth") === "earth"))).filter((r) => r.arrived_at !== null && r.arrived_at !== undefined).length,
   };
 }
 
-/** A game save state against now, line by line, e.g. "distance 41,200,000 → 43,000,000 km". */
-export function diffGame(then: GameDump, now: GameDump): string[] {
+/** One line of "Then and now": a game save state against the game. */
+export interface GameLine {
+  what: string;
+  then: string;
+  now: string;
+  same: boolean;
+}
+
+/** A game save state against now, for the Save states page. Times left are by each one's own clock. */
+export function compareGame(then: GameDump, now: GameDump): GameLine[] {
   const a = summarizeGame(then);
   const b = summarizeGame(now);
-  const t = (ms: number | null) => (ms === null ? "none" : new Date(ms).toISOString().replace("T", " ").slice(0, 16) + " UTC");
-  const out: string[] = [];
-  const line = (what: string, x: string, y: string) => {
-    if (x !== y) out.push(`${what}: ${x} → ${y}`);
-  };
-  line("leg", `${a.missionId} (${a.leg})`, `${b.missionId} (${b.leg})`);
-  line("distance", `${fmt(a.distanceKm)} km`, `${fmt(b.distanceKm)} km`);
-  line("arrived", t(a.arrivedAt), t(b.arrivedAt));
-  line("signal deadline", t(a.signalDeadline), t(b.signalDeadline));
-  line("safe mode since", t(a.safeSince), t(b.safeSince));
-  line("idle since", t(a.pausedSince), t(b.pausedSince));
-  line("landing burn started", t(a.burnStartedAt), t(b.burnStartedAt));
-  line("test clock offset", `${a.clockOffsetH.toFixed(1)} h`, `${b.clockOffsetH.toFixed(1)} h`);
-  line("vote round", a.voteRound ?? "none", b.voteRound ?? "none");
-  line("vote closes", t(a.voteClosesAt), t(b.voteClosesAt));
-  line("milestones this leg", String(a.milestones), String(b.milestones));
-  line("legs arrived", String(a.legsArrived), String(b.legsArrived));
+  const t = (ms: number | null) => (ms === null ? "–" : `${new Date(ms).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`);
+  const hm = (ms: number) => `${Math.floor(ms / 3_600_000)} h ${Math.floor((ms % 3_600_000) / 60_000)} min`;
+  const doing = (s: typeof a) =>
+    s.arrivedAt !== null ? "In orbit" : s.safeSince !== null ? "Safe mode" : s.burnStartedAt !== null ? "Landing burn" : s.pausedSince !== null ? "Paused, nobody tapping" : "Flying";
+  const signal = (s: typeof a, d: GameDump) =>
+    s.safeSince !== null ? "Lost" : s.signalDeadline === null ? "–" : hm(Math.max(0, s.signalDeadline - (s.pausedSince ?? d.probeNow)));
+  const vote = (s: typeof a) => (s.voteRound === null ? "–" : `Round ${s.voteRound}, ${s.votes} ${s.votes === 1 ? "vote" : "votes"}`);
+  const line = (what: string, x: string, y: string, same = x === y): GameLine => ({ what, then: x, now: y, same });
+  const out = [
+    line("Leg", a.leg, b.leg, a.missionId === b.missionId),
+    line("Mission", String(a.missionId ?? "–"), String(b.missionId ?? "–")),
+    line("Distance", `${fmt(a.distanceKm)} km`, `${fmt(b.distanceKm)} km`),
+    line("Status", doing(a), doing(b)),
+    line("Signal left", signal(a, then), signal(b, now)),
+    line("Today's vote", vote(a), vote(b)),
+    line("Vote closes", t(a.voteClosesAt), t(b.voteClosesAt)),
+    line("Milestones this leg", String(a.milestones), String(b.milestones)),
+    line("Legs flown since Earth", String(a.legsArrived), String(b.legsArrived)),
+  ];
+  // Only when one has it: the rest of the time it says nothing.
+  if (a.arrivedAt !== b.arrivedAt) out.push(line("Arrived", t(a.arrivedAt), t(b.arrivedAt)));
+  if (a.clockOffsetH > 0 || b.clockOffsetH > 0) out.push(line("Clock moved ahead", `${a.clockOffsetH.toFixed(1)} h`, `${b.clockOffsetH.toFixed(1)} h`));
   return out;
 }
+
+/** What the Save states page says for each reason a save state is kept with (the Worker writes the reasons). */
+export function saveReason(reason: string): string {
+  const version = /^new version (\w+) started$/.exec(reason);
+  if (version) return `New version ${version[1]}`;
+  const known: Record<string, string> = {
+    hourly: "Hourly",
+    daily: "Daily",
+    "by hand": "By hand",
+    "before distance": "Before setting the distance",
+    "before clock": "Before moving the clock",
+    "before burn": "Before starting the landing burn",
+    "before goal": "Before setting the crew goal",
+    "before leg-start": "Before setting the launch day",
+    "before signal": "Before setting the signal",
+    "before give": "Before giving a browser km",
+    "before close-vote": "Before closing the vote",
+    "before maintenance": "Before maintenance mode changed",
+    "before reset": "Before resetting the mission",
+    "before launch-wipe": "Before the launch wipe",
+    "before restore": "Before going back to a save state",
+    "before rewind": "Before an emergency rewind",
+    "before remove-km": "Before removing a player's km",
+    "before remove-km-undo": "Before giving removed km back",
+    "before gift take-back": "Before taking a gift back",
+  };
+  return known[reason] ?? reason.charAt(0).toUpperCase() + reason.slice(1); // a note of your own
+}
+
+/** GET /api/admin/game-km?ids=1,2: where the probe was in each save state, up to GAME_KM_MAX of them. */
+export type GameKm = Record<string, { km: number; stop: string }>;
+export const GAME_KM_MAX = 60;

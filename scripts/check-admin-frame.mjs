@@ -179,6 +179,28 @@ const look = async ([width, theme]) => {
   for (const id of [...PAGES.map((x) => x[0]), "messages/inbox", "messages/emails", `players/${encodeURIComponent(newest.key)}`, `players/${encodeURIComponent(newest.key)}/fixes`]) {
     await p.evaluate((h) => (location.hash = h), id);
     await p.waitForTimeout(900);
+    if (id === "game" || id === "saves") {
+      // With what's closed opened, and one control asking.
+      const shut = p.getByRole("button", { name: "Open", exact: true });
+      while (await shut.count()) await shut.first().click();
+      if (id === "game") await p.getByRole("button", { name: "Set the timer" }).click();
+      await p.waitForTimeout(300);
+    }
+    if (width === 1440 && ["players", "flags", "saves"].includes(id)) {
+      const on = await p.evaluate(async () => {
+        const at = (c) => document.querySelector(`.adm__split-${c}`)?.getBoundingClientRect();
+        let worst = 0;
+        for (let y = 0; y <= document.body.scrollHeight; y += 200) {
+          scrollTo(0, y);
+          await new Promise((ok) => requestAnimationFrame(ok));
+          const [d, s] = [at("detail"), at("side")];
+          if (d && s) worst = Math.max(worst, d.bottom - s.top);
+        }
+        scrollTo(0, 0);
+        return worst;
+      });
+      if (on > 0) cramped.push(`${id} at ${width}: the picked one slides ${Math.round(on)}px over the cards below`);
+    }
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (over > 0) wide.push(`${id} at ${width}: ${over}px`);
     const live = await p.evaluate(() => new Set([...document.querySelectorAll(".adm__live > div")].filter((d) => d.offsetHeight).map((d) => d.offsetTop)).size + (document.querySelector(".adm__live").scrollWidth > document.querySelector(".adm__live").clientWidth ? 1 : 0));
@@ -200,7 +222,7 @@ const look = async ([width, theme]) => {
 await Promise.all(looks.slice(0, 3).map(look));
 await Promise.all(looks.slice(3).map(look));
 check(wide.length === 0, `every page, 320 to 1920: no sideways scroll, and the full width used on desktop${wide.length ? `: ${wide.join("; ")}` : ""}`);
-check(cramped.length === 0, `the live bar stays on one line${cramped.length ? `: ${cramped.join("; ")}` : ""}`);
+check(cramped.length === 0, `the live bar stays on one line, and the picked one beside its list${cramped.length ? `: ${cramped.join("; ")}` : ""}`);
 check(bad.length === 0, `text at least 14px (numbers alone 20px) and contrast 7:1 or 4.5:1${bad.length ? `:\n${bad.join("\n")}` : ""}`);
 check(errors.length === 0, `no page errors${errors.length ? `: ${errors.slice(0, 3).join(" | ")}` : ""}`);
 

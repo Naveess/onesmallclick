@@ -1,5 +1,7 @@
 {
-  "_note": "The admin's Overview and Community (prompt 394). Read by the Worker only and sent to a signed-in admin, so these addresses are never in the public app. `links`: the places the game is run from, each opens in a new tab (the crew's own accounts are content/community.json). `upcoming`: the dates to get ready for, each shown until a day after it; `steps` are ticked in the browser. Launch day's date comes from content/beta.json.",
+  "_note": "The admin's Overview and Community (prompt 394). Read by the Worker only and sent to a signed-in admin, so these addresses are never in the public app. `links`: the places the game is run from, each opens in a new tab (the crew's own accounts are content/community.json). `runbook` and `backups`: the Save states page and the launch wipe (change `newest` after each full backup). `upcoming`: the dates to get ready for, each shown until a day after it; `steps` are ticked in the browser. Launch day's date comes from content/beta.json.",
+  "runbook": "https://github.com/Naveess/onesmallclick/blob/main/docs/runbook.md",
+  "backups": { "url": "https://drive.google.com/drive/?authuser=onesmallclick@gmail.com", "newest": "2026-12-28" },
   "links": [
     { "name": "Cloudflare", "url": "https://dash.cloudflare.com/?to=/:account/workers/services/view/onesmallclick/production" },
     { "name": "GitHub", "url": "https://github.com/Naveess/onesmallclick" },

@@ -60,8 +60,10 @@ export function Split({ wide, picked, list, detail, label, side }: SplitProps) {
     <div className={side ? "adm__split adm__split--side" : "adm__split"}>
       {!listOut && <div className="adm__split-list">{list}</div>}
       {(wide || picked) && (
-        <div className="adm__split-detail" ref={region} tabIndex={-1} role="region" aria-label={label}>
-          {detail}
+        <div className="adm__split-stay">
+          <div className="adm__split-detail" ref={region} tabIndex={-1} role="region" aria-label={label}>
+            {detail}
+          </div>
         </div>
       )}
       {side && !listOut && <div className="adm__split-side">{side}</div>}

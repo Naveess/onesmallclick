@@ -250,6 +250,13 @@
   min-width: 0;
 }
 
+.admin__pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
 @container (min-width: 760px) {
   .admin__cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -297,7 +304,7 @@
   }
 
   /* The Game page's small controls, two across. */
-  .admin__pairs {
+  .admin__cols .admin__pairs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
@@ -747,6 +754,12 @@
   gap: 18px;
   min-width: 0;
   container-type: inline-size;
+}
+
+/* As tall as the list, so the picked one stays beside it and never slides down over the cards underneath. */
+.adm__split-stay {
+  align-self: stretch;
+  min-width: 0;
 }
 
 .adm__split-detail:focus {
@@ -1517,4 +1530,185 @@
   .adm__see {
     display: none;
   }
+}
+
+/* Game and Save states (prompt 400). */
+.adm__group {
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.adm__group:not(:first-child) {
+  margin-top: 6px;
+}
+
+.adm__gauges {
+  width: 100%;
+  margin: 0;
+}
+
+.adm__gauges > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 7px 0;
+  border-bottom: 2px solid var(--line-dim);
+}
+
+.adm__gauges dt {
+  color: var(--text-soft);
+}
+
+.adm__gauges dd {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.adm__gauges dd .adm__small {
+  display: block;
+  line-height: 1.3;
+}
+
+.adm__mission > .adm__bar {
+  width: 100%;
+  margin-top: 0;
+}
+
+/* What a control is about to do, and yes or no. */
+.adm__ask {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  background: var(--window-orange-bottom);
+  border: 2px solid var(--orange);
+}
+
+.adm__ask:focus {
+  outline: none;
+}
+
+.adm__votes {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.adm__votes > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 12px;
+  background: var(--field);
+  border: 2px solid var(--line-blue);
+}
+
+.adm__votes .adm__bar {
+  grid-column: 1 / -1;
+}
+
+.adm__vote-n {
+  font-size: 20px;
+}
+
+.adm__closed {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  background: var(--field);
+  border: 2px solid var(--line-blue);
+}
+
+.adm__closed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm__closed-head .pbtn {
+  flex: none;
+}
+
+.adm__closed .admin__fix {
+  margin-top: 0;
+}
+
+.adm__day {
+  width: 100%;
+}
+
+.adm__day .adm__head {
+  align-items: center;
+}
+
+.adm__saves th:first-child,
+.adm__saves td:first-child {
+  width: 64px;
+  padding-left: 10px;
+}
+
+.adm__saves tbody tr {
+  cursor: pointer;
+}
+
+.adm__saves tbody tr:hover {
+  background: var(--field);
+}
+
+.adm__saves tbody tr.adm__picked {
+  background: var(--window-active-top);
+}
+
+.adm__then td {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.adm__then th:last-child,
+.adm__then td:last-child {
+  padding-right: 0;
+}
+
+.adm__then th[scope="row"] {
+  color: var(--text-soft);
+}
+
+.adm__then .adm__same td {
+  color: var(--text-muted);
+}
+
+.adm__went {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.adm__went > li {
+  padding-top: 10px;
+  border-top: 2px solid var(--line-dim);
+}
+
+.adm__tap--line {
+  display: inline-flex;
+  align-items: center;
+}
+
+.adm__fix--left > .pbtn {
+  align-self: flex-start;
+}
+
+.adm__page .label strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Beside the heading, without making its line taller than the card next to it. */
+[aria-labelledby="saves-now"] > .adm__head .adm__tap {
+  margin: -11px 0;
 }
