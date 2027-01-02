@@ -2329,7 +2329,7 @@ Where the old Reports cards go: feedback, Discord and sharing to Community; the 
 
 ## LO: Liftoff, the new Mission page (planned 2 Jan 2027, prompt 413)
 
-Nav picked mock-up W, Liftoff, with the turbine THRUST button standing on the launch spot (not bolted to the probe): design/mockups/mission-412, tab "The Turbine". Hidden behind `/play?look=liftoff` until stage 4. Aim: done by 10 Jan, nothing new in rehearsal week; otherwise after launch. Stage 1 is built (prompt 414); waiting for Nav's OK to start stage 2.
+Nav picked mock-up W, Liftoff, with the turbine THRUST button standing on the launch spot (not bolted to the probe): design/mockups/mission-412, tab "The Turbine". Hidden behind `/play?look=liftoff` until stage 4. Aim: done by 10 Jan, nothing new in rehearsal week; otherwise after launch. Stage 1 is live at its unlinked address (prompts 414-415); waiting for Nav's OK to start stage 2.
 
 Choices proposed: **A tap counts the moment your thumb lands.** Today it counts when you lift your thumb, so that scrolling doesn't count as a tap. Landing feels much better. The catch: you can't scroll the page by dragging on the wheel itself, only around it. **Space stays dark in light mode.** The sunrise and flames need a dark sky. Everything around it still goes light. **The route strip moves to the Map.** The little line with Earth, Mars and the fork isn't on this screen. Just your next milestone is, in one line. The Map page already shows the full route.
 
@@ -2344,7 +2344,7 @@ Liftoff with the turbine on the real Mission page, working with the real game, b
 - [x] **Sound.** The turbine's thud, click and whoosh replace today's soft puff. Sound still stays off until a player turns it on.
 - [x] **Make it lighter.** The mock-up was too heavy for an older phone. Flat out at 390px on a CPU four times slower, a picture now takes about 10 ms (the mock-up: 37).
 
-**As built (2 Jan, prompt 414), not deployed.** `/play?look=liftoff` (kept for the tab; `?look=classic` goes back). Code in `src/liftoff/`: `engine.ts` (the loop, the layout, the probe and the wheel's spring), `sky.ts`, `turbine.ts`, `paint.ts`, and `LiftoffStage.tsx` (the words and the real button over the picture). It loads only when asked for, so the usual page doesn't change. The press rules are shared with the old button (`src/components/useThrustInput.ts`).
+**As built (2 Jan, prompt 414); LIVE at its unlinked address (prompt 415, version a3daee0e).** `/play?look=liftoff` (kept for the tab; `?look=classic` goes back). Code in `src/liftoff/`: `engine.ts` (the loop, the layout, the probe and the wheel's spring), `sky.ts`, `turbine.ts`, `paint.ts`, and `LiftoffStage.tsx` (the words and the real button over the picture). It loads only when asked for, so the usual page doesn't change. The press rules are shared with the old button (`src/components/useThrustInput.ts`).
 - The world below is Earth for the first half of the trip and Mars for the second.
 - On a phone toasts come in at the top on this page, so they don't land on the turbine; the banners come after the screen on desktop too; "Bring your crew" moved to the middle column, in the flight view's place.
 - Safe mode, orbit, the landing burn's screen and the other legs still show today's look (stages 2 and 3). Maintenance and a time-out already turn the wheel grey, and light mode and reduced motion already work; stage 2 finishes them.
