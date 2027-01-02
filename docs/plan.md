@@ -2326,3 +2326,43 @@ Nav: a complete overhaul of every admin page, using the whole width on desktop, 
 **Stage 5 as built (prompt 400, LIVE prompt 401, version 3f186551):** Game: `GameTab.tsx`. The mission's numbers in three groups, the controls under The flight and Today, and at the side Maintenance, My browser only (with a comet to order, new here) and the Danger zone. A control that changes the mission for everyone says what it's about to do (km, milestones passed, the medal it would earn, when it lands) and asks once; afterwards it links to the save state the Worker took just before. The reset now needs its phrase typed (`RESET THE MISSION`, in the page only), and the launch wipe a tick for the backup as well as its phrase; it says how far off launch day is. Save states: `SaveStatesTab.tsx`, in `Split.tsx`. By day, with the distance in each (`GET game-km?ids=`, read from the files in R2, up to 60 at once), an address for each (`#saves/412`), a note with Take one now, then and now as a table (`compareGame` in shared/admin.ts), and at the side the players' files, the newest full backup and the runbook (`backups` and `runbook` in content/admin-home.json), the times you went back, and the emergency rewind: closed until opened, and by date and time in place of minutes. The list goes back the full 90 days (it stopped at 300). No migration. Fixed on the way, live on Players and Flags since stage 3: between 1280 and 1680px wide, the picked card slid over the cards under the list. Check: `scripts/check-admin-game.mjs`.
 
 Where the old Reports cards go: feedback, Discord and sharing to Community; the players card into Stats; the network cap into Flags; Early Beta becomes a list on Players. Not available: one player's taps by the hour (only per day is kept). No migration expected.
+
+## LO: Liftoff, the new Mission page (planned 2 Jan 2027, prompt 413)
+
+Nav picked mock-up W, Liftoff, with the turbine THRUST button standing on the launch spot (not bolted to the probe): design/mockups/mission-412, tab "The Turbine". Hidden behind `/play?look=liftoff` until stage 4. Aim: done by 10 Jan, nothing new in rehearsal week; otherwise after launch. Waiting for Nav's OK to start stage 1.
+
+Choices proposed: **A tap counts the moment your thumb lands.** Today it counts when you lift your thumb, so that scrolling doesn't count as a tap. Landing feels much better. The catch: you can't scroll the page by dragging on the wheel itself, only around it. **Space stays dark in light mode.** The sunrise and flames need a dark sky. Everything around it still goes light. **The route strip moves to the Map.** The little line with Earth, Mars and the fork isn't on this screen. Just your next milestone is, in one line. The Map page already shows the full route.
+
+Measured on the mock-up at 390px: 37 ms a frame at 4x CPU slowdown (89 ms at 1440), so the real one has to be about three times lighter (target 12 ms).
+
+### Stage 1: The screen and the button
+Liftoff with the turbine on the real Mission page, working with the real game, but at an address nothing links to, so players don't see it yet.
+- [ ] **The scene.** Earth falling away, the stars, the sunrise and the probe, for phone and desktop.
+- [ ] **The turbine.** The raised cap, turning blades, flames and bolts. It keeps every rule THRUST has now: 15 counted taps a second, one tap for a held key, and grey when the game is paused.
+- [ ] **Real numbers.** Your real distance, crew speed, KM | MI, streak and km per tap. Nothing made up.
+- [ ] **The page around it.** The shop row sits under the button on a phone, and the Shop is at the side on desktop. The vote, signal, daily jobs and your crew follow when you scroll down, with nothing removed.
+- [ ] **Sound.** The turbine's thud, click and whoosh replace today's soft puff. Sound still stays off until a player turns it on.
+- [ ] **Make it lighter.** The mock-up is too heavy for an older phone: about 20 frames a second in a slowed-down test. The real one needs to be about three times lighter.
+
+### Stage 2: Every mood of the game
+The same screen for all the other things that can happen.
+- [ ] **Light mode.** Space stays dark, and the header, shop and cards go light. Today's flight view works that way too.
+- [ ] **Safe mode.** The engine goes cold: blades stopped, flames out, probe dark. Ping takes the button's place, in orange.
+- [ ] **Idle and paused.** A small pilot flame while the probe waits. Grey and still during maintenance or a time-out.
+- [ ] **In orbit.** The probe circles the planet while the crew votes on where next.
+- [ ] **The landing burn.** The last hour before arrival gets the same turbine, with the burn bar.
+- [ ] **Calm version.** For people who turn motion off: no shaking, no sparks and a still sky. Also the bigger text sizes.
+
+### Stage 3: Every planet and every probe
+So it still looks right after Mars.
+- [ ] **Planets.** You leave one world and arrive at the next, each in its own colours, using the planet colours already in the game.
+- [ ] **All 12 probes.** Each probe gets its flame in the right place.
+- [ ] **What players have earned.** Their paints, trails and skies show up here too.
+- [ ] **The little extras.** The lucky comet, the next milestone and moons seen up close.
+
+### Stage 4: Switch it on for everyone
+Only after you've played it and said yes.
+- [ ] **Full check.** Every test on the finished page, plus speed tests on a slowed-down phone.
+- [ ] **Your go.** You play it on your own phone for a day and tell me what to change.
+- [ ] **Switch over.** Liftoff becomes the normal Mission page. The old look stays at its own address until after launch, in case we need to go back.
+- [ ] **Matching pages.** The THRUST button on How to play, and any pictures of the old page, get updated to match.
