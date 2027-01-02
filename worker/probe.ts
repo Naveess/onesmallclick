@@ -3934,23 +3934,27 @@ export class Probe extends DurableObject<Env> {
   }
 
   /**
-   * Moves the mission clock forward: the probe coasts through those hours, and the signal may run out.
-   * With no tap and no connected auto-thrust for 8 hours, the probe pauses part-way.
+   * Sets today's crew goal (testing, phase Q1a). A new target un-reaches it, so the moment can be seen again. It also
+   * un-pays it (prompt 402): a day the /admin clock once ran past is already paid, and the log would promise a bonus
+   * that never came.
    */
-  /** Sets today's crew goal (testing, phase Q1a). A new target un-reaches it, so the moment can be seen again. */
   async adminSetGoal(targetKm: number): Promise<AdminState> {
     await this.checkGoal();
     const g = this.goal;
     if (g) {
       g.targetKm = targetKm;
       g.reachedAt = null;
-      this.sql.exec(`UPDATE crew_goal SET target_km = ?, reached_at = NULL WHERE day = ?`, targetKm, g.day);
+      this.sql.exec(`UPDATE crew_goal SET target_km = ?, reached_at = NULL, paid_at = NULL WHERE day = ?`, targetKm, g.day);
       if (g.km >= targetKm) this.goalReached(this.now());
       else await this.copyGoal(g, g.km);
     }
     return this.adminCommit();
   }
 
+  /**
+   * Moves the mission clock forward: the probe coasts through those hours, and the signal may run out.
+   * With no tap and no connected auto-thrust for 8 hours, the probe pauses part-way.
+   */
   async adminMoveClock(hours: number): Promise<AdminState> {
     this.rebase(this.now());
     this.clockOffsetMs += Math.round(hours * 3_600_000);
@@ -4303,6 +4307,8 @@ export class Probe extends DurableObject<Env> {
   /**
    * Puts the game tables back from a game save state, then restarts this object so everything is read afresh from
    * them (every tab reconnects). Players' progress isn't touched. The caller takes a save state first.
+   * A crew goal bonus that's been paid stays paid (prompt 402): players keep those credits, so a save state from
+   * before the payment mustn't pay the day again.
    */
   async adminGameRestore(dump: GameDump): Promise<{ ok: true }> {
     await this.flushD1();
@@ -4311,6 +4317,7 @@ export class Probe extends DurableObject<Env> {
     this.saveTimer = undefined;
     this.dirty = false;
     this.ctx.storage.transactionSync(() => {
+      const paid = this.sql.exec<{ day: string; paid_at: number }>(`SELECT day, paid_at FROM crew_goal WHERE paid_at IS NOT NULL`).toArray();
       for (const t of GAME_TABLES) {
         const rows = dump.tables[t];
         if (!rows) continue;
@@ -4322,6 +4329,7 @@ export class Probe extends DurableObject<Env> {
           this.sql.exec(`INSERT INTO ${t} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`, ...cols.map((c) => r[c]));
         }
       }
+      for (const p of paid) this.sql.exec(`UPDATE crew_goal SET paid_at = ? WHERE day = ? AND paid_at IS NULL`, p.paid_at, p.day);
     });
     await this.ctx.storage.sync();
     // After this call returns: the object restarts on the restored tables (load() reads them all).

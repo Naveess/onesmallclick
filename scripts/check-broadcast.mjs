@@ -5,9 +5,10 @@
 // post, the checks on what /admin sends (no emails or ids), and the admin log. Local only (needs DEV_SIGN_IN_LINKS=1):
 //   node scripts/check-broadcast.mjs [http://localhost:5173]
 import { createServer } from "node:http";
-import { execSync } from "node:child_process";
+import { exec } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { bannerLive, bannerShows, personalData, ANNOUNCE_PUSH_BODY_MAX } from "../shared/announce.ts";
 import { PUSH_MAX_PER_DAY } from "../shared/push.ts";
 
@@ -28,8 +29,10 @@ const admin = async (action, body) => {
   });
   return { status: res.status, ...(await res.json().catch(() => ({}))) };
 };
-const sql = (q) => execSync(`npx wrangler d1 execute onesmallclick --local --command "${q}"`, { cwd: ROOT, stdio: "ignore" });
-const sqlJson = (q) => JSON.parse(execSync(`npx wrangler d1 execute onesmallclick --local --json --command "${q}"`, { cwd: ROOT, encoding: "utf-8" }))[0].results;
+// Not execSync: that freezes this script for seconds, and the server hangs up on its idle connections meanwhile.
+const run = promisify(exec);
+const sql = (q) => run(`npx wrangler d1 execute onesmallclick --local --command "${q}"`, { cwd: ROOT });
+const sqlJson = async (q) => JSON.parse((await run(`npx wrangler d1 execute onesmallclick --local --json --command "${q}"`, { cwd: ROOT })).stdout)[0].results;
 
 function browser() {
   const jar = new Map();
@@ -63,6 +66,12 @@ function browser() {
     return { until, close: () => ws.close() };
   };
   return { req, connect };
+}
+
+// Without a key the game queues no alerts at all, which would look like the alerts being broken (prompt 402).
+if (!(await (await fetch(`${base}/api/push/config`)).json()).available) {
+  console.log("CAN'T CHECK  there's no push key in .dev.vars, so no alerts are sent here. Run: node scripts/make-vapid.mjs, then restart npm run dev.");
+  process.exit(1);
 }
 
 // ---------- When a browser shows the banner (shared/announce.ts) ----------
@@ -99,7 +108,7 @@ const ep = (id) => `http://127.0.0.1:${port}/push/${id}`;
 const got = (id) => hits.filter((h) => h === id).length;
 
 await admin("reset", {});
-sql("DELETE FROM network_caps WHERE kind = 'push'; DELETE FROM push_subscriptions; DELETE FROM announcements; DELETE FROM admin_log WHERE action LIKE 'announce%'");
+await sql("DELETE FROM network_caps WHERE kind = 'push'; DELETE FROM push_subscriptions; DELETE FROM announcements; DELETE FROM admin_log WHERE action LIKE 'announce%'");
 await admin("announce-down", { reason: "check: clear" }); // any banner left from an earlier run
 await wait(800);
 const day = new Date((await admin("state")).serverNow).toISOString().slice(0, 10);
@@ -121,10 +130,10 @@ check(r.body.prefs.news === false && r.body.prefs.vote === false, "an older app 
 r = await p3.req("/api/push/prefs", { endpoint: ep("p3"), prefs: { signal: true, burn: true, vote: true, news: "yes" } });
 check(r.status === 400, "a News switch that isn't true or false is refused");
 await p4.req("/api/push/subscribe", { endpoint: ep("p4") });
-sql(`UPDATE push_subscriptions SET sent_day = '${day}', sent_today = ${PUSH_MAX_PER_DAY} WHERE endpoint = '${ep("p4")}'`);
+await sql(`UPDATE push_subscriptions SET sent_day = '${day}', sent_today = ${PUSH_MAX_PER_DAY} WHERE endpoint = '${ep("p4")}'`);
 // A browser that turned alerts on before migration 0025: its row has no News value of its own, so it takes the default.
-sql(`INSERT INTO push_subscriptions (endpoint, device_id, created_at, a_signal, a_burn, a_vote) VALUES ('${ep("old")}', 'check-old-device', 1, 1, 1, 1)`);
-const old = sqlJson(`SELECT a_news FROM push_subscriptions WHERE endpoint = '${ep("old")}'`)[0];
+await sql(`INSERT INTO push_subscriptions (endpoint, device_id, created_at, a_signal, a_burn, a_vote) VALUES ('${ep("old")}', 'check-old-device', 1, 1, 1, 1)`);
+const old = (await sqlJson(`SELECT a_news FROM push_subscriptions WHERE endpoint = '${ep("old")}'`))[0];
 check(old?.a_news === 1, "a browser that had alerts on before has News on, without being asked");
 
 // ---------- What /admin can send ----------
@@ -194,7 +203,7 @@ let n = await p1.req("/api/notice", { endpoint: ep("p1") });
 check(n.body.title === "News: we've launched" && n.body.body === "A fresh mission to Mars starts now." && n.body.tag === `osc-news-${pushId}`, "the browser asks what to show: that announcement's own words");
 n = await p1.req("/api/notice", { endpoint: ep("p1") });
 check(n.body.title === "OneSmallClick", "asked again: the general line (already shown)");
-const counted = sqlJson(`SELECT sent_today FROM push_subscriptions WHERE endpoint = '${ep("p1")}'`)[0];
+const counted = (await sqlJson(`SELECT sent_today FROM push_subscriptions WHERE endpoint = '${ep("p1")}'`))[0];
 check(counted?.sent_today === 1, "it counts toward the browser's 3 a day");
 r = await admin("announce");
 check(r.recent.find((x) => x.id === pushId)?.pushSent === 3, "/admin shows how many it reached (3)");
@@ -222,21 +231,21 @@ check(r.recent[0].discordTone === "orange", "…with the tone chosen");
 
 // ---------- All three at once, and the log ----------
 hits.length = 0;
-sql(`UPDATE push_subscriptions SET sent_today = 0`);
+await sql(`UPDATE push_subscriptions SET sent_today = 0`);
 r = await admin("announce-send", { ...ok, title: "All three", body: "Banner, alert and post.", channels: { banner: true, push: true, discord: true }, endsAt: end(1) });
 await wait(3000);
 check(r.banner?.title === "All three" && got("p1") === 1 && (await admin("state")).discord.recent.some((d) => d.title === "All three"), "one send can go to all three places");
-const log = sqlJson(`SELECT action, reason FROM admin_log WHERE action LIKE 'announce%' ORDER BY id`);
+const log = await sqlJson(`SELECT action, reason FROM admin_log WHERE action LIKE 'announce%' ORDER BY id`);
 const actions = new Set(log.map((l) => l.action));
 check(["announce-banner", "announce-push", "announce-discord", "announce-down"].every((x) => actions.has(x)), "every send and take-down is in the admin log");
 check(log.every((l) => l.reason && l.reason.length >= 3), "…each with its reason");
-const leak = sqlJson(`SELECT COUNT(*) AS c FROM announcements WHERE title LIKE '%@%' OR body LIKE '%@%'`)[0].c;
+const leak = (await sqlJson(`SELECT COUNT(*) AS c FROM announcements WHERE title LIKE '%@%' OR body LIKE '%@%'`))[0].c;
 check(leak === 0, "nothing with an email address was stored");
 
 // ---------- Tidy up ----------
 await admin("announce-down", { reason: "check: tidy" });
 server.close();
-sql("DELETE FROM push_subscriptions; DELETE FROM announcements");
+await sql("DELETE FROM push_subscriptions; DELETE FROM announcements");
 await admin("reset", {});
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

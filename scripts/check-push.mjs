@@ -4,9 +4,10 @@
 // browser being forgotten, what /api/notice answers, and the test alert. Local only (needs DEV_SIGN_IN_LINKS=1).
 //   node scripts/check-push.mjs [http://localhost:5173]
 import { createServer } from "node:http";
-import { execSync } from "node:child_process";
+import { exec } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { NOTICES, PUSH_MAX_PER_DAY, isPushEndpoint } from "../shared/push.ts";
 
 const base = (process.argv[2] ?? "http://localhost:5173").replace(/\/$/, "");
@@ -26,7 +27,9 @@ const admin = async (action, body) =>
       body: body && JSON.stringify(body),
     })
   ).json();
-const sql = (q) => execSync(`npx wrangler d1 execute onesmallclick --local --command "${q}"`, { cwd: ROOT, stdio: "ignore" });
+// Not execSync: that freezes this script for seconds, and the server hangs up on its idle connections meanwhile.
+const run = promisify(exec);
+const sql = (q) => run(`npx wrangler d1 execute onesmallclick --local --command "${q}"`, { cwd: ROOT });
 
 function player() {
   const jar = new Map();
@@ -61,12 +64,18 @@ const port = server.address().port;
 const ep = (id) => `http://127.0.0.1:${port}/push/${id}`;
 const got = (id) => hits.filter((h) => h.id === id).length;
 
+// Without a key the game queues no alerts at all, which would look like the alerts being broken (prompt 402).
+if (!(await (await fetch(`${base}/api/push/config`)).json()).available) {
+  console.log("CAN'T CHECK  there's no push key in .dev.vars, so no alerts are sent here. Run: node scripts/make-vapid.mjs, then restart npm run dev.");
+  process.exit(1);
+}
+
 // ---------- The endpoint rules ----------
 check(isPushEndpoint("https://fcm.googleapis.com/fcm/send/abc") && isPushEndpoint("https://updates.push.services.mozilla.com/wpush/v2/x") && isPushEndpoint("https://web.push.apple.com/Q1"), "Chrome, Firefox and Safari push services are accepted");
 check(!isPushEndpoint("https://evil.example/x") && !isPushEndpoint("http://fcm.googleapis.com/x") && !isPushEndpoint("https://fcm.googleapis.com:8443/x") && !isPushEndpoint("http://127.0.0.1:1/x"), "anything else is refused (and local only in dev)");
 
 await admin("reset", {});
-sql("DELETE FROM network_caps WHERE kind = 'push'; DELETE FROM push_subscriptions");
+await sql("DELETE FROM network_caps WHERE kind = 'push'; DELETE FROM push_subscriptions");
 await wait(800);
 
 // ---------- Subscribing ----------
@@ -196,7 +205,7 @@ r = await post(a, "/api/push/state", { endpoint: ep("a") });
 check(r.body.on === false, "…and the server has forgotten the address");
 
 server.close();
-sql("DELETE FROM push_subscriptions");
+await sql("DELETE FROM push_subscriptions");
 await admin("reset", {});
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

@@ -83,7 +83,7 @@ await admin("signal", { seconds: 40 * 3600 });
 let s = await admin("state");
 const day0 = s.probe.goal?.day;
 check(!!s.probe.goal && day0 === new Date(s.serverNow).toISOString().slice(0, 10), `today's goal is set (${day0})`);
-check(s.probe.goal.targetKm >= GOAL_FLOOR_KM, `target ${s.probe.goal.targetKm.toLocaleString("en-GB")} km, at least the floor`);
+const target0 = s.probe.goal.targetKm; // put back at the end
 
 const a = player();
 await a.req("/api/session");
@@ -104,6 +104,10 @@ const log = await (await a.req("/api/log")).json();
 check(log.entries.some((e) => e.kind === "goal" && /Crew goal reached/.test(e.title)), "the log says the goal was reached");
 check(log.entries.some((e) => e.kind === "goal" && /miles/.test(e.body)), "…with its miles (phase M)");
 
+// A save state from before the bonus, for going back to later.
+const saved = await admin("game-save", { reason: "check-goal: before the bonus" });
+check(!!saved.snapshot, "a save state is taken before the day ends");
+
 // A player's km today, then the day ends: the bonus is paid once, at 00:00 UTC.
 const before = credited.me.credits;
 const kmToday = credited.kmToday;
@@ -115,10 +119,27 @@ const me = await ws.next("me", 4000);
 check(!!me && Math.abs(me.me.credits - (before + expect)) < 1.5, `credits went up by the bonus (${before.toFixed(1)} → ${me?.me.credits.toFixed(1)})`);
 s = await admin("state");
 check(s.probe.goal.day !== day0 && s.probe.goal.reachedAt === null, `a new day's goal (${s.probe.goal.day}), not reached`);
+check(s.probe.goal.targetKm >= GOAL_FLOOR_KM, `its target is ${s.probe.goal.targetKm.toLocaleString("en-GB")} km, at least the floor`);
 // Another day passes with nobody pushing: no second bonus for the first day.
 await admin("clock", { hours: 24 });
 check((await ws.next("bonus", 3000)) === null, "no second bonus");
 ws.close();
+
+// Going back to a save state from before the bonus: players keep their credits, so that day mustn't pay again (prompt 402).
+const back = await admin("game-restore", { snapshot: saved.snapshot, confirm: "RESTORE THE PROBE", reason: "check-goal" });
+check(back.ok === true, `back to the save state from before the bonus${back.error ? ` (${back.error})` : ""}`);
+await wait(1500);
+s = await admin("state");
+check(s.probe.goal?.day === day0 && s.probe.goal.reachedAt !== null, `it's ${day0} again, with the goal reached`);
+const ws2 = await a.connect();
+const kept = ws2.hello.me.credits;
+await admin("clock", { hours: 24 });
+check((await ws2.next("bonus", 4000)) === null, "the day ends again: no bonus twice");
+await admin("state");
+ws2.close();
+const ws3 = await a.connect();
+check(Math.abs(ws3.hello.me.credits - kept) < 1.5, `credits unchanged (${kept.toFixed(1)} → ${ws3.hello.me.credits.toFixed(1)})`);
+ws3.close();
 
 // ---------- Feedback ----------
 const f = player();
@@ -149,5 +170,7 @@ check(rep.items.find((i) => i.id === item.id)?.doneAt === null, "reopened");
 await admin("feedback-done", { id: item.id, done: true });
 
 await admin("reset", {});
+// Today's target as it was (never this check's own small one left by a run that stopped early).
+await admin("goal", { km: Math.max(GOAL_FLOOR_KM, target0) });
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);
